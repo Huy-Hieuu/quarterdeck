@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="{{.Lang}}" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="token" content="{{.Token}}">
+<meta name="lang" content="{{.Lang}}">
+<meta name="trusted-link-hosts" content="{{.TrustedLinkHosts}}">
+<title>quarterdeck</title>
+<link rel="icon" href="/static/icon.svg">
+<script src="/static/theme.js"></script>
+<link rel="stylesheet" href="/static/deck.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand">quarterdeck</div>
+    <nav class="tabs" role="tablist"></nav>
+    <button id="down" hidden></button>
+    <button id="theme"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg></button>
+  </header>
+  <main class="view" id="view"></main>
+</div>
+<div class="try" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script type="module" src="/static/deck.js"></script>
+</body>
+</html>

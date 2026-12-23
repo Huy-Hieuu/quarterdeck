@@ -1,0 +1,307 @@
+package deck
+
+import (
+	"encoding/json"
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/Huy-Hieuu/quarterdeck/internal/config"
+	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/source"
+	"github.com/Huy-Hieuu/quarterdeck/internal/words"
+)
+
+var now = time.Date(2026, 6, 10, 15, 0, 0, 0, time.Local).Unix()
+
+// line writes a status line ago minutes before now.
+func line(ago int, text string) words.Line {
+	verb, rest, _ := strings.Cut(text, ":")
+	name, tags, _ := strings.Cut(verb, " ")
+	l, ok := words.Parse(fmt.Sprintf("%s [at=%d] %s:%s", name, now-int64(ago)*60, tags, rest))
+	if !ok {
+		panic(text)
+	}
+	return l
+}
+
+func build(homes ...*source.Home) *model.Snapshot {
+	return Build(Input{Now: now, Config: config.Default(), Homes: homes})
+}
+
+func ask(id string, f func(*model.Ask)) model.Ask {
+	a := model.Ask{ID: id, Since: now - hour}
+	if f != nil {
+		f(&a)
+	}
+	return a
+}
+
+func ids(list []model.Ask) string {
+	var s []string
+	for _, a := range list {
+		s = append(s, a.ID)
+	}
+	return strings.Join(s, " ")
+}
+
+func TestRank(t *testing.T) {
+	opt := []model.Option{{Label: "Yes", Reply: "yes"}}
+	list := []model.Ask{
+		ask("old", func(a *model.Ask) { a.Since -= hour }),
+		ask("new", nil),
+		ask("blocks", func(a *model.Ask) { a.Blocks = 2 }),
+		ask("holds", func(a *model.Ask) { a.Holds = true }),
+		ask("prod", func(a *model.Ask) { a.Tags = []string{"PROD"} }),
+		ask("pick", func(a *model.Ask) { a.Options = opt }),
+		ask("next-week", func(a *model.Ask) { a.Due = now + 6*day }),
+		ask("today", func(a *model.Ask) { a.Due = now + 5*hour }),
+	}
+	Rank(list, now)
+	if got := ids(list); got != "today pick prod holds blocks new next-week old" {
+		t.Fatal(got)
+	}
+}
+
+func TestFoldKeepsEverythingAndShowsOneOldItem(t *testing.T) {
+	var list []model.Ask
+	for i := range 8 {
+		list = append(list, ask(fmt.Sprint("a", i), nil))
+	}
+	list = append(list, ask("closed", func(a *model.Ask) { a.Fold = "closed" }))
+	for i := range 3 {
+		list = append(list, ask(fmt.Sprint("old", i), func(a *model.Ask) { a.Fold, a.Since = "old", now-int64(40+i)*day }))
+	}
+	seen := map[string]bool{}
+	for d := range int64(3) {
+		in := append([]model.Ask(nil), list...)
+		got := Fold(in, now+d*day)
+		if len(got) != len(list) {
+			t.Fatalf("lost items: %s", ids(got))
+		}
+		var top []model.Ask
+		for _, a := range got {
+			if a.Fold == "" {
+				top = append(top, a)
+			}
+		}
+		if len(top) != 5 || !strings.HasPrefix(top[4].ID, "old") {
+			t.Fatalf("top = %s", ids(top))
+		}
+		seen[top[4].ID] = true
+	}
+	if len(seen) != 3 {
+		t.Errorf("each day should show another old item, got %v", seen)
+	}
+}
+
+func TestFoldAnsweredRowTakesNoPlace(t *testing.T) {
+	var list []model.Ask
+	for i := range 7 {
+		list = append(list, ask(fmt.Sprint(i), nil))
+	}
+	list[0].Answer = &model.Answer{Text: "yes"}
+	n := 0
+	for _, a := range Fold(list, now) {
+		if a.Fold == "" {
+			n++
+		}
+	}
+	if n != 6 {
+		t.Fatalf("%d rows, want five open ones and the answered one", n)
+	}
+}
+
+func TestDecisionCard(t *testing.T) {
+	s := build(&source.Home{Name: "shop", Tasks: []*source.Task{{ID: "cart", Title: "Cart API", Section: "flight", HoldKind: "captain", HoldSet: now - 600,
+		Hold:  "QUESTION: Ship the cart on PROD? ABOUT: The cart is <b>ready</b>. WAITS: The checkout page. RECOMMEND: Ship, all tests pass. ANSWER: 'ship' (ten minutes) or 'wait' DUE: 2026-06-10 LINK: https://git.example.com/1",
+		Lines: []words.Line{line(20, "needs-decision: Ship the cart?")}}}})
+	if len(s.Asks) != 1 {
+		t.Fatalf("one hold is one card: %+v", s.Asks)
+	}
+	a := s.Asks[0]
+	if a.Question != "Ship the cart on PROD?" || a.What != "The cart is <b>ready</b>" || a.Waits != "The checkout page" || a.Due == 0 || !a.Holds {
+		t.Errorf("card: %+v", a)
+	}
+	if len(a.Options) != 2 || !a.Options[0].Rec || a.Options[0].Why != "all tests pass" || a.Options[0].Detail != "ten minutes" || a.Options[1].Rec {
+		t.Errorf("options: %+v", a.Options)
+	}
+	if s.Agents[0].State != model.You {
+		t.Errorf("lane state %s", s.Agents[0].State)
+	}
+}
+
+func TestRecordWithoutOptionsGetsNone(t *testing.T) {
+	s := build(&source.Home{Name: "shop", Tasks: []*source.Task{{ID: "x", Title: "X", Section: "flight", HoldKind: "captain", Hold: "Should the old page stay?", HoldSet: now - 60}}})
+	if a := s.Asks[0]; a.Options != nil || a.Question != "Should the old page stay?" || a.Raw == "" {
+		t.Fatalf("%+v", a)
+	}
+}
+
+func TestQuestionWithoutARecordIsKeptApart(t *testing.T) {
+	task := func(ago int) *source.Task {
+		return &source.Task{ID: fmt.Sprint("t", ago), Lines: []words.Line{line(ago, fmt.Sprintf("needs-decision: Is number %d fine?", ago))}}
+	}
+	s := build(&source.Home{Name: "shop", Tasks: []*source.Task{task(30), task(3 * 24 * 60)}})
+	got := map[string]string{}
+	for _, a := range s.Asks {
+		got[a.Task] = a.Fold
+	}
+	if got["shop/t30"] != "" || got["shop/t4320"] != "loose" || len(got) != 2 {
+		t.Fatalf("%v", got)
+	}
+}
+
+func TestResolvedLineClosesItsQuestion(t *testing.T) {
+	s := build(&source.Home{Name: "shop", Tasks: []*source.Task{{ID: "a", Lines: []words.Line{
+		line(50, "needs-decision [key=one]: First?"), line(40, "needs-decision [key=two]: Second?"), line(30, "resolved [key=one]: yes")}}}})
+	if len(s.Asks) != 1 || s.Asks[0].Question != "Second?" {
+		t.Fatalf("%+v", s.Asks)
+	}
+}
+
+func TestTaskStates(t *testing.T) {
+	idle, busy := source.Busy{Known: true, At: now}, source.Busy{Known: true, On: true, At: now}
+	for _, c := range []struct {
+		name   string
+		busy   source.Busy
+		line   words.Line
+		state  string
+		silent bool
+	}{
+		{"working and busy", busy, line(120, "working: Building."), model.Run, false},
+		{"fresh line, idle terminal", idle, line(5, "working: Building."), model.Run, false},
+		{"says working, terminal idle", idle, line(60, "working: Building."), model.Bad, true},
+		{"no proof for hours", source.Busy{}, line(5*60, "working: Building."), model.Wait, false},
+		{"blocked", idle, line(30, "blocked: VPN is down."), model.Bad, false},
+		{"waits for a client", idle, line(30, "paused [wait=client]: Sent to the client."), model.Wait, false},
+	} {
+		s := build(&source.Home{Name: "shop", Tasks: []*source.Task{{ID: "a", Title: "A", Section: "flight", Busy: c.busy, Lines: []words.Line{c.line}}}})
+		if len(s.Tasks) != 1 || s.Tasks[0].State != c.state || s.Tasks[0].Silent != c.silent {
+			t.Errorf("%s: %+v", c.name, s.Tasks)
+		}
+	}
+}
+
+func TestSegmentsDoNotOverlap(t *testing.T) {
+	s := build(&source.Home{Name: "shop", Tasks: []*source.Task{
+		{ID: "a", Title: "A", Section: "flight", Lines: []words.Line{line(300, "working: One."), line(280, "blocked: VPN is down."), line(200, "working: Two."), line(100, "paused [wait=client]: Sent.")}},
+		{ID: "b", Title: "B", Section: "flight", Lines: []words.Line{line(290, "working: Three."), line(190, "working: Four.")}},
+	}})
+	segs := s.Agents[0].Segs
+	if len(segs) == 0 {
+		t.Fatal("no segments")
+	}
+	cause := false
+	for i, x := range segs {
+		if x.From >= x.To || x.From < s.From || x.To > now || i > 0 && x.From < segs[i-1].To {
+			t.Fatalf("segment %d of %+v", i, segs)
+		}
+		cause = cause || x.State == model.Bad && x.Cause == "Network"
+	}
+	if !cause {
+		t.Errorf("the VPN stretch lost its cause: %+v", segs)
+	}
+}
+
+func TestWeekCountsReportsAndRepeats(t *testing.T) {
+	s := build(&source.Home{Name: "shop", Mate: true, Report: []words.Line{
+		line(9*24*60, "done: Too old."), line(600, "done: One."), line(500, "working: Two."), line(400, "blocked: VPN is down."), line(300, "blocked: DNS timed out.")}})
+	if e := s.Week.Effect; len(e) != 1 || e[0].Done != 1 || e[0].Working != 1 || e[0].Blocked != 2 {
+		t.Fatalf("%+v", e)
+	}
+	if r := s.Week.Repeats; len(r) != 1 || r[0].Name != "Network" || r[0].Count != 2 {
+		t.Fatalf("%+v", r)
+	}
+}
+
+func TestHasWordNeedsWholeWords(t *testing.T) {
+	if hasWord("the pdns server", []string{"dns"}) || !hasWord("dns: no answer", []string{"dns"}) || !hasWord("pdns, then dns", []string{"DNS"}) {
+		t.Fatal("word borders")
+	}
+}
+
+func TestWaitingCommentOnABoard(t *testing.T) {
+	s := Build(Input{Now: now, Config: config.Default(), Homes: []*source.Home{{Name: "main", Path: "/f"}, {Name: "shop", Path: "/s"}},
+		Boards: []source.Board{{File: "/s/data/plan.html", URL: "http://127.0.0.1:1/a", Pending: 1}, {File: "/s/data/read.html", URL: "http://127.0.0.1:1/b", Pending: 1, Listening: true}}})
+	if len(s.Tasks) != 1 || s.Tasks[0].Agent != "shop" || s.Tasks[0].Wait != "unread" {
+		t.Fatalf("%+v", s.Tasks)
+	}
+}
+
+// The hub adds tags, answers and links to a snapshot; none of it may show up
+// in the next one through the remembered texts.
+func TestMemoGivesTheSamePicture(t *testing.T) {
+	home := func() *source.Home {
+		return &source.Home{Name: "shop", Tasks: []*source.Task{{ID: "cart", Title: "Cart API", Section: "flight", HoldKind: "captain", HoldSet: now - 600,
+			Hold:  "QUESTION: Ship the cart on PROD? RECOMMEND: Ship, all tests pass. ANSWER: 'ship' or 'wait' LINK: https://git.example.com/1",
+			Lines: []words.Line{line(50, "done: The page works, see https://git.example.com/2"), line(20, "working: Running the tests")}}}}
+	}
+	in := Input{Now: now, Config: config.Default(), Homes: []*source.Home{home()}}
+	want, _ := json.Marshal(Build(in))
+	in.Memo = &Memo{}
+	for i := range 3 {
+		s := Build(in)
+		if got, _ := json.Marshal(s); string(got) != string(want) {
+			t.Fatalf("build %d differs:\n%s\n%s", i, got, want)
+		}
+		s.Asks[0].Options[0].Label = "changed"
+		s.Asks[0].Tags = append(s.Asks[0].Tags, "changed")
+	}
+	in.Homes = nil
+	Build(in)
+	Build(in)
+	if n := len(in.Memo.records.now) + len(in.Memo.records.last) + len(in.Memo.sentences.last); n != 0 {
+		t.Errorf("%d texts kept after they are gone", n)
+	}
+}
+
+// Lower case and upper case of these letters differ in length.
+func TestDecisionWithLettersThatChangeLength(t *testing.T) {
+	for _, raw := range []string{
+		"QUESTION: Go? RECOMMEND: \u212a. ANSWER: 'k' or 'no'",
+		"QUESTION: Go? RECOMMEND: \u0130\u0130\u0130: yes. ANSWER: '\u0130\u0130\u0130' or 'no'",
+		"QUESTION: Go? RECOMMEND: \u023a\u023a, because. ANSWER: '\u2c65\u2c65' or 'no'",
+	} {
+		s := build(&source.Home{Name: "shop", Tasks: []*source.Task{{ID: "x", Title: "X", Section: "flight", Hold: raw, HoldKind: "captain", HoldSet: now}}})
+		if len(s.Asks) != 1 || len(s.Asks[0].Options) != 2 || s.Asks[0].Question != "Go?" {
+			t.Errorf("%q: %+v", raw, s.Asks)
+		}
+	}
+}
+
+func TestABadRecordDoesNotHideTheOthers(t *testing.T) {
+	in := Input{Now: now, Config: config.Default(), Homes: []*source.Home{{Name: "shop", Tasks: []*source.Task{
+		{ID: "bad", Title: "Bad", Section: "flight", Lines: []words.Line{line(5, "working: Breaks the reader.")}},
+		{ID: "good", Title: "Good", Section: "flight", Lines: []words.Line{line(5, "working: Building the page.")}},
+	}}}, Rewrite: func(raw, _ string) string {
+		if strings.HasPrefix(raw, "Breaks") {
+			panic("bad record")
+		}
+		return ""
+	}}
+	if s := Build(in); len(s.Tasks) != 1 || s.Tasks[0].Name != "Good" {
+		t.Fatalf("%+v", s.Tasks)
+	}
+}
+
+func TestRevisionFollowsQuestionAndOptions(t *testing.T) {
+	rev := func(raw string) string {
+		s := build(&source.Home{Name: "shop", Tasks: []*source.Task{{ID: "x", Title: "X", Section: "flight", Hold: raw, HoldKind: "captain", HoldSet: now}}})
+		return s.Asks[0].Rev
+	}
+	a := rev("QUESTION: Ship it? ANSWER: 'yes' or 'no'")
+	if a == "" || a != rev("QUESTION: Ship it? ANSWER: 'yes' or 'no'") || a == rev("QUESTION: Drop it? ANSWER: 'yes' or 'no'") || a == rev("QUESTION: Ship it? ANSWER: 'yes' or 'later'") {
+		t.Fatal(a)
+	}
+}
+
+func TestAHugeRecordTakesNoTime(t *testing.T) {
+	huge, start := strings.Repeat("(", 64<<10), time.Now() // the longest line the reader gives
+	s := build(&source.Home{Name: "shop", Tasks: []*source.Task{{ID: "x", Title: huge, Section: "flight", Hold: "QUESTION: Go? ANSWER: 'yes' or 'no' " + huge, HoldKind: "captain", HoldSet: now,
+		Lines: []words.Line{line(5, "working: "+huge)}}}})
+	if d := time.Since(start); d > 3*time.Second || len(s.Asks) != 1 || s.Asks[0].Question != "Go?" {
+		t.Fatalf("%v, %d decisions", d, len(s.Asks))
+	}
+}

@@ -1,0 +1,270 @@
+// Package live runs the adapters on their own clocks and builds snapshots
+// from their last good answers.
+package live
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/Huy-Hieuu/quarterdeck/internal/config"
+	"github.com/Huy-Hieuu/quarterdeck/internal/deck"
+	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/source"
+)
+
+const homesEvery = 3 * time.Second
+
+// Feed is the real fleet.
+type Feed struct {
+	cfg  *config.Config
+	mate *source.Firstmate
+	scan sync.Mutex // held while mate reads
+
+	mu       sync.Mutex
+	homes    []*source.Home
+	blocks   []source.Block
+	boards   []source.Board
+	accounts []model.Account
+	friction []model.Repeat
+	health   map[string]model.Source
+	memo     deck.Memo
+	rewrites *rewriter
+}
+
+// New prepares the adapters of cfg. Rewrites are kept in store.
+func New(cfg *config.Config) *Feed {
+	f := &Feed{cfg: cfg, mate: source.NewFirstmate(cfg.Homes), health: map[string]model.Source{}}
+	if cfg.Rewrite.On() {
+		f.rewrites = &rewriter{cmd: cfg.Rewrite, known: map[string]string{}, queue: make(chan [2]string, 64)}
+	}
+	return f
+}
+
+// Rewrites returns the rewriting cache, nil when no command is configured.
+func (f *Feed) Rewrites() map[string]string {
+	if f.rewrites == nil {
+		return nil
+	}
+	return f.rewrites.copy()
+}
+
+// SetRewrites restores the cache of an earlier run.
+func (f *Feed) SetRewrites(m map[string]string) {
+	if f.rewrites != nil {
+		f.rewrites.restore(m)
+	}
+}
+
+type adapter struct {
+	name  string
+	off   bool
+	every time.Duration
+	read  func(context.Context) (func(), error) // the func stores the answer
+}
+
+func (f *Feed) adapters() []adapter {
+	c := f.cfg
+	sec := func(n int) time.Duration { return time.Duration(n) * time.Second }
+	return []adapter{
+		{"Rex", c.Rex.Off, sec(c.Rex.Every), func(ctx context.Context) (func(), error) {
+			v, err := source.Rex(ctx, sec(c.Rex.Timeout))
+			return func() { f.blocks = v }, err
+		}},
+		{"quota", c.Quota.Off, sec(c.Quota.Every), func(ctx context.Context) (func(), error) {
+			v, err := source.Quota(ctx, source.QuotaOptions{Omp: c.Quota.OmpUsage, Axi: c.Quota.QuotaAxi,
+				Names: c.Quota.Names, Hide: c.Quota.Hide, Timeout: sec(c.Quota.Timeout)})
+			return func() { f.accounts = v }, err
+		}},
+		{"Lavish", c.Lavish.Off, sec(c.Lavish.Every), func(ctx context.Context) (func(), error) {
+			v, err := source.Boards(ctx, c.Lavish.Command, sec(c.Lavish.Timeout))
+			return func() { f.boards = v }, err
+		}},
+	}
+}
+
+// Refresh reads everything once and waits for it.
+func (f *Feed) Refresh(ctx context.Context) {
+	f.readHomes()
+	f.readFriction()
+	var wg sync.WaitGroup
+	for _, a := range f.adapters() {
+		wg.Add(1)
+		go func() { defer wg.Done(); f.read(ctx, a) }()
+	}
+	wg.Wait()
+}
+
+// Start keeps reading until ctx ends and calls changed after new facts.
+func (f *Feed) Start(ctx context.Context, changed func()) {
+	f.readHomes()
+	f.readFriction()
+	for _, a := range f.adapters() {
+		go func() {
+			for {
+				if f.read(ctx, a) {
+					changed()
+				}
+				if a.off || !sleep(ctx, a.every) {
+					return
+				}
+			}
+		}()
+	}
+	go func() {
+		for sleep(ctx, homesEvery) {
+			if f.readHomes() {
+				changed()
+			}
+		}
+	}()
+	go func() {
+		for sleep(ctx, time.Minute) {
+			f.readFriction()
+		}
+	}()
+	if f.rewrites != nil {
+		go f.rewrites.work(ctx, changed)
+	}
+}
+
+func sleep(ctx context.Context, d time.Duration) bool {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return false
+	case <-t.C:
+		return true
+	}
+}
+
+// read asks one adapter and reports whether the picture may have changed. A
+// failing adapter keeps its last answer and says since when it is old.
+func (f *Feed) read(ctx context.Context, a adapter) bool {
+	if a.off {
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		f.health[a.name] = model.Source{Name: a.name, State: "off"}
+		return true
+	}
+	store, err := a.read(ctx)
+	if ctx.Err() != nil {
+		return false
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	h := f.health[a.name]
+	h.Name = a.name
+	switch {
+	case err == nil:
+		store()
+		h = model.Source{Name: a.name, State: "ok", At: time.Now().Unix()}
+	case errors.Is(err, source.ErrMissing):
+		h = model.Source{Name: a.name, State: "off", Note: "missing"}
+	default:
+		h.State, h.Note = "down", err.Error()
+	}
+	f.health[a.name] = h
+	return true
+}
+
+// RefreshDecisions reads the homes now, so a reply is never matched against
+// an older text. It reports whether they could be read.
+func (f *Feed) RefreshDecisions() bool {
+	_, err := f.scanHomes()
+	return err == nil
+}
+
+func (f *Feed) readHomes() bool {
+	changed, _ := f.scanHomes()
+	return changed
+}
+
+// mates reads the homes. A record that breaks the reader makes the source
+// "down", it does not stop the server.
+func (f *Feed) mates() (homes []*source.Home, changed bool, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("a record cannot be read: %v", r)
+		}
+	}()
+	return f.mate.Read()
+}
+
+func (f *Feed) scanHomes() (bool, error) {
+	f.scan.Lock() // the timer and a reply may both ask for a read
+	defer f.scan.Unlock()
+	const name = "firstmate"
+	if len(f.cfg.Homes) == 0 {
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		f.health[name] = model.Source{Name: name, State: "off", Note: "no home in the config"}
+		return false, nil
+	}
+	homes, changed, err := f.mates()
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	before := f.health[name]
+	h := model.Source{Name: name, State: "ok", At: time.Now().Unix()}
+	if err != nil {
+		h = model.Source{Name: name, State: "down", At: before.At, Note: err.Error()}
+		if f.homes == nil {
+			f.homes = homes
+		}
+	} else {
+		var lost []string
+		for _, x := range homes {
+			if x.Down {
+				lost = append(lost, x.Name)
+			}
+		}
+		if lost != nil {
+			h.State, h.Note = "down", "cannot read "+strings.Join(lost, ", ")
+		}
+		f.homes = homes
+	}
+	f.health[name] = h
+	return changed || h.State != before.State, err
+}
+
+func (f *Feed) readFriction() {
+	if f.cfg.FrictionLog == "" {
+		return
+	}
+	b, err := source.ReadLocalFile(f.cfg.FrictionLog)
+	h := model.Source{Name: "friction log", State: "ok", At: time.Now().Unix()}
+	var list []model.Repeat
+	if err != nil {
+		h.State, h.Note = "down", "cannot read the file"
+	} else {
+		list = source.Frictions(strings.Split(string(b), "\n"))
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.health[h.Name] = h
+	if err == nil {
+		f.friction = list
+	}
+}
+
+// Snapshot builds a new picture. The caller owns it.
+func (f *Feed) Snapshot(now time.Time) *model.Snapshot {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	in := deck.Input{Now: now.Unix(), Config: f.cfg, Homes: f.homes, Blocks: f.blocks, Boards: f.boards,
+		Accounts: append([]model.Account(nil), f.accounts...), Frictions: f.friction, Memo: &f.memo}
+	if f.rewrites != nil {
+		in.Rewrite = f.rewrites.get
+	}
+	s := deck.Build(in)
+	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish", "friction log"} {
+		if h, ok := f.health[name]; ok {
+			s.Sources = append(s.Sources, h)
+		}
+	}
+	return s
+}

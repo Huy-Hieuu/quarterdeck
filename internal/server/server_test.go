@@ -1,0 +1,428 @@
+package server
+
+import (
+	"bufio"
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+	"testing/fstest"
+	"time"
+
+	"github.com/Huy-Hieuu/quarterdeck/internal/config"
+	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/state"
+)
+
+const evil = `</script><img src=x onerror=alert(1)>`
+
+type feed struct {
+	mu  sync.Mutex
+	rev string
+	bad bool
+}
+
+func (f *feed) Start(context.Context, func()) {}
+func (f *feed) Snapshot(now time.Time) *model.Snapshot {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.bad {
+		panic("bad record")
+	}
+	return &model.Snapshot{Now: now.Unix(), Asks: []model.Ask{{ID: "a", Question: evil, Rev: f.rev, Since: now.Unix()}, {ID: "b", Question: "B?", Rev: "1", Since: now.Unix()}}}
+}
+
+func (f *feed) change(rev string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.rev = rev
+}
+
+type asker func(ctx context.Context) (string, string, error)
+
+func (f asker) Ask(ctx context.Context, _ model.Ask, _, _ string) (string, string, error) {
+	return f(ctx)
+}
+
+type sender struct {
+	mu   sync.Mutex
+	got  []string
+	fail bool
+}
+
+func (s *sender) Deliver(_ context.Context, a model.Ask, reply string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.got = append(s.got, a.ID+"="+reply)
+	if s.fail {
+		return errors.New("no")
+	}
+	return nil
+}
+
+type site struct {
+	*testing.T
+	hub  *Hub
+	h    http.Handler
+	feed *feed
+}
+
+func open(t *testing.T, ask Asker, send Deliverer, file state.File) *site {
+	t.Helper()
+	cfg, f := config.Default(), &feed{rev: "1"}
+	hub, err := NewHub(cfg, f, ask, send, file, "secret")
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := &fstest.MapFile{Data: []byte(`<meta name="token" content="{{.Token}}">`)}
+	h, err := hub.Handler(fstest.MapFS{"deck.html": page, "strip.html": page, "static/a.js": {Data: []byte("1")}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	hub.Publish()
+	return &site{t, hub, h, f}
+}
+
+func (s *site) post(path, body string, change ...func(*http.Request)) *httptest.ResponseRecorder {
+	r := httptest.NewRequest("POST", "http://127.0.0.1:4180"+path, strings.NewReader(body))
+	r.Header.Set("Origin", "http://127.0.0.1:4180")
+	r.Header.Set("X-Quarterdeck-Token", "secret")
+	r.Header.Set("Content-Type", "application/json")
+	for _, f := range change {
+		f(r)
+	}
+	w := httptest.NewRecorder()
+	s.h.ServeHTTP(w, r)
+	return w
+}
+
+func (s *site) snap() model.Snapshot {
+	r := httptest.NewRequest("GET", "http://127.0.0.1:4180/api/snapshot", nil)
+	w := httptest.NewRecorder()
+	s.h.ServeHTTP(w, r)
+	var v model.Snapshot
+	if err := json.Unmarshal(w.Body.Bytes(), &v); err != nil {
+		s.Fatal(err)
+	}
+	return v
+}
+
+func (s *site) answer(id string) *model.Answer {
+	for _, a := range s.snap().Asks {
+		if a.ID == id {
+			return a.Answer
+		}
+	}
+	return nil
+}
+
+func TestChangesNeedHostOriginAndToken(t *testing.T) {
+	s := open(t, nil, nil, state.File{})
+	set := func(k, v string) func(*http.Request) { return func(r *http.Request) { r.Header.Set(k, v) } }
+	host := func(h string) func(*http.Request) { return func(r *http.Request) { r.Host = h } }
+	for name, c := range map[string]struct {
+		change func(*http.Request)
+		code   int
+	}{
+		"other host":            {host("evil.example:4180"), 421},
+		"other port":            {host("127.0.0.1:9999"), 421},
+		"other host and origin": {func(r *http.Request) { r.Host = "evil.example"; r.Header.Set("Origin", "http://evil.example") }, 421},
+		"tls in front":          {set("Origin", "https://127.0.0.1:4180"), 403},
+		"other origin":          {set("Origin", "http://evil.example"), 403},
+		"null origin":           {set("Origin", "null"), 403},
+		"no origin":             {func(r *http.Request) { r.Header.Del("Origin") }, 403},
+		"wrong token":           {set("X-Quarterdeck-Token", "guess"), 403},
+		"no token":              {func(r *http.Request) { r.Header.Del("X-Quarterdeck-Token") }, 403},
+		"cross site":            {set("Sec-Fetch-Site", "cross-site"), 403},
+		"form post":             {set("Content-Type", "text/plain"), 400},
+	} {
+		for _, p := range []string{"/api/answer", "/api/undo", "/api/mark", "/api/active", "/api/ask"} {
+			if w := s.post(p, `{"id":"a","text":"yes","key":"k","until":-1}`, c.change); w.Code != c.code {
+				t.Errorf("%s %s: %d, want %d", name, p, w.Code, c.code)
+			}
+		}
+	}
+	if s.answer("a") != nil || len(s.snap().Marks) != 0 {
+		t.Error("a refused request changed the state")
+	}
+	if w := s.post("/api/answer", `{"id":"a","rev":"1","text":"yes"}`); w.Code != 204 || s.answer("a").Text != "yes" {
+		t.Errorf("the page itself is refused: %d", w.Code)
+	}
+}
+
+func TestReadsNeedTheHost(t *testing.T) {
+	s := open(t, nil, nil, state.File{})
+	for _, p := range []string{"/", "/strip", "/api/snapshot", "/api/events", "/static/a.js"} {
+		r := httptest.NewRequest("GET", "http://rebound.example:4180"+p, nil)
+		w := httptest.NewRecorder()
+		s.h.ServeHTTP(w, r)
+		if w.Code != 421 || strings.Contains(w.Body.String(), "secret") {
+			t.Errorf("%s: %d", p, w.Code)
+		}
+	}
+	r := httptest.NewRequest("GET", "http://127.0.0.1:4180/", nil)
+	w := httptest.NewRecorder()
+	s.h.ServeHTTP(w, r)
+	if !strings.Contains(w.Body.String(), "secret") || !strings.Contains(w.Header().Get("Content-Security-Policy"), "script-src 'self';") {
+		t.Errorf("page: %q, %v", w.Body, w.Header())
+	}
+	r = httptest.NewRequest("POST", "http://127.0.0.1:4180/api/demo", strings.NewReader("{}"))
+	w = httptest.NewRecorder()
+	s.h.ServeHTTP(w, r)
+	if w.Code == 204 {
+		t.Error("the demo switch exists outside the demo")
+	}
+}
+
+func TestSnapshotEscapesRecordText(t *testing.T) {
+	s := open(t, nil, nil, state.File{})
+	if b := string(s.hub.body); strings.Contains(b, "<img") || strings.Contains(b, "</script>") {
+		t.Fatalf("raw markup in %s", b)
+	}
+	if got := s.snap().Asks[0].Question; got != evil {
+		t.Fatalf("text changed: %q", got)
+	}
+}
+
+func TestEmptyListsAreNeverNull(t *testing.T) {
+	b, err := json.Marshal(&model.Snapshot{Agents: []model.Agent{{Name: "a"}}})
+	if err != nil || strings.Contains(string(b), "null") {
+		t.Fatalf("a page would stop on this: %s %v", b, err)
+	}
+}
+
+func TestAnswerSurvivesARestartAndANewRecordDropsIt(t *testing.T) {
+	file := state.File{Dir: t.TempDir()}
+	s := open(t, nil, nil, file)
+	s.post("/api/answer", `{"id":"a","rev":"1","text":"yes"}`)
+	s.post("/api/mark", `{"key":"k","until":-1}`)
+	s = open(t, nil, nil, file)
+	if x := s.answer("a"); x == nil || x.State != "copied" || len(s.snap().Marks) != 1 {
+		t.Fatalf("lost after a restart: %+v", x)
+	}
+	s.feed.change("2")
+	s.hub.Publish()
+	if x := s.answer("a"); x != nil {
+		t.Fatalf("an old answer stands on a new question: %+v", x)
+	}
+	if w := s.post("/api/answer", `{"id":"none","rev":"1","text":"yes"}`); w.Code != 409 {
+		t.Errorf("unknown decision: %d", w.Code)
+	}
+	if w := s.post("/api/answer", `{"id":"a","rev":"2","text":"  "}`); w.Code != 409 {
+		t.Errorf("empty answer: %d", w.Code)
+	}
+}
+
+func wait(t *testing.T, what string, f func() bool) {
+	t.Helper()
+	for range 200 {
+		if f() {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatal("never happened: " + what)
+}
+
+func TestDeliverAfterUndoTime(t *testing.T) {
+	out := &sender{}
+	s := open(t, nil, out, state.File{})
+	s.hub.cfg.Deliver.Undo = 0
+	s.post("/api/answer", `{"id":"a","rev":"1","text":"yes"}`)
+	wait(t, "sent", func() bool { s.hub.Publish(); return s.answer("a").State == "sent" })
+	if len(out.got) != 1 || out.got[0] != "a=yes" {
+		t.Fatalf("%v", out.got)
+	}
+	if w := s.post("/api/undo", `{"id":"a"}`); w.Code != 409 {
+		t.Errorf("undo after sending: %d", w.Code)
+	}
+	if w := s.post("/api/answer", `{"id":"a","rev":"1","text":"no"}`); w.Code != 409 {
+		t.Errorf("a second reply after sending: %d", w.Code)
+	}
+
+	s.hub.cfg.Deliver.Undo = 60
+	s.post("/api/answer", `{"id":"b","rev":"1","text":"yes"}`)
+	if s.answer("b").State != "pending" {
+		t.Fatal("not pending")
+	}
+	if w := s.post("/api/undo", `{"id":"b"}`); w.Code != 204 || s.answer("b") != nil || len(s.hub.pending) != 0 {
+		t.Errorf("undo: %d", w.Code)
+	}
+}
+
+func TestDeliverFailureShows(t *testing.T) {
+	s := open(t, nil, &sender{fail: true}, state.File{})
+	s.hub.cfg.Deliver.Undo = 0
+	s.post("/api/answer", `{"id":"a","rev":"1","text":"yes"}`)
+	wait(t, "failed", func() bool { s.hub.Publish(); return s.answer("a").State == "failed" })
+}
+
+func TestPendingReplyIsNotSentAfterARestart(t *testing.T) {
+	file := state.File{Dir: t.TempDir()}
+	s := open(t, nil, &sender{}, file)
+	s.post("/api/answer", `{"id":"a","rev":"1","text":"yes"}`)
+	s.hub.mu.Lock()
+	s.hub.stop("a")
+	s.hub.mu.Unlock()
+	out := &sender{}
+	s = open(t, nil, out, file)
+	if x := s.answer("a"); x == nil || x.State != "failed" || len(out.got) != 0 {
+		t.Fatalf("%+v, sent %v", x, out.got)
+	}
+}
+
+func TestAnswerToAChangedQuestionIsRefused(t *testing.T) {
+	out := &sender{}
+	s := open(t, nil, out, state.File{})
+	s.hub.cfg.Deliver.Undo = 60
+	s.feed.change("2") // the page has not heard of it yet
+	for _, body := range []string{`{"id":"a","rev":"1","text":"yes"}`, `{"id":"a","text":"yes"}`} {
+		if w := s.post("/api/answer", body); w.Code != 409 || !strings.Contains(w.Body.String(), `"err":"stale"`) || s.answer("a") != nil {
+			t.Errorf("%s: %d %s", body, w.Code, w.Body)
+		}
+	}
+
+	// The question changes during the undo time, before the page or the timer sees it.
+	if w := s.post("/api/answer", `{"id":"a","rev":"2","text":"yes"}`); w.Code != 204 {
+		t.Fatal(w.Code)
+	}
+	s.feed.change("3")
+	s.hub.mu.Lock()
+	p := s.hub.pending["a"]
+	s.hub.mu.Unlock()
+	s.hub.deliver("a", "2", p)
+	s.hub.Publish()
+	if len(out.got) != 0 || s.answer("a") != nil {
+		t.Fatalf("sent %v, answer %+v", out.got, s.answer("a"))
+	}
+}
+
+func TestABadRecordKeepsTheLastPicture(t *testing.T) {
+	s := open(t, nil, nil, state.File{})
+	s.feed.mu.Lock()
+	s.feed.bad = true
+	s.feed.mu.Unlock()
+	s.hub.Publish()
+	if len(s.snap().Asks) != 2 {
+		t.Fatal("the last picture is gone")
+	}
+}
+
+func TestStreamsAreLimited(t *testing.T) {
+	old := streamWait
+	streamWait = 100 * time.Millisecond
+	defer func() { streamWait = old }()
+	s := open(t, nil, nil, state.File{})
+	s.hub.body = []byte(strings.Repeat("x", 32<<20)) // more than the socket buffers hold
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { r.Host = "127.0.0.1:4180"; s.h.ServeHTTP(w, r) }))
+	defer srv.Close()
+	count := func() int { s.hub.mu.Lock(); defer s.hub.mu.Unlock(); return len(s.hub.clients) }
+
+	res, err := http.Get(srv.URL + "/api/events") // reads the head and then nothing
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	wait(t, "a page that does not read loses its stream", func() bool { return count() == 0 })
+
+	for range maxStreams {
+		if s.hub.listen() == nil {
+			t.Fatal("refused too early")
+		}
+	}
+	full, err := http.Get(srv.URL + "/api/events")
+	if err != nil {
+		t.Fatal(err)
+	}
+	full.Body.Close()
+	if full.StatusCode != 503 || count() != maxStreams {
+		t.Fatalf("%d, %d streams", full.StatusCode, count())
+	}
+}
+
+func TestAskOneAtATime(t *testing.T) {
+	release := make(chan struct{})
+	s := open(t, asker(func(context.Context) (string, string, error) { <-release; return "Because.", "record", nil }), nil, state.File{})
+	ask := func() model.Turn {
+		var x model.Turn
+		json.Unmarshal(s.post("/api/ask", `{"id":"a","text":"Why?"}`).Body.Bytes(), &x)
+		return x
+	}
+	first := make(chan model.Turn)
+	go func() { first <- ask() }()
+	wait(t, "busy", func() bool {
+		if s.hub.asking.TryLock() {
+			s.hub.asking.Unlock()
+			return false
+		}
+		return true
+	})
+	if x := ask(); x.Err != "busy" {
+		t.Errorf("second question: %+v", x)
+	}
+	close(release)
+	if x := <-first; x.A != "Because." || x.Src != "record" {
+		t.Errorf("first question: %+v", x)
+	}
+	if th := s.snap().Asks[0].Thread; len(th) != 1 || th[0].A != "Because." {
+		t.Errorf("kept with the card: %+v", th)
+	}
+}
+
+func TestAskOff(t *testing.T) {
+	s := open(t, nil, nil, state.File{})
+	if w := s.post("/api/ask", `{"id":"a","text":"Why?"}`); !strings.Contains(w.Body.String(), `"err":"off"`) || s.snap().Can.Ask {
+		t.Fatal(w.Body)
+	}
+}
+
+func TestLongAbsenceIsRemembered(t *testing.T) {
+	s := open(t, nil, nil, state.File{})
+	at := time.Now()
+	s.hub.now = func() time.Time { return at }
+	s.post("/api/active", `{}`)
+	at = at.Add(time.Hour)
+	s.post("/api/active", `{}`)
+	if s.snap().Away != nil {
+		t.Fatal("one hour is not away")
+	}
+	from := at.Unix()
+	at = at.Add(8 * time.Hour)
+	s.post("/api/active", `{}`)
+	if a := s.snap().Away; a == nil || a.From != from || a.To != at.Unix() {
+		t.Fatalf("%+v", a)
+	}
+}
+
+func TestEventsPushEverySnapshot(t *testing.T) {
+	s := open(t, nil, nil, state.File{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { r.Host = "127.0.0.1:4180"; s.h.ServeHTTP(w, r) }))
+	defer srv.Close()
+	res, err := http.Get(srv.URL + "/api/events")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	in := bufio.NewReader(res.Body)
+	next := func() string {
+		for {
+			l, err := in.ReadString('\n')
+			if err != nil && err != io.EOF {
+				t.Fatal(err)
+			}
+			if strings.HasPrefix(l, "data: ") {
+				return l
+			}
+		}
+	}
+	next()
+	s.post("/api/answer", `{"id":"a","rev":"1","text":"pushed"}`)
+	if l := next(); !strings.Contains(l, `"pushed"`) {
+		t.Fatal(l)
+	}
+}

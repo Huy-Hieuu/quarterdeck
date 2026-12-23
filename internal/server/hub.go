@@ -1,0 +1,390 @@
+// Package server shows the snapshot on 127.0.0.1 and takes answers.
+package server
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"log"
+	"slices"
+	"sync"
+	"time"
+
+	"github.com/Huy-Hieuu/quarterdeck/internal/config"
+	"github.com/Huy-Hieuu/quarterdeck/internal/deck"
+	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/state"
+)
+
+// Feed gives snapshots of a fleet, real or invented.
+type Feed interface {
+	Start(ctx context.Context, changed func())
+	Snapshot(now time.Time) *model.Snapshot
+}
+
+// Asker answers a question about a decision.
+type Asker interface {
+	Ask(ctx context.Context, a model.Ask, q, lang string) (answer, src string, err error)
+}
+
+// Deliverer sends a chosen reply to an agent.
+type Deliverer interface {
+	Deliver(ctx context.Context, a model.Ask, reply string) error
+}
+
+const (
+	keepAnswered = 12 * 3600 // an answered row stays in place this long
+	maxStreams   = 16        // open pages at one time
+)
+
+var (
+	errStaleDecision = errors.New("decision changed")
+	errAlreadySent   = errors.New("reply already sent")
+)
+
+// pendingReply is a choice that waits for its undo time.
+type pendingReply struct{ timer *time.Timer }
+
+// Hub owns the current snapshot, the state file and the listeners.
+type Hub struct {
+	cfg   *config.Config
+	feed  Feed
+	ask   Asker
+	send  Deliverer
+	file  state.File
+	token string
+	run   string
+	now   func() time.Time
+
+	mu      sync.Mutex
+	state   *state.State
+	snap    *model.Snapshot
+	body    []byte
+	clients map[chan []byte]struct{}
+	pending map[string]*pendingReply
+	kick    chan struct{}
+	asking  sync.Mutex
+	ctx     context.Context
+}
+
+// NewHub loads the state and prepares the first snapshot.
+func NewHub(cfg *config.Config, feed Feed, ask Asker, send Deliverer, file state.File, token string) (*Hub, error) {
+	st, err := file.Load()
+	if err != nil {
+		return nil, err
+	}
+	// A reply that waited for its undo time when the server stopped was not
+	// sent. Say so instead of sending it late.
+	for id, a := range st.Answers {
+		if a.State == "pending" {
+			a.State = "failed"
+			st.Answers[id] = a
+		}
+	}
+	h := &Hub{cfg: cfg, feed: feed, ask: ask, send: send, file: file, token: token, run: NewToken()[:8], now: time.Now,
+		state: st, clients: map[chan []byte]struct{}{}, pending: map[string]*pendingReply{}, kick: make(chan struct{}, 1), ctx: context.Background()}
+	if f, ok := feed.(interface{ SetRewrites(map[string]string) }); ok {
+		f.SetRewrites(st.Rewrites)
+	}
+	return h, nil
+}
+
+// Start reads the fleet and publishes until ctx ends.
+func (h *Hub) Start(ctx context.Context) {
+	h.ctx = ctx
+	h.feed.Start(ctx, h.Changed)
+	h.Publish()
+	go func() {
+		for {
+			now := h.now()
+			tick := time.NewTimer(now.Truncate(time.Minute).Add(time.Minute).Sub(now) + 50*time.Millisecond)
+			select {
+			case <-ctx.Done():
+				tick.Stop()
+				return
+			case <-h.kick:
+				time.Sleep(300 * time.Millisecond) // files often change in pairs
+			case <-tick.C:
+			}
+			tick.Stop()
+			select {
+			case <-h.kick:
+			default:
+			}
+			h.Publish()
+		}
+	}()
+}
+
+// Changed asks for a new snapshot soon.
+func (h *Hub) Changed() {
+	select {
+	case h.kick <- struct{}{}:
+	default:
+	}
+}
+
+// Publish builds a snapshot, writes it and sends it to every open page.
+func (h *Hub) Publish() {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	defer func() {
+		if r := recover(); r != nil { // keep the last picture
+			log.Print("snapshot: ", r)
+		}
+	}()
+	s := h.feed.Snapshot(h.now())
+	h.overlay(s)
+	b, err := json.Marshal(s)
+	if err != nil {
+		log.Print("snapshot: ", err)
+		return
+	}
+	h.snap, h.body = s, b
+	if err := h.file.Write("snapshot.json", b); err != nil {
+		log.Print("snapshot: ", err)
+	}
+	for c := range h.clients {
+		select {
+		case <-c: // drop what the page has not read yet
+		default:
+		}
+		c <- b
+	}
+}
+
+// overlay adds what the person did to what the agents said.
+func (h *Hub) overlay(s *model.Snapshot) {
+	s.Run = h.run
+	s.Can = model.Can{Ask: h.ask != nil, Deliver: h.send != nil}
+	if h.send != nil {
+		s.Can.Undo = h.cfg.Deliver.Undo
+	}
+	open := map[string]bool{}
+	for i := range s.Asks {
+		a := &s.Asks[i]
+		open[a.ID] = true
+		a.Thread = h.state.Threads[a.ID]
+		x, ok := h.state.Answers[a.ID]
+		if !ok {
+			continue
+		}
+		if x.Rev != a.Rev { // the record is a new question now
+			h.stop(a.ID)
+			delete(h.state.Answers, a.ID)
+			continue
+		}
+		a.Answer = &x
+		if s.Now-x.At > keepAnswered {
+			a.Fold = "answered"
+		}
+	}
+	if len(open) > 0 {
+		for id, x := range h.state.Answers {
+			if !open[id] && s.Now-x.At > keepAnswered {
+				delete(h.state.Answers, id)
+			}
+		}
+		for id, t := range h.state.Threads {
+			if !open[id] && (len(t) == 0 || s.Now-t[len(t)-1].At > 7*86400) {
+				delete(h.state.Threads, id)
+			}
+		}
+	}
+	deck.Rank(s.Asks, s.Now)
+	s.Asks = deck.Fold(s.Asks, s.Now)
+	for k, until := range h.state.Marks {
+		if until < 0 || until > s.Now {
+			s.Marks = append(s.Marks, k)
+		} else {
+			delete(h.state.Marks, k)
+		}
+	}
+	slices.Sort(s.Marks)
+	if s.Away == nil {
+		s.Away = h.state.Away
+	}
+}
+
+// save must be called with the lock held.
+func (h *Hub) save() error {
+	if f, ok := h.feed.(interface{ Rewrites() map[string]string }); ok {
+		h.state.Rewrites = f.Rewrites()
+	}
+	return h.file.Save(h.state)
+}
+
+func (h *Hub) listen() chan []byte {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if len(h.clients) >= maxStreams {
+		return nil
+	}
+	c := make(chan []byte, 1)
+	h.clients[c] = struct{}{}
+	if h.body != nil {
+		c <- h.body
+	}
+	return c
+}
+
+func (h *Hub) leave(c chan []byte) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	delete(h.clients, c)
+}
+
+// find returns the open decision with this id.
+func (h *Hub) find(id string) (model.Ask, bool) {
+	if h.snap != nil {
+		for _, a := range h.snap.Asks {
+			if a.ID == id {
+				return a, true
+			}
+		}
+	}
+	return model.Ask{}, false
+}
+
+// currentDecision checks fresh records, not the last snapshot sent to the page.
+func (h *Hub) currentDecision(id, rev string) (model.Ask, bool) {
+	if rev == "" {
+		return model.Ask{}, false
+	}
+	if f, ok := h.feed.(interface{ RefreshDecisions() bool }); ok && !f.RefreshDecisions() {
+		return model.Ask{}, false
+	}
+	for _, a := range h.feed.Snapshot(h.now()).Asks {
+		if a.ID == id && a.Rev == rev && a.Fold != "closed" {
+			return a, true
+		}
+	}
+	return model.Ask{}, false
+}
+
+// answer records a choice. With a deliver command it is sent after the undo
+// time; without one the page copies it.
+func (h *Hub) answer(id, rev, text string) error {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	a, ok := h.currentDecision(id, rev)
+	if !ok {
+		return errStaleDecision
+	}
+	if x, ok := h.state.Answers[id]; ok && x.Rev == rev && (x.State == "sending" || x.State == "sent") {
+		return errAlreadySent
+	}
+	h.stop(id)
+	x := model.Answer{Text: text, At: h.now().Unix(), State: "copied", Rev: a.Rev}
+	if h.send != nil {
+		x.State = "pending"
+		p := &pendingReply{}
+		h.pending[id] = p
+		p.timer = time.AfterFunc(time.Duration(h.cfg.Deliver.Undo)*time.Second, func() { h.deliver(id, rev, p) })
+	}
+	h.state.Answers[id] = x
+	h.persist()
+	return nil
+}
+
+func (h *Hub) stop(id string) {
+	if p := h.pending[id]; p != nil {
+		p.timer.Stop()
+		delete(h.pending, id)
+	}
+}
+
+func (h *Hub) deliver(id, rev string, p *pendingReply) {
+	h.mu.Lock()
+	if h.pending[id] != p {
+		h.mu.Unlock()
+		return
+	}
+	delete(h.pending, id)
+	x := h.state.Answers[id]
+	a, ok := h.currentDecision(id, rev)
+	if !ok {
+		log.Print("deliver: the question changed, the reply was not sent")
+		x.State = "failed"
+		h.state.Answers[id] = x
+		h.persist()
+		h.mu.Unlock()
+		h.Changed()
+		return
+	}
+	x.State = "sending"
+	h.state.Answers[id] = x
+	h.persist()
+	h.mu.Unlock()
+	h.Changed()
+
+	x.State = "sent"
+	if err := h.send.Deliver(h.ctx, a, x.Text); err != nil {
+		log.Print("deliver: ", err)
+		x.State = "failed"
+	}
+	h.mu.Lock()
+	if h.state.Answers[id].State == "sending" && h.state.Answers[id].Rev == rev {
+		h.state.Answers[id] = x
+		h.persist()
+	}
+	h.mu.Unlock()
+	h.Changed()
+}
+
+// undo takes a choice back, unless it already left.
+func (h *Hub) undo(id string) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	x, ok := h.state.Answers[id]
+	if !ok || x.State == "sending" || x.State == "sent" {
+		return false
+	}
+	h.stop(id)
+	delete(h.state.Answers, id)
+	h.persist()
+	return true
+}
+
+func (h *Hub) persist() {
+	if err := h.save(); err != nil {
+		log.Print("state: ", err)
+	}
+}
+
+// turn keeps a question and its answer with the decision.
+func (h *Hub) turn(id string, t model.Turn) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	list := append(slices.Clone(h.state.Threads[id]), t)
+	h.state.Threads[id] = list[max(0, len(list)-20):]
+	h.persist()
+}
+
+// mark puts an alert away: until -1 means for good, 0 brings it back.
+func (h *Hub) mark(key string, until int64) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if until == 0 {
+		delete(h.state.Marks, key)
+	} else if len(h.state.Marks) < 500 {
+		h.state.Marks[key] = until
+	}
+	h.persist()
+}
+
+// active notes that the person is here, and remembers a long absence.
+func (h *Hub) active() {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	now := h.now().Unix()
+	last := h.state.Active
+	if now-last < 30 {
+		return
+	}
+	if last > 0 && now-last > int64(h.cfg.AwayAfter)*60 {
+		h.state.Away = &model.Away{From: last, To: now}
+	}
+	h.state.Active = now
+	h.persist()
+}

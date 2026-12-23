@@ -1,0 +1,119 @@
+// Package state keeps the only file quarterdeck owns: what the person chose,
+// asked and has seen. The snapshot is written next to it.
+package state
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"syscall"
+
+	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+)
+
+// State is the content of the file.
+type State struct {
+	Active   int64                   `json:"active,omitempty"` // last time the person did something
+	Away     *model.Away             `json:"away,omitempty"`
+	Answers  map[string]model.Answer `json:"answers,omitempty"`
+	Threads  map[string][]model.Turn `json:"threads,omitempty"`
+	Marks    map[string]int64        `json:"marks,omitempty"` // alert to the time it may speak again, -1 for never
+	Rewrites map[string]string       `json:"rewrites,omitempty"`
+}
+
+// File stores the state in a folder. An empty folder name keeps it in memory.
+type File struct{ Dir string }
+
+// Load reads the state. A missing file is an empty state.
+func (f File) Load() (*State, error) {
+	s := &State{}
+	if f.Dir != "" {
+		if err := f.prepare(); err != nil {
+			return nil, err
+		}
+		b, err := os.ReadFile(filepath.Join(f.Dir, "state.json"))
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return nil, err
+		}
+		if err == nil {
+			if err := json.Unmarshal(b, s); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if s.Answers == nil {
+		s.Answers = map[string]model.Answer{}
+	}
+	if s.Threads == nil {
+		s.Threads = map[string][]model.Turn{}
+	}
+	if s.Marks == nil {
+		s.Marks = map[string]int64{}
+	}
+	if s.Rewrites == nil {
+		s.Rewrites = map[string]string{}
+	}
+	return s, nil
+}
+
+// prepare makes the folder for this user alone and refuses one that others can
+// change: they could plant answers in it.
+func (f File) prepare() error {
+	fi, err := os.Stat(f.Dir)
+	if errors.Is(err, fs.ErrNotExist) {
+		if err := os.MkdirAll(f.Dir, 0o700); err != nil {
+			return err
+		}
+		fi, err = os.Stat(f.Dir)
+	}
+	if err != nil {
+		return err
+	}
+	if !fi.IsDir() {
+		return fmt.Errorf("state folder %s is not a folder", f.Dir)
+	}
+	if st, ok := fi.Sys().(*syscall.Stat_t); ok && int(st.Uid) != os.Getuid() {
+		return fmt.Errorf("state folder %s belongs to another user", f.Dir)
+	}
+	if fi.Mode().Perm()&0o022 != 0 {
+		return fmt.Errorf("state folder %s can be changed by other users: run chmod 700 on it", f.Dir)
+	}
+	return nil
+}
+
+// Save writes the state.
+func (f File) Save(s *State) error {
+	b, err := json.MarshalIndent(s, "", " ")
+	if err != nil {
+		return err
+	}
+	return f.Write("state.json", b)
+}
+
+// Write replaces a file in one step, so a reader never sees half of it.
+func (f File) Write(name string, b []byte) error {
+	if f.Dir == "" {
+		return nil
+	}
+	if err := f.prepare(); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(f.Dir, "."+name+"-*") // created with mode 0600
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	if _, err = tmp.Write(b); err == nil {
+		err = tmp.Sync()
+	}
+	if e := tmp.Close(); err == nil {
+		err = e
+	}
+	if err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), filepath.Join(f.Dir, name))
+}

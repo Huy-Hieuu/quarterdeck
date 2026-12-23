@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="{{.Lang}}" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="token" content="{{.Token}}">
+<meta name="lang" content="{{.Lang}}">
+<meta name="trusted-link-hosts" content="{{.TrustedLinkHosts}}">
+<title>quarterdeck strip</title>
+<link rel="icon" href="/static/icon.svg">
+<script src="/static/theme.js"></script>
+<link rel="stylesheet" href="/static/strip.css">
+</head>
+<body>
+<div id="frame"></div>
+<div id="try" role="group" hidden></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<script type="module" src="/static/strip.js"></script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+// Package demo is an invented fleet. Its raw records go through the same rules
+// as real ones, so the demo shows what the program does, not a drawing of it.
+package demo
+
+import (
+	"context"
+	"fmt"
+	"regexp"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/Huy-Hieuu/quarterdeck/internal/config"
+	"github.com/Huy-Hieuu/quarterdeck/internal/deck"
+	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/source"
+	"github.com/Huy-Hieuu/quarterdeck/internal/words"
+)
+
+// Fleet is the invented feed. It answers questions too.
+type Fleet struct {
+	cfg *config.Config
+
+	mu    sync.Mutex
+	mode  string // normal, away, calm
+	extra map[string]time.Time
+}
+
+// New makes a demo and fills in the parts of cfg it shows.
+func New(cfg *config.Config) *Fleet {
+	cfg.Names = map[string]string{"move-backups": "Backups", "store-beta": "Store beta", "photo-import": "Photos", "old-databases": "Old test databases", "norling-start": "Norling kickoff", "refunds": "Refunds"}
+	cfg.Repeats = []config.Repeat{
+		{Name: "Registry down", Words: []string{"registry"}, Why: "every build uses the same mirror", Fix: "pay for a second mirror", State: model.You},
+		{Name: "Flaky login test", Words: []string{"login test"}, Why: "the clock of the test is wrong", Fix: "rewrite the test", State: model.Run},
+		{Name: "Disk full", Words: []string{"disk is full"}, Fix: "asked the hosting team", State: model.Wait},
+	}
+	cfg.TrustedLinkHosts = []string{"git.example.com", "example.com"}
+	cfg.Daily, cfg.Weekly = "20:00", "Fri 16:00"
+	return &Fleet{cfg: cfg, mode: "normal", extra: map[string]time.Time{}}
+}
+
+// Start has nothing to read.
+func (f *Fleet) Start(context.Context, func()) {}
+
+// Play switches the situation, or lets one thing happen.
+func (f *Fleet) Play(event string) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	switch event {
+	case "normal", "away", "calm":
+		f.mode = event
+		clear(f.extra)
+	case "outage", "question", "finished":
+		f.mode = "normal"
+		clear(f.extra)
+		f.extra[event] = time.Now()
+	default:
+		return false
+	}
+	return true
+}
+
+// Snapshot builds the picture for now.
+func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
+	f.mu.Lock()
+	mode, extra := f.mode, f.extra
+	outage, question, finished := !extra["outage"].IsZero(), !extra["question"].IsZero(), !extra["finished"].IsZero()
+	f.mu.Unlock()
+
+	n := now.Unix()
+	clock := func(days, h, m int) time.Time {
+		return time.Date(now.Year(), now.Month(), now.Day()+days, h, m, 0, 0, now.Location())
+	}
+	iso := func(t time.Time) string { return t.UTC().Format("2006-01-02T15:04Z") }
+	line := func(ago int, verb, tags, text string) words.Line {
+		l, ok := words.Parse(fmt.Sprintf("%s %s [at=%d]: %s", verb, tags, n-int64(ago)*60, text))
+		if !ok {
+			panic("demo: bad line " + text)
+		}
+		return l
+	}
+	busy := source.Busy{Known: true, On: true, At: n}
+	idle := source.Busy{Known: true, At: n}
+
+	first := &source.Home{Name: "first mate", Tasks: []*source.Task{
+		{ID: "price-page", Title: "Price page", Section: "done", Lines: []words.Line{
+			line(296, "working", "", "Writing the price page."),
+			line(251, "working", "", "Checking every link on the price page."),
+			line(214, "done", "", "The price page is checked and online."),
+		}},
+		{ID: "offer-dana", Title: "Offer for Dana", Purpose: "Dana can say yes or no before the weekend", Section: "flight", Busy: idle, Lines: []words.Line{
+			line(171, "working", "", "Reading the call notes for the offer."),
+			line(133, "working", "", "Writing the offer, two pages."),
+			line(98, "working", "", "Checking the dates in the offer."),
+			line(63, "paused", "[wait=review]", "The two-page offer is ready for review."),
+		}},
+		{ID: "release-notes", Title: "Release notes", Purpose: "Say in plain words what changed this week", Section: "flight", Busy: busy, Lines: []words.Line{
+			line(56, "working", "", "Writing the release notes from 23 merged changes."),
+			line(11, "working", "", "Writing the last section of the release notes."),
+		}},
+		{ID: "norling-start", Title: "Kickoff with Norling", Purpose: "Agree on the goals of the first month", Section: "flight", Busy: idle, Lines: []words.Line{
+			line(410, "paused", "[wait=time]", "Kickoff call booked, the questions are ready until "+iso(clock(2, 15, 0))),
+		}},
+	}}
+	shop := &source.Home{Name: "shop-api", Mate: true, Path: "", Busy: busy,
+		Report: append(week(now, 88, 71, 9, 5, 3, 0),
+			line(352, "working", "", "Removing unused endpoints."),
+			line(326, "done", "", "Unused endpoints are gone."),
+			line(311, "working", "", "Reading the slow request log."),
+			line(287, "done", "", "The slow requests are listed.")),
+		Tasks: []*source.Task{
+			{ID: "order-search", Title: "Order search", Purpose: "Find an old order in one second", Section: "flight", Busy: busy, Lines: []words.Line{
+				line(274, "working", "", "Building the search index."),
+				line(207, "blocked", "", "The package registry is down, no build starts."),
+				line(122, "working", "", "Builds run again. Testing the search with one million orders."),
+				line(84, "working", "", "Testing names with accents."),
+				line(45, "working", "", "Testing orders that were cancelled."),
+				line(8, "working", "", "Fixing one result in the wrong order; every other test passes https://git.example.com/shop/pull/214"),
+			}},
+			{ID: "order-index", Title: "Order search: smaller index", Section: "done", Lines: []words.Line{
+				line(91, "done", "", "The search index takes half the space."),
+			}},
+			{ID: "refunds", Title: "Refunds on staging", Purpose: "Pay back an order without a phone call", Section: "flight", Busy: idle, Lines: []words.Line{
+				line(103, "blocked", "[wait=bank]", "The bank has not opened its refund sandbox."),
+			}},
+		}}
+	data := &source.Home{Name: "data", Mate: true, Path: "", Busy: idle,
+		Report: week(now, 23, 12, 2, 1, 0, 1),
+		Tasks: []*source.Task{
+			{ID: "invoice-export", Title: "Invoice export", Purpose: "The accountant gets one file a month", Section: "flight", Busy: idle, Lines: []words.Line{
+				line(262, "working", "", "Writing the export of the invoices."),
+				line(219, "blocked", "", "The package registry is down, the build stops."),
+				line(121, "working", "", "Comparing the export with the invoices of May."),
+				line(72, "paused", "[wait=test-window]", "The tax office opens its test system from 07:30 to 08:30 https://git.example.com/data/pull/88 until "+iso(clock(1, 7, 30))),
+			}},
+			{ID: "move-backups", Title: "Move the backups", Purpose: "Half the cost, and a restore that is tested", Section: "flight", Lines: []words.Line{
+				line(130, "done", "", "The first full copy is in the new storage and a restore works."),
+			}},
+		}}
+	mobile := &source.Home{Name: "mobile", Mate: true, Path: "", Busy: idle,
+		Report: week(now, 64, 52, 4, 1, 2, 0),
+		Tasks: []*source.Task{
+			{ID: "store-beta", Title: "Send the beta to the app store", Purpose: "Fifty testers use the app before the launch", Section: "flight", Busy: idle, Lines: []words.Line{
+				line(338, "working", "", "Testing the beta on six phones."),
+				line(292, "working", "", "Fixing the dark icons."),
+				line(243, "working", "", "Taking the store screenshots."),
+				line(141, "paused", "[wait=captain]", "The upload on the store needs your own account."),
+			}},
+		}}
+	laptop := &source.Home{Name: "laptop-2", Mate: true, Path: "", Busy: idle,
+		Report: append(week(now, 57, 38, 12, 3, 2, 6),
+			line(66, "done", "[key=child-outcome-photo-import-done]", "All 600 photos have the right size.")),
+		Tasks: []*source.Task{
+			{ID: "photo-import", Title: "Import the product photos", Purpose: "600 products with a photo and a short text", Section: "flight", Busy: idle, Lines: []words.Line{
+				line(196, "working", "", "Cutting 600 photos to one size."),
+				line(139, "working", "", "Matching the photos with the products."),
+				line(58, "paused", "[wait=client]", "Nine photos have no product, the list is with the client."),
+			}},
+		}}
+
+	if mode == "calm" {
+		mobile.Tasks[0].Lines[3] = line(141, "paused", "[wait=time]", "The upload on the store is planned until "+iso(clock(1, 9, 30)))
+	} else {
+		hold := func(h *source.Home, id, title string, ago int, record string) {
+			for _, t := range h.Tasks {
+				if t.ID == id {
+					t.Hold, t.HoldKind, t.HoldSet = record, "captain", n-int64(ago)*60
+					return
+				}
+			}
+			h.Tasks = append(h.Tasks, &source.Task{ID: id, Title: title, Section: "queued", Hold: record, HoldKind: "captain", HoldSet: n - int64(ago)*60})
+		}
+		hold(first, "offer-dana", "", 35, "QUESTION: Send the offer to Dana? ABOUT: Dana runs three bakeries and wants an order page for her cakes. She decides before the weekend. "+
+			"RECOMMEND: Send, the dates still fit. ANSWER: 'send' ($1,900, four weeks, a two-page PDF), 'move the start to' and a date (the PDF is updated first, then you see it again) or 'read it first' (opens the PDF, nothing is sent). "+
+			"MINUTES: 1 LINK: https://example.com/offer-dana")
+		hold(data, "move-backups", "", 19*60, "QUESTION: Switch the backups to the new storage on PROD? ABOUT: Every night a copy of all data is saved. The new storage costs half, and a full restore from it worked. "+
+			"RECOMMEND: Switch, the restore took 12 minutes. ANSWER: 'switch' (starts tonight, the old copies stay for 30 days) or 'not now' (both run side by side, asked again in a week). "+
+			"MINUTES: 1 LINK: https://git.example.com/data/pull/91")
+		hold(shop, "order-search", "", 95, "QUESTION: Who gets the new order search first? ABOUT: The search is ready behind a switch. The old one stays for everybody else. "+
+			"RECOMMEND: Staff, they search all day. ANSWER: 'staff' (eleven people, from today), 'a share of customers' and a number (in percent, picked at random) or 'everyone' (the old search is switched off). "+
+			"MINUTES: 2 LINK: https://example.com/order-search")
+		hold(mobile, "store-beta", "", 3*24*60, "QUESTION: When will you upload the beta to the store? ABOUT: The app is tested and the store page is written. The upload needs a sign-in with your account. "+
+			"RECOMMEND: Tomorrow morning, the review takes a day. ANSWER: 'now' (opens the guide, the first step is the sign-in), 'tomorrow morning' (asked again after 09:00) or 'later' (the mobile agent stays idle). "+
+			"MINUTES: 10 LINK: https://example.com/store-guide")
+		hold(data, "old-databases", "Delete old test databases", 44*60, "QUESTION: Delete three old test databases? ABOUT: Nobody has opened them since spring, and they fill a third of the disk. "+
+			"RECOMMEND: Delete, a last copy is saved. ANSWER: 'delete' (frees 40 GB, the copy stays for a month) or 'show me first' (opens the list with the last use of each). MINUTES: 1")
+	}
+	if question {
+		first.Tasks = append(first.Tasks, &source.Task{ID: "publish-notes", Title: "Publish the notes", Section: "queued", HoldKind: "captain", HoldSet: extra["question"].Unix(),
+			Hold: "QUESTION: Publish the release notes today? ABOUT: The notes for this week are written and list six changes. RECOMMEND: Today, two clients asked for them. " +
+				"ANSWER: 'today' (they go out at 09:00) or 'monday' (together with the next release). MINUTES: 1"})
+	}
+	if outage {
+		at := extra["outage"].Unix()
+		ago := int(max(n-at, 0)/60) + 1
+		for _, h := range []*source.Home{shop, data} {
+			t := h.Tasks[0]
+			h.Busy, t.Busy = idle, idle
+			t.Lines = append(t.Lines, line(ago, "blocked", "", "The package registry is down, no build starts."))
+		}
+	}
+	if finished {
+		first.Tasks = append(first.Tasks, &source.Task{ID: "opening-hours", Title: "Opening hours", Section: "done",
+			Lines: []words.Line{line(0, "done", "", "The holiday opening hours are online.")}})
+	}
+
+	s := deck.Build(deck.Input{Now: n, Config: f.cfg, Homes: []*source.Home{first, shop, data, mobile, laptop},
+		Accounts: []model.Account{
+			{Name: "studio", Known: true, Left: 71, Resets: 2, Expiring: 1, Expires: clock(3, 0, 0).Unix(), Refill: clock(2, 16, 0).Unix(), Active: true},
+			{Name: "work", Known: true, Left: 36, Resets: 3, Expiring: 2, Expires: clock(4, 0, 0).Unix(), Refill: clock(1, 11, 0).Unix()},
+			{Name: "lab", Known: true, Left: 8, Resets: 1, Expiring: 1, Expires: clock(2, 0, 0).Unix(), Refill: clock(4, 6, 0).Unix()},
+			{Name: "codex", Known: true, Left: 62, Refill: clock(3, 9, 0).Unix()},
+		},
+		Frictions: []model.Repeat{
+			{Name: "Tests pass, the page is broken", Count: 14, Why: "nobody opened the page", Fix: "a screenshot with every change", State: model.Run},
+			{Name: "Two agents edit one file", Count: 9, Why: "no folder has an owner", Fix: "one owner per folder", State: model.Done},
+			{Name: "The same question twice", Count: 6, Why: "the first answer was not saved", Fix: "keep answers with the task", State: model.Run},
+		}})
+	for i := range s.Asks {
+		for _, x := range canned[short(s.Asks[i].ID)] {
+			s.Asks[i].Chips = append(s.Asks[i].Chips, x.q)
+		}
+	}
+	s.Demo = mode
+	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish"} {
+		s.Sources = append(s.Sources, model.Source{Name: name, State: "ok", At: n, Note: "invented"})
+	}
+	if mode == "away" {
+		s.Away = &model.Away{From: n - 8*3600, To: n}
+	}
+	return s
+}
+
+// week makes seven days of reports that add up to the given counts. The
+// numbers of the errors are part of blocked.
+func week(now time.Time, done, working, blocked, registry, login, disk int) []words.Line {
+	var out []words.Line
+	total := done + working + blocked
+	span := 132 * time.Hour
+	at := func(i int) int64 { return now.Add(-30*time.Hour - span*time.Duration(i)/time.Duration(total+1)).Unix() }
+	for i := range total {
+		l := words.Line{At: at(i), Verb: "done"}
+		switch {
+		case i >= done && i < done+working:
+			l.Verb = "working"
+		case i >= done+working:
+			k := i - done - working
+			// Spread over the days, so each outage counts once.
+			l.Verb, l.At = "blocked", now.Add(-30*time.Hour-span*time.Duration(k)/time.Duration(blocked+1)).Unix()
+			switch {
+			case k < registry:
+				l.Text = "The package registry is down."
+			case k < registry+login:
+				l.Text = "The login test fails again."
+			case k < registry+login+disk:
+				l.Text = "The disk is full."
+			default:
+				l.Text = "Waiting for another team."
+			}
+		}
+		out = append(out, l)
+	}
+	slices.SortStableFunc(out, func(a, b words.Line) int { return int(a.At - b.At) })
+	return out
+}
+
+type qa struct{ q, a, src string }
+
+var canned = map[string][]qa{
+	"offer-dana": {
+		{"What is in it?", "An order page for cakes, a calendar for the pick-up, and one month of support.", "the offer"},
+		{"Why four weeks?", "Her photos arrive in week two, and the calendar is built after that.", "call notes"},
+		{"Can I change it after sending?", "Yes. The offer is open for 14 days and says that both sides may change it.", "the offer"},
+	},
+	"move-backups": {
+		{"What is the risk?", "Little. The old backups run until the new storage has a full week of copies.", "the plan"},
+		{"How do we go back?", "Turn the switch off. The old storage still has every copy of the last 30 days.", "the plan"},
+	},
+	"order-search": {
+		{"What changes for them?", "They can search by name, street or cake, and the result comes in one second.", "the task"},
+		{"Can I stop it?", "Yes. One switch brings back the old search at once.", "the task"},
+	},
+	"store-beta": {
+		{"Why can the agent not do it?", "The store asks for a sign-in with your own account and your phone.", "the store guide"},
+	},
+	"old-databases": {
+		{"What is in them?", "Test orders from three projects that ended in spring. No customer data.", "the list"},
+		{"Can I get them back?", "Yes, for a month. A last copy of each is in the backup storage.", "the list"},
+	},
+}
+
+func short(id string) string { return id[strings.IndexByte(id, '/')+1:] }
+
+var wordRe = regexp.MustCompile(`[\p{L}\p{N}$]+`)
+
+var common = strings.Fields("what is the a an it to do does can i me my of in on for and or are was be if this that how why when with not no so will would")
+
+// Ask finds the prepared answer that shares the most words with the question.
+func (f *Fleet) Ask(ctx context.Context, a model.Ask, q, _ string) (answer, src string, err error) {
+	select {
+	case <-ctx.Done():
+		return "", "", ctx.Err()
+	case <-time.After(700 * time.Millisecond):
+	}
+	best := 0
+	all := wordRe.FindAllString(strings.ToLower(q), -1)
+	for _, x := range canned[short(a.ID)] {
+		if strings.EqualFold(x.q, q) {
+			return x.a, x.src, nil
+		}
+		score := 0
+		in, out := wordRe.FindAllString(strings.ToLower(x.q), -1), wordRe.FindAllString(strings.ToLower(x.a), -1)
+		for _, w := range all {
+			switch {
+			case slices.Contains(common, w):
+			case slices.Contains(in, w):
+				score += 3
+			case slices.Contains(out, w):
+				score++
+			}
+		}
+		if score > best {
+			best, answer, src = score, x.a, x.src
+		}
+	}
+	if best >= 2 {
+		return answer, src, nil
+	}
+	return "The demo knows only a few answers. With your own ask command, the record goes to your model and the answer comes back here.", "demo", nil
+}

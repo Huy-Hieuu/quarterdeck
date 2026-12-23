@@ -1,0 +1,4 @@
+/quarterdeck
+/dist/
+*.test
+.DS_Store

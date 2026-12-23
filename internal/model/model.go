@@ -1,0 +1,224 @@
+// Package model holds the snapshot the screens draw. It carries facts and
+// codes, never translated text: the page translates.
+package model
+
+import (
+	"encoding/json"
+	"slices"
+
+	"github.com/Huy-Hieuu/quarterdeck/internal/words"
+)
+
+// States of a task, a lane and a stretch of time.
+const (
+	Run  = "run"
+	You  = "you"
+	Bad  = "bad"
+	Wait = "wait"
+	Done = "done"
+	Idle = "idle"
+)
+
+// Snapshot is one full picture of the fleet. Times are Unix seconds.
+type Snapshot struct {
+	Run      string     `json:"run"` // changes at every start of the server
+	Demo     string     `json:"demo,omitempty"`
+	Lang     string     `json:"lang"`
+	Now      int64      `json:"now"`
+	From     int64      `json:"from"` // start of the time line
+	Sources  []Source   `json:"sources"`
+	Asks     []Ask      `json:"asks"`
+	Tasks    []Task     `json:"tasks"`
+	Agents   []Agent    `json:"agents"`
+	Quiet    []string   `json:"quiet,omitempty"` // agents without a lane
+	Done     []Finished `json:"done"`
+	Accounts []Account  `json:"accounts"`
+	Week     Week       `json:"week"`
+	Away     *Away      `json:"away,omitempty"`
+	Marks    []string   `json:"marks,omitempty"` // alerts put off or handled
+	Can      Can        `json:"can"`
+}
+
+// MarshalJSON writes an empty list as [], never as null: the pages loop over
+// every list without asking whether it is there.
+func (s Snapshot) MarshalJSON() ([]byte, error) {
+	type plain Snapshot
+	s.Sources, s.Asks, s.Tasks = list(s.Sources), list(s.Asks), list(s.Tasks)
+	s.Agents, s.Done, s.Accounts = slices.Clone(list(s.Agents)), list(s.Done), list(s.Accounts)
+	for i := range s.Agents {
+		s.Agents[i].Segs = list(s.Agents[i].Segs)
+	}
+	s.Week.Effect, s.Week.Repeats, s.Week.Frictions = list(s.Week.Effect), list(s.Week.Repeats), list(s.Week.Frictions)
+	return json.Marshal(plain(s))
+}
+
+func list[T any](v []T) []T {
+	if v == nil {
+		return []T{}
+	}
+	return v
+}
+
+// Can says which optional commands are configured.
+type Can struct {
+	Ask     bool `json:"ask"`
+	Deliver bool `json:"deliver"`
+	Undo    int  `json:"undo"` // seconds before a reply is delivered
+}
+
+// Away is the last long absence that was not acknowledged.
+type Away struct {
+	From int64 `json:"from"`
+	To   int64 `json:"to"`
+}
+
+// Source is the health of one adapter.
+type Source struct {
+	Name  string `json:"name"`
+	State string `json:"state"` // ok, off, down
+	At    int64  `json:"at,omitempty"`
+	Note  string `json:"note,omitempty"`
+}
+
+// Ask is one decision that waits for the person.
+type Ask struct {
+	ID        string       `json:"id"`
+	Agent     string       `json:"agent"`
+	Task      string       `json:"task,omitempty"`
+	Name      string       `json:"name"`
+	Question  string       `json:"q"`
+	What      string       `json:"what,omitempty"`
+	Waits     string       `json:"waits,omitempty"`
+	Recommend string       `json:"recommend,omitempty"` // when it matches no option
+	Options   []Option     `json:"opts,omitempty"`
+	Links     []words.Link `json:"links,omitempty"`
+	Path      string       `json:"path,omitempty"`
+	Tags      []string     `json:"tags,omitempty"`
+	Since     int64        `json:"since"`
+	Due       int64        `json:"due,omitempty"`
+	Minutes   int          `json:"mins,omitempty"`
+	Holds     bool         `json:"holds,omitempty"` // work stands still for it now
+	Fold      string       `json:"fold,omitempty"`  // "", more, old, loose, closed, answered
+	Cut       bool         `json:"cut,omitempty"`
+	Raw       string       `json:"raw,omitempty"`
+	Chips     []string     `json:"chips,omitempty"`
+	Answer    *Answer      `json:"answer,omitempty"`
+	Thread    []Turn       `json:"thread,omitempty"`
+
+	Rev    string `json:"rev"` // changes when the record, question or options change
+	Blocks int    `json:"-"`
+	Home   string `json:"-"` // folder local links are read from
+}
+
+// Option is one answer on a card.
+type Option struct {
+	Label  string `json:"l"`
+	Detail string `json:"d,omitempty"`
+	Reply  string `json:"reply"`
+	Rec    bool   `json:"rec,omitempty"`
+	Why    string `json:"why,omitempty"`
+	Input  bool   `json:"input,omitempty"`
+}
+
+// Answer is what the person chose.
+type Answer struct {
+	Text  string `json:"text"`
+	At    int64  `json:"at"`
+	State string `json:"state"` // copied, pending, sent, failed
+	Rev   string `json:"rev,omitempty"`
+}
+
+// Turn is one question about a decision and its answer.
+type Turn struct {
+	Q   string `json:"q"`
+	A   string `json:"a,omitempty"`
+	Src string `json:"src,omitempty"`
+	Err string `json:"err,omitempty"` // off, busy, timeout, failed
+	At  int64  `json:"at"`
+}
+
+// Task is one piece of work.
+type Task struct {
+	ID     string       `json:"id"`
+	Agent  string       `json:"agent"`
+	Name   string       `json:"name"`
+	Title  string       `json:"title,omitempty"`
+	State  string       `json:"state"`
+	Silent bool         `json:"silent,omitempty"` // says working, but its terminal is idle
+	Step   int          `json:"step"`             // -1: the agent did not say
+	Why    string       `json:"why,omitempty"`
+	Now    string       `json:"now,omitempty"`
+	Note   string       `json:"note,omitempty"`
+	At     int64        `json:"at"`
+	Wait   string       `json:"wait,omitempty"`
+	Until  int64        `json:"until,omitempty"`
+	Links  []words.Link `json:"links,omitempty"`
+	Cut    bool         `json:"cut,omitempty"`
+	Raw    string       `json:"raw,omitempty"`
+	From   string       `json:"from,omitempty"` // "" status line, rex, board
+}
+
+// Agent is one lane.
+type Agent struct {
+	Name  string `json:"name"`
+	State string `json:"state"`
+	Segs  []Seg  `json:"segs"`
+}
+
+// Seg is a stretch of one state in a lane.
+type Seg struct {
+	From  int64  `json:"f"`
+	To    int64  `json:"t"`
+	State string `json:"s"`
+	Name  string `json:"n,omitempty"`
+	Task  string `json:"task,omitempty"`
+	Cause string `json:"cause,omitempty"` // name of the repeated error behind it
+}
+
+// Finished is a piece of work that was reported done.
+type Finished struct {
+	Agent string       `json:"agent"`
+	Task  string       `json:"task,omitempty"`
+	Name  string       `json:"name"`
+	Text  string       `json:"text"`
+	At    int64        `json:"at"`
+	Links []words.Link `json:"links,omitempty"`
+}
+
+// Account is one quota account.
+type Account struct {
+	Name     string `json:"name"`
+	Left     int    `json:"left"`
+	Known    bool   `json:"known"`
+	Resets   int    `json:"resets"`   // saved resets
+	Expiring int    `json:"expiring"` // of them, how many end first
+	Expires  int64  `json:"expires,omitempty"`
+	Refill   int64  `json:"refill,omitempty"`
+	Active   bool   `json:"active,omitempty"`
+}
+
+// Week is the seven-day page.
+type Week struct {
+	Effect    []Effect `json:"effect"`
+	Repeats   []Repeat `json:"repeats"`
+	Frictions []Repeat `json:"frictions"`
+	Daily     string   `json:"daily,omitempty"`
+	Weekly    string   `json:"weekly,omitempty"`
+}
+
+// Effect counts the reports of one agent.
+type Effect struct {
+	Name    string `json:"name"`
+	Done    int    `json:"done"`
+	Working int    `json:"working"`
+	Blocked int    `json:"blocked"`
+}
+
+// Repeat is an error or a friction that comes back.
+type Repeat struct {
+	Name  string `json:"name"`
+	Count int    `json:"count"`
+	Why   string `json:"why,omitempty"`
+	Fix   string `json:"fix,omitempty"`
+	State string `json:"state,omitempty"`
+}

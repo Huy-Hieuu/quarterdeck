@@ -1,0 +1,378 @@
+package source
+
+import (
+	"context"
+	_ "embed"
+	"encoding/csv"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"math"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/words"
+)
+
+//go:embed rex.lua
+var rexScript string
+
+// Block is one terminal that reports a program state.
+type Block struct {
+	Host    string    `json:"host"`
+	Session string    `json:"session"`
+	ID      string    `json:"block"`
+	State   string    `json:"state"` // working, blocked, done, idle
+	Task    string    `json:"task"`
+	Title   string    `json:"title"`
+	Updated time.Time `json:"updated"`
+}
+
+// Rex lists the terminals. It never starts a Rex server.
+func Rex(ctx context.Context, timeout time.Duration) ([]Block, error) {
+	b, err := Run(ctx, []string{"rex", "--autostart=false", "do", "-"}, rexScript, timeout, 0)
+	if err != nil {
+		return nil, err
+	}
+	return parseRex(b)
+}
+
+func parseRex(b []byte) ([]Block, error) {
+	var v struct {
+		Blocks json.RawMessage `json:"blocks"`
+	}
+	if err := json.Unmarshal(b, &v); err != nil {
+		return nil, errors.New("answer is not readable")
+	}
+	var out []Block
+	if len(v.Blocks) > 0 && v.Blocks[0] == '[' { // an empty Lua list arrives as {}
+		if err := json.Unmarshal(v.Blocks, &out); err != nil {
+			return nil, errors.New("answer is not readable")
+		}
+	}
+	return out, nil
+}
+
+// QuotaOptions name and hide accounts.
+type QuotaOptions struct {
+	Omp, Axi []string
+	Names    map[string]string
+	Hide     []string
+	Timeout  time.Duration
+}
+
+// Quota reads both quota tools and merges them. It never spends a reset.
+func Quota(ctx context.Context, o QuotaOptions) ([]model.Account, error) {
+	type answer struct {
+		acc []account
+		err error
+	}
+	read := func(argv []string, parse func([]byte) ([]account, error)) chan answer {
+		c := make(chan answer, 1)
+		go func() {
+			b, err := Run(ctx, argv, "", o.Timeout, 0)
+			if err != nil {
+				c <- answer{nil, err}
+				return
+			}
+			acc, err := parse(b)
+			c <- answer{acc, err}
+		}()
+		return c
+	}
+	omp, axi := read(o.Omp, parseOmp), read(o.Axi, parseAxi)
+	a, b := <-omp, <-axi
+	if a.err != nil && b.err != nil {
+		if errors.Is(a.err, ErrMissing) {
+			return nil, b.err
+		}
+		return nil, a.err
+	}
+	return merge(a.acc, b.acc, o), nil
+}
+
+type account struct {
+	model.Account
+	provider, email string
+}
+
+var providerName = map[string]string{
+	"anthropic": "claude", "openai-codex": "codex", "openai": "codex", "xai-oauth": "grok", "xai": "grok",
+}
+
+func provider(p string) string {
+	if n := providerName[p]; n != "" {
+		return n
+	}
+	return p
+}
+
+// merge takes omp accounts first, because they carry a name and the reset
+// expiry, and adds what only quota-axi knows.
+func merge(omp, axi []account, o QuotaOptions) []model.Account {
+	all := slices.Clone(omp)
+	have := map[string]bool{}
+	for _, a := range omp {
+		have[a.provider] = true
+	}
+	for _, a := range axi {
+		if !have[a.provider] {
+			all = append(all, a)
+		}
+	}
+	count := map[string]int{}
+	for _, a := range all {
+		count[a.provider]++
+	}
+	nth := map[string]int{}
+	var out []model.Account
+	for _, a := range all {
+		nth[a.provider]++
+		local, _, _ := strings.Cut(a.email, "@")
+		switch {
+		case o.Names[a.email] != "":
+			a.Name = o.Names[a.email]
+		case count[a.provider] == 1:
+			a.Name = a.provider
+			if n := o.Names[a.provider]; n != "" {
+				a.Name = n
+			}
+		case local != "":
+			a.Name = local
+		default:
+			a.Name = fmt.Sprintf("%s %d", a.provider, nth[a.provider])
+		}
+		if slices.Contains(o.Hide, a.provider) || slices.Contains(o.Hide, a.Name) || slices.Contains(o.Hide, a.email) {
+			continue
+		}
+		if a.Left >= 100 {
+			a.Refill = 0 // nothing was used, so nothing comes back
+		}
+		out = append(out, a.Account)
+	}
+	// Accounts with saved resets first.
+	slices.SortStableFunc(out, func(a, b model.Account) int { return min(b.Resets, 1) - min(a.Resets, 1) })
+	return out
+}
+
+func parseOmp(b []byte) ([]account, error) {
+	var v struct {
+		Reports []struct {
+			Provider string `json:"provider"`
+			Limits   []struct {
+				Scope struct {
+					Tier string `json:"tier"`
+				} `json:"scope"`
+				Window struct {
+					ResetsAt int64 `json:"resetsAt"`
+				} `json:"window"`
+				Amount struct {
+					Remaining *float64 `json:"remainingFraction"`
+				} `json:"amount"`
+			} `json:"limits"`
+			Metadata struct {
+				Email string `json:"email"`
+			} `json:"metadata"`
+			Resets struct {
+				Available int `json:"availableCount"`
+				Credits   []struct {
+					Remaining int       `json:"remainingCount"`
+					Expires   time.Time `json:"expiresAt"`
+				} `json:"credits"`
+			} `json:"resetCredits"`
+		} `json:"reports"`
+	}
+	if err := json.Unmarshal(b, &v); err != nil {
+		return nil, errors.New("answer is not readable")
+	}
+	var out []account
+	for _, r := range v.Reports {
+		a := account{provider: provider(r.Provider), email: r.Metadata.Email}
+		for _, l := range r.Limits {
+			if l.Scope.Tier != "" || l.Amount.Remaining == nil {
+				continue // a limit of one model is not the limit of the account
+			}
+			a.limit(*l.Amount.Remaining*100, l.Window.ResetsAt/1000)
+		}
+		a.Resets = r.Resets.Available
+		for _, c := range r.Resets.Credits {
+			at := c.Expires.Unix()
+			switch {
+			case c.Remaining <= 0 || c.Expires.IsZero():
+			case a.Expires == 0 || at < a.Expires:
+				a.Expires, a.Expiring = at, c.Remaining
+			case at == a.Expires:
+				a.Expiring += c.Remaining
+			}
+		}
+		a.Expiring = min(a.Expiring, a.Resets)
+		out = append(out, a)
+	}
+	return out, nil
+}
+
+// limit keeps the tightest window.
+func (a *account) limit(left float64, refill int64) {
+	l := int(math.Round(left))
+	if !a.Known || l < a.Left || l == a.Left && refill > a.Refill {
+		a.Left, a.Refill, a.Known = l, refill, true
+	}
+}
+
+func parseAxi(b []byte) ([]account, error) {
+	var v struct {
+		Providers []struct {
+			Provider string `json:"provider"`
+			Windows  []struct {
+				Kind     string    `json:"kind"`
+				Left     *float64  `json:"percentRemaining"`
+				ResetsAt time.Time `json:"resetsAt"`
+			} `json:"windows"`
+			ResetBank *struct {
+				Available int `json:"available"`
+			} `json:"resetBank"`
+		} `json:"providers"`
+	}
+	if err := json.Unmarshal(b, &v); err != nil {
+		return nil, errors.New("answer is not readable")
+	}
+	var out []account
+	for _, p := range v.Providers {
+		a := account{provider: provider(p.Provider)}
+		for _, w := range p.Windows {
+			if w.Kind == "model" || w.Left == nil {
+				continue
+			}
+			var at int64
+			if !w.ResetsAt.IsZero() {
+				at = w.ResetsAt.Unix()
+			}
+			a.limit(*w.Left, at)
+		}
+		if !a.Known {
+			continue // not signed in
+		}
+		if p.ResetBank != nil {
+			a.Resets = p.ResetBank.Available
+		}
+		out = append(out, a)
+	}
+	return out, nil
+}
+
+// Board is one Lavish review page.
+type Board struct {
+	File, Status, URL string
+	Pending           int
+	Listening         bool
+}
+
+// Boards lists the review pages.
+func Boards(ctx context.Context, argv []string, timeout time.Duration) ([]Board, error) {
+	b, err := Run(ctx, argv, "", timeout, 0)
+	if err != nil {
+		return nil, err
+	}
+	return parseBoards(string(b)), nil
+}
+
+func parseBoards(s string) []Board {
+	var out []Board
+	in := false
+	for _, l := range strings.Split(s, "\n") {
+		if strings.HasPrefix(l, "sessions[") {
+			in = true
+			continue
+		}
+		if !in {
+			continue
+		}
+		if !strings.HasPrefix(l, "  ") {
+			break
+		}
+		f, err := csv.NewReader(strings.NewReader(strings.TrimSpace(l))).Read()
+		if err != nil || len(f) < 5 {
+			continue
+		}
+		link, ok := words.SafeLink(f[2])
+		if !ok {
+			continue
+		}
+		n, _ := strconv.Atoi(f[3])
+		out = append(out, Board{File: f[0], Status: f[1], URL: link.URL, Pending: n, Listening: f[4] != "none"})
+	}
+	return out
+}
+
+var firstNumber = regexp.MustCompile(`\d+`)
+
+// Frictions reads a Markdown table with the columns Friction, Count, Root
+// cause, Fix and Result. Column names decide, not their order.
+func Frictions(lines []string) []model.Repeat {
+	var head map[string]int
+	var out []model.Repeat
+	for _, l := range lines {
+		l = strings.TrimSpace(l)
+		if !strings.HasPrefix(l, "|") {
+			head = nil
+			continue
+		}
+		cells := strings.Split(strings.Trim(l, "|"), "|")
+		for i := range cells {
+			cells[i] = strings.TrimSpace(cells[i])
+		}
+		if head == nil {
+			head = map[string]int{}
+			for i, c := range cells {
+				w, _, _ := strings.Cut(strings.ToLower(c), " ")
+				head[w] = i + 1
+			}
+			continue
+		}
+		get := func(names ...string) string {
+			for _, n := range names {
+				if i := head[n]; i > 0 && i <= len(cells) {
+					return cells[i-1]
+				}
+			}
+			return ""
+		}
+		name := get("friction", "problem")
+		if head["friction"]+head["problem"] == 0 || strings.Trim(name, "-: ") == "" {
+			continue
+		}
+		r := model.Repeat{Name: name, Why: get("root", "cause"), Fix: get("fix"), State: strings.ToLower(get("state"))}
+		r.Count, _ = strconv.Atoi(firstNumber.FindString(get("count", "times")))
+		switch r.State {
+		case model.You, model.Wait, model.Run, model.Done:
+		default: // free text says it in its own words
+			r.State = frictionState(r.Fix, get("result")+" "+r.State)
+		}
+		out = append(out, r)
+	}
+	slices.SortStableFunc(out, func(a, b model.Repeat) int { return b.Count - a.Count })
+	return out
+}
+
+var (
+	fixedRe = regexp.MustCompile(`(?i)\b(fixed|done|closed|solved|gone|no new)\b`)
+	laterRe = regexp.MustCompile(`(?i)\b(wait|waits|waiting|follow|open|blocked)\b`)
+	askedRe = regexp.MustCompile(`(?i)\basked\b|\?`)
+)
+
+// frictionState reads the state from the words of the row.
+func frictionState(fix, result string) string {
+	switch {
+	case fix == "" || askedRe.MatchString(fix):
+		return model.You
+	case laterRe.MatchString(result):
+		return model.Wait
+	case fixedRe.MatchString(result):
+		return model.Done
+	}
+	return model.Run
+}

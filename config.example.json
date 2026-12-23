@@ -1,0 +1,20 @@
+{
+  "lang": "en",
+  "port": 4180,
+  "firstmate_homes": [{ "name": "first mate", "path": "~/firstmate" }],
+  "names": { "order-search": "Order search" },
+  "ask": {
+    "command": ["claude", "-p", "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence"],
+    "timeout_seconds": 90
+  },
+  "repeats": [
+    {
+      "name": "Registry down",
+      "words": ["registry", "cannot pull"],
+      "why": "every build uses the same mirror",
+      "fix": "add a second mirror",
+      "state": "you"
+    }
+  ],
+  "friction_log": "~/firstmate/data/friction-log.md"
+}
