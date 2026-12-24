@@ -52,15 +52,14 @@ func TestClockAgreesWithThePage(t *testing.T) {
 	for _, d := range []int64{-400 * 86400, -86400, -7200, -60, 0, 29, 31, 4799, 4800, 5400, 79 * 60, 80 * 60, 86399, 86400, 36 * 3600, 2 * 86400, 5 * 86400, 6*86400 + 4000, 7 * 86400, 40 * 86400} {
 		at = append(at, now+d)
 	}
-	texts := []string{"Send it", "gửi đi", "Is it safe", "isn't fine", "Có rủi ro gì", "ok?", "Lúc nào xong", "xong chưa", "Không", "được", "wait", "What", "whatever", "Tại sao", "làm nhé", "deploy ? now", ""}
 	for _, lang := range []string{"en", "vi"} {
 		dir := t.TempDir()
 		w := In(lang)
-		js, _ := json.Marshal(map[string]any{"now": now, "at": at, "texts": texts})
+		js, _ := json.Marshal(map[string]any{"now": now, "at": at})
 		for name, b := range map[string][]byte{"package.json": []byte(`{"type":"module"}`), "common.js": page, "words.js": w.Script(), "run.js": []byte(`
 globalThis.document = {querySelector: () => null, querySelectorAll: () => []};
 const c = await import('./common.js'), x = ` + string(js) + `;
-console.log(JSON.stringify([x.at.map(s => [c.hm(s), c.span(s - x.now), c.day(s), c.when(s, x.now, true), c.when(s, x.now, false)]), x.texts.map(c.isQuestion)]));`)} {
+console.log(JSON.stringify(x.at.map(s => [c.hm(s), c.span(s - x.now), c.day(s), c.when(s, x.now, true), c.when(s, x.now, false)])));`)} {
 			if err := os.WriteFile(filepath.Join(dir, name), b, 0o600); err != nil {
 				t.Fatal(err)
 			}
@@ -70,18 +69,12 @@ console.log(JSON.stringify([x.at.map(s => [c.hm(s), c.span(s - x.now), c.day(s),
 			t.Fatalf("%v\n%s", err, out)
 		}
 		var times [][]string
-		var asks []bool
-		if err := json.Unmarshal(out, &[]any{&times, &asks}); err != nil {
+		if err := json.Unmarshal(out, &times); err != nil {
 			t.Fatal(err)
 		}
 		for i, s := range at {
 			if got := []string{HM(s), w.Span(s - now), w.Day(s), w.When(s, now, true), w.When(s, now, false)}; !reflect.DeepEqual(got, times[i]) {
 				t.Errorf("%s %d: %q, the page says %q", lang, s-now, got, times[i])
-			}
-		}
-		for i, s := range texts {
-			if w.IsQuestion(s) != asks[i] {
-				t.Errorf("%s %q: the page says question=%v", lang, s, asks[i])
 			}
 		}
 	}

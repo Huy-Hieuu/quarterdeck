@@ -19,7 +19,7 @@
 │   3   Khi có thay đổi                                        │ │ work    ■■■■■■■■■■■■■■■■  36%  □□■ 27/12  │
 │       Hiện lại khi bản ghi đổi                               │ │ lab     ■■■■■■■■■■■■■■■■   8%  □ 25/12    │
 │                                                              │ │ codex   ■■■■■■■■■■■■■■■■  62%             │
-│ ▎ Hỏi, hoặc trả lời theo ý bạn                            /  │ │ lab cạn trong 1 giờ · 1 reset mất 25/12   │
+│                                                              │ │ lab cạn trong 1 giờ · 1 reset mất 25/12   │
 │                                                              │ ╰───────────────────────────────────────────╯
 │                                                              │ ╭─ d Lịch ────────────────────────── 6 hẹn ─╮
 │                                                              │ │ Hôm nay  19:30 Gọi Lan về hợp…  còn 5 giờ │
@@ -29,4 +29,4 @@
 │ ◆ Ai được dùng tìm kiếm đơn hàng mới trước?            2 giờ │ │                                           │
 │ ◆ Xoá ba database thử đã cũ?                          2 ngày │ │ l Sổ việc  ✓ 3 xong  ● 2 chạy             │
 ╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- 1-9 chọn   Tab xem trước   ← → thẻ   / hỏi   0 để sau            l sổ việc   n 7 ngày   t màu   ? phím
+ 1-9 chọn   / trao đổi   c chốt   0 để sau   ← → thẻ              l sổ việc   n 7 ngày   t màu   ? phím

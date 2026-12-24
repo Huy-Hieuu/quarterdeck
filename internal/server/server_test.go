@@ -43,11 +43,9 @@ func (f *feed) change(rev string) {
 	f.rev = rev
 }
 
-type asker func(ctx context.Context) (string, string, error)
+type asker func(a model.Ask, q string) (model.Turn, error)
 
-func (f asker) Ask(ctx context.Context, _ model.Ask, _, _ string) (string, string, error) {
-	return f(ctx)
-}
+func (f asker) Ask(_ context.Context, a model.Ask, q, _ string) (model.Turn, error) { return f(a, q) }
 
 type sender struct {
 	mu   sync.Mutex
@@ -345,41 +343,133 @@ func TestStreamsAreLimited(t *testing.T) {
 	}
 }
 
-func TestAskOneAtATime(t *testing.T) {
-	release := make(chan struct{})
-	s := open(t, asker(func(context.Context) (string, string, error) { <-release; return "Because.", "record", nil }), nil, state.File{})
-	ask := func() model.Turn {
-		var x model.Turn
-		json.Unmarshal(s.post("/api/ask", `{"id":"a","text":"Why?"}`).Body.Bytes(), &x)
-		return x
-	}
-	first := make(chan model.Turn)
-	go func() { first <- ask() }()
-	wait(t, "busy", func() bool {
-		if s.hub.asking.TryLock() {
-			s.hub.asking.Unlock()
-			return false
+func (s *site) tell(id, text string) (t model.Turn) {
+	b, _ := json.Marshal(map[string]string{"id": id, "text": text})
+	json.Unmarshal(s.post("/api/ask", string(b)).Body.Bytes(), &t)
+	return t
+}
+
+func (s *site) thread(id string) []model.Turn {
+	for _, a := range s.snap().Asks {
+		if a.ID == id {
+			return a.Thread
 		}
-		return true
-	})
-	if x := ask(); x.Err != "busy" {
-		t.Errorf("second question: %+v", x)
 	}
-	close(release)
-	if x := <-first; x.A != "Because." || x.Src != "record" {
-		t.Errorf("first question: %+v", x)
+	return nil
+}
+
+func TestAMessageNeverDecides(t *testing.T) {
+	out := &sender{}
+	s := open(t, asker(func(model.Ask, string) (model.Turn, error) { return model.Turn{A: "Noted."}, nil }), out, state.File{})
+	s.hub.cfg.Deliver.Undo = 0
+	for i, q := range []string{"ok", "bỏ qua đi", "1", "ship it", "Send it now, that is final."} {
+		s.tell("a", q)
+		wait(t, "answered", func() bool { th := s.thread("a"); return len(th) == i+1 && th[i].A == "Noted." })
 	}
-	if th := s.snap().Asks[0].Thread; len(th) != 1 || th[0].A != "Because." {
-		t.Errorf("kept with the card: %+v", th)
+	if s.answer("a") != nil || len(s.hub.pending) != 0 || len(out.got) != 0 {
+		t.Fatalf("a message was taken as the answer: %+v %v", s.answer("a"), out.got)
 	}
 }
 
-func TestAskOff(t *testing.T) {
-	s := open(t, nil, nil, state.File{})
-	if w := s.post("/api/ask", `{"id":"a","text":"Why?"}`); !strings.Contains(w.Body.String(), `"err":"off"`) || s.snap().Can.Ask {
-		t.Fatal(w.Body)
+func TestTalkGoesBackAndForth(t *testing.T) {
+	release := make(chan struct{})
+	var before []model.Turn
+	file := state.File{Dir: t.TempDir()}
+	s := open(t, asker(func(a model.Ask, q string) (model.Turn, error) {
+		if a.ID == "a" {
+			<-release
+			before = a.Thread
+		}
+		return model.Turn{A: "On " + a.ID + ": " + q, Src: "record", Offer: "Do " + a.ID}, nil
+	}), nil, file)
+	if x := s.tell("a", "Why?"); !x.Wait || x.Err != "" {
+		t.Fatalf("%+v", x)
+	}
+	if th := s.thread("a"); len(th) != 1 || !th[0].Wait || th[0].Q != "Why?" { // the other screen sees it at once
+		t.Fatalf("%+v", th)
+	}
+	if x := s.tell("a", "And then?"); x.Err != "busy" || len(s.thread("a")) != 1 {
+		t.Errorf("a second message before the answer: %+v", x)
+	}
+	if x := s.tell("b", "Which one?"); !x.Wait { // it waits for its turn
+		t.Errorf("a message about another decision: %+v", x)
+	}
+	s.hub.Publish() // a refresh during the reply
+	close(release)
+	wait(t, "both answers", func() bool { return len(s.thread("a")) == 1 && s.thread("a")[0].A != "" && s.thread("b")[0].A != "" })
+	if a, b := s.thread("a")[0], s.thread("b")[0]; a.A != "On a: Why?" || a.Offer != "Do a" || a.Wait || b.A != "On b: Which one?" {
+		t.Errorf("mixed up: %+v %+v", a, b)
+	}
+	s.tell("a", "And then?")
+	wait(t, "the second answer", func() bool { return len(s.thread("a")) == 2 && !s.thread("a")[1].Wait })
+	if len(before) != 1 || before[0].Q != "Why?" || before[0].A == "" {
+		t.Errorf("the helper did not see what was said before: %+v", before)
+	}
+	s = open(t, nil, nil, file)
+	if th := s.thread("a"); len(th) != 2 || th[1].A != "On a: And then?" {
+		t.Errorf("after a restart: %+v", th)
 	}
 }
+
+func TestAHelperThatFailsKeepsTheMessage(t *testing.T) {
+	bad := true
+	s := open(t, asker(func(model.Ask, string) (model.Turn, error) {
+		if bad {
+			return model.Turn{}, errors.New("no")
+		}
+		return model.Turn{A: "Yes."}, nil
+	}), nil, state.File{})
+	s.tell("a", "Is it safe?")
+	wait(t, "the error", func() bool { return s.thread("a")[0].Err == "failed" })
+	if th := s.thread("a"); th[0].Q != "Is it safe?" || s.answer("a") != nil {
+		t.Fatalf("%+v", th)
+	}
+	bad = false
+	s.tell("a", "Is it safe?") // once more: it takes the place of the one that failed
+	wait(t, "the answer", func() bool { th := s.thread("a"); return len(th) == 1 && th[0].A == "Yes." })
+}
+
+func TestAMessageOnItsWaySurvivesARestart(t *testing.T) {
+	file, never := state.File{Dir: t.TempDir()}, make(chan struct{})
+	defer close(never)
+	s := open(t, asker(func(model.Ask, string) (model.Turn, error) { <-never; return model.Turn{}, nil }), nil, file)
+	s.tell("a", "Why?")
+	s.hub.Close(true)
+	s = open(t, nil, nil, file)
+	if th := s.thread("a"); len(th) != 1 || th[0].Q != "Why?" || th[0].Wait || th[0].Err != "failed" {
+		t.Fatalf("%+v", th)
+	}
+}
+
+func TestTalkWithoutAHelper(t *testing.T) {
+	s := open(t, nil, nil, state.File{})
+	if x := s.tell("a", "I would wait."); x.Err != "off" || s.snap().Can.Ask {
+		t.Fatalf("%+v", x)
+	}
+	if th := s.thread("a"); len(th) != 1 || th[0].Q != "I would wait." || s.answer("a") != nil {
+		t.Errorf("the note is kept and decides nothing: %+v", th)
+	}
+}
+
+func TestTheTalkGoesAlongWithTheReply(t *testing.T) {
+	got := make(chan model.Ask, 1)
+	s := open(t, asker(func(model.Ask, string) (model.Turn, error) { return model.Turn{A: "Friday\nnight."}, nil }), taker(func(a model.Ask, _ string) { got <- a }), state.File{})
+	s.hub.cfg.Deliver.Undo = 0
+	s.tell("a", "When is it quiet?")
+	wait(t, "answered", func() bool { return s.thread("a")[0].A != "" })
+	s.post("/api/answer", `{"id":"a","rev":"1","text":"Ship it on Friday night"}`)
+	if a := <-got; !strings.Contains(a.Context, "me: When is it quiet? / helper: Friday night.") {
+		t.Errorf("%q", a.Context)
+	}
+	wait(t, "sent", func() bool { s.hub.Publish(); return s.answer("a").State == "sent" })
+	if x := s.answer("a"); x.Text != "Ship it on Friday night" {
+		t.Errorf("the answer is the sentence alone: %q", x.Text)
+	}
+}
+
+type taker func(model.Ask, string)
+
+func (f taker) Deliver(_ context.Context, a model.Ask, reply string) error { f(a, reply); return nil }
 
 func TestLongAbsenceIsRemembered(t *testing.T) {
 	s := open(t, nil, nil, state.File{})

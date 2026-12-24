@@ -13,20 +13,20 @@
 │ Mỗi đêm một bản sao toàn bộ dữ liệu được lưu lại. Kho mới rẻ │ │ codex    ■■■■■■■■■■■■■■■■■■■■   62%       │
 │ bằng nửa, và một lần khôi phục thử từ đó đã chạy được.       │ │          đầy lại CN 27/12 09:00           │
 │                                                              │ │                                           │
-│ ↗ git.example.com/data/pull/91                               │ │                                           │
-│                                                              │ │                                           │
 │ ▎ 1   Chuyển                                      nên chọn   │ │                                           │
 │ ▎     Bắt đầu tối nay, bản cũ giữ thêm 30 ngày.              │ │                                           │
 │                                                              │ │                                           │
 │   2   Chưa                                                   │ │                                           │
 │       Hai kho chạy song song, hỏi lại sau một tuần.          │ │                                           │
 │                                                              │ │                                           │
-│ ▎ Hỏi, hoặc trả lời theo ý bạn                            /  │ │                                           │
-│                                                              │ │                                           │
+│   c   Chốt bằng lời của bạn                                  │ │                                           │
+│ ╭─ Trao đổi ───────────────────────────────────────────────╮ │ │                                           │
+│ │ Viết để trao đổi. Chưa chốt gì cả.                       │ │ │                                           │
+│ ╰───────────────────────────────────────────── / trao đổi ─╯ │ │                                           │
 ├─ Kế tiếp ────────────────────────────────────────────────────┤ │                                           │
 │ ◆ Gửi báo giá cho Dana?                              35 phút │ │                                           │
 │ ◆ Khi nào bạn tải bản beta lên store?                 3 ngày │ │                                           │
 │ ◆ Ai được dùng tìm kiếm đơn hàng mới trước?            2 giờ │ │                                           │
 │ ◆ Xoá ba database thử đã cũ?                          2 ngày │ │                                           │
 ╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- 1-9 chọn   Tab xem trước   ← → thẻ   / hỏi   0 để sau            l sổ việc   n 7 ngày   t màu   ? phím
+ 1-9 chọn   / trao đổi   c chốt   0 để sau   ← → thẻ              l sổ việc   n 7 ngày   t màu   ? phím

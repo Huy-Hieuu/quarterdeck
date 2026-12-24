@@ -131,8 +131,8 @@ func (u *ui) changeDate(a *model.Ask, d model.Date, body map[string]any, what st
 	}
 	body["id"] = d.ID
 	u.send("dates", body, nil, func(status int) {
-		u.held = ""
 		if status != 200 {
+			u.held = ""
 			u.problem("net")
 			return
 		}
@@ -155,7 +155,7 @@ func (u *ui) restoreDate(d model.Date) {
 			u.warn(u.words.T("tooLate"), toastFor)
 			return
 		}
-		u.undone("")
+		u.backTo("")
 	})
 }
 
@@ -226,7 +226,7 @@ func (u *ui) saveDate(text string) {
 		r := &receipt{what: what, text: title}
 		if old == nil {
 			r.back = func() {
-				u.send("dates", map[string]any{"id": got.ID, "event": "gone"}, nil, func(int) { u.undone("") })
+				u.send("dates", map[string]any{"id": got.ID, "event": "gone"}, nil, func(int) { u.backTo("") })
 			}
 		} else {
 			r.back = func() { u.restoreDate(*old) }
@@ -254,8 +254,8 @@ func (u *ui) away(a *model.Ask, i int) {
 	u.held, u.chosen, u.picked = id, i, now
 	label := u.putOffs()[i].Label
 	u.send("mark", map[string]any{"key": key, "until": until}, nil, func(status int) {
-		u.held = ""
 		if status != 204 {
+			u.held = ""
 			u.problem("net")
 			return
 		}
@@ -266,9 +266,9 @@ func (u *ui) away(a *model.Ask, i int) {
 		u.close(now, &receipt{what: u.words.T("dismiss"), text: u.inSmall(label), back: func() {
 			u.send("mark", map[string]any{"key": key, "until": 0}, nil, func(int) {
 				delete(u.answered, id)
-				u.undone(id)
+				u.backTo(id)
 			})
 		}})
-		u.answered[id] = true
+		u.answered[id] = u.now().Unix()
 	})
 }

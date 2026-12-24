@@ -110,7 +110,8 @@ type Ask struct {
 	Chips     []string     `json:"chips,omitempty"`
 	Answer    *Answer      `json:"answer,omitempty"`
 	Thread    []Turn       `json:"thread,omitempty"`
-	Carded    bool         `json:"card,omitempty"` // the words and the picture are from a card file
+	Context   string       `json:"context,omitempty"` // the talk in one line, it goes along with the reply
+	Carded    bool         `json:"card,omitempty"`    // the words and the picture are from a card file
 	Pic       *card.Pic    `json:"pic,omitempty"`
 
 	Rev    string `json:"rev"` // changes when the record, question or options change
@@ -141,13 +142,17 @@ type Answer struct {
 	Base  string `json:"base,omitempty"`
 }
 
-// Turn is one question about a decision and its answer.
+// Turn is one message about a decision and what the helper said to it. It
+// never decides anything.
 type Turn struct {
-	Q   string `json:"q"`
-	A   string `json:"a,omitempty"`
-	Src string `json:"src,omitempty"`
-	Err string `json:"err,omitempty"` // off, busy, timeout, failed
-	At  int64  `json:"at"`
+	ID    string `json:"id,omitempty"`
+	Q     string `json:"q"`
+	A     string `json:"a,omitempty"`
+	Src   string `json:"src,omitempty"`
+	Offer string `json:"offer,omitempty"` // a sentence the person may take as the decision
+	Wait  bool   `json:"wait,omitempty"`  // the helper still works on it
+	Err   string `json:"err,omitempty"`   // off, busy, timeout, failed
+	At    int64  `json:"at"`
 }
 
 // Task is one piece of work.

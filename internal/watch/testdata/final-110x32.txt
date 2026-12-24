@@ -1,0 +1,32 @@
+ quarterdeck   ◆ 5 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
+╭─ ◆ data · Backups ────────────────────── 1 / 5 · đợi 19 giờ ─╮ ╭─ a Đội ────────────────────── 2 đang làm ─╮
+│                                                              │ │ ● first mate  Release notes      đang làm │
+│ Chuyển bản sao lưu sang kho mới trên PROD?                   │ │   └─ Writing the last section of the rel… │
+│                                                              │ │ ● shop-api    Order search       đang làm │
+│ ◆ Kho cũ                                              v hình │ │   └─ Fixing one result in the wrong order │
+│                                                              │ │ ○ data        Invoice export     đang chờ │
+│ Mỗi đêm một bản sao toàn bộ dữ liệu được lưu lại. Kho mới rẻ │ │   └─ The tax office opens its test syste… │
+│ bằng nửa, và một lần khôi phục thử từ đó đã chạy được.       │ │ ◆ mobile      Store beta          đợi bạn │
+│                                                              │ │   └─ The upload on the store needs your…  │
+│ › Dana cần trước ngày nào?                                   │ │ ○ laptop-2    Photos             đang chờ │
+│   Tắt một công tắc là xong. Kho cũ còn giữ mọi bản sao của   │ │   └─ Nine photos have no product, the li… │
+│   30 ngày gần nhất.                                          │ │                                           │
+│   theo kế hoạch chuyển kho                                   │ │    ⢀⢀⣤⣤⡀    ⢠⣤⣀      6 giờ qua            │
+│                                                              │ │ ⢠⣶⣴⣾⣾⣿⣿⣷⣤⣤⣶⣴⣾⣿⣿⣦⣶⣶⣶  đông nhất 4 agent    │
+│ ┏━ Chốt ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓ │ ╰───────────────────────────────────────────╯
+│ ┃ Dana cần trước ngày nào?                                 ┃ │ ╭─ q Quota ──────────────────────── lab 8% ─╮
+│ ┃                                                          ┃ │ │ studio  ■■■■■■■■■■■■■■■■  71%  □■ 26/12   │
+│ ┃                                                          ┃ │ │ work    ■■■■■■■■■■■■■■■■  36%  □□■ 27/12  │
+│ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛ │ │ lab     ■■■■■■■■■■■■■■■■   8%  □ 25/12    │
+│                                                              │ │ codex   ■■■■■■■■■■■■■■■■  62%             │
+│  c chốt câu này    / sửa    Esc quay lại                     │ │ lab cạn trong 1 giờ · 1 reset mất 25/12   │
+│                                                              │ ╰───────────────────────────────────────────╯
+│                                                              │ ╭─ d Lịch ────────────────────────── 6 hẹn ─╮
+│                                                              │ │ Hôm nay  19:30 Gọi Lan về hợp…  còn 5 giờ │
+├─ Kế tiếp ────────────────────────────────────────────────────┤ │ Mai      21:00 Chốt bảng giá mùa đông     │
+│ ◆ Gửi báo giá cho Dana?                              35 phút │ │            ·   Dùng reset để dành của lab │
+│ ◆ Khi nào bạn tải bản beta lên store?                 3 ngày │ │ T2 28/12   ·   Hạn nộp bản beta lên store │
+│ ◆ Ai được dùng tìm kiếm đơn hàng mới trước?            2 giờ │ │                                           │
+│ ◆ Xoá ba database thử đã cũ?                          2 ngày │ │ l Sổ việc  ✓ 3 xong  ● 2 chạy             │
+╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
+ c chốt câu này   / sửa   Esc quay lại                            l sổ việc   n 7 ngày   t màu   ? phím

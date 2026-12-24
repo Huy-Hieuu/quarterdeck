@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 )
 
@@ -47,6 +48,25 @@ func Fill(s *model.Snapshot) {
 		s.Rest = "quietDay"
 	}
 	useFirst(s)
+}
+
+// Context is the end of the talk about a decision in one line. It goes along
+// with the reply, so the agent knows how the person came to it.
+func (w *Words) Context(talk []model.Turn) string {
+	var parts []string
+	say := func(who, s string, most int) {
+		if s = cell.Clean(s); s != "" {
+			parts = append(parts, w.T(who)+": "+cell.Cut(s, most))
+		}
+	}
+	for _, t := range talk[max(0, len(talk)-3):] {
+		say("me", t.Q, 160)
+		say("helper", t.A, 240)
+	}
+	if parts == nil {
+		return ""
+	}
+	return w.T("talkBefore") + " - " + strings.Join(parts, " / ")
 }
 
 // answered reports an agent whose questions on screen all have their answer.

@@ -2,7 +2,6 @@ package watch
 
 import (
 	"math"
-	"slices"
 	"strings"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
@@ -73,19 +72,37 @@ func (u *ui) wide(g *grid) {
 		return
 	}
 	t := u.words.T
-	end := u.keyRow(g, 1, H-1, lw-2, []hint{
-		{"1-9", t("kPick"), "", nil},
-		{"Tab", t("tryIt"), "pv", func() { u.look(u.seen + 1) }},
-		{"← →", t("kCard"), "turn", func() { u.move(1) }},
-		{"/", t("toAsk"), "ask", func() { u.start() }},
-		{"0", t("kLater"), "later", u.toggleLater},
-		{"z", t("kUndo"), "undo", u.undo}})
+	end := u.keyRow(g, 1, H-1, lw-2, u.cardKeys())
 	from := max(end, rx+1)
 	u.keyRow(g, from, H-1, W-from-1, []hint{
 		{"l", strings.ToLower(t("ledger")), "work", func() { u.toggle("work") }},
 		{"n", t("week"), "week", func() { u.toggle("week") }},
 		{"t", t("kTheme"), "theme", u.nextTheme},
 		{"?", t("kKeys"), "help", func() { u.help = !u.help }}})
+}
+
+// cardKeys says what the keys do now: while a message is written, in the final
+// step, and else.
+func (u *ui) cardKeys() []hint {
+	t := u.words.T
+	switch {
+	case u.typing == "talk" && u.dueOf(u.find(u.target)) != nil:
+		return []hint{{"⏎", t("move"), "", nil}, {"Esc", t("goBack"), "", nil}}
+	case u.typing == "talk":
+		return []hint{{"⏎", t("toSend"), "", nil}, {"Tab", t("kFinal"), "", nil}, {"Esc", t("kPick"), "", nil}}
+	case u.typing == "final":
+		return []hint{{"⏎", t("finish"), "", nil}}
+	case u.final != "":
+		return []hint{{"c", t("takeIt"), "", nil}, {"/", t("editIt"), "", nil}, {"Esc", t("goBack"), "", nil}}
+	}
+	return []hint{
+		{"1-9", t("kPick"), "", nil},
+		{"/", t("kTalk"), "ask", u.start},
+		{"c", t("kFinal"), "final", func() { u.openFinal("", "") }},
+		{"0", t("kLater"), "later", u.toggleLater},
+		{"← →", t("kCard"), "turn", func() { u.move(1) }},
+		{"Tab", t("tryIt"), "pv", func() { u.look(u.seen + 1) }},
+		{"z", t("kUndo"), "undo", u.undo}}
 }
 
 type hint struct {
@@ -223,23 +240,28 @@ func (u *ui) queue(g *grid, x, y, w, h int, o opening) {
 	if o.phase == 1 {
 		skip = nil
 	}
-	// The window follows the open card, so the next one is always in sight.
-	at := 0
+	// The window follows the open card: what opens next is on top, then what
+	// stands above it, the nearest first.
+	open := u.cur
 	if skip != nil {
-		at = max(place(list, skip.ID), 0)
+		open = skip.ID
 	}
+	at := max(place(list, open), 0)
 	rows := h
 	if rest > 0 {
 		rows--
 	}
 	var after []*model.Ask
 	for i := range list {
-		if a := list[(at+i)%len(list)]; a != skip && (skip == nil || a.ID != skip.ID) {
+		if at+i >= len(list) {
+			i = len(list) - 1 - i // the ones above, from the nearest up
+		} else {
+			i += at
+		}
+		if a := list[i]; skip == nil || a.ID != skip.ID {
 			after = append(after, a)
 		}
 	}
-	// A new one is what opens after this one, so it stands on top.
-	slices.SortStableFunc(after, func(a, b *model.Ask) int { return btoi(u.fresh[b.ID]) - btoi(u.fresh[a.ID]) })
 	for i, a := range after {
 		if i >= rows {
 			break
@@ -265,6 +287,11 @@ func (u *ui) queue(g *grid, x, y, w, h int, o opening) {
 			g.Right(end-1, yy, u.words.T("newOne"), p.You, look{At: bold})
 			end -= wd(u.words.T("newOne")) + 2
 		}
+		if n := len(a.Thread); n > 0 { // there is a talk about it
+			s := "›" + num(n)
+			g.Right(end-1, yy, s, p.Run, look{})
+			end -= wd(s) + 2
+		}
 		g.Text(x+3, yy, cut(a.Question, end-x-4), ink, look{})
 		if u.on(arriving, a.ID) {
 			g.Fade(x, yy, w, 1, (1-u.part(arriving))*.9)
@@ -278,13 +305,6 @@ func (u *ui) queue(g *grid, x, y, w, h int, o opening) {
 		}
 		g.Text(x+3, y+min(len(after), rows), cut(u.foldedWords(rest), w-5), ink, look{Zn: z})
 	}
-}
-
-func btoi(b bool) int {
-	if b {
-		return 1
-	}
-	return 0
 }
 
 func (u *ui) queueLen(o opening) int {

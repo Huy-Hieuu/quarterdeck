@@ -265,28 +265,28 @@ func week(now time.Time, done, working, blocked, registry, login, disk int) []wo
 	return out
 }
 
-type qa struct{ q, a, src string }
+type qa struct{ q, a, src, offer string }
 
 var canned = map[string][]qa{
 	"offer-dana": {
-		{"What is in it?", "An order page for cakes, a calendar for the pick-up, and one month of support.", "the offer"},
-		{"Why four weeks?", "Her photos arrive in week two, and the calendar is built after that.", "call notes"},
-		{"Can I change it after sending?", "Yes. The offer is open for 14 days and says that both sides may change it.", "the offer"},
+		{"What is in it?", "An order page for cakes, a calendar for the pick-up, and one month of support.", "the offer", ""},
+		{"Why four weeks?", "Her photos arrive in week two, and the calendar is built after that.", "call notes", "Send it, and write that the photos must arrive in week two."},
+		{"Can I change it after sending?", "Yes. The offer is open for 14 days and says that both sides may change it.", "the offer", ""},
 	},
 	"move-backups": {
-		{"What is the risk?", "Little. The old backups run until the new storage has a full week of copies.", "the plan"},
-		{"How do we go back?", "Turn the switch off. The old storage still has every copy of the last 30 days.", "the plan"},
+		{"What is the risk?", "Little. The old backups run until the new storage has a full week of copies.", "the plan", "Move the backups on Friday night and keep the old ones for one more week."},
+		{"How do we go back?", "Turn the switch off. The old storage still has every copy of the last 30 days.", "the plan", ""},
 	},
 	"order-search": {
-		{"What changes for them?", "They can search by name, street or cake, and the result comes in one second.", "the task"},
-		{"Can I stop it?", "Yes. One switch brings back the old search at once.", "the task"},
+		{"What changes for them?", "They can search by name, street or cake, and the result comes in one second.", "the task", ""},
+		{"Can I stop it?", "Yes. One switch brings back the old search at once.", "the task", ""},
 	},
 	"store-beta": {
-		{"Why can the agent not do it?", "The store asks for a sign-in with your own account and your phone.", "the store guide"},
+		{"Why can the agent not do it?", "The store asks for a sign-in with your own account and your phone.", "the store guide", ""},
 	},
 	"old-databases": {
-		{"What is in them?", "Test orders from three projects that ended in spring. No customer data.", "the list"},
-		{"Can I get them back?", "Yes, for a month. A last copy of each is in the backup storage.", "the list"},
+		{"What is in them?", "Test orders from three projects that ended in spring. No customer data.", "the list", ""},
+		{"Can I get them back?", "Yes, for a month. A last copy of each is in the backup storage.", "the list", ""},
 	},
 }
 
@@ -297,17 +297,17 @@ var wordRe = regexp.MustCompile(`[\p{L}\p{N}$]+`)
 var common = strings.Fields("what is the a an it to do does can i me my of in on for and or are was be if this that how why when with not no so will would")
 
 // Ask finds the prepared answer that shares the most words with the question.
-func (f *Fleet) Ask(ctx context.Context, a model.Ask, q, _ string) (answer, src string, err error) {
+func (f *Fleet) Ask(ctx context.Context, a model.Ask, q, _ string) (model.Turn, error) {
 	select {
 	case <-ctx.Done():
-		return "", "", ctx.Err()
+		return model.Turn{}, ctx.Err()
 	case <-time.After(700 * time.Millisecond):
 	}
-	best := 0
+	best, found := 0, model.Turn{}
 	all := wordRe.FindAllString(strings.ToLower(q), -1)
 	for _, x := range f.said(a.ID) {
 		if strings.EqualFold(x.q, q) {
-			return x.a, x.src, nil
+			return model.Turn{A: x.a, Src: x.src, Offer: x.offer}, nil
 		}
 		score := 0
 		in, out := wordRe.FindAllString(strings.ToLower(x.q), -1), wordRe.FindAllString(strings.ToLower(x.a), -1)
@@ -321,11 +321,11 @@ func (f *Fleet) Ask(ctx context.Context, a model.Ask, q, _ string) (answer, src 
 			}
 		}
 		if score > best {
-			best, answer, src = score, x.a, x.src
+			best, found = score, model.Turn{A: x.a, Src: x.src, Offer: x.offer}
 		}
 	}
 	if best >= 2 {
-		return answer, src, nil
+		return found, nil
 	}
-	return "The demo knows only a few answers. With your own ask command, the record goes to your model and the answer comes back here.", "demo", nil
+	return model.Turn{A: "The demo knows only a few answers. With your own ask command, the record goes to your model and the answer comes back here.", Src: "demo"}, nil
 }

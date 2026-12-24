@@ -13,20 +13,20 @@
 │ Mỗi đêm một bản sao toàn bộ dữ liệu được lưu lại. Kho mới rẻ │ │ Registry down                      12 lần │
 │ bằng nửa, và một lần khôi phục thử từ đó đã chạy được.       │ │ vì every build uses the same mirror       │
 │                                                              │ │                                           │
-│ ↗ git.example.com/data/pull/91                               │ │ Flaky login test                    7 lần │
-│                                                              │ │ vì the clock of the test is wrong         │
-│ ▎ 1   Chuyển                                      nên chọn   │ │                                           │
-│ ▎     Bắt đầu tối nay, bản cũ giữ thêm 30 ngày.              │ │ Disk full                           7 lần │
+│ ▎ 1   Chuyển                                      nên chọn   │ │ Flaky login test                    7 lần │
+│ ▎     Bắt đầu tối nay, bản cũ giữ thêm 30 ngày.              │ │ vì the clock of the test is wrong         │
 │                                                              │ │                                           │
-│   2   Chưa                                                   │ │ Bạn hay vướng                             │
+│   2   Chưa                                                   │ │ Disk full                           7 lần │
 │       Hai kho chạy song song, hỏi lại sau một tuần.          │ │                                           │
-│                                                              │ │ Tests pass, the page is broken     14 lần │
-│ ▎ Hỏi, hoặc trả lời theo ý bạn                            /  │ │ vì nobody opened the page                 │
-│                                                              │ │                                           │
+│                                                              │ │ Bạn hay vướng                             │
+│   c   Chốt bằng lời của bạn                                  │ │                                           │
+│ ╭─ Trao đổi ───────────────────────────────────────────────╮ │ │ Tests pass, the page is broken     14 lần │
+│ │ Viết để trao đổi. Chưa chốt gì cả.                       │ │ │ vì nobody opened the page                 │
+│ ╰───────────────────────────────────────────── / trao đổi ─╯ │ │                                           │
 ├─ Kế tiếp ────────────────────────────────────────────────────┤ │ Two agents edit one file            9 lần │
 │ ◆ Gửi báo giá cho Dana?                              35 phút │ │ vì no folder has an owner                 │
 │ ◆ Khi nào bạn tải bản beta lên store?                 3 ngày │ │                                           │
 │ ◆ Ai được dùng tìm kiếm đơn hàng mới trước?            2 giờ │ │ The same question twice             6 lần │
 │ ◆ Xoá ba database thử đã cũ?                          2 ngày │ │ vì the first answer was not saved         │
 ╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- 1-9 chọn   Tab xem trước   ← → thẻ   / hỏi   0 để sau            l sổ việc   n 7 ngày   t màu   ? phím
+ 1-9 chọn   / trao đổi   c chốt   0 để sau   ← → thẻ              l sổ việc   n 7 ngày   t màu   ? phím

@@ -83,6 +83,8 @@ func (u *ui) wheel(by int) {
 		u.step(sign(by))
 	case u.view == "" && u.narrow:
 		u.scroll = max(u.scroll+by, 0)
+	case u.view == "":
+		u.talkUp = max(u.talkUp-by, 0)
 	}
 }
 

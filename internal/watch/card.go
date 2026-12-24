@@ -73,7 +73,7 @@ func (u *ui) drawChips(g *grid, x, y, w int, a *model.Ask) {
 		if x+wd(c) > end {
 			continue
 		}
-		z := u.zone("chip:"+num(i), func() { u.ask(a, c) })
+		z := u.zone("chip:"+num(i), func() { u.tell(a, c) })
 		ink := u.p.Mut
 		if u.hot(z) {
 			ink = u.p.Ink
@@ -88,59 +88,79 @@ type line struct {
 	ink  color
 	at   paint.Attr
 	fade float64
+	name string // of its zone, when a press does something
+	do   func()
 }
 
+// talk is what was said about a decision, w cells wide.
 func (u *ui) talk(a *model.Ask, w int) (out []line) {
-	p := u.p
-	put := func(first, s string, ink color, at paint.Attr) {
-		for i, l := range fold(s, w-2, 0) {
+	p, t := u.p, u.words.T
+	put := func(first, s string, l line) {
+		for i, row := range fold(s, w-2, 0) {
 			if i > 0 {
 				first = "  "
 			}
-			out = append(out, line{first + l, ink, at, 0})
+			l.text = first + row
+			out = append(out, l)
 		}
 	}
-	for i, t := range a.Thread {
+	for i, x := range a.Thread {
+		last := i == len(a.Thread)-1
 		if i > 0 {
 			out = append(out, line{})
 		}
-		put("› ", t.Q, p.Ink, bold)
+		put("› ", x.Q, line{ink: p.Ink, at: bold})
 		from := len(out)
-		if t.Err != "" {
-			s, ok := u.words.Err[t.Err]
+		switch {
+		case x.Wait:
+			dots := 2
+			if m, ok := u.moves[thinking]; ok {
+				dots = int(u.now().Sub(m.at)*time.Duration(m.fps)/time.Second) % 3
+			}
+			put("  ", t("thinking")+" "+strings.Repeat("·", dots+1), line{ink: p.Mut})
+		case x.Err == "off": // nobody answers here, and that is not a mistake
+			if last {
+				put("  ", u.words.Err["off"], line{ink: p.Faint})
+			}
+		case x.Err != "":
+			s, ok := u.words.Err[x.Err]
 			if !ok {
 				s = u.words.Err["failed"]
 			}
-			put("  ", s, p.Bad, 0)
-			continue
+			l := line{ink: p.Bad}
+			if last {
+				s += " ↻ " + t("sendAgain")
+				l.name, l.do = "again", func() { u.tell(a, x.Q) }
+			}
+			put("  ", s, l)
+		default:
+			put("  ", x.A, line{ink: p.Ink})
+			if x.Offer != "" {
+				put("→ ", t("offer")+": "+x.Offer, line{ink: p.You, name: "offer:" + num(i%10), do: func() { u.openFinal(x.Offer, "") }})
+			}
+			if x.Src != "" {
+				put("  ", t("per")+" "+x.Src, line{ink: p.Mut})
+			}
 		}
-		put("  ", t.A, p.Ink, 0)
-		if t.Src != "" {
-			put("  ", u.words.T("per")+" "+t.Src, p.Mut, 0)
-		}
-		if i == len(a.Thread)-1 && u.on(revealing, a.ID) {
+		if last && !x.Wait && u.on(revealing, a.ID) {
 			n := max(1, int(u.part(revealing)*float64(len(out)-from)+.99))
 			out = out[:min(len(out), from+n)]
 			out[len(out)-1].fade = .55
 		}
-	}
-	if q, ok := u.asked[a.ID]; ok {
-		if out != nil {
-			out = append(out, line{})
-		}
-		put("› ", q, p.Ink, bold)
-		dots := 2
-		if m, ok := u.moves[thinking]; ok {
-			dots = int(u.now().Sub(m.at)*time.Duration(m.fps)/time.Second) % 3
-		}
-		out = append(out, line{"  " + u.words.T("thinking") + " " + strings.Repeat("·", dots+1), p.Mut, 0, 0})
 	}
 	return out
 }
 
 func (u *ui) drawTalk(g *grid, x, y int, list []line, bg color) {
 	for i, l := range list {
-		g.Text(x, y+i, l.text, paint.Mix(l.ink, bg, l.fade), look{At: l.at})
+		k := look{At: l.at}
+		if l.do != nil {
+			k.Zn = u.zone(l.name, l.do)
+			if u.hot(k.Zn) {
+				k.At |= under
+			}
+		}
+		g.Text(x, y+i, l.text, paint.Mix(l.ink, bg, l.fade), k)
 	}
 }
 
@@ -168,31 +188,16 @@ func wrapAll(list []string, w, most int) (out []string) {
 	return out
 }
 
-// answerField is the one field of a card: ask, or answer in own words.
-func (u *ui) answerField(a *model.Ask, bg, base color, pad bool) input {
-	w := u.words
-	in := input{zone: "field", start: func() { u.write(a, "") }, key: "/", bg: bg, base: base, pad: pad,
-		on: u.typing == "reply" && u.target == a.ID, before: u.prefix, hint: w.T("fieldHint")}
-	switch {
-	case u.dueOf(a) != nil:
-		in.hint, in.enter = w.T("dueHint"), "⏎ "+w.T("move")
-	case !u.snap.Can.Ask:
-		in.hint = w.T("replyHint")
-	}
-	if in.enter == "" {
-		in.enter = "⏎ " + w.T(u.enterWord())
-	}
-	return in
-}
-
-func (u *ui) enterWord() string {
-	switch {
-	case u.isQuestion():
-		return "toAsk"
-	case u.snap.Can.Deliver:
-		return "toSend"
-	}
-	return "toCopy"
+// layout is how the rows of a card are shared.
+type layout struct {
+	n      int  // rows of text in the box
+	framed bool // the box has its frame; without it, it is one line
+	most   int  // rows of words under a choice
+	pic    size
+	what   []string
+	link   bool
+	talk   int // rows of the talk
+	loss   int // what had to go for it
 }
 
 // card draws a decision on a grid of its own and returns how many rows it
@@ -200,129 +205,101 @@ func (u *ui) enterWord() string {
 func (u *ui) card(a *model.Ask, w, h int, o opening, bg, fieldBg color, pad bool) (*grid, int) {
 	p := u.p
 	g := paint.New(w, max(h, 1)+40, bg)
+	final := u.final == a.ID && !o.putOff
 	list := u.optionsOf(a, o.putOff)
+	if final {
+		list = nil
+	}
 	seen := -1
-	if a.Pic != nil && !o.putOff {
+	if a.Pic != nil && !o.putOff && !final {
 		seen = u.seenIn(a)
 		if u.gone == a && o.phase == 1 && u.chosen < len(a.Pic.Choices) {
 			seen = u.chosen
 		}
 	}
-	talk := u.talk(a, w)
+	talk := u.talk(a, w-2)
 	story := u.story(a)
-	room := func(s string, n int) []string { return fold(s, w, n) }
+	box := u.boxOf(a, fieldBg, bg)
+	own := !final && !o.putOff && u.dueOf(a) == nil // the row that leads to the final step
 	if u.short {
-		y := 0
-		for _, s := range room(a.Question, 2) {
-			g.Text(0, y, s, p.Ink, look{At: bold})
-			y++
-		}
-		if a.Pic != nil && !o.putOff {
-			u.picture(g, a, seen, bg).draw(0, y, w, a, size{form: "short", rows: 1})
-			y++
-		}
-		y++
-		free := max(1, h-y-4)
-		if len(talk) > 0 {
-			talk = talk[max(0, len(talk)-free):]
-			u.drawTalk(g, 0, y, talk, bg)
-			y += len(talk)
-		} else if o.putOff {
-			g.Text(0, y, u.words.T("offUntil"), p.Ink, look{At: bold})
-			y++
-		} else {
-			for _, s := range wrapAll(story, w, min(3, free)) {
-				g.Text(0, y, s, p.Mut, look{})
-				y++
-			}
-		}
-		y = max(y+1, h-4)
-		u.optionChips(g, 0, y, w, list, seen)
-		in := u.answerField(a, p.Panel, bg, false)
-		u.input(g, 0, y+2, w, in)
-		if in.on && u.field.String() == "" {
-			u.drawChips(g, 0, y+3, w, a)
-		}
-		return g, y + 4
+		return g, u.shortCard(g, a, w, h, o, list, seen, talk, story, box, own)
 	}
 
 	y := 1
 	if pad {
 		y = 0
 	}
-	question := room(a.Question, 4)
-	most := 2 // rows of words under a choice
+	question := fold(a.Question, w, 4)
+	head := y + len(question)
+	chips := box.on && !final && len(box.text.text) == 0 && len(talk) == 0 && len(u.chips(a)) > 0
+	l := layout{n: box.need(w), framed: true, most: 2}
 	bottom := func() int {
-		n := 1 + 1 + 1 // a blank row, the field, its suggestions
-		if pad {
-			n += 2
-		}
+		n := 1 // a blank row
 		if len(list) > 0 {
-			n += optionsHeight(w, list, pad, most) + 1
+			n += optionsHeight(w, list, pad, l.most) + 1
 		}
-		if o.putOff {
+		switch {
+		case o.putOff:
+			return n + 2
+		case l.framed:
+			n += l.n + 2
+		default:
+			n++
+		}
+		if own {
+			n++
+		}
+		if chips {
+			n++
+		}
+		if final {
 			n += 2
 		}
 		return n
 	}
-	head := y + len(question)
-	for most > 0 && h-head-bottom() < min(4, len(story)*2) { // many choices: their words go first
-		most--
-	}
-	limit := 0
+	// When there is little room the box gets smaller first, then the choices
+	// lose their words. Their names always stay.
+	least := min(4, len(story)*2)
 	if a.Pic != nil && !o.putOff {
-		limit = 3
-	} else if pad {
-		limit = 6
+		least += 2
 	}
-	what := wrapAll(story, w, limit)
-	hasLink := len(a.Links) > 0 && !pad && len(talk) == 0
-	links := func() int {
-		if hasLink {
-			return 2
-		}
-		return 0
+	lack := func() bool { return h-head-bottom() < least }
+	for l.n > boxRows && lack() {
+		l.n--
 	}
-	fit := func() size {
-		if a.Pic == nil || o.putOff {
-			return size{}
-		}
-		return u.fit(a, w, h-head-1-bottom()-len(what)-1-links(), len(talk) > 0)
+	if lack() {
+		l.most = 1
 	}
-	// The picture says more than the link, so the link gives way first (o still
-	// opens it), and then the words get shorter.
-	sz := fit()
-	if sz.form != "" && sz.rank() < 2 && len(talk) == 0 {
-		if hasLink {
-			hasLink = false
-			if n := fit(); n.rank() > sz.rank() {
-				sz = n
-			} else {
-				hasLink = true
-			}
-		}
-		if was := what; sz.rank() < 2 && len(what) > 2 {
-			what = wrapAll(story, w, 2)
-			if n := fit(); n.rank() > sz.rank() {
-				sz = n
-			} else {
-				what = was
-			}
-		}
+	for l.n > 1 && lack() {
+		l.n--
 	}
-	free := h - head - 1 - bottom() - links()
-	if sz.rows > 0 {
-		free -= sz.rows + 1
+	if lack() {
+		l.framed = false
 	}
-	if len(talk) > 0 {
-		if len(what)+1+len(talk) > free {
-			what = wrapAll(story, w, 1)
+	if lack() || box.on && !pad && 1+len(talk) > h-head-1-bottom() { // who writes, reads the talk
+		l.most = 0
+	}
+	// Rows that would only be empty do not cost the picture or the words anything.
+	rows, _, _ := box.text.rows(w - 5)
+	for {
+		u.share(&l, a, story, len(talk), w, h-head-1-bottom(), o.putOff, pad)
+		if l.n == min(max(len(rows), 1), boxGrows) || !l.framed {
+			break
 		}
-		if n := max(2, free-len(what)-1); len(talk) > n {
-			talk = talk[len(talk)-n:]
+		small := l
+		small.n = 1
+		n := bottom() - l.n + 1
+		u.share(&small, a, story, len(talk), w, h-head-1-n, o.putOff, pad)
+		if l.loss <= small.loss {
+			break
 		}
-	} else if len(what) > free {
-		what = wrapAll(story, w, max(1, free))
+		l.n--
+	}
+	all, from := len(talk), 0
+	if n := all - l.talk; n > 0 { // the wheel shows what came before
+		u.talkUp = max(0, min(u.talkUp, n))
+		from = n - u.talkUp
+		talk = talk[from : from+l.talk]
 	}
 
 	for _, s := range question {
@@ -333,16 +310,16 @@ func (u *ui) card(a *model.Ask, w, h int, o opening, bg, fieldBg color, pad bool
 		g.Text(0, y, cut("✕ "+u.words.T("failed")+": "+a.Answer.Text, w), p.Bad, look{})
 	}
 	y++
-	if sz.rows > 0 {
-		u.picture(g, a, seen, bg).draw(0, y, w, a, sz)
-		y += sz.rows + 1
+	if l.pic.rows > 0 {
+		u.picture(g, a, seen, bg).draw(0, y, w, a, l.pic)
+		y += l.pic.rows + 1
 	}
-	for _, s := range what {
+	for _, s := range l.what {
 		g.Text(0, y, s, p.Mut, look{})
 		y++
 	}
-	if hasLink {
-		if len(what) > 0 {
+	if l.link {
+		if len(l.what) > 0 {
 			y++
 		}
 		z := u.zone("link", func() { u.browse(a.Links[0].URL) })
@@ -357,6 +334,7 @@ func (u *ui) card(a *model.Ask, w, h int, o opening, bg, fieldBg color, pad bool
 	if len(talk) > 0 {
 		y++
 		u.drawTalk(g, 0, y, talk, bg)
+		u.thumb(g, w-1, y, len(talk), all, from)
 		y += len(talk)
 	}
 	if y > head+1 {
@@ -370,14 +348,153 @@ func (u *ui) card(a *model.Ask, w, h int, o opening, bg, fieldBg color, pad bool
 		y += 2
 	}
 	if len(list) > 0 {
-		y += u.options(g, 0, y, w, list, pad, most, o.press, seen, bg) + 1
+		y += u.options(g, 0, y, w, list, pad, l.most, o.press, seen, bg) + 1
 	}
-	in := u.answerField(a, fieldBg, bg, pad)
-	y += u.input(g, 0, y, w, in)
-	if in.on && u.field.String() == "" {
+	if o.putOff {
+		return g, y
+	}
+	if own {
+		u.finalRow(g, 0, y, w, a, bg)
+		y++
+	}
+	if l.framed {
+		y += box.draw(u, g, 0, y, w, l.n)
+	} else {
+		y += u.input(g, 0, y, w, box.line())
+	}
+	if final {
+		u.finalButtons(g, 0, y+1, w, a, bg)
+		y += 2
+	}
+	if chips {
 		u.drawChips(g, 0, y, w, a)
 	}
 	return g, y + 1
+}
+
+// share gives the rows between the question and the choices to the picture, the
+// words, the link and the talk.
+func (u *ui) share(l *layout, a *model.Ask, story []string, talk, w, room int, putOff, pad bool) {
+	pic, limit := a.Pic != nil && !putOff, 0
+	switch {
+	case pic:
+		limit = 3
+	case pad:
+		limit = 6
+	}
+	l.what, l.talk, l.pic = wrapAll(story, w, limit), 0, size{}
+	l.link = len(a.Links) > 0 && !pad && talk == 0
+	most, wants := len(l.what), l.link
+	links := func() int {
+		if l.link {
+			return 2
+		}
+		return 0
+	}
+	fit := func() size { return u.fit(a, w, room-len(l.what)-1-links(), talk > 0) }
+	if pic {
+		l.pic = fit()
+	}
+	// The picture says more than the link, so the link gives way first (o still
+	// opens it), and then the words get shorter.
+	if pic && l.pic.rank() < 2 && talk == 0 {
+		if l.link {
+			l.link = false
+			if n := fit(); n.rank() > l.pic.rank() {
+				l.pic = n
+			} else {
+				l.link = true
+			}
+		}
+		if was := l.what; l.pic.rank() < 2 && len(was) > 2 {
+			l.what = wrapAll(story, w, 2)
+			if n := fit(); n.rank() > l.pic.rank() {
+				l.pic = n
+			} else {
+				l.what = was
+			}
+		}
+	}
+	free := room
+	if l.pic.rows > 0 {
+		free -= l.pic.rows + 1
+	}
+	l.link = l.link && free-2 >= len(l.what)
+	free -= links()
+	if talk > 0 {
+		if len(l.what)+1+talk > free {
+			l.what = wrapAll(story, w, 1)
+		}
+		l.talk = min(talk, max(2, free-len(l.what)-1))
+	} else if len(l.what) > free {
+		l.what = wrapAll(story, w, max(1, free))
+	}
+	l.loss = most - len(l.what) + talk - l.talk
+	if pic {
+		l.loss += 100 * (2 - l.pic.rank())
+	}
+	if wants && !l.link {
+		l.loss++
+	}
+}
+
+// shortCard is a card where a keyboard takes most of a phone, or in a low
+// window: the choices are one row.
+func (u *ui) shortCard(g *grid, a *model.Ask, w, h int, o opening, list []model.Option, seen int, talk []line, story []string, box answerBox, own bool) int {
+	p, y := u.p, 0
+	for _, s := range fold(a.Question, w, 2) {
+		g.Text(0, y, s, p.Ink, look{At: bold})
+		y++
+	}
+	if a.Pic != nil && !o.putOff {
+		u.picture(g, a, seen, p.Bg).draw(0, y, w, a, size{form: "short", rows: 1})
+		y++
+	}
+	y++
+	rows, _, _ := box.text.rows(w - 5)
+	n, foot, framed := 1, 3, false // the choices, a blank row, one line
+	if h-y >= 7 {
+		n, framed = max(1, min(len(rows), h-y-6, boxGrows)), true
+		foot = n + 3
+	}
+	if o.putOff {
+		foot = 1
+	}
+	free := max(1, h-y-foot-1)
+	switch {
+	case len(talk) > 0:
+		talk = talk[max(0, len(talk)-free):]
+		u.drawTalk(g, 0, y, talk, p.Bg)
+		y += len(talk)
+	case o.putOff:
+		g.Text(0, y, u.words.T("offUntil"), p.Ink, look{At: bold})
+		y++
+	default:
+		for _, s := range wrapAll(story, w, min(3, free)) {
+			g.Text(0, y, s, p.Mut, look{})
+			y++
+		}
+	}
+	y = max(y+1, h-foot)
+	if u.final == a.ID && !o.putOff {
+		if framed {
+			y += box.draw(u, g, 0, y, w, n)
+		} else {
+			y += u.input(g, 0, y, w, box.line()) + 1
+		}
+		u.finalButtons(g, 0, y, w, a, p.Bg)
+		return y + 1
+	}
+	u.optionChips(g, 0, y, w, list, seen, own)
+	y++
+	switch {
+	case o.putOff:
+	case framed:
+		y += box.draw(u, g, 0, y, w, n)
+	default:
+		y += 1 + u.input(g, 0, y+1, w, box.line())
+	}
+	return y
 }
 
 // shortURL is a link without what every link has.

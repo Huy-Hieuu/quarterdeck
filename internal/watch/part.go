@@ -327,7 +327,12 @@ func optionsHeight(w int, list []model.Option, pad bool, most int) (h int) {
 
 // optionChips draws the choices in one row, for a short screen. All of them
 // stay: the labels get shorter together, and in the end only numbers are left.
-func (u *ui) optionChips(g *grid, x, y, w int, list []model.Option, seen int) {
+func (u *ui) optionChips(g *grid, x, y, w int, list []model.Option, seen int, own bool) {
+	last := ""
+	if own { // the way to answer in own words stands with them
+		last = " c " + u.words.T("finalName") + " "
+		w -= wd(last) + 1
+	}
 	label := func(i, n int) string {
 		s := " " + num(i+1) + " "
 		if n > 0 {
@@ -367,18 +372,25 @@ func (u *ui) optionChips(g *grid, x, y, w int, list []model.Option, seen int) {
 		}
 		x = g.Text(x, y, label(i, n), p.Ink, l) + 1
 	}
+	if own {
+		z := u.zone("take", func() { u.openFinal("", "") })
+		l := look{Bg: p.Raise, Zn: z}
+		if u.hot(z) {
+			l.Bg = p.Clip
+		}
+		g.Text(x, y, last, p.You, l)
+	}
 }
 
 // input is a one-line text field.
 type input struct {
-	zone        string
-	start       func()
-	hint, key   string
-	enter       string // what Enter does with the text
-	on          bool   // the person types in it
-	bg, base    color
-	pad         bool
-	before, tag string // words in front of the text; a small word at the right end
+	zone      string
+	start     func()
+	hint, key string
+	enter     string // what Enter does with the text
+	on        bool   // the person types in it
+	bg, base  color
+	pad       bool
 }
 
 func (u *ui) input(g *grid, x, y, w int, in input) int {
@@ -409,9 +421,6 @@ func (u *ui) input(g *grid, x, y, w int, in input) int {
 	g.Set(x, yy, "▎", edge, l)
 	if in.on {
 		tx := x + 2
-		if in.before != "" {
-			tx = g.Text(tx, yy, cut(in.before, w/2)+" ", p.Mut, l)
-		}
 		enter := in.enter
 		if u.field.String() == "" {
 			enter = "esc"

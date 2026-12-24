@@ -13,9 +13,10 @@
 ││  v          phóng to hình, hoặc bản g…  │▐
 ││  0          để sau                      │▐
 ││  ← →  j k   thẻ trước, thẻ sau          │▐
-││  /          hỏi, hoặc trả lời theo ý…   │▐
-││  z  ⌫       hoàn tác                    │▐
-││  +          thêm một hẹn                │▐
+││  /          trao đổi, chưa chốt gì      │▐
+││  c          chốt bằng lời của bạn       │▐
+││  z  ⌫       hoàn tác                    │
+││  +          thêm một hẹn                │
 ││  d          Lịch                        │
 ││  l          sổ việc: xong hay chưa      │
 ││  a          Đội                         │
@@ -28,11 +29,10 @@
 ││  Ctrl-C     thoát                       │
 ││                                         │
 │╰─────────────────────────────────────────╯
-│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+│ │                                      │ │
+│ │                                      │ │
+│ ╰──────────────────────────────────────╯ │
 ╰──────────────────────────────────────────╯
-╭─ Kế tiếp ──────────────────────────── 4 ─╮
-│ ◆ Gửi báo giá cho Dana?          35 phút │
-│ ◆ Khi nào bạn tải bản beta lên…   3 ngày │
 
   Để sau      Lịch       Việc       Quota
 

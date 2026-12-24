@@ -5,6 +5,7 @@ package main
 import (
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -57,17 +58,19 @@ func TestWatchKeys(t *testing.T) {
 
 	s.press("/")
 	s.press("what is it for?")
-	s.see("▎ what is it for?", "⏎ ask")
-	s.press("\t")
-	s.see("⏎ copy")
-	s.press("\t\r")
-	s.see("› what is it for?", "from demo")
-	s.press("/")
+	s.see("┃ what is it for?", "⏎ send")
+	s.press("\r")
+	s.see("› what is it for?", "from demo", "Talk · 1 message")
 	s.press("\x1b[200~start\nnow, 1 j q\x1b[201~")
-	s.see("▎ start now, 1 j q", "⏎ copy")
-	s.press("\x7f\x7f\r")
+	s.see("┃ start now, 1 j q", "4 waiting for you") // text, and no key of it did anything
+	s.press("\x7f\x7f\t")
+	s.see("┏━ Decide", "┃ start now, 1 j ", "c take this sentence")
+	s.press("\r1") // only c takes it
+	time.Sleep(700 * time.Millisecond)
+	s.see("4 waiting for you", "┏━ Decide")
+	s.press("c")
 	s.see("✓ Copied: start now, 1 j", "3 waiting for you")
-	if got := p.read("clip"); got != "start now, 1 j" {
+	if got := p.read("clip"); !strings.HasPrefix(got, "start now, 1 j (what I said before I decided") || !strings.Contains(got, "me: what is it for?") {
 		t.Errorf("copied %q", got)
 	}
 	s.press("\x1b[200~q1\x1b[201~") // a paste outside the field does nothing
@@ -168,13 +171,14 @@ func TestWatchColours(t *testing.T) {
 		s.see("Ship the cart?")
 		return s
 	}
-	ground := func(s *session) string {
+	all := func(s *session) string {
 		s.mu.Lock()
 		defer s.mu.Unlock()
-		return regexp.MustCompile(`;48;2;[0-9;]+`).FindString(s.all.String())
+		return s.all.String()
 	}
+	ground := func(s *session) string { return regexp.MustCompile(`;48;2;[0-9;]+`).FindString(all(s)) }
 	s := run("NO_COLOR=1")
-	if m := regexp.MustCompile(`\x1b\[[0-9;]*\b(3[0-8]|4[0-8]|9[0-7])\b[0-9;]*m`).FindString(s.all.String()); m != "" {
+	if m := regexp.MustCompile(`\x1b\[[0-9;]*\b(3[0-8]|4[0-8]|9[0-7])\b[0-9;]*m`).FindString(all(s)); m != "" {
 		t.Errorf("a colour: %q", m)
 	}
 	s.press("\x03")
@@ -321,4 +325,144 @@ func TestWatchRefusesAnotherConfig(t *testing.T) {
 	s := terminal(t, 100, 30, p.env, "watch", "--config", p.dir+"/other.json")
 	s.see("runs with another config")
 	s.back("1")
+}
+
+var ships = []string{"Apple", "Berry", "Cherry", "Dates", "Elder", "Figs"}
+
+// six is a fleet with six decisions, the first one the newest.
+func (p *place) six(cards bool) {
+	list := "## In flight\n"
+	for i, n := range ships {
+		id := strings.ToLower(n)
+		list += "- [ ] " + id + " - " + n + " page (hold: Ship the " + n + " page? ANSWER: 'ship " + id + "' or 'wait') (hold-kind: captain)\n" +
+			"  Captain hold set: " + time.Now().Add(-time.Duration(i+1)*time.Hour).UTC().Format(time.RFC3339) + "\n"
+		if cards {
+			p.write("cards/"+id+".json", `{"id": "first mate/`+id+`", "question": "Ship the `+n+` page?", "options": [{"label": "Ship", "reply": "ship `+id+`"}, {"label": "Wait", "reply": "wait"}]}`)
+		}
+	}
+	p.write("fleet/data/backlog.md", list)
+	p.write("fleet/state/.keep", "")
+}
+
+func shipping(name string) string { return "Ship the " + name + " page?" }
+
+// The decision after the answered one opens, whatever arrives in between.
+func TestAnAnswerGoesOn(t *testing.T) {
+	for _, cards := range []bool{false, true} {
+		config := map[string]any{}
+		p := newPlace(t, config)
+		if cards {
+			p = newPlace(t, map[string]any{"cards": "~/cards"})
+		}
+		p.six(cards)
+		p.write("bin/pbcopy", "#!/bin/sh\nsleep 0.3\ncat > \"$HOME/clip\"\n") // the refresh is faster than the clipboard
+		s := terminal(t, 110, 36, p.env, "watch")
+		s.open(shipping("Apple"), "1 / ")
+		s.press("j")
+		s.open(shipping("Berry"), "2 / ")
+		s.press("j")
+		s.open(shipping("Cherry"), "3 / ")
+		s.press("1")
+		s.see("✓ Copied: ship cherry")
+		s.open(shipping("Dates"), "3 / ") // the count grows when the server fills the free place
+		s.press("\x03")
+		s.back("0")
+	}
+}
+
+// What a person writes is a message. It decides nothing, whatever it says.
+func TestWordsDecideNothing(t *testing.T) {
+	p := newPlace(t, map[string]any{"cards": "~/cards", "ask": map[string]any{"command": []string{"/bin/sh", "-c",
+		`cat > "$HOME/asked"; sleep 0.4; [ -e "$HOME/broken" ] && exit 1; echo '{"answer":"Noted.","source":"the record","offer":"Ship it on Friday"}'`}}})
+	p.six(true)
+	p.serve()
+	a, b := terminal(t, 110, 36, p.env, "watch"), terminal(t, 110, 36, p.env, "watch")
+	a.open(shipping("Apple"), "1 / ")
+	b.open(shipping("Apple"), "1 / ")
+	a.press("j")
+	a.open(shipping("Berry"), "2 / ")
+	for i, q := range []string{"ok", "bỏ qua đi", "1"} {
+		a.press("/" + q + "\r")
+		a.see("› "+q, "Looking it up")
+		p.write("fleet/state/"+strconv.Itoa(i)+".status", "working: a refresh during the reply\n")
+		a.see("Noted.", "Talk · ")
+		a.until("the answer", func(s string) bool { return !strings.Contains(s, "Looking it up") })
+		a.press("\x1b")
+	}
+	a.see("6 waiting for you", "Talk · 3 messages")
+	a.open(shipping("Berry"), "2 / ")
+	if in := p.read("asked"); !strings.Contains(in, "bỏ qua đi") || !strings.Contains(in, `"you": "Noted."`) {
+		t.Errorf("the helper does not know what was said:\n%s", in)
+	}
+	b.see("›3") // the other window has it too
+	b.press("j")
+	b.open(shipping("Berry"), "2 / ")
+	b.see("Noted.", "Talk · 3 messages")
+
+	p.write("broken", "")
+	a.press("/why?\r")
+	a.see("The ask command failed.", "send again", "6 waiting for you")
+	a.press("\x1b")
+	a.see("1-9 pick")
+	a.press("j")
+	a.open(shipping("Cherry"), "3 / ")
+	if strings.Contains(a.text(), "Noted.") {
+		t.Errorf("a talk of another decision:\n%s", a.text())
+	}
+	a.press("k")
+	a.open(shipping("Berry"), "2 / ")
+
+	// The last step shows the sentence, and only c takes it.
+	b.see("The ask command failed.")
+	b.press("c")
+	b.see("┏━ Decide", "take this sentence")
+	b.press("\t")
+	time.Sleep(700 * time.Millisecond)
+	b.press("/ now\r")
+	b.see("6 waiting for you", " now", "take this sentence    / edit")
+	time.Sleep(700 * time.Millisecond) // a c that follows at once may still be meant as text
+	b.press("c")
+	b.see("5 waiting for you")
+	b.open(shipping("Cherry"), "2 / 5")
+	a.open(shipping("Cherry"), "2 / 5") // answered there, so this one goes on too
+	b.press("z")
+	b.see("6 waiting for you", "┏━ Decide", " now")
+	b.press("\x03")
+	b.back("0")
+	b = terminal(t, 110, 36, p.env, "watch") // the talk is still there
+	b.open(shipping("Apple"), "1 / ")
+	b.see("›4")
+	a.press("\x03")
+	b.press("\x03")
+	a.back("0")
+	b.back("0")
+}
+
+// The last one goes back to the nearest one before it, two in a row go on, and
+// undo comes back.
+func TestAnswersInARow(t *testing.T) {
+	p := newPlace(t, map[string]any{"cards": "~/cards"})
+	p.six(true)
+	s := terminal(t, 110, 36, p.env, "watch")
+	s.open(shipping("Apple"), "1 / ")
+	s.press("j")
+	s.open(shipping("Berry"), "2 / ")
+	s.press("1")
+	s.open(shipping("Cherry"), "2 / 5")
+	time.Sleep(900 * time.Millisecond)
+	s.press("1")
+	s.open(shipping("Dates"), "2 / 4")
+	s.press("z")
+	s.open(shipping("Cherry"), "2 / 5")
+	s.press("k")
+	s.open(shipping("Apple"), "1 / 5")
+	s.press("k") // round to the last one
+	s.open(shipping("Figs"), "5 / 5")
+	time.Sleep(900 * time.Millisecond)
+	s.press("1")
+	s.open(shipping("Elder"), "4 / 4")
+	time.Sleep(6500 * time.Millisecond) // the server looks again
+	s.open(shipping("Elder"), "4 / 4")
+	s.press("\x03")
+	s.back("0")
 }

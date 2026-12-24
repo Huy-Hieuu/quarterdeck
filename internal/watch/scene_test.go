@@ -58,6 +58,18 @@ func (s *stage) feed(change func(*model.Snapshot)) {
 	s.update(snap)
 }
 
+// talked is a snapshot in which the first decision was talked about.
+func (s *stage) talked(messages ...string) {
+	s.feed(func(n *model.Snapshot) {
+		for i, q := range messages {
+			t, _ := s.fleet.Ask(context.Background(), n.Asks[0], q, "")
+			t.Q, t.At = q, s.clock.Unix()+int64(i)
+			n.Asks[0].Thread = append(n.Asks[0].Thread, t)
+		}
+	})
+	s.wait(time.Second)
+}
+
 func (s *stage) press(keys ...string) {
 	s.wait(time.Second)
 	for _, k := range keys {
@@ -90,17 +102,26 @@ var scenes = map[string]func(*stage){
 	"picture": func(s *stage) { s.press("j", "j", "j", "tab", "v") },
 	"later":   func(s *stage) { s.press("0") },
 	"type":    func(s *stage) { s.press("/"); s.write("Có rủi ro gì không?") },
-	"quota":   func(s *stage) { s.press("q") },
-	"week":    func(s *stage) { s.press("n") },
-	"dates":   func(s *stage) { s.press("d", "j") },
-	"add":     func(s *stage) { s.press("+"); s.write("họp với Lan thứ 6 21h") },
-	"work":    func(s *stage) { s.press("l", "j") },
-	"team":    func(s *stage) { s.press("a") },
-	"keys":    func(s *stage) { s.press("?") },
+	"talk": func(s *stage) {
+		s.talked("Dana cần trước ngày nào?", "Còn thiếu gì trong bản báo giá không?")
+		s.press("/")
+	},
+	"final": func(s *stage) { s.talked("Dana cần trước ngày nào?"); s.press("c") },
+	"edit": func(s *stage) {
+		s.press("c")
+		s.write("Gửi ngay hôm nay, nhưng ghi rõ là giá chưa gồm tiền tên miền và tiền ảnh, và Dana có thể đổi ý trong vòng 14 ngày.")
+	},
+	"quota": func(s *stage) { s.press("q") },
+	"week":  func(s *stage) { s.press("n") },
+	"dates": func(s *stage) { s.press("d", "j") },
+	"add":   func(s *stage) { s.press("+"); s.write("họp với Lan thứ 6 21h") },
+	"work":  func(s *stage) { s.press("l", "j") },
+	"team":  func(s *stage) { s.press("a") },
+	"keys":  func(s *stage) { s.press("?") },
 	"answer": func(s *stage) {
 		a := s.current()
 		s.close(a, &receipt{what: s.words.T("chosen"), text: a.Options[0].Label, about: a.ID, name: a.Name, back: s.takeBack})
-		s.answered[a.ID] = true
+		s.answered[a.ID] = s.clock.Unix()
 		s.wait(2 * time.Second)
 	},
 	"due": func(s *stage) {
@@ -260,7 +281,7 @@ func TestEverySizeHasAScreen(t *testing.T) {
 // Any key and any touch at any time leaves a screen, and only motions that end.
 func TestAnyKeyAnyTime(t *testing.T) {
 	names := []string{"tab", "back-tab", "enter", "esc", "up", "down", "left", "right", "pgup", "pgdn", "home", "end", "backspace", "delete", "ctrl-u", "ctrl-w", "focus", "blur"}
-	runes := []rune("123456790/+=dlaqnzvmt?jko eđ")
+	runes := []rune("123456790/+=dlaqnzvmt?jko eđcc/")
 	for seed := range uint64(12) {
 		r := rand.New(rand.NewPCG(seed, 1))
 		s := newStage(t, []string{"en", "vi"}[seed%2], "dem")
