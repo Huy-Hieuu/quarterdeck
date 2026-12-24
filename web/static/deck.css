@@ -305,6 +305,7 @@ kbd{font:11px/1 var(--mono);opacity:.62;margin-left:8px}
 .days .dl{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);padding:6px 0 0 8px}
 .days .ln{position:absolute;left:0;top:50%;border-top:1.5px dashed var(--line2)}
 .days .mk{position:absolute;top:50%;height:28px;margin-top:-14px;display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:13px;background:var(--bg);padding:0 8px 0 0;transform:translateX(-7px)}
+.days .mk.up{margin-top:-24px}
 .days .mk.l{transform:translateX(calc(-100% + 7px));flex-direction:row-reverse;padding:0 0 0 8px}
 .days .mk.x{color:var(--you)}
 .ef{margin-top:22px;display:grid;grid-template-columns:fit-content(168px) minmax(0,1fr) 70px 70px;gap:0 14px;position:relative}

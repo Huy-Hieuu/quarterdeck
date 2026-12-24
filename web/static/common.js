@@ -26,6 +26,7 @@ export const midnight = (s, add = 0) => { const d = date(s); return new Date(d.g
 export const dayOf = (s, now) => Math.round((midnight(s) - midnight(now)) / 86400); // 0 today, 1 tomorrow
 export const wday = (s, long) => (long ? T.wdl : T.wd)[date(s).getDay()];
 export const day = s => { const d = date(s); const name = T.mon[d.getMonth()]; return d.getDate() + (name ? ' ' + name : '/' + (d.getMonth() + 1)); };
+export const stamp = s => day(s) + ' ' + hm(s);
 // a limit at 23:59 or 00:00 belongs to the day that ends
 export function dayName(s, now, long) {
   const n = dayOf(s, now);

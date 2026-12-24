@@ -1,4 +1,4 @@
-import {$, esc, project, brk, cut, cap, t, hm, span, midnight, day, when, soon, until, ending, ranked, isOpen, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
+import {$, esc, project, brk, cut, cap, t, hm, span, midnight, day, stamp, when, soon, until, ending, ranked, isOpen, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
 
 const touch = matchMedia('(max-width:640px) and (pointer:coarse)'), narrow = matchMedia('(max-width:640px)');
 const LEVELS = t('levels'), SAY = 0, MARK = 1, QUIET = 2, NEW = 1800;
@@ -43,7 +43,7 @@ function derive() {
   N.agents.forEach(a => { const s = a.segs.at(-1); if (s?.s === 'bad' && s.cause && s.t >= N.now - 60) (down[s.cause] ||= {names: [], f: s.f}).names.push(a.name); });
   Object.entries(down).forEach(([c, d]) => add(`bad:${c}:${d.f > N.from ? d.f : day(N.now)}`, rules.bad, {kind: 'bad', g: G.bad(), a: c, b: t('stands', {a: d.names.join(', ')}), yes: t('fixed')}));
   [...open, ...more].filter(a => a.due > N.now && a.due < N.now + 86400).forEach(a => add('askdue:' + a.id, SAY, {kind: 'ask', id: a.id, g: G.due(), a: a.q, b: t('answerBy') + ' ' + when(a.due, N.now), yes: t('openIt')}));
-  if (low) add(lowKey, SAY, {kind: 'due', g: G.due(), a: t('hasLeft', {n: low.name, p: low.left}), b: t('useReset', {d: day(low.expires - 1)}), yes: t('used'), until: low.expires});
+  if (low) add(lowKey, SAY, {kind: 'due', g: G.due(), a: t('hasLeft', {n: low.name, p: low.left}), b: t('useReset', {d: stamp(low.expires)}), yes: t('used'), until: low.expires});
   [...open, ...more].filter(a => a.since > N.now - NEW).forEach(a => add('ask:' + a.id + ':' + a.since, rules.ask, {kind: 'ask', id: a.id, g: G.you(), a: a.q, b: a.agent, yes: t('openIt')}));
   rest.filter(k => k.state === 'bad').forEach(k => add(`stuck:${k.id}:${k.from ? 0 : k.at}`, rules.stuck, {kind: 'stuck', g: G.stuck(), a: k.name, b: cap(k.label)}));
   N.done.filter(d => d.at > N.now - NEW).slice(0, 1).forEach(d => add('done:' + d.task + d.at, rules.done, {kind: 'done', g: G.done(), a: d.name, b: d.text}));
@@ -123,7 +123,7 @@ function eff() {
 function ruleSheet() {
   const b = D.stuck[0], row = (k, g, n, now, lock) => `<span class="w">${g}<span>${n}<span>${esc(now)}</span></span></span>${LEVELS.map((l, i) => `<span class="cell">${btn('rule', k + '|' + i, '<i></i>', '', `role="radio" aria-checked="${(rules[k] ?? SAY) === i}" aria-label="${n}: ${l}" ${lock ? 'disabled' : ''}`)}</span>`).join('')}`;
   return `<section><p class="sub">${t('levelsHint')}</p><div class="tbl lv"><span class="h"></span>${LEVELS.map(l => `<span class="h">${l}</span>`).join('')}
-  ${row('due', G.due(), t('rDue'), D.low && !D.used ? t('useReset', {d: day(D.low.expires - 1)}) : t('always'), 1)}${row('bad', G.bad(), t('rBad'), D.outage.join(', ') || t('nowNone'))}${row('ask', G.you(), t('rAsk'), t('nWait', {n: D.open.length + D.more.length}))}${row('stuck', G.stuck(), t('rStuck'), b ? b.name + ', ' + b.label : t('nowNone'))}${row('done', G.done(), t('rDone'), t('onlyNoted'))}</div></section>`;
+  ${row('due', G.due(), t('rDue'), D.low && !D.used ? t('useReset', {d: stamp(D.low.expires)}) : t('always'), 1)}${row('bad', G.bad(), t('rBad'), D.outage.join(', ') || t('nowNone'))}${row('ask', G.you(), t('rAsk'), t('nWait', {n: D.open.length + D.more.length}))}${row('stuck', G.stuck(), t('rStuck'), b ? b.name + ', ' + b.label : t('nowNone'))}${row('done', G.done(), t('rDone'), t('onlyNoted'))}</div></section>`;
 }
 const w = (...a) => a.map(x => x ? `<i style="width:${x}%"></i>` : '<i class="gap"></i>').join('');
 const TERM = `<div id="term" aria-hidden="true"><div class="tbar"><i></i><i></i><i></i><i class="tab"></i><i class="tab" style="opacity:.6"></i><i class="tab" style="opacity:.6"></i></div><div class="panes"><div class="pane">${w(34, 0, 78, 71, 46, 0)}<i class="blk"></i>${w(0, 82, 64, 75, 38, 0, 28, 0, 69, 80, 52, 0)}<i class="blk" style="height:128px"></i>${w(0, 74, 58)}<i class="in"></i></div><div class="pane">${w(48, 0, 86, 70, 79, 42, 0, 64, 88, 55, 0, 81, 36)}<i class="in"></i></div></div></div>`;

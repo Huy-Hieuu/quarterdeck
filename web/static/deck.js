@@ -1,4 +1,4 @@
-import {$, $$, esc, project, brk, cut, cap, t, hm, dur, span, midnight, dayOf, day, dayName, when, wday, soon, resets, until, ending, ranked, lang, SHAPE, isOpen, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
+import {$, $$, esc, project, brk, cut, cap, t, hm, dur, span, midnight, dayOf, day, stamp, dayName, when, wday, soon, resets, until, ending, ranked, lang, SHAPE, isOpen, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
 import {draw} from './pic.js';
 import {dates, line as dateLine} from './dates.js';
 import {tasks, closely} from './phone.js';
@@ -354,17 +354,17 @@ function wires(preview) {
 /* quota: same time language, days instead of minutes */
 function quota() {
   const known = N.accounts.filter(a => a.known), tip = N.accounts.find(a => a.use), least = [...known].sort((a, b) => a.left - b.left)[0];
-  const head = tip ? [t('useReset', {d: day(tip.expires - 1)}), t('hasLeft', {n: tip.name, p: tip.left})] : least ? [t('quotaOk'), t('lowest', {n: least.name, p: least.left})] : [t('noQuota'), ''];
+  const head = tip ? [t('useReset', {d: stamp(tip.expires)}), t('hasLeft', {n: tip.name, p: tip.left})] : least ? [t('quotaOk'), t('lowest', {n: least.name, p: least.left})] : [t('noQuota'), ''];
   if (least && !tip && least.left <= 15) head[0] = t('hasLeft', {n: least.name, p: least.left}), head[1] = '';
   const far = Math.max(...N.accounts.map(a => Math.max(a.refill || 0, a.expiring ? a.expires : 0)), 0), days = Math.min(8, Math.max(4, dayOf(far, N.now))), END = midnight(N.now, days + 1), px = s => Math.min(100, Math.max(0, (s - N.now) / (END - N.now) * 100));
   const grid = lab => Array.from({length: days}, (_, i) => midnight(N.now, i + 1)).map((d, i) => `<span class="dl" style="left:${px(d)}%">${lab ? i ? cap(wday(d)) : cap(t('tomorrow')) : ''}</span>`).join('');
   return `<div class="page"><h1>${esc(head[0])}</h1><p class="sub">${esc(head[1])}</p>
   ${N.accounts.length ? `<div class="ql"><div class="r h"><span>${cap(t('left'))}</span><span>${t('saved')}</span><div class="days">${grid(1)}</div></div>
   ${ranked(N.accounts, N.now).map(a => {
-    const ex = a.expiring ? px(a.expires) : 0, re = a.refill ? px(a.refill) : 0, l = re > 70 || ex && re < ex;
+    const ex = a.expiring ? px(a.expires) : 0, re = a.refill ? px(a.refill) : 0, near = ex && re < ex && ex - re < 24, l = re > 70 || near && re > 20; // its words go to the side with room
     return `<div class="r${a.low ? ' low' : ''}"><div><div class="nm">${esc(a.name)}${a.active ? `<small>${t('inUse')}</small>` : ''}</div><div class="big mono">${a.known ? a.left + '%' : '?'}</div><span class="bar"><i style="width:${a.known ? a.left : 0}%"></i></span></div>
   <div class="rs">${a.noLogin ? `<em class="soon">${t('loginGone')}</em>` : a.resets ? `${pips(a)}<br>${resets(a)}${a.expiring ? `<em${soon(a, N.now) ? ' class="soon"' : ''}>${esc(until(a, N.now))}</em>` : ''}` : `<span class="mut">${t('none')}</span>`}</div>
-  <div class="days">${grid(0)}<i class="ln" style="width:${Math.max(re, ex)}%"></i>${ex ? `<span class="mk x${ex > 80 ? ' l' : ''}" style="left:${ex}%">${ic('you')}<span>${t('resetEnds')}</span></span>` : ''}${a.refill ? `<span class="mk${l ? ' l' : ''}" style="left:${re}%">${ic('done')}<span>${t('fullAgain')} <b class="mono">${esc(when(a.refill, N.now, false))}</b></span></span>` : ''}</div></div>`;
+  <div class="days">${grid(0)}<i class="ln" style="width:${Math.max(re, ex)}%"></i>${ex ? `<span class="mk x${ex > 80 ? ' l' : ''}" style="left:${ex}%">${ic('you')}<span>${t('resetEnds')}</span></span>` : ''}${a.refill ? `<span class="mk${l ? ' l' : near ? ' up' : ''}" style="left:${re}%">${ic('done')}<span>${t('fullAgain')} <b class="mono">${esc(when(a.refill, N.now, false))}</b></span></span>` : ''}</div></div>`;
   }).join('')}</div>` : ''}</div>`;
 }
 
