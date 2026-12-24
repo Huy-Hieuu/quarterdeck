@@ -32,7 +32,8 @@ const payload = `~' zz-a='1' " zz-b="1"><zz-evil zz-c></zz-evil><script>zz()</sc
 // record. Source.State and Repeat.State are not in the list: the pages must
 // hold even when one of them is a surprise.
 var codes = map[string]bool{"Snapshot.Run": true, "Snapshot.Demo": true, "Snapshot.Lang": true, "Ask.Fold": true, "Ask.Rev": true, "Ask.Home": true,
-	"Turn.Err": true, "Answer.State": true, "Answer.Rev": true, "Task.State": true, "Agent.State": true, "Seg.State": true, "Task.Wait": true, "Task.From": true}
+	"Turn.Err": true, "Answer.State": true, "Answer.Rev": true, "Task.State": true, "Agent.State": true, "Seg.State": true, "Task.Wait": true, "Task.From": true,
+	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true}
 
 // poison adds the payload to every text of a snapshot and notes which fields
 // had one. Equal texts stay equal, so names still match.
@@ -124,6 +125,8 @@ func (f *hostile) Snapshot(time.Time) *model.Snapshot {
 		s.Asks = append(s.Asks, ask("fresh", "", model.Ask{Due: now + 3600}))
 	}
 	poison(reflect.ValueOf(s).Elem(), "", f.filled)
+	s.Tasks[2].Wait = "~waiton" + payload // the hub makes the labels of a task from it
+	f.filled["Task.Label"], f.filled["Task.Short"] = true, true
 	return s
 }
 
@@ -303,7 +306,7 @@ func TestRecordTextNeverBecomesHTML(t *testing.T) {
 	}
 	for _, s := range strings.Fields("full full-name full-q shop data what waits raw chip opt det reply why opt2 det2 reply2 recommend failed ans-f ans-c turn-q turn-a turn-src turn-q2 asked by " +
 		"plain-q loose-q old-q closed-q t-you t-copied t-bad t-bad-name t-why t-note t-link t-raw t-run-name t-now2 t-wait-name seg-run seg-bad seg-odd seg-now cause " +
-		"f-name f-text src-ok src-note src-bad src-down src-odd src-state quiet acc eff daily weekly r-why r-fix r-odd fric fr-why fr-fix fresh-q") {
+		"waiton f-name f-text src-ok src-note src-bad src-down src-odd src-state quiet acc eff daily weekly r-why r-fix r-odd fric fr-why fr-fix fresh-q") {
 		if !seen[s] {
 			t.Errorf("the text %q was on no screen, so this test says nothing about it", s)
 		}

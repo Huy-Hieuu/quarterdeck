@@ -1,5 +1,5 @@
-// Package state keeps the only file quarterdeck owns: what the person chose,
-// asked and has seen. The snapshot is written next to it.
+// Package state keeps the files quarterdeck owns: what the person chose, asked
+// and has seen, the last snapshot next to it, and who may write them.
 package state
 
 import (
@@ -59,16 +59,21 @@ func (f File) Load() (*State, error) {
 	return s, nil
 }
 
-// prepare makes the folder for this user alone and refuses one that others can
-// change: they could plant answers in it.
+// prepare makes the folder for this user alone.
 func (f File) prepare() error {
-	fi, err := os.Stat(f.Dir)
-	if errors.Is(err, fs.ErrNotExist) {
-		if err := os.MkdirAll(f.Dir, 0o700); err != nil {
-			return err
-		}
-		fi, err = os.Stat(f.Dir)
+	err := f.check()
+	if !errors.Is(err, fs.ErrNotExist) {
+		return err
 	}
+	if err := os.MkdirAll(f.Dir, 0o700); err != nil {
+		return err
+	}
+	return f.check()
+}
+
+// check refuses a folder that others can change: they could plant answers in it.
+func (f File) check() error {
+	fi, err := os.Stat(f.Dir)
 	if err != nil {
 		return err
 	}
@@ -90,11 +95,28 @@ func (f File) Save(s *State) error {
 	if err != nil {
 		return err
 	}
-	return f.Write("state.json", b)
+	return f.write("state.json", b)
 }
 
-// Write replaces a file in one step, so a reader never sees half of it.
-func (f File) Write(name string, b []byte) error {
+const snapshot = "snapshot.json"
+
+// WriteSnapshot keeps the last picture for the programs that only print it.
+func (f File) WriteSnapshot(b []byte) error { return f.write(snapshot, b) }
+
+// Snapshot returns the last picture, nil when there is none.
+func (f File) Snapshot() []byte {
+	if f.Dir == "" || f.check() != nil {
+		return nil
+	}
+	b, err := os.ReadFile(filepath.Join(f.Dir, snapshot))
+	if err != nil {
+		return nil
+	}
+	return b
+}
+
+// write replaces a file in one step, so a reader never sees half of it.
+func (f File) write(name string, b []byte) error {
 	if f.Dir == "" {
 		return nil
 	}

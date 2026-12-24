@@ -1,0 +1,142 @@
+package watch
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"sync"
+	"time"
+
+	"github.com/Huy-Hieuu/quarterdeck/internal/config"
+	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/server"
+	"github.com/Huy-Hieuu/quarterdeck/internal/state"
+)
+
+// Options say what to watch.
+type Options struct {
+	Config *config.Config
+	Fleet  func() server.Fleet // a fresh one each time this process becomes the owner
+	File   state.File          // an empty folder: a demo, nobody else can see it
+	Web    fs.FS
+}
+
+// link keeps a connection to the one server that owns the answers. When no
+// process owns the state folder, it starts that server inside this process. So
+// there is only ever one place that takes and sends replies.
+type link struct {
+	Options
+	got  func(*model.Snapshot)
+	lost func()
+
+	mu    sync.Mutex
+	to    server.Client
+	local *server.Local
+}
+
+// run returns when ctx ends, or with an error that trying again cannot fix.
+func (l *link) run(ctx context.Context) error {
+	for ctx.Err() == nil {
+		if l.File.Dir == "" {
+			return l.own(ctx, nil)
+		}
+		lock, err := l.File.TryOwn()
+		if err != nil {
+			return err
+		}
+		if lock != nil {
+			err = l.own(ctx, lock)
+			lock.Release()
+			if err != nil {
+				return err
+			}
+		} else if o := l.File.Owner(); o != nil {
+			if o.Config != l.Config.Key() {
+				return fmt.Errorf("%s runs with another config and the same state folder: use --state-dir", o.URL)
+			}
+			c := server.Client{URL: o.URL, Token: o.Token}
+			l.set(c, nil)
+			c.Events(ctx, l.got)
+		}
+		l.lost()
+		pause(ctx, 200*time.Millisecond)
+	}
+	return nil
+}
+
+// own is the server until ctx ends or a `serve` wants to take over.
+func (l *link) own(ctx context.Context, lock *state.Lock) error {
+	local, err := server.Listen(ctx, l.Config, 0, l.Fleet(), l.Web)
+	if err != nil {
+		return err
+	}
+	c := server.Client{URL: local.URL, Token: local.Token}
+	l.set(c, local)
+	defer l.set(server.Client{}, nil)
+	defer local.Stop(true)
+	if lock != nil {
+		if err := lock.Announce(state.Owner{Kind: state.Watch, URL: local.URL, Token: local.Token, Config: l.Config.Key()}); err != nil {
+			return err
+		}
+	}
+	reading, stop := context.WithCancel(ctx)
+	defer stop()
+	go func() {
+		for reading.Err() == nil {
+			c.Events(reading, l.got)
+			pause(reading, 200*time.Millisecond)
+		}
+	}()
+	tick := time.NewTicker(time.Second)
+	defer tick.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return nil
+		case err := <-local.Failed:
+			return err
+		case <-tick.C:
+			if lock != nil && lock.Wanted() && local.Stop(false) {
+				return nil
+			}
+		}
+	}
+}
+
+func (l *link) set(c server.Client, local *server.Local) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.to, l.local = c, local
+}
+
+// unsent counts the replies that are lost when this process ends now. A server
+// in another process sends them without us.
+func (l *link) unsent() int {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.local == nil {
+		return 0
+	}
+	return l.local.Unsent()
+}
+
+var errNet = errors.New("net")
+
+// post sends a request to the owner.
+func (l *link) post(ctx context.Context, path string, body map[string]string, out any) (int, error) {
+	l.mu.Lock()
+	c := l.to
+	l.mu.Unlock()
+	if c.URL == "" {
+		return 0, errNet
+	}
+	return c.Post(ctx, path, body, out)
+}
+
+func pause(ctx context.Context, d time.Duration) {
+	select {
+	case <-ctx.Done():
+	case <-time.After(d):
+	}
+}

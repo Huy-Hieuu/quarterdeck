@@ -13,6 +13,7 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
 	"github.com/Huy-Hieuu/quarterdeck/internal/deck"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/say"
 	"github.com/Huy-Hieuu/quarterdeck/internal/state"
 )
 
@@ -40,6 +41,7 @@ const (
 var (
 	errStaleDecision = errors.New("decision changed")
 	errAlreadySent   = errors.New("reply already sent")
+	errClosed        = errors.New("this server is ending")
 )
 
 // pendingReply is a choice that waits for its undo time.
@@ -54,6 +56,7 @@ type Hub struct {
 	file  state.File
 	token string
 	run   string
+	key   string // of the config
 	now   func() time.Time
 
 	mu      sync.Mutex
@@ -65,6 +68,11 @@ type Hub struct {
 	kick    chan struct{}
 	asking  sync.Mutex
 	ctx     context.Context
+
+	closing bool           // takes no more replies
+	closed  bool           // writes nothing any more: the folder may have a new owner
+	sending int            // replies the command is sending now
+	sent    sync.WaitGroup // the same, to wait for
 }
 
 // NewHub loads the state and prepares the first snapshot.
@@ -81,7 +89,7 @@ func NewHub(cfg *config.Config, feed Feed, ask Asker, send Deliverer, file state
 			st.Answers[id] = a
 		}
 	}
-	h := &Hub{cfg: cfg, feed: feed, ask: ask, send: send, file: file, token: token, run: NewToken()[:8], now: time.Now,
+	h := &Hub{cfg: cfg, feed: feed, ask: ask, send: send, file: file, token: token, run: NewToken()[:8], key: cfg.Key(), now: time.Now,
 		state: st, clients: map[chan []byte]struct{}{}, pending: map[string]*pendingReply{}, kick: make(chan struct{}, 1), ctx: context.Background()}
 	if f, ok := feed.(interface{ SetRewrites(map[string]string) }); ok {
 		f.SetRewrites(st.Rewrites)
@@ -128,6 +136,9 @@ func (h *Hub) Changed() {
 func (h *Hub) Publish() {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	if h.closed {
+		return
+	}
 	defer func() {
 		if r := recover(); r != nil { // keep the last picture
 			log.Print("snapshot: ", r)
@@ -141,7 +152,7 @@ func (h *Hub) Publish() {
 		return
 	}
 	h.snap, h.body = s, b
-	if err := h.file.Write("snapshot.json", b); err != nil {
+	if err := h.file.WriteSnapshot(b); err != nil {
 		log.Print("snapshot: ", err)
 	}
 	for c := range h.clients {
@@ -155,7 +166,7 @@ func (h *Hub) Publish() {
 
 // overlay adds what the person did to what the agents said.
 func (h *Hub) overlay(s *model.Snapshot) {
-	s.Run = h.run
+	s.Run, s.Config = h.run, h.key
 	s.Can = model.Can{Ask: h.ask != nil, Deliver: h.send != nil}
 	if h.send != nil {
 		s.Can.Undo = h.cfg.Deliver.Undo
@@ -204,10 +215,60 @@ func (h *Hub) overlay(s *model.Snapshot) {
 	if s.Away == nil {
 		s.Away = h.state.Away
 	}
+	say.Fill(s)
+}
+
+// Once builds one snapshot with the answers of the person in it and publishes
+// nothing: for a program that prints and ends.
+func (h *Hub) Once() *model.Snapshot {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	s := h.feed.Snapshot(h.now())
+	h.overlay(s)
+	s.Run = ""
+	return s
+}
+
+// Unsent counts the replies that wait for their undo time or are on their way.
+func (h *Hub) Unsent() (n int) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return len(h.pending) + h.sending
+}
+
+// Close ends the hub, so that another process can take over. A reply that
+// still waits for its undo time is not sent, and the next owner says so; one
+// that is on its way is waited for. Without force it does nothing and returns
+// false while there is such a reply.
+func (h *Hub) Close(force bool) bool {
+	h.mu.Lock()
+	if !force && len(h.pending)+h.sending > 0 {
+		h.mu.Unlock()
+		return false
+	}
+	h.closing = true
+	for id := range h.pending {
+		h.stop(id)
+	}
+	h.mu.Unlock()
+	h.sent.Wait()
+	h.mu.Lock()
+	h.closed = true
+	h.mu.Unlock()
+	return true
+}
+
+func (h *Hub) ending() bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.closing
 }
 
 // save must be called with the lock held.
 func (h *Hub) save() error {
+	if h.closed {
+		return nil
+	}
 	if f, ok := h.feed.(interface{ Rewrites() map[string]string }); ok {
 		h.state.Rewrites = f.Rewrites()
 	}
@@ -267,6 +328,9 @@ func (h *Hub) currentDecision(id, rev string) (model.Ask, bool) {
 func (h *Hub) answer(id, rev, text string) error {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	if h.closing {
+		return errClosed
+	}
 	a, ok := h.currentDecision(id, rev)
 	if !ok {
 		return errStaleDecision
@@ -314,16 +378,22 @@ func (h *Hub) deliver(id, rev string, p *pendingReply) {
 	}
 	x.State = "sending"
 	h.state.Answers[id] = x
+	h.sending++
+	h.sent.Add(1)
+	defer h.sent.Done()
 	h.persist()
 	h.mu.Unlock()
 	h.Changed()
 
 	x.State = "sent"
-	if err := h.send.Deliver(h.ctx, a, x.Text); err != nil {
+	// It has its own time limit. Stopping it half way would leave open whether
+	// the reply arrived.
+	if err := h.send.Deliver(context.WithoutCancel(h.ctx), a, x.Text); err != nil {
 		log.Print("deliver: ", err)
 		x.State = "failed"
 	}
 	h.mu.Lock()
+	h.sending--
 	if h.state.Answers[id].State == "sending" && h.state.Answers[id].Rev == rev {
 		h.state.Answers[id] = x
 		h.persist()

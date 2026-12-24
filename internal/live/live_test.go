@@ -85,7 +85,7 @@ func TestSourcesDegrade(t *testing.T) {
 	c.Lavish.Command, c.Lavish.Timeout = []string{"sleep", "9"}, 1
 	c.Homes = []config.Home{{Name: "gone", Path: filepath.Join(t.TempDir(), "gone")}}
 	f := New(c)
-	f.Refresh(context.Background())
+	f.Refresh(context.Background(), nil)
 	got := map[string]string{}
 	for _, s := range f.Snapshot(time.Now()).Sources {
 		got[s.Name] = s.State + " " + s.Note

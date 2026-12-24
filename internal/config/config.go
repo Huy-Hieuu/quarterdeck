@@ -3,6 +3,8 @@ package config
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -98,9 +100,16 @@ func xdg(env, fallback string) string {
 	return Expand("~/" + fallback + "/quarterdeck")
 }
 
-// Load reads path. A missing file is fine when it was not asked for by name.
+// Env is the variable that may name the file.
+const Env = "QUARTERDECK_CONFIG"
+
+// Load reads path, else the file named by the environment, else the default
+// one. A missing file is fine when it was not asked for by name.
 func Load(path string) (*Config, error) {
 	c := &Config{}
+	if path == "" {
+		path = os.Getenv(Env)
+	}
 	named := path != ""
 	if !named {
 		path = DefaultPath()
@@ -169,6 +178,16 @@ func (c *Config) fill() {
 			{Name: "Rate limit", Words: []string{"rate limit", "429", "out of quota"}},
 		}
 	}
+}
+
+// Key tells two configs apart. What only changes how things look is left out:
+// a snapshot read with the same key says the same.
+func (c *Config) Key() string {
+	k := *c
+	k.Lang, k.Port = "", 0
+	b, _ := json.Marshal(k)
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:8])
 }
 
 // Check refuses values the program cannot use.

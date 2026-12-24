@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -86,16 +87,30 @@ func (f *Feed) adapters() []adapter {
 	}
 }
 
-// Refresh reads everything once and waits for it.
-func (f *Feed) Refresh(ctx context.Context) {
-	f.readHomes()
-	f.readFriction()
-	var wg sync.WaitGroup
-	for _, a := range f.adapters() {
-		wg.Add(1)
-		go func() { defer wg.Done(); f.read(ctx, a) }()
+// Refresh reads everything once and waits for it. progress, when it is not
+// nil, hears which sources have not answered yet.
+func (f *Feed) Refresh(ctx context.Context, progress func(open []string)) {
+	if progress == nil {
+		progress = func([]string) {}
 	}
-	wg.Wait()
+	open := []string{"firstmate"}
+	list := f.adapters()
+	for _, a := range list {
+		if !a.off {
+			open = append(open, a.name)
+		}
+	}
+	progress(open)
+	done := make(chan string)
+	for _, a := range list {
+		go func() { f.read(ctx, a); done <- a.name }()
+	}
+	go func() { f.readHomes(); f.readFriction(); done <- "firstmate" }()
+	for range len(list) + 1 {
+		name := <-done
+		open = slices.DeleteFunc(open, func(s string) bool { return s == name })
+		progress(open)
+	}
 }
 
 // Start keeps reading until ctx ends and calls changed after new facts.

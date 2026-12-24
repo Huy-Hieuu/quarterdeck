@@ -426,3 +426,46 @@ func TestEventsPushEverySnapshot(t *testing.T) {
 		t.Fatal(l)
 	}
 }
+
+// slow is a deliver command that takes a while.
+type slow struct{ start, end chan struct{} }
+
+func (s slow) Deliver(ctx context.Context, _ model.Ask, _ string) error {
+	close(s.start)
+	<-s.end
+	return ctx.Err()
+}
+
+func TestCloseLosesNoReply(t *testing.T) {
+	file := state.File{Dir: t.TempDir()}
+	out := slow{make(chan struct{}), make(chan struct{})}
+	ctx, cancel := context.WithCancel(context.Background())
+	s := open(t, nil, out, file)
+	s.hub.ctx = ctx
+	s.hub.cfg.Deliver.Undo = 60
+	s.post("/api/answer", `{"id":"b","rev":"1","text":"late"}`)
+	if s.hub.Close(false) {
+		t.Fatal("it closed over a reply that waits for its undo time")
+	}
+	s.hub.cfg.Deliver.Undo = 0
+	s.post("/api/answer", `{"id":"a","rev":"1","text":"yes"}`)
+	<-out.start
+	cancel()
+	closed := make(chan bool)
+	go func() { closed <- s.hub.Close(true) }()
+	select {
+	case <-closed:
+		t.Fatal("it closed while a reply was on its way")
+	case <-time.After(50 * time.Millisecond):
+	}
+	if w := s.post("/api/answer", `{"id":"b","rev":"1","text":"now"}`); w.Code != 503 {
+		t.Errorf("a reply after the end: %d", w.Code)
+	}
+	close(out.end)
+	<-closed
+	s.hub.mark("late", -1) // the folder may have a new owner now
+	st, err := file.Load()
+	if err != nil || st.Answers["a"].State != "sent" || st.Answers["b"].State != "pending" || len(st.Marks) != 0 {
+		t.Errorf("%+v %v", st, err)
+	}
+}
