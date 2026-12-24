@@ -1,33 +1,33 @@
-╭─ Việc đang chạy ───────────────── ✕ đóng ─╮
+╭─ Việc theo từng mate ──────────── ✕ đóng ─╮
 │                                           │
-│ Đang chạy ───────────────────────────── 2▐│
+│ data ─────────────────────────── ◆ 2  ✓ 1▐│
+│  đợi bạn                                 ▐│
+│   ◆ Chuyển bản sao lưu sang…   đợi 19 giờ▐│
+│   ◆ Xoá ba database thử đã c…  đợi 2 ngày▐│
+│  hôm nay                                 ▐│
+│   ✓ Backups                         12:09▐│
+│   ○ đang đợi 1                           ▐│
 │                                          ▐│
-│▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐│
-│ ● Release notes                          ▐│
-│   first mate · Làm                       ▐│
-│   Để Say in plain words what changed     ▐│
-│   this week                              ▐│
-│   Writing the last section of the        ▐│
-│   release notes                          ▐│
-│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐│
-│▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐│
-│ ● Order search                            │
-│   shop-api · Thử                          │
-│   Để Find an old order in one second      │
-│   Fixing one result in the wrong order    │
-│   ↗ git.example.com/shop/pull/214         │
-│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀│
-│                                           │
-│ Kẹt ─────────────────────────────────── 1 │
-│                                           │
-│▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│
-│ ✕ Refunds                                 │
-│   shop-api · chờ bank                     │
-│   Để Pay back an order without a phone    │
-│   call                                    │
-│   The bank has not opened its refund      │
-│   sandbox                                 │
-│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀│
+│ first mate ──────────────── ● 2  ◆ 1  ✓ 3▐│
+│  đang làm                                ▐│
+│   ● Ghi chú phát hành            Bản beta▐│
+│   ● Tìm kiếm đơn                 Cửa hàng▐│
+│  đợi bạn                                 ▐│
+│   ◆ Gửi báo giá cho Dana?     đợi 35 phút▐│
+│  hôm nay                                 ▐│
+│   ✓ Trang thanh toán mới            12:49▐│
+│  tuần này                                ▐│
+│   ✓ Khôi phục thử từ kho mới           T4▐│
+│   ✓ Sửa lỗi đăng nhập                  T3▐│
+│   ○ đang đợi 2  ·  sắp làm 2             ▐│
+│                                          ▐│
+│ shop-api ────────────────── ✕ 1  ◆ 1  ✓ 1▐│
+│  kẹt                                      │
+│   ✕ Refunds              chờ bank · 2 giờ │
+│  đợi bạn                                  │
+│   ◆ Ai được dùng tìm kiếm đơn…  đợi 2 giờ │
+│  hôm nay                                  │
+│   ✓ Order search: smaller index     12:48 │
 │                                           │
 │▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄  │
 │   ◆ Lịch       ✓ Sổ việc     ≡ 7 ngày     │

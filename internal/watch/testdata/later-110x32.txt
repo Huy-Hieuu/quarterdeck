@@ -29,4 +29,4 @@
 
              Kế tiếp: Dana Cakes · Gửi báo giá cho Dana? +3    3 ghi chú của agent, không cần bạn
 
-             1-9 chọn   / trao đổi   ← → thẻ   a đội   q quota   d lịch   l sổ việc   ? phím
+             1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím

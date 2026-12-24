@@ -7,12 +7,22 @@
     "Nightly copy",
     "Old store"
   ],
+  "facts": [
+    "Cost",
+    "Time",
+    "Risk"
+  ],
   "options": [
     {
       "label": "Switch",
       "why": "Starts tonight. The old copies stay for 30 days.",
       "recommended": true,
       "reply": "switch",
+      "facts": [
+        "$40 a month",
+        "1 night",
+        "low"
+      ],
       "flow": [
         "App",
         "Nightly copy",
@@ -27,6 +37,11 @@
       "label": "Not now",
       "why": "Both run side by side, asked again in a week.",
       "reply": "not now",
+      "facts": [
+        "$120 a month",
+        "1 more week",
+        "low"
+      ],
       "flow": [
         "App",
         "Nightly copy",

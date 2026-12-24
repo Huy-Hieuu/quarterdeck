@@ -62,6 +62,7 @@ func (b *builder) finish() {
 		}
 		b.snap.Agents = append(b.snap.Agents, model.Agent{Name: l.name, State: laneState(l, segs, b.Now), Segs: segs})
 	}
+	try("board", func() { b.board(open) })
 	sort.SliceStable(b.snap.Done, func(i, j int) bool { return b.snap.Done[i].At > b.snap.Done[j].At })
 	since := min(b.from, b.Now-day)
 	if i := slices.IndexFunc(b.snap.Done, func(f model.Finished) bool { return f.At < since }); i >= 0 {

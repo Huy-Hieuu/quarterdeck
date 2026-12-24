@@ -24,7 +24,7 @@ func Read(b []byte, loc *time.Location) (*model.Plan, error) {
 			Tentative                   bool
 		} `json:"dates"`
 		Work []struct {
-			Title, Group, State, At, Proof, Waits, Act, Date, Checked string
+			Title, Group, State, At, Proof, Waits, Act, Date, Checked, Mate string
 		} `json:"work"`
 	}
 	if err := json.Unmarshal(b, &r); err != nil {
@@ -52,7 +52,7 @@ func Read(b []byte, loc *time.Location) (*model.Plan, error) {
 		p.Dates = append(p.Dates, x)
 	}
 	for _, w := range r.Work[:min(len(r.Work), maxWork)] {
-		x := model.Job{Title: text(w.Title), Group: text(w.Group), State: w.State, Waits: text(w.Waits), Act: text(w.Act)}
+		x := model.Job{Title: text(w.Title), Group: text(w.Group), State: w.State, Waits: text(w.Waits), Act: text(w.Act), Mate: text(w.Mate)}
 		switch w.State {
 		case "done", "running", "you", "others", "planned":
 		default:

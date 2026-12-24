@@ -99,7 +99,7 @@ func (u *ui) ringItems() [6]ringItem {
 	page := func(view string) func() { return func() { u.show(view) } }
 	return [6]ringItem{
 		{"←", capital(t("goBack")), capital(t("goBack")), !u.canGoBack(), u.stepBack},
-		{"●", t("ringTasks"), t("ringTasksLong"), u.view == "tasks", page("tasks")},
+		{"●", t("ringTasks"), t("tasksTitle"), u.view == "tasks", page("tasks")},
 		{"≡", t("ringRead"), t("ringReadLong"), u.view == "closely" || u.current() == nil, page("closely")},
 		{u.sign.full, t("quotaName"), t("quotaName"), u.view == "quota", page("quota")},
 		{"↻", capital(t("reload")), capital(t("reload")), u.reloading, u.reload},

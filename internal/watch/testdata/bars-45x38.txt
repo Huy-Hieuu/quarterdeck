@@ -23,7 +23,7 @@
        Mở danh sách kèm lần dùng cuối.      ▐
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
                                             ▐
-   c   Chốt bằng lời của bạn                ▐
+   /c  Chốt bằng lời của bạn                ▐
                                             ▐
    x   Bỏ qua           0   Để sau          ▐
                                             ▐

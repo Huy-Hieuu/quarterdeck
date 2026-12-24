@@ -193,7 +193,7 @@ func (u *ui) drawReceipt(g *grid, x, y, w int) int {
 		}
 		g.Zone(x, y, w, 2, z)
 		left := m.long - u.now().Sub(m.at)
-		word := "z"
+		word := "⌫"
 		if u.narrow {
 			word = strings.ToLower(u.words.T("undo"))
 		}

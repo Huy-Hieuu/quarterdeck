@@ -2,14 +2,15 @@
              ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
              Storage · Chuyển bản sao lưu sang kho mới trên PROD?
              ────────────────────────────────────────────────────────────────────────────────────
-
-               Hiện tại                    1 Chuyển nên chọn           2 Chưa
-                         App                         App                         App
-                 ▾ Sao lưu mỗi đêm           ▾ Sao lưu mỗi đêm           ▾ Sao lưu mỗi đêm       ▐
-              ╭────────────▾───────────╮  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓ ▐
-              │         Kho cũ         │  ┃        Kho mới         ┃  ┃   Kho cũ và kho mới    ┃ ▐
-              ╰────────────────────────╯  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛ ▐
-                                                ✓ Rẻ bằng nửa           ▲ Trả tiền cả hai kho    ▐
+                 ▾ Sao lưu mỗi đêm           ▾ Sao lưu mỗi đêm           ▾ Sao lưu mỗi đêm
+              ╭────────────▾───────────╮  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓
+              │         Kho cũ         │  ┃        Kho mới         ┃  ┃   Kho cũ và kho mới    ┃
+              ╰────────────────────────╯  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛
+                                                ✓ Rẻ bằng nửa           ▲ Trả tiền cả hai kho
+                                                                                                 ▐
+               Chi phí                            40 $/tháng                 120 $/tháng         ▐
+               Thời gian                            1 đêm                    thêm 1 tuần         ▐
+               Rủi ro                                thấp                        thấp            ▐
                                                                                                  ▐
              ▎ 1   Chuyển                                                              nên chọn  ▐
              ▎     Bắt đầu tối nay, bản cũ giữ thêm 30 ngày.                                     ▐
@@ -17,7 +18,6 @@
                2   Chưa                                                                          ▐
                    Hai kho chạy song song, hỏi lại sau một tuần.                                 ▐
                                                                                                  ▐
-              c  Chốt bằng lời của bạn    x  Bỏ qua    w  Chưa hiểu, viết lại    0  Để sau       ▐
                                                                                                  ▐
                                                                      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
                                                                        Dana cần trước ngày nào?  ▐
@@ -26,7 +26,7 @@
                                                                                                  ▐
              ╭─ Nhắn data ──────────────────────────────────────────────────────────────────────╮
              │ Lời của bạn tới thẳng data. Chưa chốt gì cả.                                     │
-             ╰───────────────────────────────────────────────────────────────────── / trao đổi ─╯
+             ╰──────────────────────────────────────────────────────────────────────────────────╯
              Kế tiếp: Dana Cakes · Gửi báo giá cho Dana? +3    3 ghi chú của agent, không cần bạn
 
-             1-9 chọn   / trao đổi   ← → thẻ   a đội   q quota   d lịch   l sổ việc   ? phím
+             1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím

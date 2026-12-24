@@ -17,9 +17,9 @@
               ╰────────────────────────╯  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛
                                                 ✓ Rẻ bằng nửa           ▲ Trả tiền cả hai kho
 
-
-
-
+               Chi phí                            40 $/tháng                 120 $/tháng
+               Thời gian                            1 đêm                    thêm 1 tuần
+               Rủi ro                                thấp                        thấp
 
              ┏━ Chốt ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
              ┃ Gửi ngay hôm nay, nhưng ghi rõ là giá chưa gồm tiền tên miền và tiền ảnh, và     ┃

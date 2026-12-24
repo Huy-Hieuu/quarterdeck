@@ -85,7 +85,7 @@ func TestRingCoversNothing(t *testing.T) {
 			}
 		}
 	}
-	s.key(tty.Key{Rune: '/'}) // the box is above it as well
+	s.begin() // the box is above it as well
 	if g := s.paint(40, 24); g.Row < 0 || g.Row >= 21 {
 		t.Errorf("the cursor is in row %d", g.Row)
 	}
@@ -225,7 +225,6 @@ func TestRingDim(t *testing.T) {
 // Back leads to the same decision, the same rows and the same words.
 func TestRingBack(t *testing.T) {
 	s := newStage(t, "en", "dem").phoneOf(45, 38)
-	s.key(tty.Key{Rune: '/'})
 	s.write("half a thought")
 	s.tapItem(5) // the next decision
 	first, second := s.snap.Asks[0].ID, s.snap.Asks[1].ID
@@ -323,7 +322,6 @@ func TestRingReadingEnds(t *testing.T) {
 // back with the room. A half typed date is not lost to it either.
 func TestRingAndKeyboard(t *testing.T) {
 	s := newStage(t, "en", "dem").phoneOf(45, 38)
-	s.key(tty.Key{Rune: '/'})
 	s.write("half")
 	for _, h := range []int{19, 25} {
 		if s.paint(45, h); s.ringOn {
@@ -334,7 +332,7 @@ func TestRingAndKeyboard(t *testing.T) {
 		t.Error("the button does not come back")
 	}
 	s = newStage(t, "en", "dem").phoneOf(45, 38)
-	s.key(tty.Key{Rune: '+'})
+	s.write("/+")
 	if s.paint(45, 38); !s.ringOn {
 		t.Error("no button on the page of dates")
 	}
@@ -363,8 +361,8 @@ func TestRingResize(t *testing.T) {
 	if s.paint(110, 32); s.ring.open || s.ringOn {
 		t.Error("a ring on a wide screen")
 	}
-	// The pages of the one column have a twin beside the card.
-	for i, want := range map[int]string{1: "work", 2: "pic"} {
+	// A page of the one column is the same page beside the card, or its twin.
+	for i, want := range map[int]string{1: "tasks", 2: "pic"} {
 		s := newStage(t, "en", "dem").phoneOf(45, 38)
 		s.tapItem(i)
 		if s.paint(110, 32); s.view != want {

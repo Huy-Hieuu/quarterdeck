@@ -12,13 +12,15 @@ import (
 )
 
 const (
-	wideFrom = 96 // columns, with less it is a phone
-	tallFrom = 24 // rows; with less only the open decision has room
+	wideFrom = 96  // columns, with less it is a phone
+	tallFrom = 24  // rows; with less only the open decision has room
+	tabsFrom = 118 // columns; from here the sections are named at the top and the agent talks beside a page
 )
 
 // paint draws the whole screen.
 func (u *ui) paint(w, h int) *grid {
 	u.zones, u.breathing, u.breathRows = u.zones[:0], false, u.breathRows[:0]
+	u.mated = nil
 	u.narrow = w < wideFrom || h < tallFrom
 	u.short = u.narrow && h < tallFrom-2
 	g := paint.New(w, h, u.p.Bg)
@@ -47,6 +49,8 @@ func (u *ui) paint(w, h int) *grid {
 		u.keysPage(g)
 	case u.ring.open:
 		u.openRing(g)
+	case u.lead:
+		u.palette(g, 1, h-1-u.footH, w-2)
 	}
 	// The faintest words do not carry on the ground of the strong row.
 	g.Recolour(u.p.Sel, u.p.Faint, u.p.Mut)
@@ -64,8 +68,6 @@ func (u *ui) fitView() {
 		u.view = "pic"
 	case !u.narrow && u.view == "closely":
 		u.view, u.down = "read", 0
-	case !u.narrow && u.view == "tasks":
-		u.view, u.down, u.sel = "work", 0, -1
 	case u.narrow && !u.short && (u.view == "pic" || u.view == "read"):
 		u.view, u.down = "closely", 0
 	}
@@ -81,8 +83,29 @@ func (u *ui) wide(g *grid) {
 		cw = max(cw, min(W-4, pageWide))
 	}
 	x := (W - cw) / 2
+	u.footH = 0
+	aw := u.askWidth(W) // the talk with the agent stands beside a page when there is room
+	if u.askBeside = aw > 0; aw > 0 {
+		cw = min(W-5-aw, pageWide)
+		x = (W - cw - aw - 3) / 2
+	}
 	if u.view != "" {
 		u.page(g, x, 1, cw, H-2)
+		if aw > 0 { // its name stands on the line of the frame beside it
+			name := u.words.T("askWho")
+			if u.aboutTask() {
+				name = u.words.T("taskAbout")
+			}
+			ax := g.Text(x+cw+4, 1, name, u.p.Mut, look{At: bold}) + 1
+			for ; ax < x+cw+3+aw; ax++ {
+				g.Set(ax, 1, "─", u.p.Line, look{})
+			}
+			if u.opt.Agent != nil {
+				u.askPane(g, x+cw+3, 2, aw, H-4)
+			} else {
+				u.taskDetail(g, x+cw+3, 3, aw, H-6)
+			}
+		}
 	} else {
 		u.talkColumn(g, x, 2, cw, H-4)
 	}
@@ -126,6 +149,7 @@ func (u *ui) phone(g *grid) {
 	if u.view == "" && u.typing == "date" { // it was written before the window got low
 		u.view = "dates"
 	}
+	u.askBeside, u.footH = false, g.H-view
 	if u.view != "" {
 		u.page(g, 0, 0, W, view)
 		return
@@ -152,23 +176,49 @@ func (u *ui) cardKeys() []hint {
 		return []hint{{"⏎", t("move"), "", nil}, {"Esc", t("goBack"), "", nil}}
 	case u.typing == "talk":
 		return []hint{{"⏎", t("toSend"), "", nil}, {"Esc", t("kPick"), "", nil}}
+	case u.typing == "ask":
+		return []hint{{"⏎", t("toSend"), "", nil}, {"Esc", t("goBack"), "", nil}}
+	case u.typing == "date":
+		return []hint{{"⏎", t("toSave"), "", nil}, {"Esc", t("goBack"), "", nil}}
 	case u.typing == "final":
 		return []hint{{"⏎", t("finish"), "", nil}}
 	case u.final != "":
 		return []hint{{"c", t("takeIt"), "", nil}, {"/", t("editIt"), "", nil}, {"Esc", t("goBack"), "", nil}}
 	}
+	lead := hint{"/", t("kCmd"), "lead", func() { u.lead = !u.lead }}
+	help := hint{"?", t("kKeys"), "help", func() { u.help = !u.help }}
+	if u.view != "" { // a page: rows to choose, and the sections beside it
+		list := []hint{{"↑ ↓", t("kRow"), "", nil}, {"← →", t("kSection"), "next", func() { u.nextSection(1) }}}
+		switch {
+		case u.view == "tasks" && u.mateOpen != "":
+			list[1] = hint{"←", t("allMates"), "mates:back", func() { u.toMate("") }}
+		case u.view == "tasks":
+			list = []hint{list[0], {"⏎", t("kMate"), "mates:open", func() { u.openMate(max(u.sel, 0)) }}, list[1]}
+		}
+		if u.proposal() != nil {
+			list = append([]hint{{"y", t("yes"), "yes", func() { u.confirm(true) }}, {"n", t("no"), "no", func() { u.confirm(false) }}}, list...)
+		} else if u.asksHere() {
+			list = append([]hint{{"a-z", t("kAsk"), "", nil}}, list...)
+		}
+		return append(list, lead, help, hint{"Esc", t("goBack"), "back", u.back})
+	}
+	if u.current() == nil {
+		list := []hint{{"← →", t("kSection"), "next", func() { u.nextSection(1) }}, lead, help}
+		switch {
+		case u.proposal() != nil:
+			list = append([]hint{{"y", t("yes"), "yes", func() { u.confirm(true) }}, {"n", t("no"), "no", func() { u.confirm(false) }}}, list...)
+		case u.opt.Agent != nil:
+			list = append([]hint{{"a-z", t("kAsk"), "", nil}}, list...)
+		}
+		return list
+	}
 	return []hint{
 		{"1-9", t("kPick"), "", nil},
-		{"/", t("kTalk"), "ask", u.start},
-		{"← →", t("kCard"), "turn", func() { u.move(1) }},
-		{"a", strings.ToLower(t("fleet")), "crew", u.toFleet},
-		{"q", strings.ToLower(t("quotaName")), "quota", func() { u.toggle("quota") }},
-		{"d", strings.ToLower(t("dates")), "dates", func() { u.toggle("dates") }},
-		{"l", strings.ToLower(t("ledger")), "work", func() { u.toggle("work") }},
-		{"?", t("kKeys"), "help", func() { u.help = !u.help }},
+		{"a-z", t("kTalk"), "ask", u.start},
 		{"Tab", t("tryIt"), "pv", func() { u.look(u.seen + 1) }},
-		{"z", t("kUndo"), "undo", u.undo},
-		{"r", t("reload"), "reload", u.reload}}
+		{"← →", t("kCard"), "turn", func() { u.move(1) }},
+		{"⌫", t("kUndo"), "undo", u.undo},
+		lead, help}
 }
 
 type hint struct {
@@ -218,43 +268,7 @@ func (u *ui) status(g *grid, x, y, w int) {
 	if w >= 60 {
 		x = g.Text(x, y, "quarterdeck", p.Ink, b) + 3
 	}
-	if n > 0 {
-		x = g.Text(x, y, "◆ ", p.You, look{})
-		x = g.Text(x, y, num(n), p.You, b)
-		x = g.Text(x, y, " "+t("waitYou"), p.Ink, b) + 3
-	}
-	// What arrives never takes the place of the open card. It is one badge here.
-	if k := u.countNew(); k > 0 {
-		z := u.zone("new", u.toNew)
-		fade := 1 - u.part(arriving)
-		x = g.Text(x-1, y, " "+num(k)+" "+t("newOnes")+" ", paint.Mix(p.You, p.Bg, fade), look{Bg: paint.Mix(p.YouBg, p.Bg, fade), At: bold, Zn: z}) + 2
-	}
-	if stuck > 0 {
-		z := u.zone("stuck", func() {
-			if u.narrow {
-				u.toggle("tasks")
-			} else {
-				u.toggle("work")
-			}
-		})
-		x = g.Text(x, y, "✕ ", p.Bad, look{Zn: z})
-		x = g.Text(x, y, num(stuck)+" "+t("stuck"), p.Ink, look{At: bold, Zn: z}) + 3
-	}
-	clock := say.HM(now)
-	right := end - wd(clock)
-	g.Right(end, y, clock, p.Mut, look{})
-	g.Zone(right-1, y, wd(clock)+1, 2, u.zone("help", func() { u.help = true })) // a finger has no "?" key
-	if c, ink, do := u.checkedText(now); c != "" && (w >= 60 || (u.reloading || u.newer) && right-wd(c)-2 > x) {
-		l := look{}
-		if do != nil {
-			if l.Zn = u.zone("reload", do); u.hot(l.Zn) {
-				ink = p.Ink
-			}
-		}
-		right -= wd(c) + 2
-		g.Text(right, y, c, ink, l)
-	}
-	down, hurt := "", true
+	down, hurt := "", true // what is wrong with what is read
 	if u.offline {
 		down = t("offline")
 	}
@@ -272,6 +286,65 @@ func (u *ui) status(g *grid, x, y, w int) {
 	}
 	if down == "" && u.opt.Config.Odd != "" {
 		down, hurt = t("oddKey", "k", cell.Clean(u.opt.Config.Odd)), false
+	}
+	// The sections, one press away, where they push nothing out: what is wrong goes first.
+	tabs := w >= tabsFrom && !u.narrow && (down == "" || w >= tabsFrom+wd(down)+8)
+	tab := func(view, word string) {
+		z := u.zone("tab:"+view, func() { u.toSection(view) })
+		l, ink := look{Zn: z}, p.Mut
+		switch {
+		case u.view == view:
+			l.At, ink = bold|under, p.Ink
+		case u.hot(z):
+			ink = p.Ink
+		}
+		g.Zone(x-1, y, wd(word)+2, 1, z)
+		x = g.Text(x, y, word, ink, l) + 3
+	}
+	switch {
+	case n > 0:
+		l := look{}
+		if tabs {
+			l.Zn = u.zone("tab:", func() { u.toSection("") })
+		}
+		x = g.Text(x, y, "◆ ", p.You, l)
+		l.At = bold
+		x = g.Text(x, y, num(n), p.You, l)
+		x = g.Text(x, y, " "+t("waitYou"), p.Ink, l) + 3
+	case tabs:
+		tab("", t("homeName"))
+	}
+	if tabs {
+		for _, v := range sections[1:] {
+			tab(v, t(map[string]string{"fleet": "fleet", "tasks": "tasksName", "quota": "quotaName", "dates": "dates", "work": "ledger"}[v]))
+		}
+	}
+	// What arrives never takes the place of the open card. It is one badge here.
+	if k := u.countNew(); k > 0 {
+		z := u.zone("new", u.toNew)
+		fade := 1 - u.part(arriving)
+		x = g.Text(x-1, y, " "+num(k)+" "+t("newOnes")+" ", paint.Mix(p.You, p.Bg, fade), look{Bg: paint.Mix(p.YouBg, p.Bg, fade), At: bold, Zn: z}) + 2
+	}
+	if stuck > 0 {
+		z := u.zone("stuck", func() {
+			u.toggle("tasks")
+		})
+		x = g.Text(x, y, "✕ ", p.Bad, look{Zn: z})
+		x = g.Text(x, y, num(stuck)+" "+t("stuck"), p.Ink, look{At: bold, Zn: z}) + 3
+	}
+	clock := say.HM(now)
+	right := end - wd(clock)
+	g.Right(end, y, clock, p.Mut, look{})
+	g.Zone(right-1, y, wd(clock)+1, 2, u.zone("help", func() { u.help = true })) // a finger has no "?" key
+	if c, ink, do := u.checkedText(now); c != "" && (w >= 60 || (u.reloading || u.newer) && right-wd(c)-2 > x) {
+		l := look{}
+		if do != nil {
+			if l.Zn = u.zone("reload", do); u.hot(l.Zn) {
+				ink = p.Ink
+			}
+		}
+		right -= wd(c) + 2
+		g.Text(right, y, c, ink, l)
 	}
 	switch room := right - 2 - x; {
 	case down != "" && hurt && room > 12:

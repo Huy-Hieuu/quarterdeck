@@ -1,32 +1,32 @@
  quarterdeck   ◆ 5 waiting for you   ✕ 1 stuck   rest ok                                    seen 14:17  14:19
              ▲ 1 reset expires Fri 25 Dec 05:59, 16 h left · studio
-             ◆ data · waits 19 h                                                            1 / 5
-             ┃ Storage · Backups
-             ┃ Switch the backups to the new storage on PROD?
-             ┃ Every night a copy of all data is saved. The new storage costs half, and a full
-             ┃ restore from it worked.
-             ┃ ↗ git.example.com/data/pull/91
-
-               Now                         1 Switch recommended        2 Not now
-                         App                         App                         App
-                   ▾ Nightly copy              ▾ Nightly copy              ▾ Nightly copy
-              ╭────────────▾───────────╮  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓
-              │       Old store        │  ┃       New store        ┃  ┃   Old and new store    ┃
-              ╰────────────────────────╯  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛
-                                               ✓ Half the price           ▲ You pay for both
-
-             ▎[1]  Switch                                                           recommended
-             ▎     Starts tonight. The old copies stay for 30 days.
-
-              [2]  Not now
+             ◆ data · waits 19 h                                                            1 / 5▐
+             ┃ Storage · Backups                                                                 ▐
+             ┃ Switch the backups to the new storage on PROD?                                    ▐
+             ┃ Every night a copy of all data is saved. The new storage costs half, and a full   ▐
+             ┃ restore from it worked.                                                           ▐
+             ┃ ↗ git.example.com/data/pull/91                                                    ▐
+                                                                                                 ▐
+               Now                         1 Switch recommended        2 Not now                 ▐
+                         App                         App                         App             ▐
+                   ▾ Nightly copy              ▾ Nightly copy              ▾ Nightly copy        ▐
+              ╭────────────▾───────────╮  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓ ▐
+              │       Old store        │  ┃       New store        ┃  ┃   Old and new store    ┃ ▐
+              ╰────────────────────────╯  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛ ▐
+                                               ✓ Half the price           ▲ You pay for both     ▐
+                                                                                                 ▐
+               Cost                              $40 a month                 $120 a month        ▐
+               Time                                1 night                   1 more week         ▐
+               Risk                                  low                         low             ▐
+                                                                                                 ▐
+             ▎[1]  Switch                                                           recommended  ▐
+             ▎     Starts tonight. The old copies stay for 30 days.                              ▐
+                                                                                                 ▐
+              [2]  Not now                                                                       ▐
                    Both run side by side, asked again in a week.
-
-             [c] Decide in your own words   [x] Skip   [w] Not clear, rewrite it   [0] Later
-
-
              ╭─ Write to data ──────────────────────────────────────────────────────────────────╮
              │ It goes straight to data. Nothing is decided yet.                                │
-             ╰───────────────────────────────────────────────────────────────────────── / talk ─╯
+             ╰──────────────────────────────────────────────────────────────────────────────────╯
              Up next: Dana Cakes · Send the offer t… +3   3 notes between agents, nothing for you
 
-             1-9 pick   / talk   ← → cards   a team   q quota   d dates   l work ledger   ? keys
+             1-9 pick   a-z talk   Tab preview   ← → cards   ⌫ undo   / commands   ? keys

@@ -284,7 +284,7 @@ func (u *ui) checkedText(now int64) (string, color, func()) {
 		return t("reloading"), u.p.Run, nil
 	}
 	if u.newer {
-		return t("newer") + " · r", u.p.Mut, u.reload
+		return t("newer") + " · /r", u.p.Mut, u.reload
 	}
 	at := u.checked
 	if p := u.snap.Plan; p != nil && p.File {

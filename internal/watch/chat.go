@@ -60,6 +60,10 @@ func (u *ui) talkColumn(g *grid, x, y, w, h int) {
 	}
 	if o.ask == nil {
 		u.calm(g, x, y+max(1, min(h/3, 8)), w)
+		if u.opt.Agent != nil && h >= 12 { // nothing to decide: the box is the agent's
+			top := y + max(1, min(h/3, 8)) + 5
+			u.askPane(g, x-1, top, w+2, y+h-top)
+		}
 		return
 	}
 	a, p, t := o.ask, u.p, u.words.T
@@ -211,6 +215,9 @@ func (u *ui) column0(a *model.Ask, w, lanes int, o opening, list []model.Option,
 		if k, ok := u.drawn(a, w, lanes, seen, p.Bg); ok {
 			put(k, gap(1))
 		}
+		if k, ok := u.facts(a, w); ok {
+			put(k, gap(1))
+		}
 	}
 	from = rows()
 	if o.putOff {
@@ -234,32 +241,11 @@ func (u *ui) column0(a *model.Ask, w, lanes int, o opening, list []model.Option,
 			u.finalRow(g, 1, y, w, p.Bg)
 			u.awayRows(g, 1, y+2, w, p.Bg)
 		}})
-	case own:
-		put(piece{1, func(g *grid, y int) { u.ways(g, 1, y, w) }})
 	}
 	if !o.putOff {
 		put(u.talk(a, w)...)
 	}
 	return all, from, to
-}
-
-// ways are what else can be done with a decision, in one row.
-func (u *ui) ways(g *grid, x, y, w int) {
-	end := x + w
-	list := append([]hint{{"c", u.words.T("finalRow"), "take", func() { u.openFinal("", "") }}}, u.waysOut()...)
-	for _, h := range append(list, hint{"0", u.words.T("later0"), "later", u.toggleLater}) {
-		n := wd(h.word) + 6
-		if x+n > end {
-			return
-		}
-		z := u.zone(h.zone, h.do)
-		ink, bg := u.p.Mut, u.p.Bg
-		if u.hot(z) {
-			ink, bg = u.p.Ink, u.p.Raise
-		}
-		u.keycap(g, x, y, h.key, paint.Mix(u.p.Raise, u.p.Ink, .1), z)
-		x = g.Text(x+3, y, " "+h.word+" ", ink, look{Bg: bg, Zn: z}) + 2
-	}
 }
 
 // owner is who answers about a decision.

@@ -407,6 +407,110 @@ func (f *flow) across(g *grid, x, y, w int, l *lane, seen int, bg color) int {
 	return rows
 }
 
+// facts is the small table of a card: what each choice costs, how long it
+// takes, what can go wrong. A value stands under the lane of its choice when
+// the lanes stand beside each other, and only what differs is bright.
+func (u *ui) facts(a *model.Ask, w int) (piece, bool) {
+	if len(a.Facts) == 0 || w < 24 {
+		return piece{}, false
+	}
+	p := u.p
+	type col struct {
+		x, w   int
+		choice int
+	}
+	var cols []col
+	name, nameAt, head := 0, 1, true
+	for _, s := range a.Facts {
+		name = max(name, wd(s))
+	}
+	if a.Flows() {
+		f := u.flowOf(a)
+		if lw := f.beside(w); lw > 0 {
+			x := 1 + (w-len(f.lanes)*lw-(len(f.lanes)-1)*laneAir)/2
+			for i, l := range f.lanes {
+				if l.choice >= 0 {
+					cols = append(cols, col{x + i*(lw+laneAir), lw, l.choice})
+				}
+			}
+			if len(cols) > 0 && cols[0].x-nameAt >= name+2 { // the names have the room left of the choices
+				head, nameAt = false, max(nameAt, x+1)
+				if cols[0].x-nameAt < name+2 {
+					nameAt = cols[0].x - name - 2
+				}
+			} else {
+				cols = nil
+			}
+		}
+	}
+	if cols == nil {
+		n := 0
+		for i := range a.Options {
+			if len(a.Options[i].Facts) == len(a.Facts) {
+				n++
+			}
+		}
+		if n == 0 {
+			return piece{}, false
+		}
+		name = min(name, w/3)
+		cw := min((w-name-2)/n, 26)
+		if cw < 6 {
+			return piece{}, false
+		}
+		x := 1 + name + 2
+		for i := range a.Options {
+			if len(a.Options[i].Facts) == len(a.Facts) {
+				cols = append(cols, col{x, cw - 1, i})
+				x += cw
+			}
+		}
+	}
+	differs := make([]bool, len(a.Facts))
+	for k := range a.Facts {
+		for _, c := range cols[1:] {
+			if o := a.Options[c.choice]; k < len(o.Facts) && a.Options[cols[0].choice].Facts[k] != o.Facts[k] {
+				differs[k] = true
+			}
+		}
+	}
+	rows := len(a.Facts)
+	if head {
+		rows++
+	}
+	return piece{rows, func(g *grid, y int) {
+		// Under the lanes a value is in the middle, as the words above it are.
+		put := func(c col, y int, s string, ink color, at paint.Attr) {
+			s = cut(s, c.w)
+			x := c.x
+			if !head {
+				x += (c.w - wd(s)) / 2
+			}
+			g.Text(x, y, s, ink, look{At: at})
+		}
+		if head {
+			for _, c := range cols {
+				put(c, y, num(c.choice+1)+" "+a.Options[c.choice].Label, p.Mut, 0)
+			}
+			y++
+		}
+		for k, s := range a.Facts {
+			g.Text(nameAt, y+k, cut(s, name), p.Mut, look{})
+			for _, c := range cols {
+				o := a.Options[c.choice]
+				if k >= len(o.Facts) {
+					continue
+				}
+				ink := p.Mut
+				if differs[k] {
+					ink = p.Ink
+				}
+				put(c, y+k, o.Facts[k], ink, 0)
+			}
+		}
+	}}, true
+}
+
 // pictured reports a card that shows what each choice changes.
 func pictured(a *model.Ask) bool { return a.Pic != nil || a.Flows() }
 

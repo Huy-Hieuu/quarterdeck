@@ -1,0 +1,42 @@
+ quarterdeck   ◆ 5 đợi bạn   Đội   Việc   Quota   Lịch   Sổ việc   ✕ 1 kẹt   còn lại ổn                                             kiểm 14:17  14:19
+ ╭─ /t Việc theo từng mate ───────────────────────────────────────────────────────── esc đóng ─╮    Việc đang chọn ──────────────────────────────────
+ │                                                                                             │
+ │ ← tất cả mate                                                                               │    Tìm kiếm đơn
+ │                                                                                             │    ● đang làm
+ │ first mate ────────────────────────────────────────────────────────────────── ● 2  ◆ 1  ✓ 3 │    first mate
+ │  đang làm  ● Ghi chú phát hành                                                     Bản beta │
+ │▎           ● Tìm kiếm đơn                                                          Cửa hàng │    lời cuối tìm ra một đơn cũ trong một giây
+ │  đợi bạn   ◆ Gửi báo giá cho Dana?                                              đợi 35 phút │
+ │  đang đợi  ○ Duyệt ảnh chụp màn hình                                           Lan · 2 ngày │
+ │            ○ Ảnh sản phẩm mới                                                khách · 3 ngày │
+ │  hôm nay   ✓ Trang thanh toán mới                                                     12:49 │
+ │  tuần này  ✓ Khôi phục thử từ kho mới                                                    T4 │
+ │            ✓ Sửa lỗi đăng nhập                                                           T3 │
+ │  sắp làm   · Tắt kho sao lưu cũ                                                       05/01 │
+ │            · Mời 20 người thử bản beta                                                      │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │
+ │                                                                                             │     Việc nào đang kẹt?
+ │                                                                                             │   ╭─ Hỏi về Tìm kiếm đơn ──────────────────────────╮
+ │                                                                                             │   │ Việc này kẹt ở đâu? Nhắc bạn ấy làm tiếp       │
+ │                                                                                             │   ╰────────────────────────────────────────────────╯
+ ╰─────────────────────────────────────────────────────────────────────────────────────────────╯
+ a-z hỏi   ↑ ↓ dòng   ← tất cả mate   / lệnh   ? phím   Esc quay lại

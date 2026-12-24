@@ -8,6 +8,10 @@
     "command": ["claude", "-p", "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence"],
     "timeout_seconds": 90
   },
+  "agent": {
+    "command": ["quarterdeck", "fake-agent"],
+    "timeout_seconds": 120
+  },
   "repeats": [
     {
       "name": "Registry down",

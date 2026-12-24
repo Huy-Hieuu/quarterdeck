@@ -16,17 +16,17 @@
                  ▾ Dana đọc 2 ngày           ▾ Dana đọc 2 ngày           ▾ Dana đọc 2 ngày       ▐
               ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓               │             ▐
               ┃     Bắt đầu tuần 2     ┃  ┃     Bắt đầu tuần 3     ┃               │             ▐
-              ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛               │
+              ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛               │             ▐
                 ✓ Kịp trước cuối tuần           ▲ Trễ một tuần          ○ Chưa gửi gì hôm nay
 
              ▎ 1   Gửi                                                                 nên chọn
              ▎     1.900 USD, bốn tuần, PDF hai trang.
 
 
-              1 Gửi   2 Lùi ngày bắ…   3 Đọc trước   c Chốt
+              1 Gửi   2 Lùi ngày bắ…   3 Đọc trước   /c Chốt
              ╭─ Nhắn first mate ────────────────────────────────────────────────────────────────╮
              │ Lời của bạn tới thẳng first mate. Chưa chốt gì cả.                               │
-             ╰───────────────────────────────────────────────────────────────────── / trao đổi ─╯
+             ╰──────────────────────────────────────────────────────────────────────────────────╯
              ● data đã trả lời · Storage · Chuyển bản sa… +3   3 ghi chú của agent, không cần bạn
 
-             1-9 chọn   / trao đổi   ← → thẻ   a đội   q quota   d lịch   l sổ việc   ? phím
+             1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím

@@ -168,19 +168,32 @@ type ui struct {
 
 	// The talk about a decision, and the step that ends it. Typed text is only
 	// ever a message; the sentence of the final step is what decides.
-	typing   string            // "", talk, final or date
-	field    field             // what is typed
-	target   string            // the decision it is for
-	telling  bool              // a message is on its way to the server
-	outbox   []message         // what the server does not have yet, the oldest first
-	drafts   map[string]string // messages that were not sent
-	final    string            // the decision that shows its final sentence
-	finals   map[string]string // that sentence, for each decision
-	finalAt  time.Time         // when it was put on the screen
-	rev      string            // of the question it answers
-	base     string            // start of a sentence that needs a value
-	boxWidth int               // cells of a row in the box
-	editDate *model.Date
+	typing    string              // "", talk, final, date, or ask: a question to the agent
+	field     field               // what is typed
+	target    string              // the decision it is for, or the section
+	typedAt   time.Time           // the last key that changed the text
+	lead      bool                // "/" was pressed: the next key is a command
+	slip      slip                // a digit that took a choice, while it may still have been text
+	rue       *rue                // such a choice on its way back
+	armed     rune                // y or n to a proposal, until it is clear that no word follows
+	asks      map[string][]*asked // what the agent was asked, for each section
+	running   *asked              // the question it works on
+	marked    string              // the row it changed, until the next snapshot shows it
+	mateOpen  string              // the mate whose tasks show every row, "" for the short groups of all
+	outOf     string              // the box that was left with Esc while words stand in it
+	askBeside bool                // the talk with the agent stands beside the page, not in it
+	footH     int                 // rows of the foot of a phone
+	mated     *board              // the tasks by mate, until the snapshot changes
+	telling   bool                // a message is on its way to the server
+	outbox    []message           // what the server does not have yet, the oldest first
+	drafts    map[string]string   // messages that were not sent
+	final     string              // the decision that shows its final sentence
+	finals    map[string]string   // that sentence, for each decision
+	finalAt   time.Time           // when it was put on the screen
+	rev       string              // of the question it answers
+	base      string              // start of a sentence that needs a value
+	boxWidth  int                 // cells of a row in the box
+	editDate  *model.Date
 
 	moves      map[string]motion
 	born       time.Time
@@ -497,7 +510,8 @@ func (u *ui) update(s *model.Snapshot) {
 	if a := u.find(u.cur); a != nil {
 		talked = said(a)
 	}
-	u.snap, u.offline, u.dated = s, false, nil
+	u.snap, u.offline, u.dated, u.mated = s, false, nil, nil
+	u.toMarked()
 	clear(u.settled)
 	for id, at := range u.answered { // a snapshot from before the answer says nothing about it
 		if a := u.find(id); a == nil || a.Answer != nil || a.Fold == "putOff" || s.Now > at {
@@ -784,6 +798,9 @@ func (u *ui) showOnly(view string) {
 	if u.typing != "" {
 		u.stopTyping()
 	}
+	if u.mateOpen != "" { // the tasks are short again the next time
+		u.mateOpen, u.mated = "", nil
+	}
 	u.view, u.sel, u.down, u.putOff, u.agent, u.final = view, -1, 0, false, -1, ""
 }
 
@@ -820,9 +837,16 @@ func (u *ui) toFleet() {
 
 // step moves the chosen row of a page.
 func (u *ui) step(by int) {
-	n := len(u.dates())
-	if u.view == "work" {
+	n := 0
+	switch u.view {
+	case "dates":
+		n = len(u.dates())
+	case "work":
 		n = len(u.rows())
+	case "tasks":
+		n = len(u.mates().rows)
+	case "quota":
+		n = len(u.accounts(0))
 	}
 	u.sel = max(-1, min(u.sel+by, n-1))
 }
@@ -875,162 +899,138 @@ func (u *ui) key(k tty.Key) bool {
 		}
 		return true
 	}
-	if u.typing != "" {
-		u.edit(k)
-		return true
-	}
-	// An input method may have put an accent on the letter already.
-	r := k.Rune
-	if s := []rune(say.Bare(string(r))); r != 0 && len(s) == 1 {
-		r = s[0]
-	}
 	if k.Name != "esc" {
 		u.warned = false
 	}
+	if u.armed != 0 && k.Rune == 0 && k.Paste == "" { // another key: it was neither a yes nor a word
+		u.armed = 0
+		u.stop(arming)
+	}
 	switch {
+	case u.rue != nil: // a choice is on its way back: what is typed now belongs to it
+		if k.Rune != 0 {
+			u.rue.text += string(k.Rune)
+		}
+		return true
+	case u.typing != "":
+		u.edit(k)
+		return true
+	case u.lead:
+		u.lead = false
+		if k.Rune != 0 {
+			u.command(bare(k.Rune))
+		}
+		return true
 	case u.help:
 		u.help = false
 		return true
-	case u.view == "dates" && u.datesKey(r, k.Name), u.view == "work" && u.workKey(r, k.Name), u.view == "fleet" && u.fleetKey(r, k.Name):
+	case k.Rune != 0 || k.Paste != "":
+		u.typed(k)
+		return true
+	}
+	u.slip = slip{}
+	switch {
+	case u.view == "dates" && u.datesKey(k.Name), u.view == "work" && u.workKey(k.Name), u.view == "fleet" && u.fleetKey(k.Name),
+		u.view == "tasks" && u.tasksKey(k.Name), u.view == "quota" && u.quotaKey(k.Name):
 		return true
 	}
 	card := u.view == "" || u.view == "pic"
-	text := u.view == "read" || u.view == "closely" || u.view == "tasks" || u.view == "quota" || u.view == "notes"
-	switch {
-	case u.final != "" && u.finalKey(r, k.Name):
-	case k.Name == "esc":
-		u.back()
-	case r >= '1' && r <= '9':
-		if card {
-			u.choose(int(r - '1'))
-		}
-	case k.Name == "tab" && (card || u.view == "closely"):
+	text := u.view == "read" || u.view == "closely" || u.view == "notes" || u.view == "week"
+	switch name := k.Name; {
+	case u.final != "" && u.finalKey(0, name):
+	case name == "esc":
+		u.esc()
+	case name == "tab" && (card || u.view == "closely") && u.current() != nil:
 		u.look(u.seen + 1)
-	case k.Name == "back-tab" && (card || u.view == "closely"):
+	case name == "back-tab" && (card || u.view == "closely") && u.current() != nil:
 		u.look(u.seen - 1)
-	case k.Name == "enter" && card && u.seen >= 0:
-		u.choose(u.seen)
-	case k.Name == "pgdn" || r == ' ' || k.Name == "ctrl-d":
+	case name == "enter" && card && u.seen >= 0:
+		if u.now().Sub(u.typedAt) > afterPick { // not the Enter that was meant for a message
+			u.choose(u.seen)
+		}
+	case name == "pgdn" || name == "ctrl-d":
 		u.wheel(10)
-	case k.Name == "pgup" || k.Name == "ctrl-u":
+	case name == "pgup" || name == "ctrl-u":
 		u.wheel(-10)
-	case k.Name == "home":
+	case name == "home":
 		u.wheel(-1 << 20)
-	case k.Name == "end":
+	case name == "end":
 		u.wheel(1 << 20)
-	case text && (r == 'j' || k.Name == "down"):
+	case text && name == "down":
 		u.wheel(1)
-	case text && (r == 'k' || k.Name == "up"):
+	case text && name == "up":
 		u.wheel(-1)
-	case (r == 'j' || k.Name == "down" || k.Name == "right") && card:
+	case (name == "down" || name == "right") && card:
 		u.move(1)
-	case (r == 'k' || k.Name == "up" || k.Name == "left") && card:
+	case (name == "up" || name == "left") && card:
 		u.move(-1)
-	case r == 'v':
-		u.toggleWhole()
-	case r == '0':
-		u.toggleLater()
-	case r == 'z' || k.Name == "backspace":
-		u.undo()
-	case r == '/':
-		if card {
-			u.start()
+	case name == "right" || name == "tab":
+		u.nextSection(1)
+	case name == "left" || name == "back-tab":
+		u.nextSection(-1)
+	case name == "backspace":
+		if u.now().Sub(u.typedAt) > afterMove { // not the end of a held key that emptied the box
+			u.undo()
 		}
-	case r == 'c':
-		if card {
-			u.openFinal("", "")
-		}
-	case r == 'x' && card:
-		u.wayOut(model.Skip)
-	case r == 'w' && card:
-		u.wayOut(model.Rewrite)
-	case r == 'i':
-		u.toggle("notes")
-	case r == 'h' && card: // what did not leave
-		if a := u.current(); a != nil {
-			for i := range a.Thread {
-				if u.canForward(&a.Thread[i]) {
-					u.sendAgain(a, a.Thread[i].ID)
-					break
-				}
-			}
-		}
-	case r == '+' || r == '=':
-		u.writeDate(nil)
-	case r == 'd':
-		u.toggle("dates")
-	case r == 'l':
-		u.toggle("work")
-	case r == 'a':
-		u.toFleet()
-	case r == 'q':
-		u.toggle("quota")
-	case r == 'n':
-		u.toggle("week")
-	case r == 't':
-		u.nextTheme()
-	case r == 'r':
-		u.reload()
-	case r == '<' || r == ',':
-		u.widen(-1)
-	case r == '>' || r == '.':
-		u.widen(1)
-	case r == '?':
-		u.help = true
-	case r == 'o':
-		if a := u.current(); a != nil && len(a.Links) > 0 {
-			u.browse(a.Links[0].URL)
-		}
-	case r == 'm':
-		u.toNew()
 	}
 	return true
 }
 
-func (u *ui) datesKey(r rune, name string) bool {
+// bare is a letter without the accent an input method may have put on it.
+func bare(r rune) rune {
+	if s := []rune(say.Bare(string(r))); len(s) == 1 {
+		return s[0]
+	}
+	return r
+}
+
+func (u *ui) datesKey(name string) bool {
 	list := u.dates()
-	switch {
-	case r == 'j' || name == "down":
+	switch name {
+	case "down":
 		u.step(1)
-	case r == 'k' || name == "up":
+	case "up":
 		u.step(-1)
-	case name == "enter":
-		if u.sel >= 0 {
+	case "enter":
+		if u.sel >= 0 && u.sel < len(list) {
 			u.endDate(list[u.sel].ID)
 		}
-	case r == '/':
-		if u.sel >= 0 && list[u.sel].From != "quota" {
-			u.writeDate(&list[u.sel])
-		} else {
-			u.writeDate(nil)
-		}
 	default:
-		return r >= '0' && r <= '9' || r == 'o'
+		return false
 	}
 	return true
 }
 
-func (u *ui) workKey(r rune, name string) bool {
-	switch {
-	case r == 'j' || name == "down":
+// editDateRow opens the chosen date to write it again, else a new one.
+func (u *ui) editDateRow() {
+	if list := u.dates(); u.view == "dates" && u.sel >= 0 && u.sel < len(list) && list[u.sel].From != "quota" {
+		u.writeDate(&list[u.sel])
+		return
+	}
+	u.writeDate(nil)
+}
+
+func (u *ui) workKey(name string) bool {
+	switch name {
+	case "down":
 		u.step(1)
-	case r == 'k' || name == "up":
+	case "up":
 		u.step(-1)
-	case name == "enter" || r == 'o':
+	case "enter":
 		if list := u.rows(); u.sel >= 0 && u.sel < len(list) {
 			u.openRow(&list[u.sel])
 		}
 	default:
-		return r >= '0' && r <= '9' || r == '/'
+		return false
 	}
 	return true
 }
 
-func (u *ui) fleetKey(r rune, name string) bool {
-	switch {
-	case r == 'j' || name == "down":
+func (u *ui) fleetKey(name string) bool {
+	switch name {
+	case "down":
 		u.agent = min(u.agent+1, len(u.snap.Agents)-1)
-	case r == 'k' || name == "up":
+	case "up":
 		u.agent = max(u.agent-1, 0)
 	default:
 		return false
@@ -1038,7 +1038,33 @@ func (u *ui) fleetKey(r rune, name string) bool {
 	return true
 }
 
-// back closes the last thing that was opened. When nothing is, it leaves.
+func (u *ui) quotaKey(name string) bool {
+	switch name {
+	case "down":
+		u.step(1)
+	case "up":
+		u.step(-1)
+	default:
+		return false
+	}
+	return true
+}
+
+// esc peels one thing off: words that were written, a question on its way,
+// then what is open.
+func (u *ui) esc() {
+	switch key := u.boxKey(); {
+	case key != "" && u.drafts[key] != "":
+		delete(u.drafts, key)
+	case u.running != nil:
+		u.stopAsking()
+	default:
+		u.back()
+	}
+}
+
+// back closes the last thing that was opened. When nothing is, it names the
+// key that leaves: Esc is pressed too often beside the box to end the view.
 func (u *ui) back() {
 	switch {
 	case u.view == "pic":
@@ -1049,10 +1075,12 @@ func (u *ui) back() {
 		u.putOff = false
 	case u.agent >= 0:
 		u.agent = -1
+	case u.view == "tasks" && u.mateOpen != "":
+		u.toMate("")
 	case u.view != "":
 		u.leavePage()
 	default:
-		u.leave()
+		u.say(u.words.T("quitHow"), toastFor)
 	}
 }
 
@@ -1165,6 +1193,7 @@ func (u *ui) decide(a *model.Ask, i int, text, label, kind string) {
 		}
 		u.later(func() {
 			u.busy = false
+			defer u.settleRue(id)
 			if !ok {
 				u.held = ""
 			}
@@ -1249,6 +1278,7 @@ func (u *ui) takeBack() {
 	mine := u.past[len(u.past)-1]
 	id := mine.id
 	u.send("undo", map[string]any{"id": id}, nil, func(status int) {
+		defer u.giveRue()
 		switch status {
 		case 204:
 			u.past = u.past[:len(u.past)-1]
@@ -1329,6 +1359,10 @@ func (u *ui) write(a *model.Ask) {
 func (u *ui) stopTyping() {
 	text := u.field.String()
 	switch u.typing {
+	case "ask":
+		if u.drafts["§"+u.target] = text; text == "" {
+			delete(u.drafts, "§"+u.target)
+		}
 	case "talk":
 		if text != u.drafts[u.target] {
 			delete(u.finals, u.target) // these are the last words now
@@ -1343,14 +1377,27 @@ func (u *ui) stopTyping() {
 
 func (u *ui) edit(k tty.Key) {
 	a := u.find(u.target)
-	if u.typing != "date" && a == nil {
+	if u.typing != "date" && u.typing != "ask" && a == nil {
 		u.stopTyping()
 		return
 	}
+	u.typedAt = u.now()
+	defer func() { // an empty box is no mode: the keys are keys again
+		if (u.typing == "talk" || u.typing == "ask") && len(u.field.text) == 0 {
+			u.stopTyping()
+		}
+	}()
 	text := u.field.String()
 	switch {
+	case k.Name == "enter" && u.typing == "ask":
+		if text != "" && u.askAgent(text) { // a question that could not go stays in the box
+			u.field = newField("")
+		}
 	case k.Name == "esc" || k.Name == "enter" && u.typing == "final":
 		final := u.typing == "final"
+		if k.Name == "esc" {
+			u.outOf = u.boxKey() // left on purpose: the keys are keys again
+		}
 		u.stopTyping()
 		u.finalAt = u.now()
 		if final && text == "" { // nothing to decide with

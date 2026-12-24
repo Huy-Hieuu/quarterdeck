@@ -85,6 +85,7 @@ type Config struct {
 	} `json:"deliver"` // sends a chosen reply
 	Forward Command `json:"forward"`           // sends a question the record does not answer
 	Replies string  `json:"replies,omitempty"` // folder with the answers to those questions
+	Agent   Command `json:"agent"`             // answers the person in every section of the terminal view
 
 	Repeats     []Repeat `json:"repeats"`
 	FrictionLog string   `json:"friction_log"`
@@ -191,6 +192,7 @@ func (c *Config) fill() {
 	def(&c.Rewrite.Timeout, 30)
 	def(&c.Deliver.Timeout, 30)
 	def(&c.Forward.Timeout, 30)
+	def(&c.Agent.Timeout, 120)
 	def(&c.Deliver.Undo, 8)
 	if c.Repeats == nil {
 		c.Repeats = []Repeat{
@@ -206,7 +208,7 @@ func (c *Config) fill() {
 // a snapshot read with the same key says the same.
 func (c *Config) Key() string {
 	k := *c
-	k.Lang, k.Port = "", 0
+	k.Lang, k.Port, k.Agent = "", 0, Command{} // the agent reads the snapshot, it adds nothing to it
 	b, _ := json.Marshal(k)
 	sum := sha256.Sum256(b)
 	return hex.EncodeToString(sum[:8])

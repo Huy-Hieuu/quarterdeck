@@ -1,32 +1,32 @@
  quarterdeck   ◆ 5 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
-     ╭─ l Sổ việc ─────────────────────────────────────────────────────────────────────────── esc đóng ─╮
+     ╭─ /t Việc theo từng mate ────────────────────────────────────────────────────────────── esc đóng ─╮
      │                                                                                                  │
-     │ ● Kiểm lần cuối 14:17 · 2 phút trước                                                            ▐│
-     │                                                                                                 ▐│
-     │  ◆ 5 đợi bạn   ✕ 1 kẹt   ● 2 đang chạy   ○ 2 đợi người khác   · 2 chưa làm   ✓ 3 đã xong        ▐│
-     │                                                                                                 ▐│
-     │ Đợi bạn ────────────────────────────────────────────────────────────────────────────────────── 5▐│
-     │ ◆ Storage · Chuyển bản sao lưu sang kho mới trên PROD?                                đợi 19 giờ▐│
-     │ ◆ Dana Cakes · Gửi báo giá cho Dana?                                                 đợi 35 phút▐│
-     │ ◆ Shop App · Khi nào bạn tải bản beta lên store?                                      đợi 3 ngày▐│
-     │ ◆ Corner Shop · Ai được dùng tìm kiếm đơn hàng mới trước?                              đợi 2 giờ▐│
-     │ ◆ Storage · Xoá ba database thử đã cũ?                                                đợi 2 ngày▐│
-     │                                                                                                 ▐│
-     │ Kẹt ────────────────────────────────────────────────────────────────────────────────────────── 1▐│
-     │ ✕ Refunds                                                                    shop-api · chờ bank▐│
-     │                                                                                                 ▐│
-     │ Đang chạy ──────────────────────────────────────────────────────────────────────────────────── 2▐│
-     │ ● Ghi chú phát hành                                                                     Bản beta▐│
-     │ ● Tìm kiếm đơn                                                                          Cửa hàng▐│
-     │                                                                                                 ▐│
-     │ Đợi người khác ─────────────────────────────────────────────────────────────────────────────── 2▐│
-     │ ○ Duyệt ảnh chụp màn hình                                                         Lan · từ 22/12▐│
-     │ ○ Ảnh sản phẩm mới                                                              khách · từ 21/12▐│
-     │                                                                                                 ▐│
-     │ Chưa làm ───────────────────────────────────────────────────────────────────────────────────── 2▐│
-     │ · Tắt kho sao lưu cũ                                                                       05/01▐│
-     │ · Mời 20 người thử bản beta                                                             chưa hẹn │
+     │ data ────────────────────────────────────────────────────────────────────────────────── ◆ 2  ✓ 1 │
+     │  đợi bạn   ◆ Chuyển bản sao lưu sang kho mới trên PROD?                               đợi 19 giờ │
+     │            ◆ Xoá ba database thử đã cũ?                                               đợi 2 ngày │
+     │  hôm nay   ✓ Backups                                                                       12:09 │
+     │            ○ đang đợi 1                                                                          │
      │                                                                                                  │
-     │ Đã xong ────────────────────────────────────────────────────────────────────────────────────── 3 │
+     │ first mate ─────────────────────────────────────────────────────────────────────── ● 2  ◆ 1  ✓ 3 │
+     │  đang làm  ● Ghi chú phát hành                                                          Bản beta │
+     │            ● Tìm kiếm đơn                                                               Cửa hàng │
+     │  đợi bạn   ◆ Gửi báo giá cho Dana?                                                   đợi 35 phút │
+     │  hôm nay   ✓ Trang thanh toán mới                                                          12:49 │
+     │  tuần này  ✓ Khôi phục thử từ kho mới                                                         T4 │
+     │            ✓ Sửa lỗi đăng nhập                                                                T3 │
+     │            ○ đang đợi 2  ·  sắp làm 2                                                            │
+     │                                                                                                  │
+     │ shop-api ───────────────────────────────────────────────────────────────────────── ✕ 1  ◆ 1  ✓ 1 │
+     │  kẹt       ✕ Refunds                                                            chờ bank · 2 giờ │
+     │  đợi bạn   ◆ Ai được dùng tìm kiếm đơn hàng mới trước?                                 đợi 2 giờ │
+     │  hôm nay   ✓ Order search: smaller index                                                   12:48 │
+     │                                                                                                  │
+     │ mobile ───────────────────────────────────────────────────────────────────────────────────── ◆ 1 │
+     │  đợi bạn   ◆ Khi nào bạn tải bản beta lên store?                                      đợi 3 ngày │
+     │                                                                                                  │
+     │ laptop-2 ──────────────────────────────────────────────────────────────────────────────────────  │
+     │            ○ đang đợi 1                                                                          │
+     │                                                                                                  │
+     │                                                                                                  │
      ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
-     1-9 chọn   / trao đổi   ← → thẻ   a đội   q quota   d lịch   l sổ việc   ? phím   Tab xem trước
+     ↑ ↓ dòng   ⏎ một mate   ← → mục   / lệnh   ? phím   Esc quay lại

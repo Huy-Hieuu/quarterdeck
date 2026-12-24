@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/agent"
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/server"
@@ -20,6 +21,7 @@ type Options struct {
 	Fleet  func() server.Fleet // a fresh one each time this process becomes the owner
 	File   state.File          // an empty folder: a demo, nobody else can see it
 	Web    fs.FS
+	Agent  agent.Agent // answers the person in every section, nil without one
 
 	Colour bool   // NO_COLOR is not set
 	Theme  string // the colours to start with, "" for the last ones

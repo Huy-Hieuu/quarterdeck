@@ -346,7 +346,7 @@ func optionsHeight(w int, list []model.Option, pad bool, most int) (h int) {
 func (u *ui) optionChips(g *grid, x, y, w int, list []model.Option, seen int, own bool) {
 	last := ""
 	if own { // the way to answer in own words stands with them
-		last = " c " + u.words.T("finalName") + " "
+		last = " /c " + u.words.T("finalName") + " "
 		w -= wd(last) + 1
 	}
 	label := func(i, n int) string {

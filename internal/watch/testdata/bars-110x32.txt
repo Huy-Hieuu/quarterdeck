@@ -17,7 +17,7 @@
                2   Cho xem trước
                    Mở danh sách kèm lần dùng cuối.
 
-              c  Chốt bằng lời của bạn    x  Bỏ qua    w  Chưa hiểu, viết lại    0  Để sau
+
 
 
 
@@ -26,7 +26,7 @@
 
              ╭─ Nhắn data ──────────────────────────────────────────────────────────────────────╮
              │ Lời của bạn tới thẳng data. Chưa chốt gì cả.                                     │
-             ╰───────────────────────────────────────────────────────────────────── / trao đổi ─╯
+             ╰──────────────────────────────────────────────────────────────────────────────────╯
              Kế tiếp: Storage · Chuyển bản sao lưu sang… +3    3 ghi chú của agent, không cần bạn
 
-             1-9 chọn   / trao đổi   ← → thẻ   a đội   q quota   d lịch   l sổ việc   ? phím
+             1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím

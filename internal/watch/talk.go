@@ -125,13 +125,13 @@ func (u *ui) boxOf(a *model.Ask, bg, base color) answerBox {
 		return b
 	}
 	b := answerBox{zone: "field", start: func() { u.write(a) }, name: t("talkName"), hint: t("talkHint"), text: newField(u.drafts[a.ID]),
-		ink: p.Mut, bg: bg, base: base, foot: []string{"/ " + t("kTalk")}}
+		ink: p.Mut, bg: bg, base: base}
 	if u.snap.Can.Forward && a.Agent != "" {
 		b.name, b.hint = t("writeTo", "n", a.Agent), t("ownerHint", "n", a.Agent)
 	}
 	due := u.dueOf(a) != nil
 	if due {
-		b.name, b.hint, b.foot = capital(t("move")), t("dueHint"), []string{"/ " + t("move")}
+		b.name, b.hint = capital(t("move")), t("dueHint")
 	}
 	if u.typing == "talk" && mine {
 		b.on, b.loud, b.ink, b.text = true, true, p.Run, u.field
@@ -158,7 +158,7 @@ func (u *ui) finalRow(g *grid, x, y, w int, base color) {
 	if u.narrow { // the row of air under it belongs to it, for a finger
 		rows = 2
 	}
-	u.wayRow(g, x, y, w, rows, base, hint{"c", u.words.T("finalRow"), "take", func() { u.openFinal("", "") }})
+	u.wayRow(g, x, y, w, rows, base, hint{"/c", u.words.T("finalRow"), "take", func() { u.openFinal("", "") }})
 }
 
 // awayRows put the decision away. They stand with the choices of a phone; with
