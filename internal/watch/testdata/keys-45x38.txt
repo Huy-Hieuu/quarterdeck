@@ -4,7 +4,6 @@
 │ Chuyển bản sao lưu sang kho mới trên     │▐
 │ PROD?                                    │▐
 │                                          │▐
-│  Hiện tại   1 Chuyển   2 Chưa            │▐
 │╭─ Phím ───── chuột và chạm làm được hết ─╮▐
 ││                                         │▐
 ││  1-9        chọn                        │▐
@@ -15,7 +14,7 @@
 ││  ← →  j k   thẻ trước, thẻ sau          │▐
 ││  /          trao đổi, chưa chốt gì      │▐
 ││  c          chốt bằng lời của bạn       │▐
-││  z  ⌫       hoàn tác                    │
+││  z  ⌫       hoàn tác                    │▐
 ││  +          thêm một hẹn                │
 ││  d          Lịch                        │
 ││  l          sổ việc: xong hay chưa      │
@@ -25,6 +24,7 @@
 ││  o          mở liên kết                 │
 ││  m          đến thẻ mới                 │
 ││  t          đổi màu                     │
+││  r          tải lại, và lên bản mới     │
 ││  Esc        đóng, rồi rời terminal      │
 ││  Ctrl-C     thoát                       │
 ││                                         │

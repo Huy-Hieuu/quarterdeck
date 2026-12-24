@@ -108,18 +108,25 @@ func xdg(env, fallback string) string {
 // Env is the variable that may name the file.
 const Env = "QUARTERDECK_CONFIG"
 
+// Path is the file Load reads: path, else the one named by the environment,
+// else the default one.
+func Path(path string) string {
+	if path == "" {
+		path = os.Getenv(Env)
+	}
+	if path == "" {
+		return DefaultPath()
+	}
+	return Expand(path)
+}
+
 // Load reads path, else the file named by the environment, else the default
 // one. A missing file is fine when it was not asked for by name.
 func Load(path string) (*Config, error) {
 	c := &Config{}
-	if path == "" {
-		path = os.Getenv(Env)
-	}
-	named := path != ""
-	if !named {
-		path = DefaultPath()
-	}
-	b, err := os.ReadFile(Expand(path))
+	named := path != "" || os.Getenv(Env) != ""
+	path = Path(path)
+	b, err := os.ReadFile(path)
 	switch {
 	case errors.Is(err, fs.ErrNotExist) && !named:
 	case err != nil:

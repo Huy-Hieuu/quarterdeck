@@ -29,4 +29,4 @@
 │ ◆ Storage · Xoá ba database thử đã cũ?                2 ngày │ │                                           │
 │ ◆ Storage · Chuyển bản sao lưu sang kho mới trên PR…  19 giờ │ │ l Sổ việc  ✓ 3 xong  ● 2 chạy             │
 ╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- 1-9 chọn   / trao đổi   c chốt   0 để sau   ← → thẻ              l sổ việc   n 7 ngày   t màu   ? phím
+ 1-9 chọn   / trao đổi   c chốt   0 để sau   ← → thẻ              l sổ việc   r tải lại   ? phím   n 7 ngày

@@ -1149,7 +1149,7 @@ func (u *ui) keysPage(g *grid) {
 		{"0", "kLater", letter('0')}, {"← →  j k", "kCards", letter('j')}, {"/", "kTalkKey", letter('/')}, {"c", "kFinalKey", letter('c')}, {"z  ⌫", "kUndo", letter('z')},
 		{"+", "kAdd", letter('+')}, {"d", "dates", letter('d')}, {"l", "kLedger", letter('l')}, {"a", "fleet", letter('a')},
 		{"q", "quotaName", letter('q')}, {"n", "week", letter('n')}, {"o", "kLink", letter('o')}, {"m", "kNew", letter('m')},
-		{"t", "kTheme2", letter('t')}, {"Esc", "kLeave", tty.Key{}}, {"Ctrl-C", "kQuit", tty.Key{Name: "ctrl-c"}}}
+		{"t", "kTheme2", letter('t')}, {"r", "kReload", letter('r')}, {"Esc", "kLeave", tty.Key{}}, {"Ctrl-C", "kQuit", tty.Key{Name: "ctrl-c"}}}
 	w, h := min(g.W-2, 54), min(g.H, len(list)+4)
 	x, y := (g.W-w)/2, max(0, (g.H-h)/2)
 	z := u.zone("shut", func() { u.help = false })

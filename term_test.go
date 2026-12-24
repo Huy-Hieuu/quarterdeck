@@ -240,6 +240,12 @@ func (s *session) stty() string {
 
 func terminal(t *testing.T, cols, rows int, env []string, args ...string) *session {
 	t.Helper()
+	return terminalOf(t, os.Args[0], cols, rows, env, args...)
+}
+
+// terminalOf starts another build of the program.
+func terminalOf(t *testing.T, program string, cols, rows int, env []string, args ...string) *session {
+	t.Helper()
 	master, name, err := openPTY()
 	if err != nil {
 		t.Skip("no pseudo terminal: ", err)
@@ -253,7 +259,7 @@ func terminal(t *testing.T, cols, rows int, env []string, args ...string) *sessi
 	s.vt = newVT(cols, rows)
 	s.vt.answer = func(text string) { master.WriteString(text) }
 	s.before = s.stty()
-	s.shell = exec.Command("/bin/sh", append([]string{"-c", `"$0" "$@"; echo "status $?"; exec sleep 60`, os.Args[0]}, args...)...)
+	s.shell = exec.Command("/bin/sh", append([]string{"-c", `"$0" "$@"; echo "status $?"; exec sleep 60`, program}, args...)...)
 	s.shell.Env = append(env, "QUARTERDECK_TEST_PID="+s.pid)
 	s.shell.Stdin, s.shell.Stdout, s.shell.Stderr = slave, slave, slave
 	s.shell.SysProcAttr = &syscall.SysProcAttr{Setsid: true, Setctty: true}

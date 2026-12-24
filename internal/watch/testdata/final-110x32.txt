@@ -29,4 +29,4 @@
 │ ◆ Corner Shop · Ai được dùng tìm kiếm đơn hàng mới t…  2 giờ │ │                                           │
 │ ◆ Storage · Xoá ba database thử đã cũ?                2 ngày │ │ l Sổ việc  ✓ 3 xong  ● 2 chạy             │
 ╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- c chốt câu này   / sửa   Esc quay lại                            l sổ việc   n 7 ngày   t màu   ? phím
+ c chốt câu này   / sửa   Esc quay lại                            l sổ việc   r tải lại   ? phím   n 7 ngày

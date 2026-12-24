@@ -127,6 +127,10 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 		h.active()
 		reply(w, true)
 	})
+	post("/api/reload", func(w http.ResponseWriter, r *http.Request, b body) {
+		h.reload()
+		reply(w, true)
+	})
 	post("/api/ask", func(w http.ResponseWriter, r *http.Request, b body) { h.question(w, b.ID, b.Text) })
 	post("/api/dates", func(w http.ResponseWriter, r *http.Request, b body) { h.postDate(w, b.Event, b.ID, b.Raw, b.Until) })
 	if d, ok := h.feed.(DemoSwitch); ok {

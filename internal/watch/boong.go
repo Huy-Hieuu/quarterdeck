@@ -73,12 +73,13 @@ func (u *ui) wide(g *grid) {
 	}
 	t := u.words.T
 	end := u.keyRow(g, 1, H-1, lw-2, u.cardKeys())
-	from := max(end, rx+1)
-	u.keyRow(g, from, H-1, W-from-1, []hint{
+	from, all := max(end, rx+1), []hint{
 		{"l", strings.ToLower(t("ledger")), "work", func() { u.toggle("work") }},
+		{"r", t("reload"), "reload", u.reload},
+		{"?", t("kKeys"), "help", func() { u.help = !u.help }},
 		{"n", t("week"), "week", func() { u.toggle("week") }},
-		{"t", t("kTheme"), "theme", u.nextTheme},
-		{"?", t("kKeys"), "help", func() { u.help = !u.help }}})
+		{"t", t("kTheme"), "theme", u.nextTheme}}
+	u.keyRow(g, from, H-1, W-from-1, all)
 }
 
 // cardKeys says what the keys do now: while a message is written, in the final
@@ -172,10 +173,15 @@ func (u *ui) status(g *grid, x, y, w int) {
 	right := end - wd(clock)
 	g.Right(end, y, clock, p.Mut, look{})
 	g.Zone(right-1, y, wd(clock)+1, 2, u.zone("help", func() { u.help = true })) // a finger has no "?" key
-	if w >= 60 && s.Plan != nil && s.Plan.File && s.Plan.Checked > 0 {
-		c := t("checked", "t", u.words.When(s.Plan.Checked, now, false))
+	if c, ink, do := u.checkedText(now); c != "" && (w >= 60 || (u.reloading || u.newer) && right-wd(c)-2 > x) {
+		l := look{}
+		if do != nil {
+			if l.Zn = u.zone("reload", do); u.hot(l.Zn) {
+				ink = p.Ink
+			}
+		}
 		right -= wd(c) + 2
-		g.Text(right, y, c, p.Faint, look{})
+		g.Text(right, y, c, ink, l)
 	}
 	down, hurt := "", true
 	if u.offline {

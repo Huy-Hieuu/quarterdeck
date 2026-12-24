@@ -76,8 +76,11 @@ type adapter struct {
 	read  func(context.Context) (func(), error) // the func stores the answer
 }
 
-func (f *Feed) adapters() []adapter {
-	c := f.cfg
+func (f *Feed) adapters(now bool) []adapter {
+	c, axi := f.cfg, f.cfg.Quota.QuotaAxi
+	if i := slices.Index(axi, "--max-age"); now && i >= 0 && i+1 < len(axi) { // no reading from before
+		axi = slices.Delete(slices.Clone(axi), i, i+2)
+	}
 	sec := func(n int) time.Duration { return time.Duration(n) * time.Second }
 	return []adapter{
 		{"Rex", c.Rex.Off, sec(c.Rex.Every), func(ctx context.Context) (func(), error) {
@@ -85,7 +88,7 @@ func (f *Feed) adapters() []adapter {
 			return func() { f.blocks = v }, err
 		}},
 		{"quota", c.Quota.Off, sec(c.Quota.Every), func(ctx context.Context) (func(), error) {
-			v, err := source.Quota(ctx, source.QuotaOptions{Omp: c.Quota.OmpUsage, Axi: c.Quota.QuotaAxi,
+			v, err := source.Quota(ctx, source.QuotaOptions{Omp: c.Quota.OmpUsage, Axi: axi,
 				Names: c.Quota.Names, Hide: c.Quota.Hide, Timeout: sec(c.Quota.Timeout)})
 			return func() { f.accounts = v }, err
 		}},
@@ -96,14 +99,15 @@ func (f *Feed) adapters() []adapter {
 	}
 }
 
-// Refresh reads everything once and waits for it. progress, when it is not
+// Refresh reads everything once, also what a tool would answer from memory,
+// and waits for it. progress, when it is not
 // nil, hears which sources have not answered yet.
 func (f *Feed) Refresh(ctx context.Context, progress func(open []string)) {
 	if progress == nil {
 		progress = func([]string) {}
 	}
 	open := []string{"firstmate"}
-	list := f.adapters()
+	list := f.adapters(true)
 	for _, a := range list {
 		if !a.off {
 			open = append(open, a.name)
@@ -126,7 +130,7 @@ func (f *Feed) Refresh(ctx context.Context, progress func(open []string)) {
 func (f *Feed) Start(ctx context.Context, changed func()) {
 	f.readHomes()
 	f.readFriction()
-	for _, a := range f.adapters() {
+	for _, a := range f.adapters(false) {
 		go func() {
 			for {
 				if f.read(ctx, a) {
@@ -293,6 +297,8 @@ func (f *Feed) Snapshot(now time.Time) *model.Snapshot {
 	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish", "friction log", "cards", "work file"} {
 		if h, ok := f.health[name]; ok {
 			s.Sources = append(s.Sources, h)
+		} else if name == "Rex" || name == "quota" || name == "Lavish" {
+			s.Reading = true
 		}
 	}
 	return s

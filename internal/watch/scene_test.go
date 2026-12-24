@@ -279,9 +279,28 @@ func TestEverySizeHasAScreen(t *testing.T) {
 }
 
 // Any key and any touch at any time leaves a screen, and only motions that end.
+// The snapshot without a put-off decision may come before the word that it was
+// put off. The one after it opens all the same.
+func TestTheNextOneOpensWhateverComesFirst(t *testing.T) {
+	s := newStage(t, "en", "dem")
+	a, next := s.current(), s.snap.Asks[1].ID
+	s.hold(a.ID, 0)
+	for range 3 {
+		s.feed(func(n *model.Snapshot) {
+			off := n.Asks[0]
+			off.Fold = "putOff"
+			n.Asks = append(n.Asks[1:], off)
+		})
+	}
+	s.close(s.find(a.ID), &receipt{})
+	if s.cur != next {
+		t.Errorf("%s is open, not %s", s.cur, next)
+	}
+}
+
 func TestAnyKeyAnyTime(t *testing.T) {
 	names := []string{"tab", "back-tab", "enter", "esc", "up", "down", "left", "right", "pgup", "pgdn", "home", "end", "backspace", "delete", "ctrl-u", "ctrl-w", "focus", "blur"}
-	runes := []rune("123456790/+=dlaqnzvmt?jko eđcc/")
+	runes := []rune("123456790/+=dlaqnzvmt?jko eđcc/r")
 	for seed := range uint64(12) {
 		r := rand.New(rand.NewPCG(seed, 1))
 		s := newStage(t, []string{"en", "vi"}[seed%2], "dem")

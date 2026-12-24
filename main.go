@@ -61,9 +61,10 @@ const usage = `quarterdeck - the state of your AI agents, and what waits for you
   --state-dir dir  another folder for your answers
 
 Keys in watch: 1-9 answer, Tab look at what a choice changes, Enter take it,
-v large picture, 0 later, z undo, / ask or reply, arrows or j k other decision,
-+ add a date, d dates, l what is done, q quota, n week, a agents, t colors,
-? all keys, Esc back and then out, Ctrl-C out. The mouse does all of it too.
+v large picture, 0 later, z undo, / talk it over, c decide in your own words,
+arrows or j k other decision, + add a date, d dates, l what is done, q quota,
+n week, a agents, t colors, r read again and start a new version, ? all keys,
+Esc back and then out, Ctrl-C out. The mouse does all of it too.
 `
 
 func main() {
@@ -83,6 +84,7 @@ type app struct {
 	port          int
 	theme, motion string
 	file          state.File
+	program       watch.Program
 }
 
 func run(args []string) error {
@@ -93,6 +95,7 @@ func run(args []string) error {
 	fl.BoolVar(&a.all, "all", false, "")
 	fl.BoolVar(&a.json, "json", false, "")
 	fl.IntVar(&a.port, "port", 0, "")
+	check := fl.Bool(watch.CheckFlag, false, "") // a running watch asks before it starts this program in its place
 	fl.StringVar(&a.theme, "theme", "", "")
 	fl.StringVar(&a.motion, "motion", "", "")
 	path, lang, dir := fl.String("config", "", ""), fl.String("lang", "", ""), fl.String("state-dir", "", "")
@@ -165,6 +168,14 @@ func run(args []string) error {
 	}
 	if err := a.cfg.Check(); err != nil {
 		return err
+	}
+	if *check {
+		fmt.Println("ready", a.cfg.Key())
+		return nil
+	}
+	a.program = watch.Launched("")
+	if !a.demo {
+		a.program.Config = config.Path(*path)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -349,7 +360,7 @@ func (a *app) watch(ctx context.Context, stop func()) error {
 	}
 	stop() // the view handles the signals itself
 	return watch.Run(context.WithoutCancel(ctx), watch.Options{Config: a.cfg, Fleet: a.fleet, File: a.file, Web: pages(),
-		Colour: colourful(), Theme: a.theme, Less: still(a.motion)})
+		Colour: colourful(), Theme: a.theme, Less: still(a.motion), Program: a.program})
 }
 
 // checkCards says one line about each file.

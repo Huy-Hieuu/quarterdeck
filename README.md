@@ -88,6 +88,7 @@ Mouse and touch do everything the keys do.
 | `o` | open the link |
 | `m` | go to the new decision |
 | `t` | other colors |
+| `r` | read everything again, and start a new version if there is one |
 | `?` | all keys |
 | `Esc` | close what is open, then quit |
 | `Ctrl-C` | quit |
@@ -96,6 +97,9 @@ A pick puts the short reply on your clipboard, or sends it with your own [`deliv
 Over SSH the reply goes to the clipboard of your own computer if your terminal allows it.
 
 `t` goes through six looks and the last one is kept; `--theme` sets one: `dem`, `tokyo`, `am`, `giay`, `ro`, or `ansi`, which uses the 16 colors of your terminal.
+After an update there is no need to quit: the first line says "new version · r", and `r` starts it in the same place.
+The open decision and what you typed stay, a reply in its undo time goes out first, and a version that does not start changes nothing.
+`r` also takes over a changed config.
 Things move only when something changed, and the mark of a working agent breathes slowly.
 `--motion less` or `REDUCE_MOTION=1` keeps everything still, and over SSH that is the default.
 To select text with the mouse, hold `Shift` (`Option` in some terminals).

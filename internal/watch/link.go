@@ -24,6 +24,8 @@ type Options struct {
 	Colour bool   // NO_COLOR is not set
 	Theme  string // the colours to start with, "" for the last ones
 	Less   bool   // things change without moving
+
+	Program Program
 }
 
 // link keeps a connection to the one server that owns the answers. When no
@@ -129,13 +131,25 @@ var errNet = errors.New("net")
 
 // post sends a request to the owner.
 func (l *link) post(ctx context.Context, path string, body map[string]any, out any) (int, error) {
-	l.mu.Lock()
-	c := l.to
-	l.mu.Unlock()
-	if c.URL == "" {
-		return 0, errNet
+	for wait := 0; ; wait++ {
+		l.mu.Lock()
+		c := l.to
+		l.mu.Unlock()
+		if c.URL != "" {
+			return c.Post(ctx, path, body, out)
+		}
+		if l.got == nil || wait == 50 || ctx.Err() != nil {
+			return 0, errNet
+		}
+		pause(ctx, 100*time.Millisecond) // it starts at this moment
 	}
-	return c.Post(ctx, path, body, out)
+}
+
+// mine reports whether the server is in this process.
+func (l *link) mine() bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.local != nil
 }
 
 func pause(ctx context.Context, d time.Duration) {

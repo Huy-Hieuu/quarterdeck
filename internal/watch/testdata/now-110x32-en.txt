@@ -29,4 +29,4 @@
 │ ◆ Corner Shop · Who gets the new order search first?     2 h │ │                                           │
 │ ◆ Storage · Delete three old test databases?          2 days │ │ l Work ledger  ✓ 3 done  ● 2 running      │
 ╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- 1-9 pick   / talk   c decide   0 later   ← → cards               l work ledger   n 7 days   t colors
+ 1-9 pick   / talk   c decide   0 later   ← → cards               l work ledger   r reload   ? keys

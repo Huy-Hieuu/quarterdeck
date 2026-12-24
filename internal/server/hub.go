@@ -72,6 +72,7 @@ type Hub struct {
 	pending map[string]*pendingReply
 	kick    chan struct{}
 	asking  sync.Mutex
+	reading sync.Mutex
 	ctx     context.Context
 
 	closing bool           // takes no more replies
@@ -135,6 +136,18 @@ func (h *Hub) Start(ctx context.Context) {
 			h.Publish()
 		}
 	}()
+}
+
+// reload reads every source now and returns when all have answered. What comes
+// early is shown early.
+func (h *Hub) reload() {
+	h.reading.Lock() // one at a time
+	defer h.reading.Unlock()
+	if f, ok := h.feed.(interface {
+		Refresh(context.Context, func([]string))
+	}); ok {
+		f.Refresh(h.ctx, func([]string) { h.Changed() })
+	}
 }
 
 // Changed asks for a new snapshot soon.

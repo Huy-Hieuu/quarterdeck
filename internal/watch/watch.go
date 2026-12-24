@@ -30,6 +30,7 @@ const (
 
 // Run shows the view until the person quits.
 func Run(ctx context.Context, o Options) error {
+	before := takeOver()
 	term, err := tty.Open(os.Stdin, os.Stdout)
 	if err != nil {
 		return fmt.Errorf("watch: %w", err)
@@ -37,6 +38,7 @@ func Run(ctx context.Context, o Options) error {
 	var notes tail
 	log.SetOutput(&notes) // a line in the middle of the screen would destroy it
 	u := newUI(o)
+	u.unpack(before)
 	defer func() {
 		r := recover()
 		term.Close()
@@ -46,13 +48,42 @@ func Run(ctx context.Context, o Options) error {
 			panic(r)
 		}
 	}()
-	u.probe()
-	err = u.loop(ctx, term)
-	term.Close()
+	input := make(chan []byte)
+	go read(input)
+	for {
+		u.probe()
+		err = u.loop(ctx, term, input)
+		term.Close()
+		if !u.restart || err != nil {
+			break
+		}
+		// The next program takes this place. When it cannot, this one goes on.
+		l := u.pack()
+		failed := o.Program.start(l)
+		if term, err = tty.Open(os.Stdin, os.Stdout); err != nil {
+			return fmt.Errorf("watch: %w", err)
+		}
+		u = newUI(o)
+		u.unpack(l)
+		u.warn(u.words.T("newFails", "m", plain(failed).Error()), 3*toastFor)
+	}
 	for _, s := range u.lost {
 		fmt.Println(cell.Line{cell.T(cell.Plain, u.words.T("failed")+":", s)})
 	}
 	return err
+}
+
+// read hands on what is typed until the terminal is gone.
+func read(input chan<- []byte) {
+	defer close(input)
+	for {
+		b := make([]byte, 4<<10)
+		n, err := os.Stdin.Read(b)
+		if n == 0 || err != nil {
+			return
+		}
+		input <- b[:n]
+	}
 }
 
 // tail keeps the last lines of the log for the end.
@@ -165,13 +196,21 @@ type ui struct {
 	dragY         int
 	dragged       bool
 
-	toast   string
-	bad     bool // it says that something went wrong
-	until   time.Time
-	warned  bool // quitting was asked for while a reply waits
-	quit    bool
-	lost    []string // replies that were not sent
-	present time.Time
+	toast  string
+	bad    bool // it says that something went wrong
+	until  time.Time
+	warned bool // quitting was asked for while a reply waits
+	quit   bool
+
+	// The key r.
+	build, settings string // of the program and the config that run
+	reloading       bool
+	resumed         bool     // it was started by that key, and not all is read yet
+	restart         bool     // the program starts again as soon as nothing is on its way
+	newer           bool     // the one on disk is not the one that runs
+	checked         int64    // when everything was read again
+	lost            []string // replies that were not sent
+	present         time.Time
 }
 
 func newUI(o Options) *ui {
@@ -179,11 +218,12 @@ func newUI(o Options) *ui {
 		do: make(chan func(), 16), drafts: map[string]string{}, finals: map[string]string{}, moves: map[string]motion{},
 		fresh: map[string]bool{}, settled: map[string]bool{}, answered: map[string]int64{}, undone: map[string]model.Answer{}, agent: -1, sel: -1, seen: -1, seenNow: -1, seenBefore: -1, chosen: -1}
 	u.born = u.now()
+	u.build, u.settings = o.Program.build(), o.Program.settings()
 	u.p, u.auto = pickTheme(o)
 	return u
 }
 
-func (u *ui) loop(ctx context.Context, term *tty.Terminal) error {
+func (u *ui) loop(ctx context.Context, term *tty.Terminal, input <-chan []byte) error {
 	ctx, stop := context.WithCancel(ctx)
 	u.ctx = ctx
 	fatal, ended := make(chan error, 1), make(chan struct{})
@@ -205,22 +245,6 @@ func (u *ui) loop(ctx context.Context, term *tty.Terminal) error {
 	signals := make(chan os.Signal, 4)
 	signal.Notify(signals, syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP, syscall.SIGWINCH, syscall.SIGCONT)
 	defer signal.Stop(signals)
-	input := make(chan []byte)
-	go func() {
-		defer close(input)
-		for {
-			b := make([]byte, 4<<10)
-			n, err := os.Stdin.Read(b)
-			if n == 0 || err != nil {
-				return
-			}
-			select {
-			case input <- b[:n]:
-			case <-ctx.Done():
-				return
-			}
-		}
-	}()
 	var keys tty.Keys
 	esc, wake := time.NewTimer(time.Hour), time.NewTimer(time.Hour)
 	defer esc.Stop()
@@ -236,6 +260,12 @@ func (u *ui) loop(ctx context.Context, term *tty.Terminal) error {
 		next := u.now().Truncate(time.Minute).Add(time.Minute) // ages change
 		if u.toast != "" && u.until.Before(next) {
 			next = u.until
+		}
+		if u.restartNow() {
+			return nil
+		}
+		if u.restart { // something is still on its way
+			next = u.now().Add(200 * time.Millisecond)
 		}
 		next = u.nextFrame(next)
 		wake.Reset(max(next.Sub(u.now()), 5*time.Millisecond))
@@ -275,6 +305,7 @@ func (u *ui) loop(ctx context.Context, term *tty.Terminal) error {
 			}
 		case <-wake.C:
 			u.remind()
+			u.lookForNewer()
 		}
 		if u.toast != "" && !u.now().Before(u.until) {
 			u.toast, changed = "", true
@@ -372,13 +403,24 @@ func place(list []*model.Ask, id string) int {
 // keepOrder notes the order the person sees, as long as the open card is in it.
 func (u *ui) keepOrder() {
 	list := u.open()
-	if place(list, u.cur) < 0 {
+	if u.held != "" || place(list, u.cur) < 0 {
 		return
 	}
 	u.order = u.order[:0]
 	for _, a := range list {
 		u.order = append(u.order, a.ID)
 	}
+}
+
+// hold keeps a decision in its place while its choice is on the way to the
+// server. A snapshot may come back sooner than the word that it worked, and in
+// that one a put-off decision is already the last.
+func (u *ui) hold(id string, i int) {
+	if u.cur == "" {
+		u.cur = id
+	}
+	u.keepOrder()
+	u.held, u.chosen, u.picked = id, i, u.now()
 }
 
 // after is the decision that opens when the open one is gone: the first one
@@ -427,6 +469,18 @@ func (u *ui) update(s *model.Snapshot) {
 	say.Fill(s)
 	tidy(s)
 	first, was := u.snap == nil, u.snap
+	if s.Reading && was != nil && len(s.Accounts) == 0 { // the next answer is on its way
+		s.Accounts = was.Accounts
+	}
+	switch {
+	case !u.resumed:
+	case s.Run == was.Run: // the server did not start again, so it has to read
+		u.resumed, u.reloading = false, false
+		u.reload()
+	case !s.Reading: // the first full picture
+		u.resumed, u.reloading, u.checked = false, false, s.Now
+	}
+	u.lookForNewer()
 	u.keepOrder()
 	before, talked := u.cur, 0
 	if a := u.find(u.cur); a != nil {
@@ -815,6 +869,8 @@ func (u *ui) key(k tty.Key) bool {
 		u.toggle("week")
 	case r == 't':
 		u.nextTheme()
+	case r == 'r':
+		u.reload()
 	case r == '?':
 		u.help = true
 	case r == 'o':
@@ -957,8 +1013,6 @@ func (u *ui) close(a *model.Ask, r *receipt) {
 		u.play(undoing, a.ID)
 		return
 	}
-	u.cur = a.ID
-	u.keepOrder()
 	next := u.after(a.ID)
 	was := *a
 	u.gone, u.goneOff = &was, u.putOff
@@ -979,7 +1033,8 @@ type choice struct{ id, draft, final string }
 // decide gives the reply to the server, which sends it after the undo time.
 // Without a deliver command it is copied, but only once the server has it.
 func (u *ui) decide(a *model.Ask, i int, text, label string) {
-	u.busy, u.picked, u.held, u.chosen = true, u.now(), a.ID, i
+	u.busy = true
+	u.hold(a.ID, i)
 	id, agent, send := a.ID, a.Agent, u.snap.Can.Deliver
 	mine := choice{id: id, draft: u.drafts[id]}
 	if i < 0 {

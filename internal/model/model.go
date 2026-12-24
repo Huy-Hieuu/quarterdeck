@@ -39,10 +39,11 @@ type Snapshot struct {
 	Away     *Away      `json:"away,omitempty"`
 	Marks    []string   `json:"marks,omitempty"` // alerts put off or handled
 	Can      Can        `json:"can"`
-	Rest     string     `json:"rest,omitempty"`   // word for the fleet as a whole: restOk, allOk, quietDay
-	Config   string     `json:"config,omitempty"` // which config it was read with, see config.Key
-	Cards    bool       `json:"cards,omitempty"`  // a card folder is read: what has no card and is not new stays folded
-	Plan     *Plan      `json:"plan,omitempty"`   // dates to come and the work file
+	Rest     string     `json:"rest,omitempty"`    // word for the fleet as a whole: restOk, allOk, quietDay
+	Config   string     `json:"config,omitempty"`  // which config it was read with, see config.Key
+	Reading  bool       `json:"reading,omitempty"` // a source has not answered for the first time yet
+	Cards    bool       `json:"cards,omitempty"`   // a card folder is read: what has no card and is not new stays folded
+	Plan     *Plan      `json:"plan,omitempty"`    // dates to come and the work file
 }
 
 // MarshalJSON writes an empty list as [], never as null: the pages loop over
