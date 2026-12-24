@@ -1,0 +1,38 @@
+╭─ 7 ngày ───────────────────────── ✕ đóng ─╮
+│                                           │
+│ Xong trong 7 ngày                         │
+│                                           │
+│ shop-api   ■■■■■■■■■■■■■■■■■■■■■  90      │
+│ mobile     ■■■■■■■■■■■■■■■■■■■■■  64      │
+│ laptop-2   ■■■■■■■■■■■■■■■■■■■■■  58      │
+│ data       ■■■■■■■■■■■■■■■■■■■■■  23      │
+│                                           │
+│ Lỗi lặp lại                               │
+│                                           │
+│ Registry down                      12 lần │
+│ vì every build uses the same mirror       │
+│                                           │
+│ Flaky login test                    7 lần │
+│ vì the clock of the test is wrong         │
+│                                           │
+│ Disk full                           7 lần │
+│                                           │
+│ Bạn hay vướng                             │
+│                                           │
+│ Tests pass, the page is broken     14 lần │
+│ vì nobody opened the page                 │
+│                                           │
+│ Two agents edit one file            9 lần │
+│ vì no folder has an owner                 │
+│                                           │
+│ The same question twice             6 lần │
+│ vì the first answer was not saved         │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+╰───────────────────────────────────────────╯

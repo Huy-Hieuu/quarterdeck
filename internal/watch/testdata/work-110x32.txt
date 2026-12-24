@@ -1,0 +1,32 @@
+ quarterdeck   ◆ 5 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
+╭─ ◆ data · Backups ────────────────────── 1 / 5 · đợi 19 giờ ─╮ ╭─ l Sổ việc ──────────────────── esc đóng ─╮
+│                                                              │ │                                           │
+│ Chuyển bản sao lưu sang kho mới trên PROD?                   │ │ ● Kiểm lần cuối 14:17 · 2 phút trước     ▐│
+│                                                              │ │                                          ▐│
+│  Hiện tại   1 Chuyển   2 Chưa                  Tab xem trước │ │  ◆ 5   ✕ 1   ● 2   ○ 2   · 2   ✓ 3       ▐│
+│ ╭─────╮      ╭─────────────╮      ╭─────────╮                │ │                                          ▐│
+│ │ App │─────▸│ Sao lưu đêm │─────▸│ Kho cũ  │                │ │ Đợi bạn ─────────────────────────────── 5▐│
+│ ╰─────╯      ╰─────────────╯      ╰─ PROD ──╯                │ │▎◆ Chuyển bản sao lưu sang k…   đợi 19 giờ▐│
+│                                                              │ │▎  data hỏi · ⏎ mở thẻ                    ▐│
+│                                                              │ │ ◆ Gửi báo giá cho Dana?       đợi 35 phút▐│
+│                                                              │ │ ◆ Khi nào bạn tải bản beta…    đợi 3 ngày▐│
+│ Mỗi đêm một bản sao toàn bộ dữ liệu được lưu lại. Kho mới rẻ │ │ ◆ Ai được dùng tìm kiếm đơn…    đợi 2 giờ▐│
+│ bằng nửa, và một lần khôi phục thử từ đó đã chạy được.       │ │ ◆ Xoá ba database thử đã cũ?   đợi 2 ngày▐│
+│                                                              │ │                                          ▐│
+│ ↗ git.example.com/data/pull/91                               │ │ Kẹt ─────────────────────────────────── 1▐│
+│                                                              │ │ ✕ Refunds                 shop-api · chờ…▐│
+│ ▎ 1   Chuyển                                      nên chọn   │ │                                          ▐│
+│ ▎     Bắt đầu tối nay, bản cũ giữ thêm 30 ngày.              │ │ Đang chạy ───────────────────────────── 2▐│
+│                                                              │ │ ● Ghi chú phát hành              Bản beta▐│
+│   2   Chưa                                                   │ │ ● Tìm kiếm đơn                   Cửa hàng▐│
+│       Hai kho chạy song song, hỏi lại sau một tuần.          │ │                                          ▐│
+│                                                              │ │ Đợi người khác ──────────────────────── 2▐│
+│ ▎ Hỏi, hoặc trả lời theo ý bạn                            /  │ │ ○ Duyệt ảnh chụp màn hì…   Lan · từ 22/12▐│
+│                                                              │ │ ○ Ảnh sản phẩm mới       khách · từ 21/12▐│
+├─ Kế tiếp ────────────────────────────────────────────────────┤ │                                          ▐│
+│ ◆ Gửi báo giá cho Dana?                              35 phút │ │ Chưa làm ────────────────────────────── 2 │
+│ ◆ Khi nào bạn tải bản beta lên store?                 3 ngày │ │ · Tắt kho sao lưu cũ                05/01 │
+│ ◆ Ai được dùng tìm kiếm đơn hàng mới trước?            2 giờ │ │ · Mời 20 người thử bản beta      chưa hẹn │
+│ ◆ Xoá ba database thử đã cũ?                          2 ngày │ │                                           │
+╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
+ 1-9 chọn   Tab xem trước   ← → thẻ   / hỏi   0 để sau            l sổ việc   n 7 ngày   t màu   ? phím

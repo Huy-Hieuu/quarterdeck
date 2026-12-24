@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/card"
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/source"
@@ -76,7 +77,7 @@ func TestFoldKeepsEverythingAndShowsOneOldItem(t *testing.T) {
 	seen := map[string]bool{}
 	for d := range int64(3) {
 		in := append([]model.Ask(nil), list...)
-		got := Fold(in, now+d*day)
+		got := Fold(in, now+d*day, false)
 		if len(got) != len(list) {
 			t.Fatalf("lost items: %s", ids(got))
 		}
@@ -103,7 +104,7 @@ func TestFoldAnsweredRowTakesNoPlace(t *testing.T) {
 	}
 	list[0].Answer = &model.Answer{Text: "yes"}
 	n := 0
-	for _, a := range Fold(list, now) {
+	for _, a := range Fold(list, now, false) {
 		if a.Fold == "" {
 			n++
 		}
@@ -303,5 +304,48 @@ func TestAHugeRecordTakesNoTime(t *testing.T) {
 		Lines: []words.Line{line(5, "working: "+huge)}}}})
 	if d := time.Since(start); d > 3*time.Second || len(s.Asks) != 1 || s.Asks[0].Question != "Go?" {
 		t.Fatalf("%v, %d decisions", d, len(s.Asks))
+	}
+}
+
+// With a card folder the first mate says what matters: cards, then what came
+// during the last day, and one fold for everything else.
+func TestCardsComeFirst(t *testing.T) {
+	hold := func(id string, ago int, text string) *source.Task {
+		return &source.Task{ID: id, Title: id, Section: "queued", HoldKind: "captain", HoldSet: now - int64(ago)*hour, Hold: text}
+	}
+	h := &source.Home{Name: "shop", Tasks: []*source.Task{
+		hold("ancient", 60*24, "QUESTION: Paint the door? ANSWER: 'yes' or 'no'"),
+		hold("week", 7*24, "QUESTION: Buy flour? ANSWER: 'yes' or 'no'"),
+		hold("fresh", 3, "QUESTION: Open on Monday? ANSWER: 'yes' or 'no'"),
+		hold("carded", 60*24, "QUESTION: Second oven, PROD? ANSWER: 'yes' or 'no'"),
+	}}
+	cards := map[string]card.Card{"shop/carded": {ID: "shop/carded", Question: "Buy an oven?", Why: "The queue is long.", Options: []card.Option{{Label: "Buy", Reply: "buy it", Recommended: true}, {Label: "Wait", Reply: "wait"}}}, "shop/none": {ID: "shop/none"}}
+	read := func(cards map[string]card.Card) (*model.Snapshot, string) {
+		s := Build(Input{Now: now, Config: config.Default(), Homes: []*source.Home{h}, Cards: cards})
+		out := ""
+		for _, a := range s.Asks {
+			out += " " + strings.TrimPrefix(a.ID, "shop/") + ":" + a.Fold
+		}
+		return s, out
+	}
+	s, got := read(cards)
+	if got != " carded: fresh: week:rest ancient:rest" {
+		t.Error(got)
+	}
+	a := s.Asks[0]
+	if a.Question != "Buy an oven?" || a.What != "The queue is long." || a.Options[0].Reply != "buy it" || !a.Options[0].Rec || !a.Carded || !strings.Contains(a.Raw, "Second oven") {
+		t.Errorf("%+v", a)
+	}
+	without, got := read(nil)
+	if strings.Contains(got, "rest") || !strings.Contains(got, "week: ") {
+		t.Errorf("without a folder nothing changes: %s", got)
+	}
+	for _, b := range without.Asks {
+		if b.ID == a.ID && (b.Base != a.Base || b.Rev == a.Rev) {
+			t.Error("the record under the card must stay the same, and the card must be a question of its own")
+		}
+	}
+	if _, got = read(map[string]card.Card{}); got != " fresh: carded:rest week:rest ancient:rest" {
+		t.Errorf("an empty folder: %s", got)
 	}
 }

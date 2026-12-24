@@ -33,6 +33,8 @@ For your own fleet, write a [config](#config) and type `quarterdeck`.
 | `quarterdeck show 2` | prints decision 2 in full: what it is, the options, the recommendation, the link |
 | `quarterdeck watch` | the live view, where you can answer |
 | `quarterdeck serve` | the [web page](#on-the-web-page) |
+| `quarterdeck date "call Ana friday 9pm"` | notes a date of yours |
+| `quarterdeck card check card.json` | says what is wrong with a [decision card](#decision-cards) |
 | `quarterdeck snapshot` | reads every source now and prints JSON |
 | `quarterdeck help` | all commands and flags |
 
@@ -46,26 +48,57 @@ When there is none, it reads the sources first, which can take a few seconds, an
 
 ### The live view
 
+`quarterdeck watch` stays open and lets you answer.
+
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/watch-light.png">
-  <img src="docs/watch-dark.png" alt="The live view: one decision is answered, the next one is open with three options, agents and quota are on the right">
+  <img src="docs/watch-dark.png" alt="The live view: a decision with a small drawing of what the first choice changes, two choices, the next decisions below, and team, quota and dates on the right">
 </picture>
+
+- **One decision at a time**, with a picture of how it works now.
+  `Tab` shows on the picture what each choice changes, before you pick one.
+- **What waits after it** is a short list below the card.
+- **Team, quota and dates** stand beside it, and each opens as a page.
+- **Dates** (`d`) are yours, those of your agents and the ends of saved resets that matter.
+  Press `+` and type one line, such as `call Ana friday 9pm`; you see how it was read before you save it.
+  When a date with a time arrives, it becomes a card.
+- **The work ledger** (`l`) says what is done, what runs, what waits for whom and what nobody started.
+  Work whose last check is older than 30 minutes is drawn as not checked, never as done.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/phone-light.png">
+  <img align="right" src="docs/phone-dark.png" width="300" alt="The live view on a phone, 45 columns wide: the same card and picture in one column, with four buttons at the bottom">
+</picture>
+
+It fits a phone too: below 96 columns or 24 rows everything stands in one column, and when the keyboard is open only the question and its choices stay.
+Mouse and touch do everything the keys do.
 
 | Key | Does |
 | --- | --- |
-| `1` to `9` | pick an option |
+| `1` to `9` | pick a choice |
+| `Tab` | preview the next choice on the picture |
+| `Enter` | take the previewed choice, open or end a row |
 | `z` | undo |
-| `j` `k` or the arrows | next, previous decision |
-| `/` | ask or type a reply |
-| `m` | show every decision, also the old ones |
-| `PgUp` `PgDn` | scroll |
-| `q` or `Ctrl-C` | quit |
-
-These are the keys of the web page, with one difference: there `q` opens the quota.
-Here the quota is always on screen, so `q` quits.
+| `0` | later: tomorrow, next week, or until it changes |
+| `j` `k` or the arrows | next, previous |
+| `/` | ask, or reply in your own words |
+| `v` | the picture in full, or the record |
+| `+` | add a date |
+| `d` `l` `q` `n` `a` | dates, work ledger, quota, 7 days, team |
+| `o` | open the link |
+| `m` | go to the new decision |
+| `t` | other colors |
+| `?` | all keys |
+| `Esc` | close what is open, then quit |
+| `Ctrl-C` | quit |
 
 A pick puts the short reply on your clipboard, or sends it with your own [`deliver` command](#your-own-commands).
-The live view works from 40 columns, and over SSH the reply goes to the clipboard of your own computer if your terminal allows it.
+Over SSH the reply goes to the clipboard of your own computer if your terminal allows it.
+
+`t` goes through six looks and the last one is kept; `--theme` sets one: `dem`, `tokyo`, `am`, `giay`, `ro`, or `ansi`, which uses the 16 colors of your terminal.
+Things move only when something changed, and the mark of a working agent breathes slowly.
+`--motion less` or `REDUCE_MOTION=1` keeps everything still, and over SSH that is the default.
+To select text with the mouse, hold `Shift` (`Option` in some terminals).
 
 You can have the web page and any number of live views open at the same time.
 One process keeps the answers and the others talk to it, so all of them agree and a reply is sent at most once.
@@ -85,11 +118,13 @@ Open <http://127.0.0.1:4180/>.
 
 - **Decisions** on the left are cards: the question, what it is about, the options, and which one the agent recommends.
   Press a number to pick one, and the short reply is on your clipboard, ready to paste.
+  A [decision card](#decision-cards) adds a picture, and pointing at a choice shows what it changes.
 - **Ask about a decision** in the same card when you forgot what it is.
   The answer names its source and stays with the card.
 - **The time line** has one lane per agent.
   Grey is past work, red is time lost to a block, amber is time spent waiting for you.
 - **Quota** shows what is left per account, when it is full again, and how many saved resets you have and when they end.
+- **Dates** shows what is coming and what is done or not, as in the terminal.
 - **7 days** shows whether the work is split evenly and which errors keep coming back.
 - **The strip** at `/strip` is the same news in a narrow column for the side of your screen.
 
@@ -106,7 +141,7 @@ Open <http://127.0.0.1:4180/>.
 | `z` | undo |
 | `j` `k` or the arrows | next, previous decision |
 | `/` | ask or type a reply |
-| `b` `q` `n` | now, quota, 7 days |
+| `b` `d` `q` `n` | now, dates, quota, 7 days |
 | `t` | light or dark |
 
 ## Config
@@ -142,6 +177,8 @@ Every key is optional, and an unknown key is an error, so a typo does not stay h
 | `rewrite` | command that shortens a status sentence | off |
 | `repeats` | word groups that count as the same error | network, login, CI, rate limit |
 | `friction_log` | Markdown table with the causes of repeated problems | |
+| `cards` | folder with [decision cards](#decision-cards) | |
+| `work` | file with [dates and work](#dates-and-work) | |
 | `trusted_link_hosts` | hosts you know, such as your own Git server; a link to any other host shows the host next to its label | `github.com`, always trusted |
 
 ### Your own commands
@@ -160,6 +197,85 @@ quarterdeck starts the command directly, without a shell, and kills it with all 
 - `rewrite` gets one status report and prints one sentence.
   A sentence with a number or a name that the report does not have is thrown away.
 
+## Decision cards
+
+A record of an agent is often long and full of names only the agent knows.
+A decision card says the same in plain words, with a picture.
+Your first mate, or any script, writes one JSON file for each decision into the `cards` folder.
+
+```json
+{
+  "id": "data/move-backups",
+  "question": "Switch the backups to the new storage?",
+  "why": "The new storage costs half, and a full restore from it worked.",
+  "options": [
+    { "label": "Switch", "why": "Starts tonight. The old copies stay for 30 days.", "recommended": true, "reply": "switch" },
+    { "label": "Not now", "why": "Both run side by side, asked again in a week.", "reply": "not now" }
+  ],
+  "link": "https://git.example.com/data/pull/91",
+  "pic": {
+    "kind": "flow",
+    "nodes": [["app", "App"], ["dump", "Nightly"], ["old", "Old store", "PROD"]],
+    "links": [["app", "dump"], ["dump", "old"]],
+    "focus": "old",
+    "choices": [
+      { "add": [["new", "New store", "dump", "", "half price"]], "drop": ["old"], "say": "The old store stays 30 days" },
+      { "add": [["new", "New store", "dump", "", "on trial"]], "say": "Both run side by side for a week" }
+    ]
+  }
+}
+```
+
+Only `id` is required: it is `asks[].id` of `quarterdeck --json`.
+The name of the file does not matter, as long as it ends with `.json`.
+The words of the card replace those of the record, and the full record stays one key away.
+
+A picture has one of three kinds:
+
+| `kind` | Shows | Parts |
+| --- | --- | --- |
+| `flow` | how something runs | `nodes`: `[id, words, small words]`, and `links`: `[from, to]` |
+| `time` | what happens when | `points`: `[id, when, words]` |
+| `bars` | amounts | `rows`: `[id, words, number from 0 to 100]`, and a `unit` |
+
+`focus` is the part the question is about.
+`choices` has one entry for each option, in the same order:
+
+- `add` puts in new parts: `[id, words, after, before, small words]` in a flow, `[id, when, words, after]` on a time line.
+- `drop` crosses parts out.
+- `set` gives parts, by id, other small words, another time or another number.
+- `say` is one short line about what follows.
+
+`quarterdeck card check *.json` names mistakes and texts that are too long for a phone.
+A picture with a mistake is left out and the words stay.
+
+With a `cards` folder the order changes, because your first mate has said what matters.
+Decisions with a card come first, then those that arrived during the last 24 hours.
+All others stand in one closed group with a count, so nothing is lost and nothing shouts.
+A card whose decision is closed is ignored.
+
+## Dates and work
+
+Your own dates come from you: the key `+`, the web page, or `quarterdeck date`.
+What your agents know comes from the `work` file:
+
+```json
+{
+  "checked": "2026-12-24T10:38",
+  "dates": [
+    { "when": "2026-12-28T09:30", "title": "Launch meeting", "who": "you", "prep": "Read the numbers first" },
+    { "when": "2026-12-30", "title": "Beta in the store", "tentative": true }
+  ],
+  "work": [
+    { "title": "Price page", "group": "Shop", "state": "done", "at": "2026-12-23", "proof": "https://git.example.com/shop/pull/12" },
+    { "title": "Product photos", "state": "others", "waits": "client", "at": "2026-12-21" }
+  ]
+}
+```
+
+`state` is `done`, `running`, `you`, `others` or `planned`.
+`checked` is when somebody last looked, for the whole file or for one piece of work.
+
 ## Where the data comes from
 
 Each source is optional and has its own time limit.
@@ -171,6 +287,7 @@ When one is missing or slow, quarterdeck says so and the rest keeps working.
 | Rex | whether a terminal is really working | `rex` command | 3 minutes |
 | `omp usage` and `quota-axi` | quota, saved resets and when they end | both commands, merged | 5 minutes |
 | [Lavish](https://github.com/kunchenguid/lavish-axi) boards | comments that no agent has read | `lavish-axi` command | 1 minute |
+| [cards](#decision-cards) and [work](#dates-and-work) | plain words, pictures, dates, what is done | files, read only | 3 seconds |
 
 Status sentences are made by fixed rules, not by a model.
 When a record has no options, the card shows the plain question and the full record on demand.
@@ -185,20 +302,23 @@ quarterdeck never makes up options.
 - It never sends a reply or calls a model unless you configured the command for it.
 - It never loads anything from another server: no fonts, no scripts, no tracking.
 
-It keeps a few small files in `~/.local/state/quarterdeck`: the last snapshot, what you answered and saw, and which process keeps the answers.
+It keeps a few small files in `~/.local/state/quarterdeck`: the last snapshot, what you answered and saw, your own dates, and which process keeps the answers.
 The folder is yours alone, and quarterdeck does not start when other users can write to it.
 
 ## Memory and CPU
 
-Measured on an Apple silicon Mac on 24 December, with a real fleet of 6 agents and 51 open decisions.
+Measured on an Apple silicon Mac on 24 December, with a real fleet of 5 agents, 303 records of decisions and a decision card for the ones that matter.
 CPU is the CPU time from `ps` over ten minutes, as a share of one core.
 Memory is the resident size from `ps` at the end.
 
 | | CPU | Memory |
 | --- | --- | --- |
-| `watch`, alone | 1.0 %, and 0.6 % for the commands it starts | 33 MB |
-| `watch`, next to a running `serve` | 0.03 % | 16 MB |
-| `serve` | 0.9 %, and 0.7 % for the commands it starts | 26 MB |
+| `watch`, alone | 1.5 %, and 1.0 % for the commands it starts | 34 MB |
+| `watch`, next to a running `serve` | 0.4 % | 20 MB |
+| `serve` | 1.2 %, and 0.9 % for the commands it starts | 30 MB |
+
+The terminal of `watch` was in front with a working agent on the screen, so its mark was breathing.
+Behind another window it draws nothing until something changes.
 
 The overview takes 13 ms next to a running `serve` or with a recent snapshot (median of 50 and of 20 runs).
 Without any snapshot it took 4.6 to 5.7 seconds in three runs, nearly all of it waiting for the quota and Rex commands.
@@ -212,6 +332,10 @@ go vet ./... && go test -race ./...
 
 Go standard library only, plain JavaScript without a build step.
 The terminal and the web page share their data, their rules and their [words](internal/say/words.json).
+
+## Thanks
+
+The look of the live view is inspired by [abtop](https://github.com/graykode/abtop) (MIT).
 
 ## License
 

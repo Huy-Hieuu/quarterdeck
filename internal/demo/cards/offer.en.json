@@ -1,0 +1,77 @@
+{
+  "id": "first mate/offer-dana",
+  "question": "Send the offer to Dana?",
+  "why": "Dana runs three bakeries and wants an order page for her cakes. She decides before the weekend.",
+  "options": [
+    {
+      "label": "Send",
+      "why": "$1,900, four weeks, a two-page PDF.",
+      "recommended": true,
+      "reply": "send"
+    },
+    {
+      "label": "Start later",
+      "why": "The PDF is changed first, then you see it again.",
+      "reply": "move the start by one week"
+    },
+    {
+      "label": "Read it first",
+      "why": "Opens the PDF. Nothing is sent.",
+      "reply": "read it first"
+    }
+  ],
+  "link": "https://example.com/offer-dana",
+  "pic": {
+    "kind": "time",
+    "points": [
+      [
+        "send",
+        "today",
+        "Send offer"
+      ],
+      [
+        "ok",
+        "2 days",
+        "Dana decides"
+      ],
+      [
+        "start",
+        "week 2",
+        "Start"
+      ],
+      [
+        "ship",
+        "week 6",
+        "Delivery"
+      ]
+    ],
+    "focus": "send",
+    "choices": [
+      {
+        "say": "Dana has two days to read it"
+      },
+      {
+        "set": {
+          "send": "tomorrow",
+          "start": "week 3",
+          "ship": "week 7"
+        },
+        "say": "Delivery one week later"
+      },
+      {
+        "add": [
+          [
+            "read",
+            "today",
+            "You read",
+            ""
+          ]
+        ],
+        "set": {
+          "send": "not sent"
+        },
+        "say": "Nothing goes to Dana yet"
+      }
+    ]
+  }
+}

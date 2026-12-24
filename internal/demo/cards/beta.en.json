@@ -1,0 +1,19 @@
+{
+  "id": "mobile/store-beta",
+  "question": "When will you upload the beta to the store?",
+  "why": "The build is signed. The upload needs your own account, so the agent cannot do it.",
+  "options": [
+    {
+      "label": "Now",
+      "why": "Opens the guide. The first step is the sign-in.",
+      "reply": "now"
+    },
+    {
+      "label": "Tomorrow morning",
+      "why": "The review takes a day. Asked after 09:00.",
+      "recommended": true,
+      "reply": "tomorrow morning"
+    }
+  ],
+  "link": "https://example.com/store-guide"
+}

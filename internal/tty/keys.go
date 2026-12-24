@@ -5,11 +5,12 @@ import (
 	"unicode/utf8"
 )
 
-// Key is one key press or one paste.
+// Key is one key press, one paste, or one thing the pointer or the terminal says.
 type Key struct {
 	Rune  rune   // a character
 	Name  string // or a key without one: up, enter, esc, ctrl-c
 	Paste string // or pasted text
+	X, Y  int    // the cell of press, release, move, drag and wheel, from 0. The column of place
 }
 
 // Keys cuts the input into keys.
@@ -26,6 +27,7 @@ var sequences = map[string]string{
 	"[A": "up", "[B": "down", "[C": "right", "[D": "left", "OA": "up", "OB": "down", "OC": "right", "OD": "left",
 	"[H": "home", "[F": "end", "OH": "home", "OF": "end", "[1~": "home", "[4~": "end", "[7~": "home", "[8~": "end",
 	"[3~": "delete", "[5~": "pgup", "[6~": "pgdn", "OM": "enter",
+	"[Z": "back-tab", "[I": "focus", "[O": "blur", "[?997;1n": "dark", "[?997;2n": "light",
 }
 
 var controls = map[byte]string{'\r': "enter", '\n': "enter", '\t': "tab", 0x7f: "backspace", 0x08: "backspace",
@@ -99,11 +101,14 @@ func escape(b []byte) (Key, int) {
 		return Key{Paste: string(b[len(pasteStart):i])}, i + len(pasteEnd)
 	}
 	switch b[1] {
-	case 0x1b: // Esc twice
+	case 0x1b, 0x03: // Esc twice, and Ctrl-C right after it
 		return Key{Name: "esc"}, 1
 	case '[':
 		for i := 2; i < len(b); i++ {
 			if b[i] >= 0x40 && b[i] <= 0x7e {
+				if k, ok := numbers(b[2:i], b[i]); ok {
+					return k, i + 1
+				}
 				return Key{Name: sequences[string(b[1:i+1])]}, i + 1
 			}
 		}
@@ -122,4 +127,53 @@ func escape(b []byte) (Key, int) {
 	}
 	_, n := utf8.DecodeRune(b[1:]) // Alt with a character does nothing
 	return Key{}, 1 + n
+}
+
+// numbers reads what carries numbers: the pointer, <button;column;rowM or m,
+// and the place of the cursor, row;columnR, which the terminal says when asked.
+func numbers(b []byte, end byte) (Key, bool) {
+	pointer := len(b) > 0 && b[0] == '<' && (end == 'M' || end == 'm')
+	if !pointer && end != 'R' {
+		return Key{}, false
+	}
+	if pointer {
+		b = b[1:]
+	}
+	var n [3]int
+	at := 0
+	for _, c := range b {
+		switch {
+		case c == ';' && at < 2:
+			at++
+		case c >= '0' && c <= '9' && n[at] < 1<<16:
+			n[at] = n[at]*10 + int(c-'0')
+		default:
+			return Key{}, false
+		}
+	}
+	if !pointer {
+		return Key{Name: "place", X: n[1] - 1, Y: n[0] - 1}, at == 1
+	}
+	if at != 2 || n[1] < 1 || n[2] < 1 {
+		return Key{}, true
+	}
+	k := Key{X: n[1] - 1, Y: n[2] - 1}
+	button := n[0] &^ (4 | 8 | 16) // shift, alt, ctrl
+	switch {
+	case button == 64:
+		k.Name = "wheel-up"
+	case button == 65:
+		k.Name = "wheel-down"
+	case button == 0 && end == 'M':
+		k.Name = "press"
+	case button == 0:
+		k.Name = "release"
+	case button == 32:
+		k.Name = "drag"
+	case button&32 != 0 && button < 64:
+		k.Name = "move"
+	default:
+		return Key{}, true // another button
+	}
+	return k, true
 }

@@ -48,8 +48,10 @@ func Size(f *os.File) (cols, rows int) {
 
 const (
 	// Another screen, no line wrap at the edge, pasted text is marked, no cursor.
-	enter = "\x1b[?1049h\x1b[?7l\x1b[?2004h\x1b[?25l\x1b[2J"
-	leave = "\x1b[0m\x1b[?2026l\x1b[?25h\x1b[?2004l\x1b[?7h\x1b[?1049l"
+	// The pointer: clicks, drags, moves, in cells. Then focus, and light or dark.
+	enter = "\x1b[?1049h\x1b[?7l\x1b[?2004h\x1b[?25l\x1b[2J" +
+		"\x1b[?1000h\x1b[?1002h\x1b[?1003h\x1b[?1006h\x1b[?1004h\x1b[?2031h\x1b[?996n"
+	leave = "\x1b[?2031l\x1b[?1004l\x1b[?1006l\x1b[?1003l\x1b[?1002l\x1b[?1000l\x1b[0m\x1b[?2026l\x1b[?25h\x1b[?2004l\x1b[?7h\x1b[?1049l"
 )
 
 // Terminal is a terminal in full-screen use.
@@ -106,7 +108,7 @@ while IFS= read -r line; do
 "
 done
 stty "$1" <&3
-printf '\033[0m\033[?2026l\033[?25h\033[?2004l\033[?7h\033[?1049l' >&4
+printf '\033[?2031l\033[?1004l\033[?1006l\033[?1003l\033[?1002l\033[?1000l\033[0m\033[?2026l\033[?25h\033[?2004l\033[?7h\033[?1049l' >&4
 printf '%s' "$text" | LC_ALL=C tr -cd '\11\12\40-\176' >&4
 `
 
@@ -139,7 +141,8 @@ func (t *Terminal) startGuard() error {
 func (t *Terminal) Close() {
 	t.once.Do(func() {
 		io.WriteString(t.out, leave)
-		ioctl(t.in, setAttr, unsafe.Pointer(t.before))
+		// What the pointer did in the last moment must not reach the shell.
+		ioctl(t.in, setAttrFlush, unsafe.Pointer(t.before))
 		debug.SetCrashOutput(nil, debug.CrashOptions{})
 		io.WriteString(t.alive, lastWord+"\n")
 		t.alive.Close()

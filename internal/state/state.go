@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 	"syscall"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
@@ -22,6 +23,13 @@ type State struct {
 	Threads  map[string][]model.Turn `json:"threads,omitempty"`
 	Marks    map[string]int64        `json:"marks,omitempty"` // alert to the time it may speak again, -1 for never
 	Rewrites map[string]string       `json:"rewrites,omitempty"`
+	Quota    []Sample                `json:"quota,omitempty"` // the last hours, oldest first
+}
+
+// Sample is what each account had left at one moment.
+type Sample struct {
+	At   int64          `json:"at"`
+	Left map[string]int `json:"left"`
 }
 
 // File stores the state in a folder. An empty folder name keeps it in memory.
@@ -98,6 +106,14 @@ func (f File) Save(s *State) error {
 	return f.write("state.json", b)
 }
 
+// Dates is the file of the dates the person adds, "" in memory.
+func (f File) Dates() string {
+	if f.Dir == "" {
+		return ""
+	}
+	return filepath.Join(f.Dir, "dates.jsonl")
+}
+
 const snapshot = "snapshot.json"
 
 // WriteSnapshot keeps the last picture for the programs that only print it.
@@ -138,4 +154,27 @@ func (f File) write(name string, b []byte) error {
 		return err
 	}
 	return os.Rename(tmp.Name(), filepath.Join(f.Dir, name))
+}
+
+// Look returns the name of the colours chosen last, "" when there is none.
+func (f File) Look() string {
+	if f.Dir == "" || f.check() != nil {
+		return ""
+	}
+	b, err := os.ReadFile(filepath.Join(f.Dir, "look"))
+	if err != nil || len(b) > 32 {
+		return ""
+	}
+	return strings.TrimSpace(string(b))
+}
+
+// SaveLook keeps the name of the colours for the next start. The demo keeps nothing.
+func (f File) SaveLook(name string) error {
+	if f.Dir == "" {
+		return nil
+	}
+	if err := f.prepare(); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(f.Dir, "look"), []byte(name+"\n"), 0o600)
 }

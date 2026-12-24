@@ -16,5 +16,7 @@
       "state": "you"
     }
   ],
-  "friction_log": "~/firstmate/data/friction-log.md"
+  "friction_log": "~/firstmate/data/friction-log.md",
+  "cards": "~/firstmate/data/decision-cards",
+  "work": "~/firstmate/data/my-work.json"
 }

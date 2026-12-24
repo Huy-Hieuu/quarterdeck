@@ -1,0 +1,32 @@
+ quarterdeck   ◆ 4 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
+╭─ ◆ first mate · Offer for Dana ──────── 1 / 4 · đợi 35 phút ─╮ ╭─ a Đội ────────────────────── 2 đang làm ─╮
+│ ✓ Đã chọn: Chuyển                                     ↶ z 6s │ │ ● first mate  Release notes      đang làm │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━─────────────── │ │   └─ Writing the last section of the rel… │
+│                                                              │ │ ● shop-api    Order search       đang làm │
+│                                                              │ │   └─ Fixing one result in the wrong order │
+│ Gửi báo giá cho Dana?                                        │ │ ○ data        Invoice export     đang chờ │
+│                                                              │ │   └─ The tax office opens its test syste… │
+│ ◆ Gửi báo giá                                         v hình │ │ ◆ mobile      Store beta          đợi bạn │
+│                                                              │ │   └─ The upload on the store needs your…  │
+│ Dana có ba tiệm bánh và muốn một trang đặt bánh. Cô ấy quyết │ │ ○ laptop-2    Photos             đang chờ │
+│ trước cuối tuần.                                             │ │   └─ Nine photos have no product, the li… │
+│                                                              │ │                                           │
+│ ↗ example.com/offer-dana                                     │ │    ⢀⢀⣤⣤⡀    ⢠⣤⣀      6 giờ qua            │
+│                                                              │ │ ⢠⣶⣴⣾⣾⣿⣿⣷⣤⣤⣶⣴⣾⣿⣿⣦⣶⣶⣶  đông nhất 4 agent    │
+│ ▎ 1   Gửi                                         nên chọn   │ ╰───────────────────────────────────────────╯
+│ ▎     1.900 USD, bốn tuần, PDF hai trang.                    │ ╭─ q Quota ──────────────────────── lab 8% ─╮
+│                                                              │ │ studio  ■■■■■■■■■■■■■■■■  71%  □■ 26/12   │
+│   2   Lùi ngày bắt đầu                                       │ │ work    ■■■■■■■■■■■■■■■■  36%  □□■ 27/12  │
+│       Sửa PDF trước, rồi bạn xem lại.                        │ │ lab     ■■■■■■■■■■■■■■■■   8%  □ 25/12    │
+│                                                              │ │ codex   ■■■■■■■■■■■■■■■■  62%             │
+│   3   Đọc trước                                              │ │ lab cạn trong 1 giờ · 1 reset mất 25/12   │
+│       Mở PDF, chưa gửi gì.                                   │ ╰───────────────────────────────────────────╯
+│                                                              │ ╭─ d Lịch ────────────────────────── 6 hẹn ─╮
+│ ▎ Hỏi, hoặc trả lời theo ý bạn                            /  │ │ Hôm nay  19:30 Gọi Lan về hợp…  còn 5 giờ │
+│                                                              │ │ Mai      21:00 Chốt bảng giá mùa đông     │
+├─ Kế tiếp ────────────────────────────────────────────────────┤ │            ·   Dùng reset để dành của lab │
+│ ◆ Khi nào bạn tải bản beta lên store?                 3 ngày │ │ T2 28/12   ·   Hạn nộp bản beta lên store │
+│ ◆ Ai được dùng tìm kiếm đơn hàng mới trước?            2 giờ │ │                                           │
+│ ◆ Xoá ba database thử đã cũ?                          2 ngày │ │ l Sổ việc  ✓ 3 xong  ● 2 chạy             │
+╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
+ 1-9 chọn   Tab xem trước   ← → thẻ   / hỏi   0 để sau            l sổ việc   n 7 ngày   t màu   ? phím

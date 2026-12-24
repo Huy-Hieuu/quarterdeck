@@ -1,0 +1,38 @@
+ ◆ 6 đợi bạn   1 mới   ✕ 1 kẹt         14:19▐
+                                            ▐
+╭─ ◆ data · Backups ────────── đợi 19 giờ ─╮▐
+│ Chuyển bản sao lưu sang kho mới trên     │▐
+│ PROD?                                    │▐
+│                                          │▐
+│  Hiện tại   1 Chuyển   2 Chưa            │▐
+│ ● App                                    │▐
+│ ▾ Sao lưu đêm                            │▐
+│ ▾ Kho cũ · PROD                          │▐
+│                                          │▐
+│                                          │▐
+│                                          │▐
+│ Mỗi đêm một bản sao toàn bộ dữ liệu được │▐
+│ lưu lại. Kho mới rẻ bằng nửa, và một lần │▐
+│ khôi phục thử từ đó đã chạy được.        │▐
+│                                          │▐
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│ ▎ 1   Chuyển                  nên chọn   │
+│ ▎     Bắt đầu tối nay, bản cũ giữ thêm   │
+│ ▎     30 ngày.                           │
+│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│   2   Chưa                               │
+│       Hai kho chạy song song, hỏi lại    │
+│       sau một tuần.                      │
+│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+│                                          │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│ ▎ Hỏi, hoặc trả lời theo ý bạn           │
+│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+╰──────────────────────────────────────────╯
+╭─ Kế tiếp ──────────────────────────── 5 ─╮
+│ ◆ Đăng ghi chú phát hành…   mới  35 phút │
+│ ◆ Gửi báo giá cho Dana?          35 phút │
+
+  Để sau      Lịch       Việc       Quota
+

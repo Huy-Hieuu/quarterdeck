@@ -12,6 +12,7 @@ import (
 	"io"
 	"io/fs"
 	"log"
+	"net/http"
 	"os"
 	"os/signal"
 	"strconv"
@@ -21,6 +22,7 @@ import (
 	"unicode"
 	"unicode/utf16"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/card"
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
 	"github.com/Huy-Hieuu/quarterdeck/internal/demo"
@@ -43,6 +45,8 @@ const usage = `quarterdeck - the state of your AI agents, and what waits for you
   quarterdeck show <n>   print decision n of the overview in full
   quarterdeck watch      the live view; answer with 1 to 9
   quarterdeck serve      the web page on http://127.0.0.1:4180/, the narrow strip on /strip
+  quarterdeck date <words>        note a date: quarterdeck date "call Ana friday 9pm"
+  quarterdeck card check <file>   what is wrong with a decision card, or too long
   quarterdeck snapshot   read every source now and print JSON
   quarterdeck help       this text
 
@@ -51,12 +55,15 @@ const usage = `quarterdeck - the state of your AI agents, and what waits for you
   --lang en|vi     instead of the one in the config
   --all            overview: every row, nothing is left out
   --json           overview, show: JSON instead of text
+  --theme name     watch: dem, tokyo, am, giay, ro or ansi; the key t changes it
+  --motion how     watch: less or full; over ssh it is less
   --port n         serve: another port
   --state-dir dir  another folder for your answers
 
-Keys in watch: j k move, 1-9 answer, z undo, / ask or reply, m show all,
-PgUp PgDn scroll, q quit. On the web page q opens quota; here quota is always
-on screen, so q quits.
+Keys in watch: 1-9 answer, Tab look at what a choice changes, Enter take it,
+v large picture, 0 later, z undo, / ask or reply, arrows or j k other decision,
++ add a date, d dates, l what is done, q quota, n week, a agents, t colors,
+? all keys, Esc back and then out, Ctrl-C out. The mouse does all of it too.
 `
 
 func main() {
@@ -69,12 +76,13 @@ func main() {
 
 // app is one call of the program.
 type app struct {
-	cfg  *config.Config
-	demo bool
-	all  bool
-	json bool
-	port int
-	file state.File
+	cfg           *config.Config
+	demo          bool
+	all           bool
+	json          bool
+	port          int
+	theme, motion string
+	file          state.File
 }
 
 func run(args []string) error {
@@ -85,6 +93,8 @@ func run(args []string) error {
 	fl.BoolVar(&a.all, "all", false, "")
 	fl.BoolVar(&a.json, "json", false, "")
 	fl.IntVar(&a.port, "port", 0, "")
+	fl.StringVar(&a.theme, "theme", "", "")
+	fl.StringVar(&a.motion, "motion", "", "")
 	path, lang, dir := fl.String("config", "", ""), fl.String("lang", "", ""), fl.String("state-dir", "", "")
 	var words []string
 	for { // flags may stand before and after the command
@@ -99,7 +109,7 @@ func run(args []string) error {
 		}
 		words, args = append(words, args[0]), args[1:]
 	}
-	cmd, n := "", 0
+	cmd, line, n := "", "", 0
 	if len(words) > 0 {
 		cmd, words = words[0], words[1:]
 	}
@@ -117,6 +127,19 @@ func run(args []string) error {
 			return fmt.Errorf("%q is not a number", words[0])
 		}
 		words = words[1:]
+	case "card":
+		if len(words) < 2 || words[0] != "check" {
+			return errors.New("card needs a file to check, such as: quarterdeck card check offer.json")
+		}
+		return checkCards(words[1:])
+	case "date":
+		if len(words) == 0 {
+			return errors.New(`date needs words, such as: quarterdeck date "call Ana friday 9pm"`)
+		}
+		if a.demo {
+			return errors.New("the demo keeps no dates")
+		}
+		line, words = strings.Join(words, " "), nil
 	default:
 		return fmt.Errorf("unknown command %q (see quarterdeck help)", cmd)
 	}
@@ -150,6 +173,8 @@ func run(args []string) error {
 		return a.serve(ctx, stop)
 	case "watch":
 		return a.watch(ctx, stop)
+	case "date":
+		return a.date(ctx, line)
 	case "snapshot":
 		s, err := a.read(ctx)
 		if err != nil {
@@ -323,7 +348,84 @@ func (a *app) watch(ctx context.Context, stop func()) error {
 		return errors.New("watch needs a terminal; quarterdeck alone also prints to a pipe")
 	}
 	stop() // the view handles the signals itself
-	return watch.Run(context.WithoutCancel(ctx), watch.Options{Config: a.cfg, Fleet: a.fleet, File: a.file, Web: pages()}, colourful())
+	return watch.Run(context.WithoutCancel(ctx), watch.Options{Config: a.cfg, Fleet: a.fleet, File: a.file, Web: pages(),
+		Colour: colourful(), Theme: a.theme, Less: still(a.motion)})
+}
+
+// checkCards says one line about each file.
+func checkCards(files []string) error {
+	bad := 0
+	for _, name := range files {
+		b, err := os.ReadFile(name)
+		if err != nil {
+			return err
+		}
+		says := card.Check(b)
+		if says == "" {
+			says = "ok"
+		} else {
+			bad++
+		}
+		fmt.Printf("%s: %s\n", cell.Clean(name), cell.Clean(says))
+	}
+	if bad > 0 {
+		return fmt.Errorf("%d of %d cards need a change", bad, len(files))
+	}
+	return nil
+}
+
+// date notes one date of the person. Only the owner of the state folder writes
+// there: a server that runs, or this process for a moment.
+func (a *app) date(ctx context.Context, line string) error {
+	for try := 0; ; try++ {
+		lock, err := a.file.TryOwn()
+		if err != nil {
+			return err
+		}
+		if lock != nil {
+			defer lock.Release()
+			hub, err := server.NewHub(a.cfg, live.New(a.cfg), nil, nil, a.file, "")
+			if err != nil {
+				return err
+			}
+			says, err := hub.AddDate(line)
+			if err != nil {
+				return err
+			}
+			fmt.Println(says)
+			return nil
+		}
+		if o := a.file.Owner(); o != nil {
+			var out struct{ Title, Says string }
+			code, err := server.Client{URL: o.URL, Token: o.Token}.Post(ctx, "dates", map[string]any{"raw": line}, &out)
+			switch {
+			case err != nil:
+				return err
+			case code == http.StatusNotFound:
+				return errors.New("the running quarterdeck is an older version: start it again")
+			case code != http.StatusOK:
+				return fmt.Errorf("the date was not saved (%d)", code)
+			}
+			fmt.Println(server.DateLine(out.Says, out.Title))
+			return nil
+		}
+		if try == 20 { // it holds the folder but does not answer yet
+			return errors.New("another quarterdeck is starting or ending: try again")
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+}
+
+// still tells whether the view keeps its motion to a minimum: on request, and
+// over ssh, where every frame travels.
+func still(motion string) bool {
+	switch motion {
+	case "less":
+		return true
+	case "full":
+		return false
+	}
+	return os.Getenv("REDUCE_MOTION") == "1" || os.Getenv("SSH_CONNECTION") != ""
 }
 
 func colourful() bool { return os.Getenv("NO_COLOR") == "" && os.Getenv("TERM") != "dumb" }

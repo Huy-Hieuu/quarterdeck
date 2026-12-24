@@ -20,6 +20,10 @@ type Options struct {
 	Fleet  func() server.Fleet // a fresh one each time this process becomes the owner
 	File   state.File          // an empty folder: a demo, nobody else can see it
 	Web    fs.FS
+
+	Colour bool   // NO_COLOR is not set
+	Theme  string // the colours to start with, "" for the last ones
+	Less   bool   // things change without moving
 }
 
 // link keeps a connection to the one server that owns the answers. When no
@@ -124,7 +128,7 @@ func (l *link) unsent() int {
 var errNet = errors.New("net")
 
 // post sends a request to the owner.
-func (l *link) post(ctx context.Context, path string, body map[string]string, out any) (int, error) {
+func (l *link) post(ctx context.Context, path string, body map[string]any, out any) (int, error) {
 	l.mu.Lock()
 	c := l.to
 	l.mu.Unlock()

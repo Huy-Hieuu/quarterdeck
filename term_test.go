@@ -37,6 +37,8 @@ type vt struct {
 	odd        []string
 	coloured   bool
 	rest       string // an unfinished sequence
+	answer     func(string)
+	saved      [2]int // the cursor of the shell while a view is open
 }
 
 func grid(cols, rows int) [][]string {
@@ -154,10 +156,20 @@ func (v *vt) escape(s string) int {
 		}
 	case s[i] == 'K' && arg == "":
 		clear(g[v.y][min(v.x, v.cols):])
+	case s[i] == 'n' && arg == "6": // where is the cursor?
+		if v.answer != nil {
+			v.answer(fmt.Sprintf("\x1b[%d;%dR", v.y+1, v.x+1))
+		}
+	case s[i] == 'n' && arg == "?996": // light or dark? Not every terminal says it
 	case (s[i] == 'h' || s[i] == 'l') && strings.HasPrefix(arg, "?"):
 		on := s[i] == 'h'
 		v.modes[arg[1:]] = on
 		if arg == "?1049" {
+			if on && !v.full {
+				v.saved = [2]int{v.x, v.y}
+			} else if !on && v.full {
+				v.x, v.y = v.saved[0], v.saved[1]
+			}
 			v.full = on
 		}
 	default:
@@ -206,7 +218,9 @@ func (s *session) resize(cols, rows int) {
 	if s.vt != nil {
 		full := s.vt.full
 		modes := s.vt.modes
+		answer, saved := s.vt.answer, s.vt.saved
 		s.vt = newVT(cols, rows)
+		s.vt.answer, s.vt.saved = answer, [2]int{min(saved[0], cols-1), min(saved[1], rows-1)}
 		s.vt.full, s.vt.modes = full, modes
 	}
 	if err := control(s.slave, syscall.TIOCSWINSZ, unsafe.Pointer(&size)); err != nil {
@@ -237,6 +251,7 @@ func terminal(t *testing.T, cols, rows int, env []string, args ...string) *sessi
 	s := &session{T: t, master: master, slave: slave, pid: filepath.Join(t.TempDir(), "pid"), ended: make(chan struct{})}
 	s.resize(cols, rows)
 	s.vt = newVT(cols, rows)
+	s.vt.answer = func(text string) { master.WriteString(text) }
 	s.before = s.stty()
 	s.shell = exec.Command("/bin/sh", append([]string{"-c", `"$0" "$@"; echo "status $?"; exec sleep 60`, os.Args[0]}, args...)...)
 	s.shell.Env = append(env, "QUARTERDECK_TEST_PID="+s.pid)
@@ -308,6 +323,19 @@ func (s *session) press(keys string) {
 	}
 }
 
+// click presses and lets go in the middle of a text on the screen.
+func (s *session) click(text string) {
+	s.Helper()
+	s.see(text)
+	for y, row := range strings.Split(s.text(), "\n") {
+		if before, _, ok := strings.Cut(row, text); ok {
+			at := fmt.Sprintf("%d;%d", cell.Width(before)+1+cell.Width(text)/2, y+1)
+			s.press("\x1b[<35;" + at + "M\x1b[<0;" + at + "M\x1b[<0;" + at + "m")
+			return
+		}
+	}
+}
+
 // back checks that the terminal is as it was.
 func (s *session) back(status string) {
 	s.Helper()
@@ -320,7 +348,12 @@ func (s *session) back(status string) {
 		s.mu.Lock()
 		defer s.mu.Unlock()
 		m := s.vt.modes
-		return !s.vt.full && m["25"] && m["7"] && !m["2004"] && !m["2026"]
+		for _, on := range []string{"2004", "2026", "1000", "1002", "1003", "1004", "1006", "2031"} {
+			if m[on] {
+				return false
+			}
+		}
+		return !s.vt.full && m["25"] && m["7"]
 	})
 	s.until("the modes are restored", func(string) bool { return s.stty() == s.before })
 	s.mu.Lock()

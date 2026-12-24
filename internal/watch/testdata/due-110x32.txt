@@ -1,0 +1,32 @@
+ quarterdeck   ◆ 6 đợi bạn   1 mới   ✕ 1 kẹt   còn lại ổn                                   kiểm 14:17  14:19
+╭─ ◆ data · Backups ────────────────────── 2 / 6 · đợi 19 giờ ─╮ ╭─ a Đội ────────────────────── 2 đang làm ─╮
+│                                                              │ │ ● first mate  Release notes      đang làm │
+│ Chuyển bản sao lưu sang kho mới trên PROD?                   │ │   └─ Writing the last section of the rel… │
+│                                                              │ │ ● shop-api    Order search       đang làm │
+│  Hiện tại   1 Chuyển   2 Chưa                  Tab xem trước │ │   └─ Fixing one result in the wrong order │
+│ ╭─────╮      ╭─────────────╮      ╭─────────╮                │ │ ○ data        Invoice export     đang chờ │
+│ │ App │─────▸│ Sao lưu đêm │─────▸│ Kho cũ  │                │ │   └─ The tax office opens its test syste… │
+│ ╰─────╯      ╰─────────────╯      ╰─ PROD ──╯                │ │ ◆ mobile      Store beta          đợi bạn │
+│                                                              │ │   └─ The upload on the store needs your…  │
+│                                                              │ │ ○ laptop-2    Photos             đang chờ │
+│                                                              │ │   └─ Nine photos have no product, the li… │
+│ Mỗi đêm một bản sao toàn bộ dữ liệu được lưu lại. Kho mới rẻ │ │                                           │
+│ bằng nửa, và một lần khôi phục thử từ đó đã chạy được.       │ │    ⢀⢀⣤⣤⡀    ⢠⣤⣀      6 giờ qua            │
+│                                                              │ │ ⢠⣶⣴⣾⣾⣿⣿⣷⣤⣤⣶⣴⣾⣿⣿⣦⣶⣶⣶  đông nhất 4 agent    │
+│ ↗ git.example.com/data/pull/91                               │ ╰───────────────────────────────────────────╯
+│                                                              │ ╭─ q Quota ──────────────────────── lab 8% ─╮
+│ ▎ 1   Chuyển                                      nên chọn   │ │ studio  ■■■■■■■■■■■■■■■■  71%  □■ 26/12   │
+│ ▎     Bắt đầu tối nay, bản cũ giữ thêm 30 ngày.              │ │ work    ■■■■■■■■■■■■■■■■  36%  □□■ 27/12  │
+│                                                              │ │ lab     ■■■■■■■■■■■■■■■■   8%  □ 25/12    │
+│   2   Chưa                                                   │ │ codex   ■■■■■■■■■■■■■■■■  62%             │
+│       Hai kho chạy song song, hỏi lại sau một tuần.          │ │ lab cạn trong 1 giờ · 1 reset mất 25/12   │
+│                                                              │ ╰───────────────────────────────────────────╯
+│ ▎ Hỏi, hoặc trả lời theo ý bạn                            /  │ ╭─ d Lịch ────────────────────────── 6 hẹn ─╮
+│                                                              │ │ Mai      21:00 Chốt bảng giá mùa đông     │
+├─ Kế tiếp ────────────────────────────────────────────────────┤ │            ·   Dùng reset để dành của lab │
+│ ◆ Gọi Lan về hợp đồng                                  mới   │ │ T2 28/12   ·   Hạn nộp bản beta lên store │
+│ ◆ Gửi báo giá cho Dana?                              35 phút │ │          09:30 Họp ra mắt bản beta        │
+│ ◆ Khi nào bạn tải bản beta lên store?                 3 ngày │ │                                           │
+│ ◆ Ai được dùng tìm kiếm đơn hàng mới trước?            2 giờ │ │ l Sổ việc  ✓ 3 xong  ● 2 chạy             │
+╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
+ 1-9 chọn   Tab xem trước   ← → thẻ   / hỏi   0 để sau            l sổ việc   n 7 ngày   t màu   ? phím

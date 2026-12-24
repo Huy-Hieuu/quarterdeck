@@ -205,12 +205,12 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 			Lines: []words.Line{line(0, "done", "", "The holiday opening hours are online.")}})
 	}
 
-	s := deck.Build(deck.Input{Now: n, Config: f.cfg, Homes: []*source.Home{first, shop, data, mobile, laptop},
+	s := deck.Build(deck.Input{Now: n, Config: f.cfg, Cards: cards(f.cfg.Lang), Plan: upcoming(now, f.cfg.Lang, mode != "calm"), Homes: []*source.Home{first, shop, data, mobile, laptop},
 		Accounts: []model.Account{
-			{Name: "studio", Known: true, Left: 71, Resets: 2, Expiring: 1, Expires: clock(3, 0, 0).Unix(), Refill: clock(2, 16, 0).Unix(), Active: true},
-			{Name: "work", Known: true, Left: 36, Resets: 3, Expiring: 2, Expires: clock(4, 0, 0).Unix(), Refill: clock(1, 11, 0).Unix()},
-			{Name: "lab", Known: true, Left: 8, Resets: 1, Expiring: 1, Expires: clock(2, 0, 0).Unix(), Refill: clock(4, 6, 0).Unix()},
-			{Name: "codex", Known: true, Left: 62, Refill: clock(3, 9, 0).Unix()},
+			{Name: "studio", Known: true, Left: 71, Resets: 2, Expiring: 1, Expires: clock(3, 0, 0).Unix(), Refill: clock(2, 16, 0).Unix(), Active: true, Past: past(71, .2, "112100123211001221123221")},
+			{Name: "work", Known: true, Left: 36, Resets: 3, Expiring: 2, Expires: clock(4, 0, 0).Unix(), Refill: clock(1, 11, 0).Unix(), Past: past(36, .3, "233221000123432211001122")},
+			{Name: "lab", Known: true, Left: 8, Resets: 1, Expiring: 1, Expires: clock(2, 0, 0).Unix(), Refill: clock(4, 6, 0).Unix(), Past: past(8, .5, "122344554566567677878878")},
+			{Name: "codex", Known: true, Left: 62, Refill: clock(3, 9, 0).Unix(), Past: past(62, .2, "001100022100001121000110")},
 		},
 		Frictions: []model.Repeat{
 			{Name: "Tests pass, the page is broken", Count: 14, Why: "nobody opened the page", Fix: "a screenshot with every change", State: model.Run},
@@ -218,7 +218,7 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 			{Name: "The same question twice", Count: 6, Why: "the first answer was not saved", Fix: "keep answers with the task", State: model.Run},
 		}})
 	for i := range s.Asks {
-		for _, x := range canned[short(s.Asks[i].ID)] {
+		for _, x := range f.said(s.Asks[i].ID) {
 			s.Asks[i].Chips = append(s.Asks[i].Chips, x.q)
 		}
 	}
@@ -305,7 +305,7 @@ func (f *Fleet) Ask(ctx context.Context, a model.Ask, q, _ string) (answer, src 
 	}
 	best := 0
 	all := wordRe.FindAllString(strings.ToLower(q), -1)
-	for _, x := range canned[short(a.ID)] {
+	for _, x := range f.said(a.ID) {
 		if strings.EqualFold(x.q, q) {
 			return x.a, x.src, nil
 		}

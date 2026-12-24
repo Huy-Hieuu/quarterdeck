@@ -1,0 +1,38 @@
+ ◆ 5 đợi bạn   ✕ 1 kẹt                 14:19▐
+                                            ▐
+╭─ ◆ data · Old test databases ─── 2 ngày ─╮▐
+│ Xoá ba database thử đã cũ?               │▐
+│                                          │▐
+│  Hiện tại   1 Xoá   2 Cho xem trước      │▐
+│ Ổ đĩa   ■■■■■■■■■■■   58%  trước 92%     │▐
+│ Bản sao ■■■■■■■■■■■   41%  trước 35%     │▐
+│ → Tối nay trống thêm 40 GB               │▐
+│                                          │▐
+│ Từ mùa xuân không ai mở chúng, và ổ đĩa  │▐
+│ sắp đầy.                                 │▐
+│                                          │▐
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │▐
+│ ▎ 1   Xoá                     nên chọn   │▐
+│ ▎     Trống thêm 40 GB, bản sao cuối     │▐
+│ ▎     giữ một tháng.                     │▐
+│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │▐
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │▐
+│   2   Cho xem trước                      │
+│       Mở danh sách kèm lần dùng cuối.    │
+│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+│                                          │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│ ▎ Hỏi, hoặc trả lời theo ý bạn           │
+│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+╰──────────────────────────────────────────╯
+╭─ Kế tiếp ──────────────────────────── 4 ─╮
+│ ◆ Chuyển bản sao lưu sang kho m…  19 giờ │
+│ ◆ Gửi báo giá cho Dana?          35 phút │
+│ ◆ Khi nào bạn tải bản beta lên…   3 ngày │
+│ ◆ Ai được dùng tìm kiếm đơn hàng…  2 giờ │
+╰──────────────────────────────────────────╯
+╭─ Đội ─────────────────────── 2 đang làm ─╮
+│ ● first mate  Release notes     đang làm │
+
+  Để sau      Lịch       Việc       Quota
+
