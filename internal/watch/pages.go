@@ -15,12 +15,17 @@ import (
 // page draws one of the pages in a panel of its own.
 func (u *ui) page(g *grid, x, y, w, h int) {
 	p, t := u.p, u.words.T
-	titles := map[string]string{"quota": t("quotaName"), "week": t("week"), "dates": t("dates"), "work": t("ledger")}
+	titles := map[string]string{"quota": t("quotaName"), "week": t("week"), "dates": t("dates"), "work": t("ledger"), "tasks": t("ringTasksLong"), "closely": t("ringReadLong")}
 	keys := map[string]string{"quota": "q", "week": "n", "dates": "d", "work": "l"}
 	z := u.zone("close", func() { u.toggle(u.view) })
 	b := box{line: p.Vio, title: titles[u.view], key: keys[u.view], right: "esc " + strings.ToLower(t("close")), rightZone: z}
-	if u.view == "quota" {
+	switch u.view {
+	case "quota":
 		b.line = p.Done
+	case "tasks":
+		b.line = p.Run
+	case "closely":
+		b.line = p.You
 	}
 	if u.narrow {
 		b.right = "✕ " + strings.ToLower(t("close"))
@@ -33,17 +38,21 @@ func (u *ui) page(g *grid, x, y, w, h int) {
 		g.Zone(x+w-12, y, 12, 2, z)
 	}
 	room := h - 3
-	switch {
-	case u.narrow && u.toast != "":
-		u.drawToast(g, x+2, y+h-2, w-4)
-		room--
-	case u.narrow || u.receiptHere():
+	if u.narrow || u.receiptHere() {
 		room -= u.drawReceipt(g, x+1, y+h-3, w-2)
 	}
 	ix, iw := x+2, w-4
 	switch u.view {
+	case "tasks":
+		u.tasksPage(g, ix, y+2, iw, room)
+	case "closely":
+		u.closelyPage(g, ix, y+2, iw, room)
 	case "quota":
-		u.quotaPage(g, ix, y+2, iw, room)
+		if u.narrow {
+			u.quotaColumn(g, ix, y+2, iw, room)
+		} else {
+			u.quotaPage(g, ix, y+2, iw, room)
+		}
 	case "week":
 		u.weekPage(g, ix, y+2, iw, room)
 	case "dates":
@@ -890,8 +899,8 @@ func (u *ui) openRow(r *row) {
 		u.all, u.down = !u.all, 0
 		u.dated = nil
 	case r.ask != nil:
+		u.hop(r.ask.ID)
 		u.view, u.sel = "", -1
-		u.turnTo(r.ask.ID)
 	case r.link != "":
 		u.browse(r.link)
 	}

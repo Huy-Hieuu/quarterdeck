@@ -13,7 +13,7 @@
 │                                          │▐
 │ Dana có ba tiệm bánh và muốn một trang   │▐
 │ đặt bánh. Cô ấy quyết trước cuối tuần.   │▐
-│                                          │▐
+│                                          │
 │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
 │ ▎ 1   Gửi                     nên chọn   │
 │ ▎     1.900 USD, bốn tuần, PDF hai       │
@@ -29,10 +29,10 @@
 │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
 │                                          │
 │   c   Chốt bằng lời của bạn              │
-│ ╭─ Trao đổi ───────────────────────────╮ │
-│ │ Viết để trao đổi. Chưa chốt gì cả.   │ │
-│ │                                      │ │
-│ │                                      │ │
-
-  Để sau      Lịch       Việc       Quota
-
+│                                          │
+│   0   Để sau, đến khi nào?               │
+│                                          │
+      Giữ rồi trượt, hoặc chạm một cái
+                   ▛▀▀ ▀▀▖
+                   ▌  ●  ▌
+                   ▝▀▀ ▀▀▘

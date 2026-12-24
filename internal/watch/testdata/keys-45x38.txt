@@ -13,8 +13,8 @@
 ││  0          để sau                      │▐
 ││  ← →  j k   thẻ trước, thẻ sau          │▐
 ││  /          trao đổi, chưa chốt gì      │▐
-││  h          hỏi đội câu vừa hỏi         │▐
-││  c          chốt bằng lời của bạn       │▐
+││  h          hỏi đội câu vừa hỏi         │
+││  c          chốt bằng lời của bạn       │
 ││  z  ⌫       hoàn tác                    │
 ││  +          thêm một hẹn                │
 ││  d          Lịch                        │
@@ -30,9 +30,9 @@
 ││  Ctrl-C     thoát                       │
 ││                                         │
 │╰─────────────────────────────────────────╯
-│ │                                      │ │
-│ ╰──────────────────────────────────────╯ │
-╰──────────────────────────────────────────╯
-
-  Để sau      Lịch       Việc       Quota
-
+│ ╭─ Trao đổi ───────────────────────────╮ │
+│ │ Viết để trao đổi. Chưa chốt gì cả.   │ │
+      Giữ rồi trượt, hoặc chạm một cái
+                   ▛▀▀ ▀▀▖
+                   ▌  ●  ▌
+                   ▝▀▀ ▀▀▘

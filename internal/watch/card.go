@@ -297,6 +297,9 @@ func (u *ui) card(a *model.Ask, w, h int, o opening, bg, fieldBg color, pad bool
 		}
 		if own {
 			n++
+			if u.narrow {
+				n += 3 // the row that puts it off, and air for a finger
+			}
 		}
 		if chips {
 			n++
@@ -416,6 +419,10 @@ func (u *ui) card(a *model.Ask, w, h int, o opening, bg, fieldBg color, pad bool
 	if own {
 		u.finalRow(g, 0, y, w, a, bg)
 		y++
+		if u.narrow {
+			u.laterRow(g, 0, y+1, w, bg)
+			y += 3
+		}
 	}
 	if l.framed {
 		y += box.draw(u, g, 0, y, w, l.n)

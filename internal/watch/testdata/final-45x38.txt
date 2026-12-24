@@ -16,7 +16,7 @@
 │   nhất.                                  │▐
 │   theo kế hoạch chuyển kho               │▐
 │                                          │▐
-│ ┏━ Chốt ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓ │▐
+│ ┏━ Chốt ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓ │
 │ ┃ Dana cần trước ngày nào?             ┃ │
 │ ┃                                      ┃ │
 │ ┃                                      ┃ │
@@ -32,7 +32,7 @@
 ╰──────────────────────────────────────────╯
 ╭─ Đội ─────────────────────── 2 đang làm ─╮
 │ ● first mate  Release notes     đang làm │
-│   └─ Writing the last section of the re… │
-
-  Để sau      Lịch       Việc       Quota
-
+      Giữ rồi trượt, hoặc chạm một cái
+                   ▛▀▀ ▀▀▖
+                   ▌  ●  ▌
+                   ▝▀▀ ▀▀▘

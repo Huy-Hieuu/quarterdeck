@@ -38,6 +38,9 @@ func (u *ui) hit(x, y int) (zone, bool) {
 // pointer handles what the mouse or a finger does. It reports whether the
 // screen may look different now.
 func (u *ui) pointer(name string, x, y int) bool {
+	if u.shown != nil && u.ringEvent(name, x, y) {
+		return true
+	}
 	at, _ := u.hit(x, y)
 	if u.grab.edge != "" {
 		switch name {
@@ -93,7 +96,7 @@ func (u *ui) pointer(name string, x, y int) bool {
 
 func (u *ui) wheel(by int) {
 	switch {
-	case u.view == "work" || u.view == "read":
+	case u.view == "work" || u.view == "read" || u.view == "tasks" || u.view == "closely" || u.view == "quota":
 		u.sel, u.down = -1, max(u.down+by, 0)
 	case u.view == "dates":
 		u.step(sign(by))

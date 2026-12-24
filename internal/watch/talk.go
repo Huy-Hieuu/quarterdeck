@@ -169,13 +169,32 @@ func (u *ui) finalRow(g *grid, x, y, w int, a *model.Ask, base color) {
 		ink, l.Bg = p.Ink, p.Raise
 		g.Fill(x, y, w, 1, p.Raise, z)
 	}
-	g.Zone(x, y, w, 1, z)
+	rows := 1
+	if u.narrow { // the row of air under it belongs to it, for a finger
+		rows = 2
+	}
+	g.Zone(x, y, w, rows, z)
 	u.keycap(g, x+1, y, "c", paint.Mix(p.Raise, p.Ink, .16), z)
 	text := u.words.T("finalRow")
 	if list := u.lastWords(a); len(list) > 0 {
 		text = u.words.T("finalName") + ": " + list[0]
 	}
 	g.Text(x+6, y, cut(text, w-8), ink, l)
+}
+
+// laterRow puts the decision off. It stands with the choices of a phone; with a
+// keyboard the foot of the screen names its key.
+func (u *ui) laterRow(g *grid, x, y, w int, base color) {
+	p := u.p
+	z := u.zone("later", u.toggleLater)
+	ink, l := p.Mut, look{Bg: base, Zn: z}
+	if u.hot(z) {
+		ink, l.Bg = p.Ink, p.Raise
+		g.Fill(x, y, w, 1, p.Raise, z)
+	}
+	g.Zone(x, y, w, 2, z)
+	u.keycap(g, x+1, y, "0", paint.Mix(p.Raise, p.Ink, .16), z)
+	g.Text(x+6, y, cut(u.words.T("offUntil"), w-8), ink, l)
 }
 
 // finalButtons says what can be done with the sentence. c takes it, never

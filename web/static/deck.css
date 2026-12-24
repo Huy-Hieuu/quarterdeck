@@ -321,12 +321,12 @@ kbd{font:11px/1 var(--mono);opacity:.62;margin-left:8px}
 @media(max-width:1240px) and (min-width:961px){.live{grid-template-columns:392px auto 1fr}.lanes{--cols:116px minmax(0,1fr) 110px 108px 126px}.fut{padding:0 2px}.fi.plan{padding:4px 5px;margin:0 1px}.qbar{gap:18px}.loss{padding-right:16px}.away .d{padding-right:4px}.insp{gap:16px}.insp .steps,.insp .more{max-width:190px}}
 
 @media(max-width:960px){
-  body{font-size:15px;padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+  body{--bar:76px;font-size:15px;padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom))}
+  body.hint{--bar:98px}
   .app{height:auto;min-height:0;display:block}
   .top{padding:0 6px 0 16px;gap:0;border:0}
   #theme{width:44px;height:44px}
-  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);height:calc(56px + env(safe-area-inset-bottom));padding:6px 12px env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(4,1fr)}
-  .tabs button{text-align:center;height:44px}
+  .tabs{display:none}.brand{margin-right:auto}
   .live{display:block;height:auto}
   .status{padding:4px 16px 18px;gap:18px;font-size:19px;flex-wrap:nowrap;white-space:nowrap}
   .status>*{min-height:40px;gap:7px}
@@ -360,9 +360,9 @@ kbd{font:11px/1 var(--mono);opacity:.62;margin-left:8px}
   .chips{margin-top:4px;gap:0 18px;font-size:14px}
   .chips button{min-height:40px}
   kbd{display:none}.opt kbd{display:grid}
-  /* the on-screen keyboard brings the nav up with it, over the field */
+  /* the on-screen keyboard needs the room, and the field must stay free */
   .field .foot span{visibility:hidden}
-  body:has(textarea:focus) .tabs{display:none}
+  body:has(textarea:focus,.add input:focus) .thumb{display:none}
   .calm{padding:20px 0 20px}.calm>*{margin-left:16px}.calm .nx{width:calc(100% - 32px);min-height:46px}
   .away br.b{display:none}
   .beat{padding:14px 16px}.beat h2{width:100%;margin:0}.beat>svg{display:none}.beat .ms{margin:0}
@@ -389,7 +389,7 @@ kbd{font:11px/1 var(--mono);opacity:.62;margin-left:8px}
   .fi.plan b{color:var(--ink);justify-self:end;font-weight:500}
   .lead,.nowline{display:none}
   .past::after{content:"";position:absolute;right:0;top:0;bottom:6px;width:2px;background:var(--ink);z-index:3}
-  .insp{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));background:var(--raise);z-index:18;border-top:1px solid var(--line2);min-height:0;display:none;padding:8px 16px 18px}
+  .insp{position:fixed;left:0;right:0;bottom:calc(var(--bar) + env(safe-area-inset-bottom));background:var(--raise);z-index:18;border-top:1px solid var(--line2);min-height:0;display:none;padding:8px 16px 18px}
   .sheet .insp{display:block}
   .insp header{min-height:44px;display:flex}
   .insp header .mut{margin-left:auto}
@@ -417,7 +417,7 @@ kbd{font:11px/1 var(--mono);opacity:.62;margin-left:8px}
   .fx.h{display:none}
   .fx>:nth-child(3){color:var(--mut);font-size:14px}
   .two h2{margin-bottom:10px;font-size:16px}
-  .toast{left:50%;bottom:calc(68px + env(safe-area-inset-bottom));height:48px}
+  .toast{left:50%;bottom:calc(var(--bar) + 12px + env(safe-area-inset-bottom));height:48px}
   .toast button{height:40px}
   .try{height:auto;padding:12px 16px 20px;flex-wrap:wrap}
   .try button{min-height:40px}
@@ -533,3 +533,52 @@ kbd{font:11px/1 var(--mono);opacity:.62;margin-left:8px}
 .dt button{padding:4px 10px;border:1px solid var(--line2);border-radius:6px;font-size:13px;color:var(--mut)}
 .dt button:hover{color:var(--ink)}
 @media(max-width:960px){.pvs button{min-height:40px;padding:2px 11px;font-size:14px}.add input{font-size:16px;height:44px}.field.add button{height:44px}.dt button{min-height:40px}}
+
+/* the ring: the menu of the phone layout */
+.thumb{display:none}
+.jobs ul,.closely ol{list-style:none;padding:0}
+.jobs h2,.closely h2{display:flex;justify-content:space-between;margin:24px 0 8px;color:var(--mut)}
+.job{display:grid;grid-template-columns:14px minmax(0,1fr);gap:0 11px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:9px;margin-bottom:8px;overflow-wrap:anywhere}
+.job .ic{margin-top:4px}
+.job b{font-size:16px;font-weight:600}
+.job small{display:block;font-size:13px;color:var(--mut)}
+.job p{margin-top:5px;color:var(--mut)}
+.also{position:sticky;bottom:calc(var(--bar,0px) + env(safe-area-inset-bottom));display:flex;gap:8px;padding:10px 0;background:var(--bg)}
+.also button{flex:1;height:48px;text-align:center;font-weight:550;background:var(--raise);border-radius:9px}
+.closely .about{display:block;margin-bottom:4px}
+.closely .about .proj{font-size:inherit}
+.closely ol p{color:var(--mut);margin-top:2px}
+.closely li{padding:14px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.closely li b{font-weight:600;font-size:16px}
+.closely li small{color:var(--c);margin-left:10px}
+.closely .pic{overflow-x:auto;margin-top:8px}
+.closely .pic svg{max-width:none}
+.closely .raw{max-height:none}
+@media(max-width:960px){
+  .jobs{padding-bottom:0;overflow:visible}
+  .page{height:auto}
+  .thumb{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--bar) + env(safe-area-inset-bottom));padding-bottom:calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .first{display:none;position:absolute;top:6px;left:0;right:0;text-align:center;font-size:13px;line-height:18px;color:var(--mut)}
+  .hint .first{display:block}
+  .ringing .first{visibility:hidden}
+  #ring{position:absolute;left:calc(50% - 30px);bottom:calc(8px + env(safe-area-inset-bottom));z-index:2;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--raise);border:1.5px solid var(--line2);touch-action:none;-webkit-tap-highlight-color:transparent}
+  #ring svg{width:24px;height:24px;pointer-events:none}
+  #ring circle{fill:var(--ink)}
+  #ring path{stroke:var(--ink);stroke-width:2;stroke-linecap:round;visibility:hidden}
+  .ringing #ring circle{visibility:hidden}.ringing #ring path{visibility:visible}
+  .ringing #ring{background:var(--clip)}
+  .dial{--item:color-mix(in srgb,var(--raise) 35%,var(--clip));position:fixed;inset:0;z-index:1;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-tap-highlight-color:transparent}
+  .dial>svg{position:absolute;inset:0;width:100%;height:100%}
+  .dial>svg path{fill:var(--item);stroke:var(--item);stroke-width:7;stroke-linejoin:round}
+  .dial>svg path.on{fill:var(--run);stroke:var(--run)}
+  .dial>svg path.off{opacity:.45}
+  .dial button{position:absolute;width:72px;height:60px;margin:-30px 0 0 -36px;display:grid;justify-items:center;align-content:center;gap:4px;font-size:13px;line-height:17px;font-weight:600;white-space:nowrap;border-radius:10px;-webkit-tap-highlight-color:transparent}
+  .dial button svg{width:20px;height:20px}
+  .dial button.on{color:var(--bg)}
+  .dial button[aria-disabled=true]{color:var(--mut);opacity:.6}
+  .named{position:absolute;left:50%;transform:translate(-50%,-100%);display:flex;align-items:center;gap:12px;height:56px;padding:0 22px;border-radius:28px;background:var(--run);color:var(--bg);font-size:21px;font-weight:650;white-space:nowrap;max-width:calc(100vw - 16px);pointer-events:none}
+  .named svg{width:22px;height:22px;flex:none}
+  .named.off{background:var(--raise);color:var(--mut)}
+  body.ringing{overflow:hidden;-webkit-user-select:none;user-select:none}
+}
+@media(prefers-reduced-motion:no-preference){.dial>svg,.dial button{animation:ring .12s ease-out}.dial>svg{transform-origin:var(--at)}@keyframes ring{from{opacity:0;transform:scale(.88)}}}

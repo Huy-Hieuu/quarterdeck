@@ -67,10 +67,16 @@ When there is none, it reads the sources first, which can take a few seconds, an
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/phone-light.png">
-  <img align="right" src="docs/phone-dark.png" width="300" alt="The live view on a phone, 45 columns wide: the same card and picture in one column, with four buttons at the bottom">
+  <img align="right" src="docs/phone-dark.png" width="300" alt="The live view on a phone, 45 columns wide: the same card in one column, and over it the open ring with Back, Tasks, Read, Quota, Reload and Next">
 </picture>
 
 It fits a phone too: below 96 columns or 24 rows everything stands in one column, and when the keyboard is open only the question and its choices stay.
+A round button stands at the bottom there, in reach of your thumb.
+Hold it and a ring of six items opens: go back, the tasks that run now, the whole decision to read closely, the quota, reload, and the next decision.
+Slide toward one, read its name above your finger, and let go.
+Let go in the middle and nothing happens.
+A short tap works too: it leaves the ring open for a second tap.
+The ring only moves between screens and never answers a decision, and the way back leads to the same decision, the same rows and the words you had typed.
 Mouse and touch do everything the keys do.
 
 | Key | Does |
@@ -138,6 +144,7 @@ Open <http://127.0.0.1:4180/>.
 - **The time line** has one lane per agent.
   Grey is past work, red is time lost to a block, amber is time spent waiting for you.
 - **Quota** shows what is left per account, when it is full again, and how many saved resets you have and when they end.
+- **On a phone** the page stands in one column and has the same round button and ring as the live view.
 - **Dates** shows what is coming and what is done or not, as in the terminal.
 - **7 days** shows whether the work is split evenly and which errors keep coming back.
 - **The strip** at `/strip` is the same news in a narrow column for the side of your screen.
@@ -371,7 +378,7 @@ quarterdeck never makes up options.
 - It never sends a reply or calls a model unless you configured the command for it.
 - It never loads anything from another server: no fonts, no scripts, no tracking.
 
-It keeps a few small files in `~/.local/state/quarterdeck`: the last snapshot, what you answered and saw, your own dates, the sizes of the panels, and which process keeps the answers.
+It keeps a few small files in `~/.local/state/quarterdeck`: the last snapshot, what you answered and saw, your own dates, the sizes of the panels, whether you used the round button, and which process keeps the answers.
 The folder is yours alone, and quarterdeck does not start when other users can write to it.
 
 ## Memory and CPU

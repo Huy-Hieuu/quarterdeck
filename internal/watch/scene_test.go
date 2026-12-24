@@ -138,7 +138,14 @@ var scenes = map[string]func(*stage){
 	"add":   func(s *stage) { s.press("+"); s.write("họp với Lan thứ 6 21h") },
 	"work":  func(s *stage) { s.press("l", "j") },
 	"team":  func(s *stage) { s.press("a") },
-	"keys":  func(s *stage) { s.press("?") },
+	"ring": func(s *stage) {
+		s.phoneOf(45, 38)
+		s.touch("press", 22, 36)
+		s.touch("drag", 17, 30)
+	},
+	"tasks":   func(s *stage) { s.phoneOf(45, 38).tapItem(1) },
+	"closely": func(s *stage) { s.phoneOf(45, 38).tapItem(2) },
+	"keys":    func(s *stage) { s.press("?") },
 	"answer": func(s *stage) {
 		a := s.current()
 		s.close(a, &receipt{what: s.words.T("chosen"), text: a.Options[0].Label, about: a.ID, name: a.Name, back: s.takeBack})

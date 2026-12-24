@@ -1,0 +1,38 @@
+╭─ Việc đang chạy ───────────────── ✕ đóng ─╮
+│                                           │
+│ Đang chạy ───────────────────────────── 2▐│
+│                                          ▐│
+│▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐│
+│ ● Release notes                          ▐│
+│   first mate · Làm                       ▐│
+│   Để Say in plain words what changed     ▐│
+│   this week                              ▐│
+│   Writing the last section of the        ▐│
+│   release notes                          ▐│
+│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐│
+│▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐│
+│ ● Order search                           ▐│
+│   shop-api · Thử                          │
+│   Để Find an old order in one second      │
+│   Fixing one result in the wrong order    │
+│   ↗ git.example.com/shop/pull/214         │
+│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀│
+│                                           │
+│ Kẹt ─────────────────────────────────── 1 │
+│                                           │
+│▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│
+│ ✕ Refunds                                 │
+│   shop-api · chờ bank                     │
+│   Để Pay back an order without a phone    │
+│   call                                    │
+│   The bank has not opened its refund      │
+│   sandbox                                 │
+│▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀│
+│                                           │
+│▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄  │
+│   ◆ Lịch       ✓ Sổ việc     ≡ 7 ngày     │
+│▀▀▀▀▀▀▀▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀▀▀▀▀▀  │
+╰───────────────────────────────────────────╯
+                   ▛▀▀ ▀▀▖
+                   ▌  ●  ▌
+                   ▝▀▀ ▀▀▘

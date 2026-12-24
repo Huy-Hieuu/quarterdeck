@@ -137,6 +137,8 @@ func TestWatchPointer(t *testing.T) {
 	time.Sleep(time.Second)
 	s.click("Tomorrow morning")
 	s.see("4 waiting for you", offer)
+	s.pull(22, 36, 10, 32)
+	s.see("Tasks running now")
 	s.click("Dates")
 	s.see("Call Lan about", "close")
 	s.press("\x03")
@@ -156,7 +158,7 @@ func TestWatchFitsEverySize(t *testing.T) {
 		}
 		time.Sleep(60 * time.Millisecond)
 	}
-	s.press("\x1b[6~\x1b[6~\x1b[6~")
+	s.press("\x1b[6~\x1b[6~\x1b[6~\x1b[6~")
 	s.see("codex")
 	s.press("\x03")
 	s.back("0")

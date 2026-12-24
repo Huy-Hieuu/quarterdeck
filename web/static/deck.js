@@ -1,18 +1,23 @@
 import {$, $$, esc, project, brk, cut, cap, t, hm, dur, span, midnight, dayOf, day, dayName, when, wday, lang, SHAPE, isOpen, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
 import {draw} from './pic.js';
 import {dates, line as dateLine} from './dates.js';
+import {tasks, closely} from './phone.js';
+import {ring, sync as syncRing} from './ring.js';
 
 const phone = () => matchMedia('(max-width:960px)').matches;
 const ic = s => `<svg class="ic s-${esc(s)}" viewBox="0 0 14 14" aria-hidden="true">${SHAPE[s] || ''}</svg>`;
 const line = p => `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const OUT = line('M5 3H3v8h8V9M8 2.5h3.5V6M11.5 2.5L6.5 7.5'), SEND = line('M7 12V2.5M3 6.3l4-4 4 4');
 const TALK = line('M2 3h10v7H7l-3 2.2V10H2z').replace('<svg', '<svg class="talked"'), REDO = line('M2.5 5.5h6a3 3 0 0 1 0 6H6M5 3L2.5 5.5 5 8').replace('<svg', '<svg class="re"');
+const BACK = line('M11.5 7h-9M6 3.5L2.5 7 6 10.5'), NEXT = line('M2.5 7h9M8 3.5L11.5 7 8 10.5'), LOAD = line('M11.3 8.2A4.5 4.5 0 1 1 10.4 4l1.3 1.3M11.8 2.5v2.9H8.9');
+const READ = line('M2.5 3.5h9M2.5 7h9M2.5 10.5h5.5'), LEFT = line('M3 11.5V8M7 11.5V5.2M11 11.5v-9'), RUNS = '<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="7" r="2" fill="currentColor"/></svg>';
 const CHEV = '<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const FOLDS = ['more', 'old', 'loose', 'rest', 'putOff', 'closed', 'answered'];
 
 let N; // the last snapshot
 const S = {view: 'live', ask: null, insp: null, sheet: false, raw: {}, folds: {}, awayOpen: false, just: null, past: [], fresh: true, pv: -1, date: '', says: '', back: null,
   draft: {}, sent: {}, // what is typed, and a message on its way, by decision
+  trail: [], // where he was before, in the phone layout
   final: null, base: '', words: {}, // the decision whose last sentence is on the screen, and the sentences
   all: [], // the sentences to choose from there
   mine: {}, order: []}; // answers and undos of this page that a snapshot may not know yet; the decisions as they stood
@@ -261,7 +266,12 @@ function openFinal(text, base) {
   render(); show();
   const el = $('.take textarea'); if (base || !S.words[a.id]) { el.focus({preventScroll: true}); el.setSelectionRange(el.value.length, el.value.length); } else ready();
 }
-function endFinal() { if (!S.final) return; if (S.base) delete S.words[S.final]; S.final = null; S.base = ''; render(); ready(); }
+function endFinal() {
+  if (!S.final) return;
+  const id = S.final, typed = S.words[id] || ''; // a half typed value goes to the box below, and is not an answer there
+  if (S.base) { if (typed.trim().length > S.base.trim().length) S.draft[id] ||= typed; delete S.words[id]; }
+  S.final = null; S.base = ''; render(); ready();
+}
 function otherWords() { // goes round his words, the suggestion and what he wrote here
   const a = cur(), now = S.words[a.id].trim();
   for (const w of lastWords(a)) if (!S.all.includes(w)) S.all.push(w);
@@ -367,15 +377,16 @@ function chrome() {
   d.hidden = online && !bad.length;
   d.innerHTML = online ? bad.length ? `${ic('bad')}<span>${esc(bad.map(s => s.name).join(', '))}: ${t('down')}</span>` : '' : `${ic('bad')}<span>${t('offline')}${N ? ' ' + t('since', {t: hm(N.now)}) : ''}</span>`;
   d.title = bad.map(s => `${s.name}: ${s.note || ''}`).join('\n');
+  syncRing();
   const demo = $('.try'); demo.hidden = !N?.demo; document.body.classList.toggle('demo', !!N?.demo);
   if (N?.demo) demo.innerHTML = `<span>${t('try')}</span>` + [['normal', t('normal')], ['away', t('back8')], ['calm', t('nothingWaits')]].map(([m, l]) => `<button data-mode="${m}" aria-pressed="${N.demo === m}">${l}</button>`).join('');
 }
 function render() {
   if (!N) return;
-  const v = $('#view'), c = cur(); S.ask = c ? c.id : null; S.order = pending().map(a => a.id);
+  const v = $('#view'), c = cur(); if (S.view === 'closely' && !c) S.view = 'live'; S.ask = c ? c.id : null; S.order = pending().map(a => a.id);
   if (S.final !== S.ask) S.final = null, S.base = '';
   preview.on = S.pv;
-  v.innerHTML = {live, quota, week, dates: () => dates(N.plan?.dates || [], N.now, S.date, S.says)}[S.view](); chrome();
+  v.innerHTML = {live, quota, week, dates: () => dates(N.plan?.dates || [], N.now, S.date, S.says), tasks: () => tasks(N, ic), closely: () => closely(c, N)}[S.view](); chrome();
   over.ref = over.ask = undefined; S.just = null; S.fresh = false;
   if (S.view === 'live') {
     if (c) named(c);
@@ -396,7 +407,9 @@ function update(s) {
   }
   if (first) return render(), hash();
   const open = S.ask && dec(S.ask);
-  if (!open || !isOpen(open)) S.ask = beside(S.order, S.ask); // answered somewhere else, or gone
+  if (!open || !isOpen(open)) { // answered somewhere else, or gone
+    S.ask = beside(S.order, S.ask); if (S.view === 'closely') S.view = 'live';
+  }
   const now = S.ask && dec(S.ask);
   if (now?.fold && !['closed', 'putOff', 'answered'].includes(now.fold)) S.folds[now.fold] = true; // a refresh never takes the card away
   // What was typed or picked for the old text must not answer the new one.
@@ -473,7 +486,10 @@ async function undo(id) {
   if (await inTurn('undo', {id})) mine.at = Math.floor(Date.now() / 1000);
   else { if (S.mine[id] === mine) delete S.mine[id]; toast(t('err').net); }
 }
-function pick(id) { S.ask = id; S.pv = -1; S.insp = null; S.final = null; S.sheet = false; S.fresh = true; render(); ready(); show(); }
+function pick(id) {
+  if (S.view !== 'live' || id !== cur()?.id) mark();
+  S.view = 'live'; S.ask = id; S.pv = -1; S.insp = null; S.final = null; S.sheet = false; S.fresh = true; render(); ready(); show();
+}
 function show() {
   const o = $('.ask.open'); if (!o) return;
   if (phone()) o.scrollIntoView({block: 'start'});
@@ -501,7 +517,41 @@ async function endDate(id) {
 }
 const HOLD = 8; // seconds to take a date back
 function took(text, back) { S.back = back; toast(cut(text, 60), true, HOLD); setTimeout(() => { if (S.back === back) S.back = null; }, HOLD * 1000); }
-function go(v) { S.view = v; S.sheet = false; S.insp = null; S.fresh = true; render(); scrollTo(0, 0); }
+function go(v) {
+  if (v !== S.view) mark();
+  S.view = v; S.sheet = false; S.insp = null; S.fresh = true; render(); scrollTo(0, 0);
+}
+
+/* the ring of the phone layout, and the way back it needs */
+function mark() { // beside each other the card and a page are both in sight, so only the phone has a way back
+  if (phone()) S.trail = [...S.trail.slice(-19), {view: S.view, ask: S.ask, final: S.final, base: S.base, y: scrollY}];
+}
+// the last place that is still there and not this one
+function before() {
+  const open = pending();
+  return S.trail.findLastIndex(s => {
+    const card = s.view === 'live' || s.view === 'closely';
+    return !(card && s.ask && !open.some(a => a.id === s.ask)) && (s.view !== S.view || card && s.ask !== S.ask);
+  });
+}
+function back() {
+  if (S.view === 'live' && S.final) return endFinal();
+  if (S.view === 'live' && S.insp) { S.insp = null; return sheet(); }
+  const i = before(), s = S.trail[i] || {view: 'live', ask: S.ask, y: 0};
+  S.trail = S.trail.slice(0, Math.max(0, i));
+  Object.assign(S, {view: s.view, ask: s.ask || S.ask, final: s.final && S.words[s.final] != null ? s.final : null, base: s.base || '', pv: -1, insp: null, sheet: false, fresh: false});
+  render(); scrollTo(0, s.y);
+}
+ring(() => {
+  const open = v => () => go(v), p = N ? pending() : [], c = N && cur();
+  return [
+    {icon: BACK, word: cap(t('goBack')), name: cap(t('goBack')), off: !N || S.view === 'live' && !S.final && !S.insp && before() < 0, run: back},
+    {icon: RUNS, word: t('ringTasks'), name: t('ringTasksLong'), off: !N || S.view === 'tasks', run: open('tasks')},
+    {icon: READ, word: t('ringRead'), name: t('ringReadLong'), off: !c || S.view === 'closely', run: open('closely')},
+    {icon: LEFT, word: t('quotaName'), name: t('quotaName'), off: !N || S.view === 'quota', run: open('quota')},
+    {icon: LOAD, word: cap(t('reload')), name: cap(t('reload')), off: !online, run: async () => toast(await post('reload') ? cap(t('reloading')) : t('err').net, false, 2)},
+    {icon: NEXT, word: t('ringNext'), name: t('ringNextLong'), off: p.length < 2, run: () => pick(p[(p.indexOf(c) + 1) % p.length].id)}];
+});
 
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || !N) return;
@@ -582,7 +632,11 @@ document.addEventListener('keydown', e => {
   else if (k === 'c') { e.preventDefault(); if (S.final) take(); else openFinal(); }
   else if (k === '/') { e.preventDefault(); $('.words')?.focus(); }
 });
-addEventListener('resize', () => N && S.view === 'live' && wires());
+addEventListener('resize', () => {
+  if (!N) return;
+  if (!phone()) { S.trail = []; if (S.view === 'tasks' || S.view === 'closely') go('live'); } // they are screens of the phone layout
+  if (S.view === 'live') wires();
+});
 document.addEventListener('scroll', e => { if (e.target.classList?.contains('side')) wires(); }, true);
 // a link from the strip opens one decision
 function hash() {

@@ -12,8 +12,8 @@
 │   tuần 2  ○ Bắt đầu                      │▐
 │   tuần 6  ○ Giao                         │▐
 │                                          │▐
-│                                          │▐
-│                                          │▐
+│                                          │
+│                                          │
 │ Dana có ba tiệm bánh và muốn một trang   │
 │ đặt bánh. Cô ấy quyết trước cuối tuần.   │
 │                                          │
@@ -32,7 +32,7 @@
 │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
 │                                          │
 │   c   Chốt bằng lời của bạn              │
-│ ╭─ Trao đổi ───────────────────────────╮ │
-
-  Để sau      Lịch       Việc       Quota
-
+      Giữ rồi trượt, hoặc chạm một cái
+                   ▛▀▀ ▀▀▖
+                   ▌  ●  ▌
+                   ▝▀▀ ▀▀▘

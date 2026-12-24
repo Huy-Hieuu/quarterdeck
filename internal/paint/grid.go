@@ -313,8 +313,8 @@ func (g *Grid) Write(b *strings.Builder, y, from, to int) {
 			continue
 		}
 		f, k := c.fg, c.bg
-		if strings.Trim(c.ch, " ") == "" && c.at&(Under|Strike) == 0 {
-			f = fg // the ink of a blank cannot be seen
+		if strings.Trim(c.ch, " ") == "" && c.at&(Under|Strike) == 0 && k != Invert {
+			f = fg // the ink of a blank cannot be seen, unless it is turned over
 		}
 		if f != fg || k != bg || c.at != at {
 			sgr(b, f, k, c.at)

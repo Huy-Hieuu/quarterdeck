@@ -138,7 +138,7 @@ type ui struct {
 
 	cur    string // the open card
 	all    bool   // folded decisions are shown too
-	view   string // "" the panels, or a page: quota, week, dates, work, pic, read
+	view   string // "" the panels, or a page: quota, week, dates, work, pic, read, and in one column tasks, closely
 	help   bool
 	pane   bool // the arrows move over the agents
 	agent  int  // the open agent, or -1
@@ -203,6 +203,13 @@ type ui struct {
 	warned bool // quitting was asked for while a reply waits
 	quit   bool
 
+	// The menu of the one column.
+	ring         ring
+	ringOn       bool // the button is on the screen
+	ringUsed     bool
+	trail        []spot // where the person was, the last one at the end
+	tallW, tallH int    // the tallest screen of this width: a lower one has a keyboard
+
 	// The borders between the panels.
 	panes         state.Panes
 	at            split // the last wide screen
@@ -230,6 +237,7 @@ func newUI(o Options) *ui {
 		fresh: map[string]bool{}, settled: map[string]bool{}, answered: map[string]int64{}, undone: map[string]model.Answer{}, agent: -1, sel: -1, seen: -1, seenNow: -1, seenBefore: -1, chosen: -1}
 	u.born = u.now()
 	u.panes = o.File.Panes()
+	u.ringUsed = o.File.RingUsed()
 	u.build, u.settings = o.Program.build(), o.Program.settings()
 	u.p, u.auto = pickTheme(o)
 	return u
@@ -526,8 +534,13 @@ func (u *ui) update(s *model.Snapshot) {
 			u.stop(turning)
 		}
 	}
-	if before != "" && u.cur != before && u.cur != "" {
-		u.moved = u.now()
+	if before != "" && u.cur != before {
+		if u.view == "closely" { // what was read is gone
+			u.view, u.down = "", 0
+		}
+		if u.cur != "" {
+			u.moved = u.now()
+		}
 	}
 	if a := u.find(u.cur); a != nil && u.cur == before && said(a) > talked {
 		u.play(revealing, a.ID)
@@ -684,8 +697,8 @@ func (u *ui) countNew() (n int) {
 func (u *ui) toNew() {
 	for _, a := range u.open() {
 		if u.fresh[a.ID] {
+			u.hop(a.ID)
 			u.view = ""
-			u.turnTo(a.ID)
 			return
 		}
 	}
@@ -770,6 +783,13 @@ func (u *ui) look(i int) {
 // ---- pages
 
 func (u *ui) show(view string) {
+	if view != "" && view != u.view {
+		u.mark()
+	}
+	u.showOnly(view)
+}
+
+func (u *ui) showOnly(view string) {
 	if u.typing != "" {
 		u.stopTyping()
 	}
@@ -778,9 +798,19 @@ func (u *ui) show(view string) {
 
 func (u *ui) toggle(view string) {
 	if u.view == view {
-		view = ""
+		u.leavePage()
+		return
 	}
 	u.show(view)
+}
+
+// leavePage goes back to what was open before the page.
+func (u *ui) leavePage() {
+	if u.narrow {
+		u.goBack()
+	} else {
+		u.show("")
+	}
 }
 
 func (u *ui) toFleet() {
@@ -847,7 +877,11 @@ func (u *ui) key(k tty.Key) bool {
 	if k == (tty.Key{}) {
 		return false
 	}
-	u.hover = "" // the keyboard has it now
+	u.hover = ""     // the keyboard has it now
+	if u.ring.open { // a key only closes it, so none can pick an answer under it
+		u.ring = ring{lit: -1}
+		return true
+	}
 	if u.snap == nil {
 		if k.Name == "esc" {
 			u.quit = true
@@ -874,6 +908,7 @@ func (u *ui) key(k tty.Key) bool {
 		return true
 	}
 	card := u.view == "" || u.view == "pic"
+	text := u.view == "read" || u.view == "closely" || u.view == "tasks" || u.view == "quota"
 	switch {
 	case u.final != "" && u.finalKey(r, k.Name):
 	case k.Name == "esc":
@@ -882,9 +917,9 @@ func (u *ui) key(k tty.Key) bool {
 		if card {
 			u.choose(int(r - '1'))
 		}
-	case k.Name == "tab" && card:
+	case k.Name == "tab" && (card || u.view == "closely"):
 		u.look(u.seen + 1)
-	case k.Name == "back-tab" && card:
+	case k.Name == "back-tab" && (card || u.view == "closely"):
 		u.look(u.seen - 1)
 	case k.Name == "enter" && card && u.seen >= 0:
 		u.choose(u.seen)
@@ -896,9 +931,9 @@ func (u *ui) key(k tty.Key) bool {
 		u.wheel(-1 << 20)
 	case k.Name == "end":
 		u.wheel(1 << 20)
-	case u.view == "read" && (r == 'j' || k.Name == "down"):
+	case text && (r == 'j' || k.Name == "down"):
 		u.wheel(1)
-	case u.view == "read" && (r == 'k' || k.Name == "up"):
+	case text && (r == 'k' || k.Name == "up"):
 		u.wheel(-1)
 	case (r == 'j' || k.Name == "down" || k.Name == "right") && card:
 		u.move(1)
@@ -1021,7 +1056,7 @@ func (u *ui) back() {
 	case u.agent >= 0:
 		u.agent = -1
 	case u.view != "":
-		u.show("")
+		u.leavePage()
 	default:
 		u.leave()
 	}
@@ -1042,8 +1077,8 @@ func (u *ui) toggleWhole() {
 	a := u.current()
 	switch {
 	case a == nil:
-	case u.view == "pic" || u.view == "read":
-		u.show("")
+	case u.view == "pic" || u.view == "read" || u.view == "closely":
+		u.leavePage()
 	case a.Pic != nil:
 		seen := u.seen
 		u.show("pic")
@@ -1470,6 +1505,10 @@ func (u *ui) editFinal() {
 func (u *ui) endFinal() {
 	if u.typing == "final" {
 		u.stopTyping()
+	}
+	// A half typed value goes to the box of the talk, where it is no answer.
+	if typed := strings.TrimSpace(u.finals[u.final]); u.base != "" && len(typed) > len(strings.TrimSpace(u.base)) && u.drafts[u.final] == "" {
+		u.drafts[u.final] = typed
 	}
 	if u.finals[u.final] == "" || u.base != "" {
 		delete(u.finals, u.final)

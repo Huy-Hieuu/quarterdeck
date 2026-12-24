@@ -32,7 +32,9 @@ func (u *ui) paint(w, h int) *grid {
 		g.Text(1, 2, text, u.p.Mut, look{})
 		return g
 	}
+	u.fitView()
 	u.watchPicture()
+	u.checkRing(w, h)
 	switch {
 	case u.view == "pic" || u.view == "read":
 		u.whole(g)
@@ -43,12 +45,33 @@ func (u *ui) paint(w, h int) *grid {
 	default:
 		u.wide(g)
 	}
-	if u.help {
+	switch {
+	case u.help:
 		u.keysPage(g)
+	case u.ring.open:
+		u.openRing(g)
 	}
 	// The faintest words do not carry on the ground of the strong row.
 	g.Recolour(u.p.Sel, u.p.Faint, u.p.Mut)
 	return g
+}
+
+// fitView turns a page that only one of the two layouts has into the one that
+// says the same in the other.
+func (u *ui) fitView() {
+	a := u.current()
+	switch {
+	case u.view == "closely" && a == nil:
+		u.view = ""
+	case !u.narrow && u.view == "closely" && a.Pic != nil:
+		u.view = "pic"
+	case !u.narrow && u.view == "closely":
+		u.view, u.down = "read", 0
+	case !u.narrow && u.view == "tasks":
+		u.view, u.down, u.sel = "work", 0, -1
+	case u.narrow && !u.short && (u.view == "pic" || u.view == "read"):
+		u.view, u.down = "closely", 0
+	}
 }
 
 func (u *ui) wide(g *grid) {
@@ -168,7 +191,13 @@ func (u *ui) status(g *grid, x, y, w int) {
 		x = g.Text(x-1, y, " "+num(k)+" "+t("newOnes")+" ", paint.Mix(p.You, p.Bg, fade), look{Bg: paint.Mix(p.YouBg, p.Bg, fade), At: bold, Zn: z}) + 2
 	}
 	if stuck > 0 {
-		z := u.zone("stuck", func() { u.toggle("work") })
+		z := u.zone("stuck", func() {
+			if u.narrow {
+				u.toggle("tasks")
+			} else {
+				u.toggle("work")
+			}
+		})
 		x = g.Text(x, y, "✕ ", p.Bad, look{Zn: z})
 		x = g.Text(x, y, num(stuck)+" "+t("stuck"), p.Ink, look{At: bold, Zn: z}) + 3
 	}
@@ -285,7 +314,7 @@ func (u *ui) queue(g *grid, x, y, w, h int, o opening) {
 			break
 		}
 		yy := y + i
-		z := u.zone("row:"+a.ID, func() { u.turnTo(a.ID) })
+		z := u.zone("row:"+a.ID, func() { u.hop(a.ID) })
 		bg, ink := color(0), p.Mut
 		if u.hot(z) {
 			bg, ink = p.Raise, p.Ink
@@ -923,9 +952,10 @@ func (u *ui) compact(g *grid) {
 
 // phone shows the same panels in one column, the decision first.
 func (u *ui) phone(g *grid) {
-	p, W, H := u.p, g.W, g.H
+	p, W := u.p, g.W
+	view := g.H - u.foot(g) // the foot stays, in reach of a thumb
 	if u.view != "" {
-		u.page(g, 0, 0, W, H)
+		u.page(g, 0, 0, W, view)
 		return
 	}
 	o := u.opening()
@@ -984,7 +1014,6 @@ func (u *ui) phone(g *grid) {
 		u.nextPanel(d, 0, y, bw, n+4)
 		y += n + 4
 	}
-	view := H - 3
 	most := max(0, y-view)
 	if d.Row >= 0 { // what is typed stays in sight
 		u.scroll = max(min(u.scroll, max(d.Row-2, 0)), d.Row+3-view)
@@ -1002,47 +1031,6 @@ func (u *ui) phone(g *grid) {
 		g.Row, g.Col = d.Row-u.scroll, d.Col
 	}
 	u.thumb(g, W-1, 0, view, y, u.scroll)
-	// The foot stays, in reach of a thumb.
-	g.Fill(0, H-3, W, 3, p.Panel, 0)
-	if u.toast != "" {
-		for i, s := range fold(u.toast, W-6, 3) {
-			if i == 0 {
-				mark, ink := "✓", p.Done
-				if u.bad {
-					mark, ink = "✕", p.Bad
-				}
-				g.Text(2, H-2-min(1, len(fold(u.toast, W-6, 3))-1), mark, ink, look{})
-			}
-			g.Text(4, H-2-min(1, len(fold(u.toast, W-6, 3))-1)+i, s, p.Ink, look{})
-		}
-		return
-	}
-	t := u.words.T
-	items := []hint{
-		{"0", capital(t("kLater")), "later", u.toggleLater},
-		{"d", t("dates"), "dates", func() { u.toggle("dates") }},
-		{"l", t("ledgerShort"), "work", func() { u.toggle("work") }},
-		{"q", t("quotaName"), "quota", func() { u.toggle("quota") }}}
-	if W >= 60 {
-		items = append(items, hint{"n", t("week"), "week", func() { u.toggle("week") }}, hint{"?", capital(t("kKeys")), "help", func() { u.help = !u.help }})
-	}
-	cw := W / len(items)
-	for i, it := range items {
-		z := u.zone("nav:"+it.zone, it.do)
-		word, ink, at := it.word, p.Mut, paint.Attr(0)
-		if it.zone == "later" && u.putOff || u.hot(z) {
-			ink, at = p.Ink, bold
-		}
-		n := wd(word)
-		x := i*cw + (cw-n)/2
-		if W >= 60 {
-			x = i*cw + (cw-n-2)/2
-			g.Text(x, H-2, it.key, p.Key, look{At: bold})
-			x += 2
-		}
-		g.Text(x, H-2, word, ink, look{At: at})
-		g.Zone(i*cw, H-3, cw, 3, z)
-	}
 }
 
 func capital(s string) string {
