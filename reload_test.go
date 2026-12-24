@@ -71,7 +71,7 @@ echo '{"generatedAt":"2030-01-01T00:00:00Z","providers":[{"provider":"codex","st
 	pid := s.process()
 	os.Remove(s.pid)
 	tool(44)
-	s.press("r")
+	s.press("/r")
 	s.see("44%", "seen "+time.Now().Format("15:"))
 	if s.process() != "" {
 		t.Error("the program started again without a reason")
@@ -84,13 +84,13 @@ echo '{"generatedAt":"2030-01-01T00:00:00Z","providers":[{"provider":"codex","st
 	// The settings changed: they are read by a new start.
 	c := p.read(".config/quarterdeck/config.json")
 	p.write(".config/quarterdeck/config.json", strings.Replace(c, "{", `{"lang":"vi",`, 1))
-	s.press("r")
+	s.press("/r")
 	s.see("2 đợi bạn", "44%")
 	s.restarted(pid)
 	s.until("all is read", func(t string) bool { return !strings.Contains(t, "đang tải lại") })
 
 	p.write(".config/quarterdeck/config.json", `{"lang":7}`)
-	s.press("r")
+	s.press("/r")
 	s.see("Cấu hình mới có lỗi", "lang", "2 đợi bạn")
 	s.press("\x03")
 	s.back("0")
@@ -102,22 +102,21 @@ func TestReloadStartsTheNewProgram(t *testing.T) {
 	s, next := p.installed(130, 36)
 	s.open("Ship the cart?", "1 / 2")
 	pid := s.process()
-	s.press("j")
+	s.press("\x1b[B")
 	s.open("Open the shop?", "2 / 2")
-	s.press("/")
 	s.press("half a rr thought\x1b[D\x1b[D")
 	s.see("┃ half a rr thought")
 
 	next(p.build())
 	os.Remove(s.pid)
 	s.press("\x1b[I") // back in this window: it looks at the disk
-	s.see("new version · r")
+	s.see("new version · /r")
 	s.press("r") // in the box it is a letter
 	s.see("half a rr thougrht")
 	if s.process() != "" {
 		t.Fatal("a letter in the box started the program again")
 	}
-	s.click("new version · r")
+	s.click("new version · /r")
 	s.restarted(pid)
 	s.open("Open the shop?", "2 / 2")
 	s.see("┃ half a rr thougrht", "seen "+time.Now().Format("15:"))
@@ -128,13 +127,13 @@ func TestReloadStartsTheNewProgram(t *testing.T) {
 	}
 
 	// A reply in its undo time goes out before the new start, and once.
-	s.press("\x1b")
+	s.press("\x1b") // out of the box: a digit is a choice again
 	time.Sleep(700 * time.Millisecond)
 	s.press("1")
 	s.see("1 waiting for you")
 	next(p.build())
 	os.Remove(s.pid)
-	s.press("r")
+	s.press("/r")
 	s.see("reloading")
 	s.restarted(pid)
 	s.until("the reply is out", func(string) bool { return strings.Contains(p.read("sent"), "open it") })
@@ -155,17 +154,17 @@ func TestReloadStaysWhenTheNewProgramIsBroken(t *testing.T) {
 	p.write("broken", "#!/bin/sh\necho 'the library is missing'\nexit 3\n")
 	os.Chmod(filepath.Join(p.dir, "broken"), 0o700)
 	next(filepath.Join(p.dir, "broken"))
-	s.press("r")
+	s.press("/r")
 	s.see("The new version does not start", "the library is missing", "Ship the cart?")
 	p.write("noise", "not a program")
 	next(filepath.Join(p.dir, "noise"))
 	time.Sleep(200 * time.Millisecond)
-	s.press("r")
+	s.press("/r")
 	s.see("permission denied")
 	if s.process() != "" {
 		t.Error("something started")
 	}
-	s.press("j")
+	s.press("\x1b[B")
 	s.open("Open the shop?", "2 / 2")
 	s.press("\x03")
 	s.back("0")
@@ -179,16 +178,16 @@ func TestReloadBesideServe(t *testing.T) {
 	s, next := p.installed(130, 36)
 	s.open("Ship the cart?", "1 / 2")
 	pid := s.process()
-	s.press("r")
+	s.press("/r")
 	s.see("seen " + time.Now().Format("15:"))
 	next(p.build())
 	os.Remove(s.pid)
-	s.press("r")
+	s.press("/r")
 	s.restarted(pid)
 	s.see("Ship the cart?", "seen "+time.Now().Format("15:"))
 	c := p.read(".config/quarterdeck/config.json")
 	p.write(".config/quarterdeck/config.json", strings.Replace(c, "first mate", "second mate", 1))
-	s.press("r")
+	s.press("/r")
 	s.see("Another quarterdeck reads the records, with the old version or settings")
 	s.press("\x03")
 	s.back("0")
@@ -204,16 +203,16 @@ func TestReloadAfterTheConfigChanged(t *testing.T) {
 	p.write(".config/quarterdeck/config.json", strings.Replace(c, "first mate", "second mate", 1))
 	two := terminal(t, 130, 36, p.env, "watch")
 	two.see("first mate · waits 1 h") // the first one still reads for both
-	one.press("r")
+	one.press("/r")
 	one.see("second mate · waits 1 h")
 	two.see("second mate · waits 1 h")
-	two.press("r")
+	two.press("/r")
 	two.see("seen " + time.Now().Format("15:"))
 
 	// A key of a later version is named, and nothing stops.
 	p.write(".config/quarterdeck/config.json", strings.Replace(c, "{", `{"later_key":[1],`, 1))
 	one.until("all is read", func(t string) bool { return !strings.Contains(t, "reloading") })
-	one.press("r")
+	one.press("/r")
 	one.see("first mate · waits 1 h", "later_key")
 	if out, errs, ok := p.run(); !ok || !strings.Contains(out, "2 waiting for you") || !strings.Contains(errs, "later_key") {
 		t.Errorf("%v\n%s\n%s", ok, out, errs)

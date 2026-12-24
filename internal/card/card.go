@@ -32,6 +32,7 @@ type Card struct {
 	Link     words.Link
 	Pic      *Pic
 	Now      []string // how it works today, step by step
+	Facts    []string // what the choices are compared by, at most three: cost, time, risk
 }
 
 // Option is one choice.
@@ -40,6 +41,7 @@ type Option struct {
 	Recommended       bool
 	Flow              []string // how it works with this choice
 	End               *End     // what comes of it
+	Facts             []string // one value for each fact of the card
 }
 
 const (
@@ -64,10 +66,12 @@ func Parse(b []byte) (c Card, picture, err error) {
 			Recommended bool            `json:"recommended"`
 			Flow        json.RawMessage `json:"flow"`
 			End         json.RawMessage `json:"end"`
+			Facts       json.RawMessage `json:"facts"`
 		} `json:"options"`
-		Now  json.RawMessage `json:"now"`
-		Link string          `json:"link"`
-		Pic  json.RawMessage `json:"pic"`
+		Now   json.RawMessage `json:"now"`
+		Facts json.RawMessage `json:"facts"`
+		Link  string          `json:"link"`
+		Pic   json.RawMessage `json:"pic"`
 	}
 	if len(b) > maxFile {
 		return c, nil, fmt.Errorf("the file is larger than %d KB", maxFile>>10)
@@ -83,9 +87,9 @@ func Parse(b []byte) (c Card, picture, err error) {
 	if len(r.Options) > most {
 		return c, nil, fmt.Errorf("%d options, the keys go to %d", len(r.Options), most)
 	}
-	var steps, ends []json.RawMessage
+	var steps, ends, values []json.RawMessage
 	for i, o := range r.Options {
-		steps, ends = append(steps, o.Flow), append(ends, o.End)
+		steps, ends, values = append(steps, o.Flow), append(ends, o.End), append(values, o.Facts)
 		x := Option{Label: short(o.Label, 80), Why: short(o.Why, 400), Reply: short(o.Reply, 2000), Recommended: o.Recommended}
 		if x.Label == "" {
 			return c, nil, fmt.Errorf("option %d has no label", i+1)
@@ -105,8 +109,54 @@ func Parse(b []byte) (c Card, picture, err error) {
 	if len(r.Pic) > 0 && string(r.Pic) != "null" {
 		c.Pic, picture = parsePic(r.Pic, len(c.Options))
 	}
-	picture = errors.Join(picture, c.flows(r.Now, steps, ends))
+	picture = errors.Join(picture, c.flows(r.Now, steps, ends), c.facts(r.Facts, values))
 	return c, picture, nil
+}
+
+const mostFacts = 3
+
+// facts puts the small table on a card: the names on the card, one value for
+// each of them on every option. A table with a hole is left out as a whole.
+func (c *Card) facts(names json.RawMessage, values []json.RawMessage) error {
+	read := func(b json.RawMessage, what string) ([]string, error) {
+		if len(b) == 0 || string(b) == "null" {
+			return nil, nil
+		}
+		var in []string
+		if json.Unmarshal(b, &in) != nil {
+			return nil, fmt.Errorf("%s must be a list of short texts", what)
+		}
+		for i, s := range in {
+			if in[i] = short(s, 24); in[i] == "" {
+				return nil, fmt.Errorf("fact %d of %s is empty", i+1, what)
+			}
+		}
+		return in, nil
+	}
+	head, err := read(names, "facts")
+	if err == nil && len(head) > mostFacts {
+		err = fmt.Errorf("%d facts, at most %d are possible", len(head), mostFacts)
+	}
+	rows := make([][]string, len(c.Options))
+	for i := range c.Options {
+		if err != nil {
+			break
+		}
+		if rows[i], err = read(values[i], fmt.Sprintf("the facts of option %d", i+1)); err == nil && len(rows[i]) != len(head) {
+			err = fmt.Errorf("option %d has %d facts, the card names %d", i+1, len(rows[i]), len(head))
+		}
+	}
+	if err != nil {
+		return fmt.Errorf("facts: %w", err)
+	}
+	if len(head) == 0 {
+		return nil
+	}
+	c.Facts = head
+	for i := range c.Options {
+		c.Options[i].Facts = rows[i]
+	}
+	return nil
 }
 
 func short(s string, n int) string { return cell.Cut(cell.Clean(s), n) }
@@ -123,6 +173,7 @@ const (
 	guideSay      = 32
 	guideStep     = 16
 	guideEnd      = 22
+	guideFact     = 12
 )
 
 // Check says in one line what is wrong with a file, "" when it is fine.
@@ -176,6 +227,12 @@ func Check(b []byte) string {
 		if o.End != nil {
 			long(fmt.Sprintf("end of option %d", i+1), o.End.Text, guideEnd)
 		}
+		for k, s := range o.Facts {
+			long(fmt.Sprintf("fact %d of option %d", k+1, i+1), s, guideFact)
+		}
+	}
+	for i, s := range c.Facts {
+		long(fmt.Sprintf("fact %d", i+1), s, guideFact)
 	}
 	if picture == nil && len(c.Options) > 1 && !flows {
 		out = append(out, `no option has a flow: give each 2 to 5 short steps, "flow": ["step", "step"], so the person can compare them`)

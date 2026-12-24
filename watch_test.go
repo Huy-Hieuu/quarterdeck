@@ -39,19 +39,19 @@ func TestWatchKeys(t *testing.T) {
 	p := newPlace(t, nil)
 	s := terminal(t, 130, 40, p.env, "watch", "--demo")
 	s.open(backups, "1 / 5")
-	s.press("j")
+	s.press("\x1b[B")
 	s.open(offer, "2 / 5")
 	s.press("\x1b[A")
 	s.open(backups, "1 / 5")
 	s.press("\t") // what does the first choice change?
 	s.see("New store", "Half the price")
 	s.press("\r")
-	s.see("✓ Copied: switch", "paste it to data", "↶ z", "4 waiting for you")
+	s.see("✓ Copied: switch", "paste it to data", "↶ ⌫", "4 waiting for you")
 	s.open(offer, "1 / 4")
 	if got := p.read("clip"); got != "switch" {
 		t.Errorf("copied %q", got)
 	}
-	s.press("z")
+	s.press("/z")
 	s.see("Undone", "5 waiting for you")
 	s.open(backups, "1 / 5")
 
@@ -65,8 +65,7 @@ func TestWatchKeys(t *testing.T) {
 	}
 	time.Sleep(600 * time.Millisecond)
 
-	s.press("/")
-	s.press("what is it for?")
+	s.press("what is it for?") // a letter is text at once
 	s.see("┃ what is it for?", "⏎ send")
 	s.press("\r")
 	s.see("what is it for?", "from demo", "Write to first mate")
@@ -74,7 +73,7 @@ func TestWatchKeys(t *testing.T) {
 	s.see("┃ start now, 1 j q", "4 waiting for you") // text, and no key of it did anything
 	s.press("\x1b")
 	time.Sleep(700 * time.Millisecond)
-	s.press("c") // what he said is no sentence to decide with
+	s.press("/c") // what he said is no sentence to decide with
 	s.see("┏━ Decide", "The sentence the agent will get")
 	s.press("start now, 1 j")
 	s.see("┃ start now, 1 j ")
@@ -88,12 +87,17 @@ func TestWatchKeys(t *testing.T) {
 	if got := p.read("clip"); !strings.HasPrefix(got, "start now, 1 j (what I said before I decided") || !strings.Contains(got, "me: what is it for?") {
 		t.Errorf("copied %q", got)
 	}
-	s.press("\x1b[200~q1\x1b[201~") // a paste outside the field does nothing
-	for keys, want := range map[string]string{"q": "full again Sun", "d": "Add a line", "l": "l Work ledger ─", "n": "n 7 days ─", "?": "take the previewed one"} {
+	s.press("\x1b[200~q1\x1b[201~") // a paste is text, wherever it lands
+	s.see("┃ q1")
+	s.press("\x1b")
+	time.Sleep(200 * time.Millisecond)
+	s.press("\x1b") // the second one clears the box
+	s.until("an empty box", func(t string) bool { return !strings.Contains(t, "q1") })
+	for keys, want := range map[string]string{"/q": "full again ", "/d": "d Dates ─", "/l": "l Work ledger ─", "/n": "n 7 days ─", "/t": "t Tasks by mate ─", "?": "take the previewed one"} {
 		s.press(keys)
 		s.see(want)
 		s.press("\x1b")
-		s.until("closed: "+want, func(t string) bool { return strings.Contains(t, "a team") && !strings.Contains(t, want) })
+		s.until("closed: "+want, func(t string) bool { return strings.Contains(t, "1-9 pick") && !strings.Contains(t, want) })
 	}
 	s.press("\x03")
 	s.back("0")
@@ -105,7 +109,7 @@ func TestWatchTypesVietnamese(t *testing.T) {
 	p := newPlace(t, nil)
 	s := terminal(t, 110, 32, p.env, "watch", "--demo", "--lang", "vi")
 	s.see("5 đợi bạn")
-	s.press("+")
+	s.press("/+")
 	s.see("esc đóng")
 	s.press("goi\x7f\x7f\x7fgọi Lan thu\x7f\x7fhứ 6 21")
 	s.press("h")
@@ -113,13 +117,13 @@ func TestWatchTypesVietnamese(t *testing.T) {
 	s.press("\r")
 	s.see("✓ Thêm: Gọi Lan", "21:00  Gọi Lan")
 	s.press("\x1b")
-	s.see("a đội")
-	s.press("đ") // d and a mark is still the key d
+	s.see("1-9 chọn")
+	s.press("/đ") // d and a mark is still the key d
 	s.see("esc đóng")
-	s.press("q") // one page instead of the other
+	s.press("/q") // one page instead of the other
 	s.see("đầy lại")
 	s.press("\x1b")
-	s.see("a đội")
+	s.see("1-9 chọn")
 	s.press("\x03")
 	s.back("0")
 }
@@ -134,12 +138,13 @@ func TestWatchPointer(t *testing.T) {
 	time.Sleep(900 * time.Millisecond)
 	s.click("[2]  Start later")
 	s.see("4 waiting for you", "✓ Copied")
-	s.click("↶ z")
+	s.click("↶ ⌫")
 	s.see("5 waiting for you", "Undone")
+	s.click("/ commands")
 	s.click("q quota")
 	s.see("esc close")
 	s.click("esc close")
-	s.see("a team")
+	s.see("1-9 pick")
 	s.press("\x03")
 	s.back("0")
 
@@ -152,7 +157,7 @@ func TestWatchPointer(t *testing.T) {
 	s.click("Tomorrow morning")
 	s.see("4 waiting for you", offer)
 	s.pull(22, 36, 10, 32)
-	s.see("Tasks running now")
+	s.see("Tasks by mate")
 	s.click("Dates")
 	s.see("Call Lan about", "close")
 	s.press("\x03")
@@ -163,7 +168,7 @@ func TestWatchFitsEverySize(t *testing.T) {
 	p := newPlace(t, nil)
 	s := terminal(t, 45, 24, p.env, "watch", "--demo", "--lang", "vi")
 	s.see("5 đợi bạn", "Chuyển bản sao lưu")
-	s.press("j")
+	s.press("\x1b[B")
 	s.see("Gửi báo giá cho Dana?")
 	for _, size := range [][2]int{{120, 40}, {80, 10}, {40, 4}, {20, 2}, {10, 1}, {200, 60}, {60, 24}, {45, 19}, {45, 38}} {
 		s.resize(size[0], size[1])
@@ -174,13 +179,13 @@ func TestWatchFitsEverySize(t *testing.T) {
 	}
 	s.press("\x1b[6~\x1b[6~\x1b[6~\x1b[6~")
 	s.see("Chưa hiểu, viết lại")
-	s.press("q")
+	s.press("/q")
 	s.see("codex")
 	s.press("\x03")
 	s.back("0")
 }
 
-// NO_COLOR has no colour at all, and the choice made with the key t stays.
+// NO_COLOR has no colour at all, and the choice made with the key g stays.
 func TestWatchColours(t *testing.T) {
 	p := newPlace(t, nil)
 	p.fleet()
@@ -203,7 +208,7 @@ func TestWatchColours(t *testing.T) {
 	s.back("0")
 	s = run("COLORTERM=truecolor")
 	first := ground(s)
-	s.press("t")
+	s.press("/g")
 	s.see("Colors: ")
 	s.press("\x03")
 	s.back("0")
@@ -269,7 +274,7 @@ func TestWatchWithAServer(t *testing.T) {
 	a.see("Open the shop?")
 	a.press("2")
 	b.until("no more questions", func(t string) bool { return !strings.Contains(t, "waiting for you") })
-	a.press("z")
+	a.press("/z")
 	b.see("Open the shop?", "1 waiting for you")
 	time.Sleep(1500 * time.Millisecond)
 	if got := p.read("sent"); strings.Contains(got, "not yet") {
@@ -321,10 +326,10 @@ func TestQuitWithAReplyThatWaits(t *testing.T) {
 	s := terminal(t, 100, 30, p.env, "watch")
 	s.see("1 / 2", "Ship the cart?")
 	s.press("1")
-	s.see("◌ Sending (z takes it back): Ship it", "Open the shop?")
+	s.see("◌ Sending (⌫ takes it back): Ship it", "Open the shop?")
 	s.press("\x03")
 	s.see("1 not sent yet. The same key again")
-	s.press("j") // it was not meant: the next one asks again
+	s.press("\x1b[B") // it was not meant: the next one asks again
 	s.press("\x03")
 	s.see("1 not sent yet. The same key again")
 	s.press("\x03")
@@ -376,9 +381,9 @@ func TestAnAnswerGoesOn(t *testing.T) {
 		p.write("bin/pbcopy", "#!/bin/sh\nsleep 0.3\ncat > \"$HOME/clip\"\n") // the refresh is faster than the clipboard
 		s := terminal(t, 110, 36, p.env, "watch")
 		s.open(shipping("Apple"), "1 / ")
-		s.press("j")
+		s.press("\x1b[B")
 		s.open(shipping("Berry"), "2 / ")
-		s.press("j")
+		s.press("\x1b[B")
 		s.open(shipping("Cherry"), "3 / ")
 		s.press("1")
 		s.see("✓ Copied: ship cherry")
@@ -397,40 +402,41 @@ func TestWordsDecideNothing(t *testing.T) {
 	a, b := terminal(t, 110, 36, p.env, "watch"), terminal(t, 110, 36, p.env, "watch")
 	a.open(shipping("Apple"), "1 / ")
 	b.open(shipping("Apple"), "1 / ")
-	a.press("j")
+	a.press("\x1b[B")
 	a.open(shipping("Berry"), "2 / ")
-	for i, q := range []string{"ok", "bỏ qua đi", "1"} {
-		a.press("/" + q + "\r")
+	for i, q := range []string{"ok", "bỏ qua đi", "yes 1"} {
+		a.press(q + "\r")
 		a.see(q)
 		p.write("fleet/state/"+strconv.Itoa(i)+".status", "working: a refresh during the reply\n")
 		a.until("the answer", func(s string) bool { return strings.Count(s, "Noted.") == i+1 && !strings.Contains(s, "is answering") })
 		a.press("\x1b")
+		time.Sleep(100 * time.Millisecond) // Esc and a letter at once would be Alt with that letter
 	}
 	a.see("6 waiting for you")
 	a.open(shipping("Berry"), "2 / ")
 	if in := p.read("asked"); !strings.Contains(in, "bỏ qua đi") || !strings.Contains(in, `"you": "Noted."`) {
 		t.Errorf("the helper does not know what was said:\n%s", in)
 	}
-	b.press("j")
+	b.press("\x1b[B")
 	b.open(shipping("Berry"), "2 / ")
 	b.see("Noted.", "bỏ qua đi") // the other window has it too
 
 	p.write("broken", "")
-	a.press("/why?\r")
+	a.press("why?\r")
 	a.see("The ask command failed.", "send again", "6 waiting for you")
 	a.press("\x1b")
 	a.see("1-9 pick")
-	a.press("j")
+	a.press("\x1b[B")
 	a.open(shipping("Cherry"), "3 / ")
 	if strings.Contains(a.text(), "Noted.") {
 		t.Errorf("a talk of another decision:\n%s", a.text())
 	}
-	a.press("k")
+	a.press("\x1b[A")
 	a.open(shipping("Berry"), "2 / ")
 
 	// The last step shows the sentence, and only c takes it.
 	b.see("The ask command failed.")
-	b.press("c")
+	b.press("/c")
 	b.see("┏━ Decide", "take this sentence")
 	b.press("\t")
 	time.Sleep(700 * time.Millisecond)
@@ -441,13 +447,13 @@ func TestWordsDecideNothing(t *testing.T) {
 	b.see("5 waiting for you")
 	b.open(shipping("Cherry"), "2 / 5")
 	a.open(shipping("Cherry"), "2 / 5") // answered there, so this one goes on too
-	b.press("z")
+	b.press("/z")
 	b.see("6 waiting for you", "┏━ Decide", " now")
 	b.press("\x03")
 	b.back("0")
 	b = terminal(t, 110, 36, p.env, "watch") // the talk is still there
 	b.open(shipping("Apple"), "1 / ")
-	b.press("j")
+	b.press("\x1b[B")
 	b.see("why?")
 	a.press("\x03")
 	b.press("\x03")
@@ -462,18 +468,18 @@ func TestAnswersInARow(t *testing.T) {
 	p.six(true)
 	s := terminal(t, 110, 36, p.env, "watch")
 	s.open(shipping("Apple"), "1 / ")
-	s.press("j")
+	s.press("\x1b[B")
 	s.open(shipping("Berry"), "2 / ")
 	s.press("1")
 	s.open(shipping("Cherry"), "2 / 5")
 	time.Sleep(900 * time.Millisecond)
 	s.press("1")
 	s.open(shipping("Dates"), "2 / 4")
-	s.press("z")
+	s.press("/z")
 	s.open(shipping("Cherry"), "2 / 5")
-	s.press("k")
+	s.press("\x1b[A")
 	s.open(shipping("Apple"), "1 / 5")
-	s.press("k") // round to the last one
+	s.press("\x1b[A") // round to the last one
 	s.open(shipping("Figs"), "5 / 5")
 	time.Sleep(900 * time.Millisecond)
 	s.press("1")

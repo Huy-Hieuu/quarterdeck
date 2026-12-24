@@ -1,38 +1,38 @@
  ◆ 5 đợi bạn   ✕ 1 kẹt                 14:19
  ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
- ◆ data · đợi 19 giờ                   1 / 5▐
- ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
  ╭─ Phím ───── chuột và chạm làm được hết ─╮▐
  │                                         │▐
  │  1-9        chọn                        │▐
+ │  a-z        nhắn mate, hoặc hỏi trợ lý  │▐
  │  Tab        xem trước từng lựa chọn t…  │▐
  │  ⏎          chọn cái đang xem           │▐
- │  v          phóng to hình, hoặc bản g…  │▐
- │  0          để sau                      │▐
- │  ← →  j k   thẻ trước, thẻ sau          │▐
- │  /          trao đổi, chưa chốt gì      │▐
- │  h          gửi lại lời chưa tới        │▐
- │  c          chốt bằng lời của bạn       │▐
- │  x          bỏ qua: first mate tự xử…   │
- │  w          chưa hiểu: nhờ viết lại t…  │
- │  z  ⌫       hoàn tác                    │
- │  +          thêm một hẹn                │
- │  d          Lịch                        │
- │  l          sổ việc: xong hay chưa      │
- │  i          Ghi chú của agent           │
- │  a          Đội                         │
- │  q          Quota                       │
- │  n          7 ngày                      │
- │  o          mở liên kết                 │
- │  m          đến thẻ mới                 │
- │  t          đổi màu                     │
- │  r          tải lại, và lên bản mới     │
+ │  ← →        thẻ trước, thẻ sau          │▐
+ │  ↑ ↓        dòng trước, dòng sau        │▐
+ │  ⌫          hoàn tác                    │▐
+ │  y  n       trả lời đề nghị của trợ lý  │▐
+ │  /          mọi lệnh trong một bảng     │▐
+ │  /v         phóng to hình, hoặc bản g…  │▐
+ │  /0         để sau                      │
+ │  /h         gửi lại lời chưa tới        │
+ │  /c         chốt bằng lời của bạn       │
+ │  /x         bỏ qua: first mate tự xử…   │
+ │  /w         chưa hiểu: nhờ viết lại t…  │
+ │  /t         Việc theo từng mate         │
+ │  /a         Đội                         │
+ │  /q         Quota                       │
+ │  /d         Lịch                        │
+ │  /l         sổ việc: xong hay chưa      │
+ │  /n         7 ngày                      │
+ │  /i         Ghi chú của agent           │
+ │  /+  /e     thêm một hẹn                │
+ │  /o         mở liên kết                 │
+ │  /m         đến thẻ mới                 │
+ │  /g         đổi màu                     │
+ │  /r         tải lại, và lên bản mới     │
  │  Esc        đóng, rồi rời terminal      │
  │  Ctrl-C     thoát                       │
  │                                         │
  ╰─────────────────────────────────────────╯
- Kế tiếp: Dana Cakes · Gửi báo giá cho D… +3
-      Giữ rồi trượt, hoặc chạm một cái
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘

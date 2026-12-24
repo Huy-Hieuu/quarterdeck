@@ -13,6 +13,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/agent"
 	"github.com/Huy-Hieuu/quarterdeck/internal/card"
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
@@ -70,16 +71,53 @@ func (s *stage) talked(messages ...string) {
 	s.wait(time.Second)
 }
 
+// press gives keys: one character, a name, or "/" with the letter of a command.
 func (s *stage) press(keys ...string) {
 	s.wait(time.Second)
 	for _, k := range keys {
-		if len([]rune(k)) == 1 {
-			s.key(tty.Key{Rune: []rune(k)[0]})
-		} else {
+		switch r := []rune(k); {
+		case len(r) == 1:
+			s.key(tty.Key{Rune: r[0]})
+		case len(r) == 2 && r[0] == '/':
+			s.key(tty.Key{Rune: '/'})
+			s.key(tty.Key{Rune: r[1]})
+		default:
 			s.key(tty.Key{Name: k})
 		}
 		s.paint(110, 32) // the picture belongs to the card on the screen
 	}
+	s.wait(time.Second)
+}
+
+// asks gives the view the invented agent and returns the view.
+func (s *stage) asks() *stage {
+	s.opt.Agent = agent.Fake{Apply: s.fleet.Apply}
+	return s
+}
+
+// tell asks the agent and waits for all it has to say. What it changed is in
+// the next snapshot.
+func (s *stage) tell(q string) {
+	s.wait(time.Second)
+	s.write(q)
+	s.key(tty.Key{Name: "enter"})
+	s.hears()
+}
+
+// hears lets the agent say all it has to say. What it changed is read again,
+// and its mark has begun to fade.
+func (s *stage) hears() {
+	for end := time.Now().Add(5 * time.Second); (s.running != nil || s.marked != "") && time.Now().Before(end); {
+		select {
+		case f := <-s.do:
+			f()
+		case <-time.After(5 * time.Millisecond):
+		}
+	}
+	if s.running != nil || s.marked != "" {
+		s.Fatal("the agent never ends")
+	}
+	s.feed(nil)
 	s.wait(time.Second)
 }
 
@@ -109,16 +147,17 @@ func (s *stage) team(i int, is model.Turn) {
 var scenes = map[string]func(*stage){
 	"now":     func(*stage) {},
 	"look":    func(s *stage) { s.press("tab") },
-	"time":    func(s *stage) { s.press("j", "tab", "tab") },
-	"bars":    func(s *stage) { s.press("k", "tab") },
-	"picture": func(s *stage) { s.press("j", "j", "j", "tab", "v") },
-	"later":   func(s *stage) { s.press("0") },
-	"type":    func(s *stage) { s.press("/"); s.write("Có rủi ro gì không?") },
+	"time":    func(s *stage) { s.press("down", "tab", "tab") },
+	"bars":    func(s *stage) { s.press("up", "tab") },
+	"picture": func(s *stage) { s.press("down", "down", "down", "tab", "/v") },
+	"later":   func(s *stage) { s.press("/0") },
+	"type":    func(s *stage) { s.write("Có rủi ro gì không?") },
+	"orders":  func(s *stage) { s.press("/") },
 	"talk": func(s *stage) {
 		s.talked("Dana cần trước ngày nào?", "Còn thiếu gì trong bản báo giá không?")
 		s.team(0, model.Turn{On: "sent", Team: "Trước chủ nhật. Cô ấy đi vắng từ thứ hai."})
 		s.team(1, model.Turn{On: "sent", Busy: true})
-		s.press("/")
+		s.begin()
 	},
 	"sent": func(s *stage) { s.talked("Dana cần trước ngày nào?", "Dana trả bằng gì?") },
 	"asked": func(s *stage) { // the helper of an older version did not know it
@@ -131,22 +170,62 @@ var scenes = map[string]func(*stage){
 	},
 	"reply": func(s *stage) { // it comes while he reads another card
 		s.talked("Dana trả bằng gì?", "Dana cần trước ngày nào?")
-		s.press("j")
+		s.press("down")
 		s.team(0, model.Turn{On: "sent", Team: "Dana chuyển khoản, trong 7 ngày sau khi nhận trang."})
-		s.press("k", "j")
+		s.press("up", "down")
 		s.team(0, model.Turn{On: "sent", Team: "Dana chuyển khoản, trong 7 ngày sau khi nhận trang."})
 	},
-	"final": func(s *stage) { s.talked("Dana cần trước ngày nào?"); s.press("c") },
+	"final": func(s *stage) { s.talked("Dana cần trước ngày nào?"); s.press("/c") },
 	"edit": func(s *stage) {
-		s.press("c")
+		s.press("/c")
 		s.write("Gửi ngay hôm nay, nhưng ghi rõ là giá chưa gồm tiền tên miền và tiền ảnh, và Dana có thể đổi ý trong vòng 14 ngày.")
 	},
-	"quota": func(s *stage) { s.press("q") },
-	"week":  func(s *stage) { s.press("n") },
-	"dates": func(s *stage) { s.press("d", "j") },
-	"add":   func(s *stage) { s.press("+"); s.write("họp với Lan thứ 6 21h") },
-	"work":  func(s *stage) { s.press("l", "j") },
-	"team":  func(s *stage) { s.press("a") },
+	"quota": func(s *stage) { s.press("/q") },
+	"week":  func(s *stage) { s.press("/n") },
+	"dates": func(s *stage) { s.press("/d", "down") },
+	"add":   func(s *stage) { s.press("/+"); s.write("họp với Lan thứ 6 21h") },
+	"work":  func(s *stage) { s.press("/l", "down") },
+	"team":  func(s *stage) { s.press("/a") },
+	"mates": func(s *stage) { s.press("/t", "down", "down", "down") },
+	"mate": func(s *stage) {
+		s.asks().press("/t")
+		s.to("Tìm kiếm đơn")
+		s.press("enter")
+	},
+	// The agent, in every section the same box.
+	"ask": func(s *stage) {
+		s.asks().press("/q", "down")
+		s.tell("bao lâu nữa hết")
+	},
+	"propose": func(s *stage) {
+		s.asks().press("/q", "down")
+		s.tell("reset cho mình")
+	},
+	"agreed": func(s *stage) {
+		s.asks().press("/q", "down")
+		s.tell("reset cho mình")
+		s.press("y")
+		s.hears()
+	},
+	"moved": func(s *stage) {
+		s.asks().press("/d", "down", "down")
+		s.tell("dời việc này sang thứ 6")
+	},
+	"nudge": func(s *stage) {
+		s.asks().press("/t")
+		s.to("Refunds")
+		s.tell("việc này kẹt ở đâu")
+		s.tell("nhắc bạn ấy làm tiếp")
+	},
+	"idle": func(s *stage) {
+		s.asks().press("/a")
+		s.tell("ai đang rảnh")
+	},
+	"calmly": func(s *stage) {
+		s.fleet.Play("calm")
+		s.asks().feed(nil)
+		s.tell("hôm nay có gì")
+	},
 	"ring": func(s *stage) {
 		s.phoneOf(45, 38)
 		s.touch("press", 22, 36)
@@ -269,6 +348,9 @@ func TestScreens(t *testing.T) {
 	}
 	for name, play := range scenes {
 		for _, size := range [][2]int{{110, 32}, {45, 38}} {
+			if roomy[name] && size[0] > 100 { // the talk stands beside the section
+				size = [2]int{150, 42}
+			}
 			s := newStage(t, "vi", "dem")
 			play(s)
 			same(t, fmt.Sprintf("%s-%dx%d.txt", name, size[0], size[1]), s.paint(size[0], size[1]).String())
@@ -280,6 +362,9 @@ func TestScreens(t *testing.T) {
 		t.Error("colours without colours")
 	}
 }
+
+// roomy are the scenes that are kept on a wide screen.
+var roomy = map[string]bool{"mates": true, "mate": true, "ask": true, "propose": true, "agreed": true, "moved": true, "nudge": true, "idle": true, "calmly": true}
 
 // whole checks what every screen keeps: each row fills the screen, and no
 // character is one a terminal could take for a command.
@@ -341,6 +426,9 @@ func TestAnyKeyAnyTime(t *testing.T) {
 	for seed := range uint64(12) {
 		r := rand.New(rand.NewPCG(seed, 1))
 		s := newStage(t, []string{"en", "vi"}[seed%2], "dem")
+		if seed%3 == 0 {
+			s.asks()
+		}
 		w, h := 110, 32
 		s.whole("start", w, h)
 		for range 300 {
@@ -379,6 +467,9 @@ func TestAnyKeyAnyTime(t *testing.T) {
 			s.quit, s.busy = false, false
 		}
 		s.stop(thinking)
+		if s.running != nil {
+			s.hears()
+		}
 		s.wait(time.Minute)
 		if len(s.moves) > 0 {
 			t.Errorf("still moving: %v", s.moves)
@@ -412,7 +503,7 @@ func TestNoFrameWithoutMotion(t *testing.T) {
 	}
 	s = newStage(t, "en", "dem")
 	s.less = true
-	s.press("j", "tab")
+	s.press("down", "tab")
 	s.paint(160, 40)
 	if next := s.nextFrame(end); next != end || len(s.moves) > 0 {
 		t.Errorf("less motion still moves: %v", s.moves)
@@ -481,7 +572,7 @@ func TestLookingMovesNothing(t *testing.T) {
 					t.Errorf("%v %s: the first choice moved from row %d to %d", size, s.cur, before, at)
 				}
 			}
-			s.press("tab", "j")
+			s.press("tab", "down")
 		}
 	}
 }

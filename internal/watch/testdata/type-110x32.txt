@@ -1,29 +1,29 @@
  quarterdeck   ◆ 5 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
              ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
-             ◆ data · đợi 19 giờ                                                            1 / 5
-             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-               Storage · Backups
-               Chuyển bản sao lưu sang kho mới trên PROD?
-               Mỗi đêm một bản sao toàn bộ dữ liệu được lưu lại. Kho mới rẻ bằng nửa, và một
-               lần khôi phục thử từ đó đã chạy được.
-               ↗ git.example.com/data/pull/91
-             ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
-
-               Hiện tại                    1 Chuyển nên chọn           2 Chưa
-                         App                         App                         App
-                 ▾ Sao lưu mỗi đêm           ▾ Sao lưu mỗi đêm           ▾ Sao lưu mỗi đêm
-              ╭────────────▾───────────╮  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓
-              │         Kho cũ         │  ┃        Kho mới         ┃  ┃   Kho cũ và kho mới    ┃
-              ╰────────────────────────╯  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛
-                                                ✓ Rẻ bằng nửa           ▲ Trả tiền cả hai kho
+             ◆ data · đợi 19 giờ                                                            1 / 5▐
+             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+               Storage · Backups                                                                 ▐
+               Chuyển bản sao lưu sang kho mới trên PROD?                                        ▐
+               Mỗi đêm một bản sao toàn bộ dữ liệu được lưu lại. Kho mới rẻ bằng nửa, và một     ▐
+               lần khôi phục thử từ đó đã chạy được.                                             ▐
+               ↗ git.example.com/data/pull/91                                                    ▐
+             ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+                                                                                                 ▐
+               Hiện tại                    1 Chuyển nên chọn           2 Chưa                    ▐
+                         App                         App                         App             ▐
+                 ▾ Sao lưu mỗi đêm           ▾ Sao lưu mỗi đêm           ▾ Sao lưu mỗi đêm       ▐
+              ╭────────────▾───────────╮  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓ ▐
+              │         Kho cũ         │  ┃        Kho mới         ┃  ┃   Kho cũ và kho mới    ┃ ▐
+              ╰────────────────────────╯  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛ ▐
+                                                ✓ Rẻ bằng nửa           ▲ Trả tiền cả hai kho    ▐
+                                                                                                 ▐
+               Chi phí                            40 $/tháng                 120 $/tháng
+               Thời gian                            1 đêm                    thêm 1 tuần
+               Rủi ro                                thấp                        thấp
 
              ▎ 1   Chuyển                                                              nên chọn
-             ▎     Bắt đầu tối nay, bản cũ giữ thêm 30 ngày.
 
-               2   Chưa
-                   Hai kho chạy song song, hỏi lại sau một tuần.
-
-              c  Chốt bằng lời của bạn    x  Bỏ qua    w  Chưa hiểu, viết lại    0  Để sau
+              1 Chuyển   2 Chưa   /c Chốt
              ┏━ Nhắn data ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
              ┃ Có rủi ro gì không?                                                              ┃
              ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ⏎ gửi   Esc ━┛

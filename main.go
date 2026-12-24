@@ -23,6 +23,7 @@ import (
 	"unicode"
 	"unicode/utf16"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/agent"
 	"github.com/Huy-Hieuu/quarterdeck/internal/card"
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
@@ -49,6 +50,7 @@ const usage = `quarterdeck - the state of your AI agents, and what waits for you
   quarterdeck date <words>        note a date: quarterdeck date "call Ana friday 9pm"
   quarterdeck card check <file>   what is wrong with a decision card, or too long
   quarterdeck snapshot   read every source now and print JSON
+  quarterdeck fake-agent an example of the "agent" command, with invented answers
   quarterdeck help       this text
 
   --demo           an invented fleet, no config needed
@@ -56,18 +58,21 @@ const usage = `quarterdeck - the state of your AI agents, and what waits for you
   --lang en|vi     instead of the one in the config
   --all            overview: every row, nothing is left out
   --json           overview, show: JSON instead of text
-  --theme name     watch: dem, tokyo, am, giay, ro or ansi; the key t changes it
+  --theme name     watch: dem, tokyo, am, giay, ro or ansi; /g changes it
   --motion how     watch: less or full; over ssh it is less
   --port n         serve: another port
   --state-dir dir  another folder for your answers
 
-Keys in watch: 1-9 answer, Tab look at what a choice changes, Enter take it,
-v large picture, 0 later, z undo, / talk it over, c decide in your own words,
-x skip, w have it written again, h send a message again that did not arrive,
-arrows or j k other decision, + add a date, d dates, l what is done, q quota,
-n week, a agents, i notes, t colors, r read again and start a new version,
-< and > narrower or wider, ? all keys, Esc back and then out, Ctrl-C out.
-The mouse does all of it too.
+Keys in watch: just type to write, to the agent that asks a decision or, in a
+section, to your own agent about the chosen row. 1-9 answer, Tab look at what
+a choice changes, Enter take it, arrows other decision, row or section,
+Backspace undo, y or n answer what your agent proposes. / then a key is a
+command: /s home, /a team, /t tasks of each mate, /q quota, /d dates,
+/l what is done, /n week, /i notes, /c decide in your own words, /x skip,
+/w have it written again, /0 later, /v large picture, /h send again, /z undo,
+/+ add a date, /e change it, /o open the link, /g colors, /r read again and
+start a new version, /< and /> narrower or wider. ? all keys, Esc back,
+Ctrl-C out. The mouse does all of it too.
 `
 
 func main() {
@@ -88,6 +93,7 @@ type app struct {
 	theme, motion string
 	file          state.File
 	program       watch.Program
+	made          *demo.Fleet
 }
 
 func run(args []string) error {
@@ -121,6 +127,8 @@ func run(args []string) error {
 	}
 	switch cmd {
 	case "", "watch", "serve", "snapshot":
+	case "fake-agent": // the example of the agent command: it answers from the request alone
+		return agent.Serve(context.Background(), os.Stdin, os.Stdout, agent.Fake{Pause: 40 * time.Millisecond})
 	case "help":
 		fmt.Print(usage)
 		return nil
@@ -208,7 +216,7 @@ func run(args []string) error {
 // fleet connects the sources and the optional commands.
 func (a *app) fleet() server.Fleet {
 	if a.demo {
-		d := demo.New(a.cfg)
+		d := a.invented()
 		return server.Fleet{Feed: d, Forward: d}
 	}
 	f := server.Fleet{Feed: live.New(a.cfg), File: a.file}
@@ -366,12 +374,31 @@ func (a *app) serve(ctx context.Context, stop func()) error {
 	}
 }
 
+// invented is the one demo fleet of this run: what its agent changes stays.
+func (a *app) invented() *demo.Fleet {
+	if a.made == nil {
+		a.made = demo.New(a.cfg)
+	}
+	return a.made
+}
+
+// asked is the agent that answers in every section, or nil.
+func (a *app) asked() agent.Agent {
+	switch {
+	case a.demo:
+		return agent.Fake{Pause: 40 * time.Millisecond, Apply: a.invented().Apply}
+	case a.cfg.Agent.On():
+		return agent.Command{Cmd: a.cfg.Agent}
+	}
+	return nil
+}
+
 func (a *app) watch(ctx context.Context, stop func()) error {
 	if !tty.Is(os.Stdin) || !tty.Is(os.Stdout) {
 		return errors.New("watch needs a terminal; quarterdeck alone also prints to a pipe")
 	}
 	stop() // the view handles the signals itself
-	return watch.Run(context.WithoutCancel(ctx), watch.Options{Config: a.cfg, Fleet: a.fleet, File: a.file, Web: pages(),
+	return watch.Run(context.WithoutCancel(ctx), watch.Options{Config: a.cfg, Fleet: a.fleet, File: a.file, Web: pages(), Agent: a.asked(),
 		Colour: colourful(), Theme: a.theme, Less: still(a.motion), Program: a.program})
 }
 

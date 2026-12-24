@@ -44,6 +44,7 @@ type Task struct {
 	Purpose   string
 	Section   string // flight, queued, done, or "" without a backlog row
 	Since     int64
+	Ended     int64 // the day the backlog says it was done, merged or reported
 	Hold      string
 	HoldKind  string
 	HoldSet   int64
@@ -564,7 +565,8 @@ func (t *Task) field(body string) bool {
 		t.Since = day()
 		return t.Since > 0
 	case "merged", "reported", "done":
-		return day() > 0
+		t.Ended = day()
+		return t.Ended > 0
 	case "hold:":
 		t.Hold = v
 		if enc, ok := strings.CutPrefix(v, "fm-hold-v1:"); ok {

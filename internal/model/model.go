@@ -44,6 +44,7 @@ type Snapshot struct {
 	Reading  bool       `json:"reading,omitempty"` // a source has not answered for the first time yet
 	Cards    bool       `json:"cards,omitempty"`   // a card folder is read: what has no card and is not new stays folded
 	Plan     *Plan      `json:"plan,omitempty"`    // dates to come and the work file
+	Board    []Lane     `json:"board,omitempty"`   // the work of each mate, from its own backlog
 }
 
 // MarshalJSON writes an empty list as [], never as null: the pages loop over
@@ -116,7 +117,8 @@ type Ask struct {
 	Context   string       `json:"context,omitempty"` // the talk in one line, it goes along with the reply
 	Carded    bool         `json:"card,omitempty"`    // the words and the picture are from a card file
 	Pic       *card.Pic    `json:"pic,omitempty"`
-	Flow      []string     `json:"now,omitempty"` // how it works today, step by step
+	Flow      []string     `json:"now,omitempty"`   // how it works today, step by step
+	Facts     []string     `json:"facts,omitempty"` // what the choices are compared by: cost, time, risk
 
 	Rev    string `json:"rev"` // changes when the words the person reads change
 	Was    string `json:"-"`   // the same as an older version counted it
@@ -131,8 +133,9 @@ func (a *Ask) Open() bool { return a.Answer == nil || a.Answer.State == "failed"
 
 // Option is one answer on a card.
 type Option struct {
-	Flow   []string  `json:"flow,omitempty"` // how it works with this choice, step by step
-	End    *card.End `json:"end,omitempty"`  // and what comes of it
+	Flow   []string  `json:"flow,omitempty"`  // how it works with this choice, step by step
+	End    *card.End `json:"end,omitempty"`   // and what comes of it
+	Facts  []string  `json:"facts,omitempty"` // one value for each fact of the card
 	Label  string    `json:"l"`
 	Detail string    `json:"d,omitempty"`
 	Reply  string    `json:"reply"`
@@ -319,4 +322,23 @@ type Job struct {
 	Waits   string      `json:"waits,omitempty"`
 	Act     string      `json:"act,omitempty"`
 	Checked int64       `json:"checked,omitempty"`
+	Mate    string      `json:"mate,omitempty"` // whose work it is; "" is the first mate
 }
+
+// Lane is the work of one mate as its own records have it.
+type Lane struct {
+	Mate string  `json:"mate"`
+	Rows []Piece `json:"rows"`
+}
+
+// Piece is one piece of work of a mate.
+type Piece struct {
+	Key   string `json:"key"`
+	Title string `json:"title"`
+	State string `json:"state"`           // run, you, bad, wait, done, or planned
+	Since int64  `json:"since,omitempty"` // when it started
+	At    int64  `json:"at,omitempty"`    // the last word about it, or when it was done
+}
+
+// Planned is the state of work that has not started.
+const Planned = "planned"

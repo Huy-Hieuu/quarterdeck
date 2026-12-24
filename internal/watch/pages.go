@@ -15,8 +15,8 @@ import (
 // page draws one of the pages in a panel of its own.
 func (u *ui) page(g *grid, x, y, w, h int) {
 	p, t := u.p, u.words.T
-	titles := map[string]string{"quota": t("quotaName"), "week": t("week"), "dates": t("dates"), "work": t("ledger"), "tasks": t("ringTasksLong"), "notes": t("notesName"), "fleet": t("fleet"), "closely": t("ringReadLong")}
-	keys := map[string]string{"quota": "q", "week": "n", "dates": "d", "work": "l", "notes": "i", "fleet": "a"}
+	titles := map[string]string{"quota": t("quotaName"), "week": t("week"), "dates": t("dates"), "work": t("ledger"), "tasks": t("tasksTitle"), "notes": t("notesName"), "fleet": t("fleet"), "closely": t("ringReadLong")}
+	keys := map[string]string{"quota": "/q", "week": "/n", "dates": "/d", "work": "/l", "notes": "/i", "fleet": "/a", "tasks": "/t"}
 	z := u.zone("close", func() { u.toggle(u.view) })
 	b := box{line: p.Vio, title: titles[u.view], key: keys[u.view], right: "esc " + strings.ToLower(t("close")), rightZone: z}
 	switch u.view {
@@ -42,6 +42,13 @@ func (u *ui) page(g *grid, x, y, w, h int) {
 		room -= u.drawReceipt(g, x+1, y+h-3, w-2)
 	}
 	ix, iw := x+2, w-4
+	if u.asksHere() && !u.askBeside && !(u.view == "dates" && u.typing == "date") { // the talk with the agent, at the foot
+		n := u.askRows(iw, room)
+		u.askPane(g, ix-1, y+2+room-n, iw+2, n)
+		if room -= n; n > 1 {
+			room--
+		}
+	}
 	switch u.view {
 	case "notes":
 		u.notesPage(g, ix, y+2, iw, room)
@@ -52,7 +59,7 @@ func (u *ui) page(g *grid, x, y, w, h int) {
 		}
 		u.fleet(g, ix, y+2, iw, room)
 	case "tasks":
-		u.tasksPage(g, ix, y+2, iw, room)
+		u.matesPage(g, ix, y+2, iw, room)
 	case "closely":
 		u.closelyPage(g, ix, y+2, iw, room)
 	case "quota":
@@ -115,50 +122,97 @@ func taken(a *model.Account, n int) []float64 {
 	return out
 }
 
-// forecast says in a few words whether an account lasts until it is full again.
-func (u *ui) forecast(a *model.Account) string {
-	t, now := u.words.T, u.now().Unix()
-	first, last, slots := -1, -1, 0
-	for i := len(a.Past) - 1; i >= max(0, len(a.Past)-18); i-- { // three hours
+// burn is how fast an account goes, measured on what was noted of it.
+type burn struct {
+	known bool  // two readings far enough apart say something
+	over  int64 // the seconds it was measured over
+	ends  int64 // when it is empty at this speed, 0 when it did not go down
+}
+
+const (
+	pastSlot  = 600 // seconds between two readings of an account
+	burnLeast = 3   // readings closer than these slots say nothing yet
+)
+
+// burnOf reads the speed of an account from its last hours: three of them,
+// and more when so little went in those that the number would be a guess.
+// What was before the last refill does not count.
+func burnOf(a *model.Account, now int64) (b burn) {
+	if !a.Known || a.NoLogin {
+		return b
+	}
+	age, used := 0, 0
+	prev := a.Left
+	for i, n := len(a.Past)-1, len(a.Past); i >= 0; i-- {
 		v := a.Past[i]
 		if v < 0 {
 			continue
 		}
-		if last < 0 {
-			last = v
-			slots = i
-		}
-		if first >= 0 && v < first {
+		if v < prev {
 			break // it was filled after this
 		}
-		first = v
-		if i < slots-17 {
-			break
+		if n-1-i > 18 && used >= 2 {
+			break // three hours said enough
 		}
+		age, used, prev = n-1-i, v-a.Left, v
 	}
-	span := 0
-	for i := len(a.Past) - 1; i >= 0 && first >= 0; i-- {
-		if a.Past[i] == first {
-			span = len(a.Past) - 1 - i
-			break
-		}
+	if age < burnLeast {
+		return b
 	}
-	if used := first - a.Left; used > 0 && span > 0 {
-		runs := int64(float64(a.Left) / float64(used) * float64(span) * 600)
-		switch {
-		case a.Refill > 0 && now+runs > a.Refill:
-			return t("lasts", "d", u.words.Weekday(a.Refill))
-		case runs < 48*3600:
-			return t("dryIn", "t", u.words.Span(runs))
-		}
+	b.known, b.over = true, int64(age)*pastSlot
+	if used > 0 {
+		b.ends = now + int64(float64(a.Left)/float64(used)*float64(b.over))
 	}
-	switch {
+	return b
+}
+
+// forecast says in a few words whether an account lasts until it is full again.
+func (u *ui) forecast(a *model.Account) string {
+	t, now := u.words.T, u.now().Unix()
+	switch b := burnOf(a, now); {
+	case a.Known && !a.NoLogin && a.Left <= 0:
+		return t("burnOut")
+	case b.ends > 0 && a.Refill > now && b.ends > a.Refill:
+		return t("lasts", "d", u.words.Weekday(a.Refill))
+	case b.ends > 0 && (b.ends-now < 48*3600 || a.Low):
+		return t("dryIn", "t", u.words.Span(b.ends-now))
 	case a.Low:
 		return t("dry")
 	case a.Refill > now:
 		return t("fullAgain") + " " + u.words.DateWord(a.Refill, now, true)
 	}
 	return ""
+}
+
+// runsOut is the moment an account is empty at the speed of its last hours, 0
+// when it is full again before that or when nobody can tell.
+func runsOut(a *model.Account, now int64) int64 {
+	b := burnOf(a, now)
+	if a.Refill > now && b.ends > a.Refill {
+		return 0
+	}
+	return b.ends
+}
+
+// estimate answers "how long does it last" in one sentence: the time that is
+// left at the speed of the last hours, or what is missing to say it.
+func (u *ui) estimate(a *model.Account) string {
+	t, now := u.words.T, u.now().Unix()
+	if !a.Known || a.NoLogin {
+		return ""
+	}
+	switch b := burnOf(a, now); {
+	case a.Left <= 0:
+		return t("burnOut")
+	case !b.known:
+		return t("burnWait")
+	case b.ends == 0:
+		return t("burnNone", "h", u.words.Span(b.over))
+	case a.Refill > now && b.ends > a.Refill: // it is full again before it is empty
+		return t("burnLasts", "h", u.words.Span(b.over))
+	default:
+		return t("burnIn", "t", u.words.Span(b.ends-now), "h", u.words.Span(b.over))
+	}
 }
 
 func (u *ui) quotaPage(g *grid, x, y, w, h int) {
@@ -193,11 +247,35 @@ func (u *ui) quotaPage(g *grid, x, y, w, h int) {
 	bw = max(bw, 8)
 	gx := x + nw + 1 + bw + 10
 	list := u.accounts(0)
+	u.sel = min(u.sel, len(list)-1)
 	for i := range list {
 		a := &list[i]
 		if y+2 > end {
 			break
 		}
+		rows := 2
+		if a.Resets > 0 && a.Expiring > 0 {
+			rows = 3
+		}
+		z := u.zone("account:"+num(i), func() {
+			if u.sel == i {
+				u.sel = -1
+			} else {
+				u.sel = i
+			}
+		})
+		switch {
+		case u.sel == i:
+			g.Fill(x-1, y, w+2, rows, p.Sel, z)
+			for j := range rows {
+				g.Set(x-1, y+j, "▎", p.Run, look{})
+			}
+		case u.hot(z):
+			g.Fill(x-1, y, w+2, rows, p.Raise, z)
+		default:
+			g.Zone(x-1, y, w+2, rows, z)
+		}
+		u.markRow(g, x-1, y, w+2, rows, a.Name)
 		if a.NoLogin {
 			g.Text(x, y, cut(a.Name, nw), p.Mut, look{At: bold})
 			g.Text(x+nw+1, y, cut(t("loginGone"), w-nw-1), p.You, look{})
@@ -438,6 +516,9 @@ func (u *ui) datesPage(g *grid, x, y, w, h int) {
 	if u.narrow && !u.short {
 		fh = 3
 	}
+	if u.opt.Agent != nil && !typing {
+		fh = 0
+	}
 	fy := y + h - fh
 	// Wide: the day is a column. Narrow: it is a row of its own, so the title
 	// keeps the width.
@@ -520,6 +601,7 @@ func (u *ui) datesPage(g *grid, x, y, w, h int) {
 				g.Set(x-1, yy+j, "▎", edge, look{})
 			}
 		}
+		u.markRow(g, x-1, yy, w+2, rows, d.ID)
 		if col && day != last {
 			g.Text(x, yy, day, di, look{At: da})
 		}
@@ -606,8 +688,11 @@ func (u *ui) datesPage(g *grid, x, y, w, h int) {
 			}
 		}
 	}
+	if u.opt.Agent != nil && !typing { // the box of the agent stands here; "/+" opens the line
+		return
+	}
 	bg, base := p.Panel, p.Bg
-	u.input(g, x, fy, w, input{zone: "dfield", start: func() { u.writeDate(nil) }, hint: t("dateHint"), key: "+", enter: "⏎ " + t("toSave"),
+	u.input(g, x, fy, w, input{zone: "dfield", start: func() { u.writeDate(nil) }, hint: t("dateHint"), key: "/+", enter: "⏎ " + t("toSave"),
 		on: typing, bg: bg, base: base, pad: fh == 3})
 }
 
@@ -1033,6 +1118,7 @@ func (u *ui) workPage(g *grid, x, y, w, h int) {
 					d.Set(0, yy+j, "▎", hi, look{})
 				}
 			}
+			u.markRow(d, 0, yy, w+2, rows, r.title)
 			if r.fold {
 				d.Text(3, yy, cut(r.title, w-3), p.Faint, look{})
 				yy++
@@ -1173,22 +1259,25 @@ func (u *ui) whole(g *grid) {
 
 func (u *ui) keysPage(g *grid) {
 	p, t := u.p, u.words.T
-	letter := func(r rune) tty.Key { return tty.Key{Rune: r} }
 	type row struct {
 		keys, word string
-		do         tty.Key // what a tap on the row does
+		do         func() // what a tap on the row does
 	}
-	list := []row{{"1-9", "kPick", tty.Key{}}, {"Tab", "kTry", tty.Key{Name: "tab"}}, {"⏎", "kTake", tty.Key{}}, {"v", "kPic", letter('v')},
-		{"0", "kLater", letter('0')}, {"← →  j k", "kCards", letter('j')}, {"/", "kTalkKey", letter('/')}, {"c", "kFinalKey", letter('c')}, {"x", "kSkipKey", letter('x')}, {"w", "kRewriteKey", letter('w')}, {"z  ⌫", "kUndo", letter('z')},
-		{"+", "kAdd", letter('+')}, {"d", "dates", letter('d')}, {"l", "kLedger", letter('l')}, {"i", "notesName", letter('i')}, {"a", "fleet", letter('a')},
-		{"q", "quotaName", letter('q')}, {"n", "week", letter('n')}, {"o", "kLink", letter('o')}, {"m", "kNew", letter('m')},
-		{"t", "kTheme2", letter('t')}, {"r", "kReload", letter('r')}, {"Esc", "kLeave", tty.Key{}}, {"Ctrl-C", "kQuit", tty.Key{Name: "ctrl-c"}}}
+	named := func(n string) func() { return func() { u.key(tty.Key{Name: n}) } }
+	order := func(r rune) func() { return func() { u.command(r) } }
+	list := []row{{"1-9", "kPick", nil}, {"a-z", "kType", nil}, {"Tab", "kTry", named("tab")}, {"⏎", "kTake", nil},
+		{"← →", "kCards", named("right")}, {"↑ ↓", "kRows", nil}, {"⌫", "kUndo", order('z')}, {"y  n", "kYesNo", nil},
+		{"/", "kLead", func() { u.lead = true }},
+		{"/v", "kPic", order('v')}, {"/0", "kLater", order('0')}, {"/c", "kFinalKey", order('c')}, {"/x", "kSkipKey", order('x')}, {"/w", "kRewriteKey", order('w')},
+		{"/t", "tasksTitle", order('t')}, {"/a", "fleet", order('a')}, {"/q", "quotaName", order('q')}, {"/d", "dates", order('d')}, {"/l", "kLedger", order('l')},
+		{"/n", "week", order('n')}, {"/i", "notesName", order('i')}, {"/+  /e", "kAdd", order('+')}, {"/o", "kLink", order('o')}, {"/m", "kNew", order('m')},
+		{"/g", "kTheme2", order('g')}, {"/r", "kReload", order('r')}, {"Esc", "kLeave", nil}, {"Ctrl-C", "kQuit", named("ctrl-c")}}
 	if u.snap.Can.Forward {
 		i := slices.IndexFunc(list, func(k row) bool { return k.word == "kFinalKey" })
-		list = slices.Insert(list, i, row{"h", "kAgain", letter('h')})
+		list = slices.Insert(list, i, row{"/h", "kAgain", order('h')})
 	}
 	if !u.narrow { // a phone has one width
-		list = slices.Insert(list, len(list)-2, row{"< >", "kColumn", letter('>')})
+		list = slices.Insert(list, len(list)-2, row{"/<  />", "kColumn", order('>')})
 	}
 	w, h, high := min(g.W-2, 54), min(g.H, len(list)+4), len(list)
 	if h < len(list)+4 && !u.narrow { // side by side
@@ -1211,10 +1300,10 @@ func (u *ui) keysPage(g *grid) {
 			break
 		}
 		ink := p.Mut
-		if k.do != (tty.Key{}) {
+		if k.do != nil {
 			z := u.zone("key:"+k.word, func() {
 				u.help = false
-				u.key(k.do)
+				k.do()
 			})
 			g.Zone(x+1, y+2+i, w-2, 1, z)
 			if u.hot(z) {

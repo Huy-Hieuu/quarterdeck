@@ -116,7 +116,7 @@ func (b *builder) cardOf(id string) (card.Card, bool) {
 // does not have keeps what the record says.
 func written(a *model.Ask, c card.Card) {
 	a.ID = c.ID // the id the first mate knows its card by
-	a.Carded, a.Pic, a.Flow, a.Fold = true, c.Pic, c.Now, ""
+	a.Carded, a.Pic, a.Flow, a.Facts, a.Fold = true, c.Pic, c.Now, c.Facts, ""
 	if c.Question != "" {
 		a.Question, a.Asked, a.Cut = c.Question, true, false
 	}
@@ -131,7 +131,7 @@ func written(a *model.Ask, c card.Card) {
 	}
 	a.Options, a.Recommend = nil, ""
 	for _, o := range c.Options {
-		a.Options = append(a.Options, model.Option{Label: o.Label, Detail: o.Why, Reply: o.Reply, Rec: o.Recommended, Flow: o.Flow, End: o.End})
+		a.Options = append(a.Options, model.Option{Label: o.Label, Detail: o.Why, Reply: o.Reply, Rec: o.Recommended, Flow: o.Flow, End: o.End, Facts: o.Facts})
 	}
 }
 

@@ -27,7 +27,7 @@
  ● data đang trả lời ···                    ▐
                                             ▐
 
-  1 Chuyển   2 Chưa   c Chốt
+  1 Chuyển   2 Chưa   /c Chốt
  ┏━ Nhắn data ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
  ┃ Lời của bạn tới thẳng data. Chưa chốt…  ┃
  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛

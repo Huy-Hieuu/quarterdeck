@@ -1,32 +1,32 @@
  quarterdeck   ◆ 5 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
-             ▲ 1 reset hết T╭─ Phím ──────────────── chuột và chạm làm được hết ─╮
-             ◆ data · đợi 19│                                                    │          1 / 5
-             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│  1-9        chọn                                   │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-               Storage · Bac│  Tab        xem trước từng lựa chọn trên hình      │
-               Chuyển bản sa│  ⏎          chọn cái đang xem                      │
-               Mỗi đêm một b│  v          phóng to hình, hoặc bản ghi            │ửa, và một
-               lần khôi phục│  0          để sau                                 │
-               ↗ git.example│  ← →  j k   thẻ trước, thẻ sau                     │
-             ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀│  /          trao đổi, chưa chốt gì                 │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
-                            │  h          gửi lại lời chưa tới                   │
-               Hiện tại     │  c          chốt bằng lời của bạn                  │
-                         App│  x          bỏ qua: first mate tự xử lý            │pp
-                 ▾ Sao lưu m│  w          chưa hiểu: nhờ viết lại thẻ            │ mỗi đêm
-              ╭────────────▾│  z  ⌫       hoàn tác                               │━▾━━━━━━━━━━━┓
-              │         Kho │  +          thêm một hẹn                           │à kho mới    ┃
-              ╰─────────────│  d          Lịch                                   │━┳━━━━━━━━━━━┛
-                            │  l          sổ việc: xong hay chưa                 │ cả hai kho
-                            │  i          Ghi chú của agent                      │
-             ▎ 1   Chuyển   │  a          Đội                                    │     nên chọn
-             ▎     Bắt đầu t│  q          Quota                                  │
-                            │  n          7 ngày                                 │
-               2   Chưa     │  o          mở liên kết                            │
-                   Hai kho c│  m          đến thẻ mới                            │
-                            │  t          đổi màu                                │
-              c  Chốt bằng l│  r          tải lại, và lên bản mới                │  Để sau
-             ╭─ Nhắn data ──│  < >        khung chat hẹp lại, rộng ra            │──────────────╮
-             │ Lời của bạn t│  Esc        đóng, rồi rời terminal                 │              │
-             ╰──────────────│  Ctrl-C     thoát                                  │─ / trao đổi ─╯
-             Kế tiếp: Dana C│                                                    │, không cần bạn
-                            ╰────────────────────────────────────────────────────╯
-             1-9 chọn   / trao đổi   ← → thẻ   a đội   q quota   d lịch   l sổ việc   ? phím
+             ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
+             ◆ data · đợi 19 giờ                                                            1 / 5▐
+             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+               Storage · Backups                                                                 ▐
+               Chuyển bản sao lưu sang kho mới trên PROD?                                        ▐
+        ╭─ Phím ──────────────────────────────────────────────────────── chuột và chạm làm được hết ─╮
+        │                                                                                            │
+        │  1-9        chọn                                /t         Việc theo từng mate             │
+        │  a-z        nhắn mate, hoặc hỏi trợ lý          /a         Đội                             │
+        │  Tab        xem trước từng lựa chọn trên…       /q         Quota                           │
+        │  ⏎          chọn cái đang xem                   /d         Lịch                            │
+        │  ← →        thẻ trước, thẻ sau                  /l         sổ việc: xong hay chưa          │
+        │  ↑ ↓        dòng trước, dòng sau                /n         7 ngày                          │
+        │  ⌫          hoàn tác                            /i         Ghi chú của agent               │
+        │  y  n       trả lời đề nghị của trợ lý          /+  /e     thêm một hẹn                    │
+        │  /          mọi lệnh trong một bảng             /o         mở liên kết                     │
+        │  /v         phóng to hình, hoặc bản ghi         /m         đến thẻ mới                     │
+        │  /0         để sau                              /g         đổi màu                         │
+        │  /h         gửi lại lời chưa tới                /r         tải lại, và lên bản mới         │
+        │  /c         chốt bằng lời của bạn               /<  />     khung chat hẹp lại, rộng ra     │
+        │  /x         bỏ qua: first mate tự xử lý         Esc        đóng, rồi rời terminal          │
+        │  /w         chưa hiểu: nhờ viết lại thẻ         Ctrl-C     thoát                           │
+        │                                                                                            │
+        ╰────────────────────────────────────────────────────────────────────────────────────────────╯
+              1 Chuyển   2 Chưa   /c Chốt
+             ╭─ Nhắn data ──────────────────────────────────────────────────────────────────────╮
+             │ Lời của bạn tới thẳng data. Chưa chốt gì cả.                                     │
+             ╰──────────────────────────────────────────────────────────────────────────────────╯
+             Kế tiếp: Dana Cakes · Gửi báo giá cho Dana? +3    3 ghi chú của agent, không cần bạn
+
+             1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím

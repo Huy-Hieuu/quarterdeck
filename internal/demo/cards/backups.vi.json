@@ -7,12 +7,22 @@
     "Sao lưu mỗi đêm",
     "Kho cũ"
   ],
+  "facts": [
+    "Chi phí",
+    "Thời gian",
+    "Rủi ro"
+  ],
   "options": [
     {
       "label": "Chuyển",
       "why": "Bắt đầu tối nay, bản cũ giữ thêm 30 ngày.",
       "recommended": true,
       "reply": "switch",
+      "facts": [
+        "40 $/tháng",
+        "1 đêm",
+        "thấp"
+      ],
       "flow": [
         "App",
         "Sao lưu mỗi đêm",
@@ -27,6 +37,11 @@
       "label": "Chưa",
       "why": "Hai kho chạy song song, hỏi lại sau một tuần.",
       "reply": "not now",
+      "facts": [
+        "120 $/tháng",
+        "thêm 1 tuần",
+        "thấp"
+      ],
       "flow": [
         "App",
         "Sao lưu mỗi đêm",

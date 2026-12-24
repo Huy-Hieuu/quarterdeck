@@ -52,28 +52,40 @@ When there is none, it reads the sources first, which can take a few seconds, an
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/watch-light.png">
-  <img src="docs/watch-dark.png" alt="The live view: a decision as a chat in the middle, with three lanes that compare how it runs now and with each choice, two choices, a box to write to the agent, and team, quota and dates small on the right">
+  <img src="docs/watch-dark.png" alt="The live view: the sections on top, a decision as a chat in the middle, with three lanes that compare how it runs now and with each choice, a small table of cost, time and risk, two choices, a box to write to the agent, and team, quota and dates small on the right">
 </picture>
 
 - **One decision at a time, as a chat** with the agent that asks.
   Its question comes first, then the choices, then what you wrote to each other.
 - **What each choice leads to** stands side by side: how it runs now and with each choice, and how it ends.
   Steps they share are quiet, the step that differs is lit.
+  Up to three facts, such as cost, time and risk, stand under the lanes as a small table.
   `Tab` goes from choice to choice and lights its lane before you pick one.
-- **Write to the agent** in the box below, as many messages as you like, with a [`forward` command](#talk-with-your-agents).
+- **Just type** to write to the agent that asks, as many messages as you like, with a [`forward` command](#talk-with-your-agents).
+  Nothing has to be opened first, and nothing you write decides anything.
   Under each message stands how far it is: sending, sent, answering, or not sent.
   An answer that comes while you look at another decision puts a mark on the line below.
+- **`/` then one key is a command**, and the list of them is on the screen while `/` waits.
+  The digits `1` to `9` pick a choice while the box is empty.
+- **Ask your own agent in every section**: team, tasks, quota, dates and the ledger have the same box, with an [`agent` command](#ask-your-own-agent).
+  Choose a row and type, and the question goes out with the section, the row and what is on the screen.
+  The answer comes piece by piece beside the section, and a row the agent changed is marked for a moment.
+  What cannot be taken back is one line that names exactly what happens, and waits for `y` or `n`.
 - **Only what you have to decide** is a card.
-  What agents write to each other is one quiet line, and `i` shows it.
+  What agents write to each other is one quiet line, and `/i` shows it.
 - **Not yours, or not clear?**
-  `x` tells the agent to handle it, `w` asks it to write the card again in plain words.
+  `/x` tells the agent to handle it, `/w` asks it to write the card again in plain words.
 - **What waits after it** is one line.
 - **Team, quota and dates** stand small beside the chat when the window is wide enough, and each opens as a page.
+- **The tasks of each mate** (`/t`) are one short group for every mate: what truly runs now, what is stuck, what waits for you, and what was done today or this week, three rows of each.
+  What is parked or waits for somebody else is one folded line.
+  `Enter` opens one mate in full, and the right side says what the chosen row is about.
+- **How long an account lasts** is an estimate from the last hours: "empty in 6 h" on its row, and the agent answers with the same time and when the account is full again.
 - **A saved reset that ends** within a day is named above the card, with the time that is left.
-- **Dates** (`d`) are yours, those of your agents and the ends of saved resets that matter.
-  Press `+` and type one line, such as `call Ana friday 9pm`; you see how it was read before you save it.
+- **Dates** (`/d`) are yours, those of your agents and the ends of saved resets that matter.
+  Press `/+` and type one line, such as `call Ana friday 9pm`; you see how it was read before you save it.
   When a date with a time arrives, it becomes a card.
-- **The work ledger** (`l`) says what is done, what runs, what waits for whom and what nobody started.
+- **The work ledger** (`/l`) says what is done, what runs, what waits for whom and what nobody started.
   Work whose last check is older than 30 minutes is drawn as not checked, never as done.
 
 <picture>
@@ -95,41 +107,44 @@ Mouse and touch do everything the keys do.
 | `1` to `9` | pick a choice |
 | `Tab` | light what the next choice leads to |
 | `Enter` | take the previewed choice, open or end a row |
-| `z` | undo |
-| `0` | later: tomorrow, next week, or until it changes |
-| `j` `k` or the arrows | next, previous |
-| `/` | write to the agent, nothing is decided |
-| `c` | decide in your own words |
-| `x` | skip: the agent closes it or handles it |
-| `w` | not clear: have the card written again |
-| `h` | send a message again that did not arrive |
-| `v` | the picture in full, or the record |
-| `+` | add a date |
-| `d` `l` `q` `n` `a` | dates, work ledger, quota, 7 days, team |
-| `i` | notes between agents |
-| `o` | open the link |
-| `m` | go to the new decision |
-| `t` | other colors |
-| `r` | read everything again, and start a new version if there is one |
-| `<` `>` | make the chat narrower or wider |
+| any letter | write: to the agent that asks, or in a section to your own agent |
+| the arrows | next, previous: decision, row or section |
+| `Backspace` | undo |
+| `y` `n` | yes or no to what your agent proposes |
+| `/` | the commands, each one more key: |
+| `/z` | undo |
+| `/0` | later: tomorrow, next week, or until it changes |
+| `/c` | decide in your own words |
+| `/x` | skip: the agent closes it or handles it |
+| `/w` | not clear: have the card written again |
+| `/h` | send a message again that did not arrive |
+| `/v` | the picture in full, or the record |
+| `/+` `/e` | add a date, change the chosen one |
+| `/s` `/a` `/t` `/q` `/d` `/l` `/n` | home, team, tasks of each mate, quota, dates, work ledger, 7 days |
+| `/i` | notes between agents |
+| `/o` | open the link |
+| `/m` | go to the new decision |
+| `/g` | other colors |
+| `/r` | read everything again, and start a new version if there is one |
+| `/<` `/>` | make the chat narrower or wider |
 | `?` | all keys |
-| `Esc` | close what is open, then quit |
+| `Esc` | leave the box, clear it, close what is open |
 | `Ctrl-C` | quit |
 
 A pick puts the short reply on your clipboard, or sends it with your own [`deliver` command](#your-own-commands).
 A reply that does not arrive is copied, and the view says so.
 Over SSH the reply goes to the clipboard of your own computer if your terminal allows it.
 
-`t` goes through six looks and the last one is kept; `--theme` sets one: `dem`, `tokyo`, `am`, `giay`, `ro`, or `ansi`, which uses the 16 colors of your terminal.
-After an update there is no need to quit: the first line says "new version · r", and `r` starts it in the same place.
+`/g` goes through six looks and the last one is kept; `--theme` sets one: `dem`, `tokyo`, `am`, `giay`, `ro`, or `ansi`, which uses the 16 colors of your terminal.
+After an update there is no need to quit: the first line says "new version · /r", and `/r` starts it in the same place.
 The open decision and what you typed stay, a reply in its undo time goes out first, and a version that does not start changes nothing.
-`r` also takes over a changed config.
+`/r` also takes over a changed config.
 Things move only when something changed, and the mark of a working agent breathes slowly.
 `--motion less` or `REDUCE_MOTION=1` keeps everything still, and over SSH that is the default.
 To select text with the mouse, hold `Shift` (`Option` in some terminals).
 
 The chat is 84 columns wide, which is easy to read.
-`<` and `>` change that, from 60 to 120, and the width is kept.
+`/<` and `/>` change that, from 60 to 120, and the width is kept.
 
 You can have the web page and any number of live views open at the same time.
 One process keeps the answers and the others talk to it, so all of them agree and a reply is sent at most once.
@@ -209,6 +224,7 @@ A running view reads a changed config when you press `r`.
 | `projects` | the name to show for a project, by repo, by the start of a task id such as `ws-`, or by agent | |
 | `away_after_minutes` | after this long without you, the page sums up what finished | `120` |
 | `ask` | command that answers a question about a decision when there is no `forward` | off |
+| `agent` | command that answers you in every section of the live view: [your own agent](#ask-your-own-agent) | off |
 | `deliver` | command that sends the reply you picked | off, the reply is copied |
 | `forward` | command that takes what you write to [the agent that asks](#talk-with-your-agents) | off |
 | `replies` | folder with [its answers](#talk-with-your-agents) | |
@@ -221,7 +237,7 @@ A running view reads a changed config when you press `r`.
 
 ### Your own commands
 
-`ask`, `deliver`, `forward` and `rewrite` take a `command` as a list of arguments and a `timeout_seconds`.
+`ask`, `agent`, `deliver`, `forward` and `rewrite` take a `command` as a list of arguments and a `timeout_seconds`.
 quarterdeck starts the command directly, without a shell, and kills it with all its children when the time is up.
 
 - `ask` is a helper for when your agents cannot be reached: it is used only without a `forward` command.
@@ -263,7 +279,7 @@ Messages leave one at a time in the order you wrote them, and a restart loses no
 
 `question` is your message, `owner` is the agent it is for, `record_question` is the decision it is about, and `talk` is the end of the conversation in one line.
 Exit code 0 means that the message arrived, and then it is never sent again.
-After any other exit code the card says that it was not sent, and `h` tries again with the same `question_id`, so your command can drop one it already has.
+After any other exit code the card says that it was not sent, and `/h` tries again with the same `question_id`, so your command can drop one it already has.
 
 The answer is a file in the `replies` folder, named `<question_id>.json`:
 
@@ -281,6 +297,53 @@ Write it under another name first and rename it, so it is never read half writte
 The answer shows in the talk within a few seconds, and when you look at another decision the line below says who answered.
 It decides nothing: the choices stay as they are.
 The first answer to a message stays, and a file for any other id is left alone.
+
+### Ask your own agent
+
+With an `agent` command the team, the tasks, the quota, the dates and the ledger of the live view have a box, and so has the home screen when no decision is open.
+A question about a decision still goes to the agent that asks it, never to this command.
+quarterdeck starts the command once for each question and gives it this as JSON on its input:
+
+```json
+{
+  "section": "quota",
+  "selected": { "key": "lab", "kind": "account", "title": "lab", "left_percent": 8, "saved_resets": 1, "forecast": "empty in 1 h",
+    "estimate": "about 1 h left, at the speed of the last 3 h", "runs_out": "2026-12-24T15:20:00+07:00", "full_again": "2026-12-26T16:00:00+07:00" },
+  "screen": { "rows": [{ "key": "studio", "kind": "account", "title": "studio", "left_percent": 71, "saved_resets": 2 }] },
+  "talk": [{ "q": "Is a saved reset left?", "a": "Saved resets: studio 2 and lab 1." }],
+  "question": "How long does it last?",
+  "lang": "en",
+  "now": "2026-12-24T14:19:00+07:00"
+}
+```
+
+`section` is `home`, `team`, `tasks`, `quota`, `dates`, `work`, `week` or `notes`.
+`selected` is the chosen row and `screen` has the rows of the section, each with a `key`, a `kind`, a `title` and what the row has: `state`, `mate`, `waits`, `since`, `when`, `who`, `link`.
+The tasks send every piece of work, also what the page folds away.
+An account has `estimate`, a sentence that says how long it lasts at the speed of the last hours, and `runs_out`, the moment of it, when it runs out before it is full again.
+`talk` is the end of the conversation in this section.
+
+The command writes one JSON object on each line:
+
+| Line | Means |
+| --- | --- |
+| `{"type":"status","text":"reading the quota"}` | what it looks at now, shown as one quiet line |
+| `{"type":"text","text":"About one hour."}` | a piece of the answer; the pieces are joined as they come |
+| `{"type":"action","say":"Use 1 saved reset of lab. It cannot be taken back.","do":{...}}` | a proposal: the view shows `say` and waits for `y` or `n` |
+| `{"type":"refresh","section":"quota","mark":"lab"}` | it changed something: the view reads again and marks the row with this `key` |
+| `{"type":"error","text":"The quota cannot be read."}` | why it could not answer |
+| `{"type":"done"}` | the end |
+
+A line that is no such object is taken as a piece of the answer, so a command that only prints text works too.
+
+Nothing is done by quarterdeck itself.
+After `y` the command is started once more, with the same `do` and without a `question`, and does it then.
+`say` is the sentence you agree to, so the command has to build it from `do` and name exactly what happens.
+Whether to ask first is for the command to decide: reading should never ask, and what spends something, cannot be taken back or writes to a person always should.
+The command runs with your own rights, and quarterdeck does not lock it in.
+
+`quarterdeck fake-agent` is such a command with invented answers: it reads nothing but the request.
+`quarterdeck watch --demo` uses it, so you can try the box at once: open the quota with `/q` and type `how long does it last?` or `use a reset for me`.
 
 ## Decision cards
 
@@ -324,6 +387,9 @@ The flows compare the choices, so the reader sees what each one leads to:
   Give it to every option or to none.
 - `end` is how that choice ends, in up to 22 characters, and its `tone` is `good`, `warn` or `bad`.
 - `now` is how it runs today, with 1 to 5 steps, and may be left out.
+- `facts` on the card names up to three things the choices are compared by, such as `["Cost", "Time", "Risk"]`.
+  Each option then has its own `facts` with one short value for each of them, such as `["40 $", "1 night", "low"]`.
+  Values that are the same for every choice are drawn quietly.
 
 Write the same step with the same words in every flow: what they share is drawn quietly, and what differs is lit.
 
@@ -389,6 +455,7 @@ What your agents know comes from the `work` file:
 ```
 
 `state` is `done`, `running`, `you`, `others` or `planned`.
+`mate` on a piece of work names the mate that does it, for the tasks of each mate; work without it belongs to the first one.
 `checked` is when somebody last looked, for the whole file or for one piece of work.
 
 ## Where the data comes from

@@ -56,12 +56,12 @@ func TestRingSlide(t *testing.T) {
 
 	s.mouse(0, bx, by)
 	s.mouse(32, at["Tasks"][0], at["Tasks"][1])
-	s.see("●  Tasks running now")
-	if _, y := s.spot("●  Tasks running now"); y >= at["Tasks"][1]-2 {
+	s.see("●  Tasks by mate")
+	if _, y := s.spot("●  Tasks by mate"); y >= at["Tasks"][1]-2 {
 		t.Errorf("the large name is in row %d, under a finger in row %d", y, at["Tasks"][1])
 	}
 	s.up(at["Tasks"][0], at["Tasks"][1])
-	s.see("╭─ Tasks running now", "Release notes", "Work ledger")
+	s.see("╭─ Tasks by mate", "Release notes", "Work ledger")
 	s.until("no hint", func(t string) bool { return !strings.Contains(t, "Hold and slide") })
 	slide("Read")
 	s.see("╭─ Read closely", "Choices")
@@ -72,7 +72,7 @@ func TestRingSlide(t *testing.T) {
 	slide("Back")
 	s.see("╭─ Read closely", "RECOMMEND: Switch") // and it is where it was
 	slide("Back")
-	s.see("╭─ Tasks running now")
+	s.see("╭─ Tasks by mate")
 	slide("Back")
 	s.see("Storage · Backups")
 	slide("Next")
@@ -130,7 +130,7 @@ func TestRingTap(t *testing.T) {
 	time.Sleep(300 * time.Millisecond)
 	s.see("5 waiting for you", "Switch the backups")
 
-	s.press("/half a thought") // the words stay while the ring goes round
+	s.press("half a thought") // the words stay while the ring goes round
 	s.see("half a thought")
 	for _, word := range []string{"Next", "Tasks", "Back", "Back"} {
 		s.tap(bx, by)
@@ -173,7 +173,7 @@ func TestRingOtherSize(t *testing.T) {
 	s.tap(22, 36)
 	x, y = s.spot("Tasks")
 	s.tap(x, y)
-	s.see("╭─ Tasks running now")
+	s.see("╭─ Tasks by mate")
 	s.press("\x03")
 	s.back("0")
 }

@@ -13,7 +13,6 @@ func TestWritingKeepsItsBox(t *testing.T) {
 	for _, panes := range []state.Panes{{}, {Column: 60}, {Column: 104}} {
 		s := newStage(t, "vi", "dem")
 		s.panes = panes
-		s.press("/")
 		s.write(strings.Repeat("một câu dài hơn một dòng, ", 14) + "hết")
 		for w := wideFrom; w < 200; w += 34 {
 			for h := tallFrom; h < 60; h += 1 + h/12 {

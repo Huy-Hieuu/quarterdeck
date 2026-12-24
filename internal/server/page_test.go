@@ -34,7 +34,7 @@ const payload = `~' zz-a='1' " zz-b="1"><zz-evil zz-c></zz-evil><script>zz()</sc
 // to the clipboard.
 var codes = map[string]bool{"Snapshot.Run": true, "Snapshot.Demo": true, "Snapshot.Lang": true, "Ask.Fold": true, "Ask.Rev": true, "Ask.Home": true, "Ask.Title": true,
 	"Turn.Err": true, "Turn.On": true, "Answer.State": true, "Answer.Rev": true, "Task.State": true, "Agent.State": true, "Seg.State": true, "Task.Wait": true, "Task.From": true,
-	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Was": true, "Answer.Ask": true, "Answer.Kind": true, "Pic.ID": true, "Ask.Context": true, "Date.From": true, "Job.State": true}
+	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Was": true, "Answer.Ask": true, "Answer.Kind": true, "Pic.ID": true, "Ask.Context": true, "Date.From": true, "Job.State": true, "Piece.Key": true, "Piece.State": true}
 
 // poison adds the payload to every text of a snapshot and notes which fields
 // had one. Equal texts stay equal, so names still match.
@@ -114,7 +114,7 @@ func (f *hostile) Snapshot(time.Time) *model.Snapshot {
 				Nodes: []card.Node{{ID: "n1", Label: "p-point", Sub: "p-when"}, {ID: "n2", Label: "p-point2", Sub: "p-when2"}}, Choices: []card.Choice{{Add: []card.Added{{Node: card.Node{ID: "n3", Label: "p-late", Sub: "p-later"}, After: "n1"}}}}}}),
 			ask("failed", "", model.Ask{Options: []model.Option{{Label: "o2", Reply: "o2"}},
 				Pic: &card.Pic{Kind: "bars", Unit: "p-unit", Focus: "n1", Rows: []card.Bar{{ID: "n1", Label: "p-bar", Value: 8}}, Choices: []card.Choice{{To: map[string]float64{"~n1" + payload: 100}}}}}), ask("copied", "", model.Ask{Task: "t-copied"}),
-			ask("flowing", "", model.Ask{Chips: []string{"chip"}, Flow: []string{"f-now", "f-same"}, Options: []model.Option{{Label: "o3", Reply: "o3", Flow: []string{"f-same", "f-step"}, End: &card.End{Text: "f-end", Tone: "f-tone"}}, {Label: "o4", Reply: "o4", Flow: []string{"f-same", "f-other"}}}}),
+			ask("flowing", "", model.Ask{Chips: []string{"chip"}, Flow: []string{"f-now", "f-same"}, Facts: []string{"fact"}, Options: []model.Option{{Label: "o3", Reply: "o3", Flow: []string{"f-same", "f-step"}, Facts: []string{"fact-a"}, End: &card.End{Text: "f-end", Tone: "f-tone"}}, {Label: "o4", Reply: "o4", Flow: []string{"f-same", "f-other"}, Facts: []string{"fact-b"}}}}),
 			ask("loose", "loose", model.Ask{}), ask("old", "old", model.Ask{}), ask("older", "old", model.Ask{}), ask("closed", "closed", model.Ask{}), ask("note", "note", model.Ask{}),
 		},
 		Tasks: []model.Task{
@@ -136,7 +136,8 @@ func (f *hostile) Snapshot(time.Time) *model.Snapshot {
 			Frictions: []model.Repeat{{Name: "fric", Count: 2, Why: "fr-why", Fix: "fr-fix", State: "fr-state"}}},
 		Away: &model.Away{From: now - 9*3600, To: now - 60},
 		Plan: &model.Plan{Dates: []model.Date{{ID: "w1", Title: "d-title", When: now + 86400, Timed: true, Who: "d-who", Prep: "d-prep", Act: "d-act", Raw: "d-raw", From: "agent"}, {ID: "w2", Title: "d-some", From: "agent", Tentative: true}},
-			Work: []model.Job{{Title: "job", Group: "job-group", Waits: "job-waits", Act: "job-act", Proof: &words.Link{Label: "job-link", URL: "https://x.example/?job"}, State: "running"}}},
+			Work: []model.Job{{Title: "job", Group: "job-group", Waits: "job-waits", Act: "job-act", Mate: "job-mate", Proof: &words.Link{Label: "job-link", URL: "https://x.example/?job"}, State: "running"}}},
+		Board: []model.Lane{{Mate: "shop", Rows: []model.Piece{{Key: "shop/t-run", Title: "b-title", State: "run", Since: now - 900, At: now - 300}}}},
 	}
 	if f.more.Load() {
 		s.Asks = append(s.Asks, ask("fresh", "", model.Ask{Due: now + 3600}))

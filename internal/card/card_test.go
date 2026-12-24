@@ -206,3 +206,37 @@ func TestFolder(t *testing.T) {
 		t.Errorf("a folder that is away for a moment: %+v %v", cards, err)
 	}
 }
+
+// The small table: at most three names on the card, one value for each on
+// every option. A table with a hole is left out, the card stays.
+func TestFacts(t *testing.T) {
+	card := func(names, a, b string) []byte {
+		return []byte(`{"id":"a","project":"P","question":"Move?","facts":` + names + `,"options":[{"label":"Yes","facts":` + a + `},{"label":"No","facts":` + b + `}]}`)
+	}
+	c, broken, err := Parse(card(`["Cost","Time","Risk"]`, `["40 $","1 night","low"]`, `["120 $","1 week","low"]`))
+	if err != nil || broken != nil || !reflect.DeepEqual(c.Facts, []string{"Cost", "Time", "Risk"}) || c.Options[1].Facts[1] != "1 week" {
+		t.Fatalf("%+v %v %v", c, broken, err)
+	}
+	if c, broken, err := Parse(card(`null`, `null`, `null`)); err != nil || broken != nil || c.Facts != nil {
+		t.Errorf("a card without the table: %+v %v %v", c, broken, err)
+	}
+	for _, x := range []struct {
+		in   []byte
+		want string
+	}{
+		{card(`["A","B","C","D"]`, `["1","2","3","4"]`, `["1","2","3","4"]`), "4 facts, at most 3"},
+		{card(`["Cost"]`, `["40 $"]`, `[]`), "option 2 has 0 facts, the card names 1"},
+		{card(`["Cost"]`, `["40 $","soon"]`, `["120 $"]`), "option 1 has 2 facts"},
+		{card(`null`, `["40 $"]`, `null`), "option 1 has 1 facts, the card names 0"},
+		{card(`["Cost"]`, `["\u200b"]`, `["120 $"]`), "fact 1 of the facts of option 1 is empty"},
+		{card(`"Cost"`, `["40 $"]`, `["120 $"]`), "list of short texts"},
+	} {
+		says := Check(x.in)
+		if !strings.Contains(says, x.want) {
+			t.Errorf("%s: %q, want %q", x.in, says, x.want)
+		}
+		if c, _, err := Parse(x.in); err != nil || c.Facts != nil || c.Options[0].Facts != nil || c.Options[0].Label != "Yes" {
+			t.Errorf("%s: half a table stays: %+v %v", x.in, c, err)
+		}
+	}
+}

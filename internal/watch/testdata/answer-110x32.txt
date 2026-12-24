@@ -1,6 +1,6 @@
  quarterdeck   ◆ 4 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
              ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
-             ✓ Đã chọn: Chuyển                                                             ↶ z 6s
+             ✓ Đã chọn: Chuyển                                                             ↶ ⌫ 6s
              ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━─────────────────────
 
              ◆ first mate · đợi 35 phút                                                     1 / 4▐
@@ -23,10 +23,10 @@
                 ✓ Kịp trước cuối tuần           ▲ Trễ một tuần          ○ Chưa gửi gì hôm nay
 
 
-              1 Gửi   2 Lùi ngày bắ…   3 Đọc trước   c Chốt
+              1 Gửi   2 Lùi ngày bắ…   3 Đọc trước   /c Chốt
              ╭─ Nhắn first mate ────────────────────────────────────────────────────────────────╮
              │ Lời của bạn tới thẳng first mate. Chưa chốt gì cả.                               │
-             ╰───────────────────────────────────────────────────────────────────── / trao đổi ─╯
+             ╰──────────────────────────────────────────────────────────────────────────────────╯
              Kế tiếp: Shop App · Khi nào bạn tải bản bet… +2   3 ghi chú của agent, không cần bạn
 
-             1-9 chọn   / trao đổi   ← → thẻ   a đội   q quota   d lịch   l sổ việc   ? phím
+             1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím

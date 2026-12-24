@@ -25,6 +25,9 @@ const (
 	picturing = "picturing" // the picture shows another choice
 	refilling = "refilling" // a quota is full again
 	undoing   = "undoing"   // the time to take an answer back runs down
+	asking    = "asking"    // the agent works on a question
+	marking   = "marking"   // a row the agent changed
+	arming    = "arming"    // a yes or a no that may still be the start of a word
 )
 
 const forever = 24 * time.Hour
@@ -39,6 +42,9 @@ var motions = map[string]motion{
 	picturing: {long: 640 * time.Millisecond, fps: 25},
 	refilling: {long: 700 * time.Millisecond, fps: 30},
 	undoing:   {long: undoFor, fps: 4},
+	asking:    {long: forever, fps: 3},
+	marking:   {long: 2600 * time.Millisecond, fps: 12},
+	arming:    {long: armFor, fps: 1},
 }
 
 const (
@@ -52,7 +58,7 @@ func (u *ui) play(name, about string) {
 	m := motions[name]
 	switch {
 	case !u.less:
-	case name == undoing || name == thinking:
+	case name == undoing || name == thinking || name == asking || name == marking || name == arming:
 		m.fps = 1
 	default:
 		return
@@ -83,6 +89,9 @@ func (u *ui) settle() {
 	for name, m := range u.moves {
 		if u.now().Sub(m.at) >= m.long {
 			delete(u.moves, name)
+			if name == arming {
+				u.fire()
+			}
 		}
 	}
 }

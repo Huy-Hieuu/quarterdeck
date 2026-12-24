@@ -398,3 +398,38 @@ func TestATaskWithoutADecisionWaitsForTheAgents(t *testing.T) {
 		}
 	}
 }
+
+// The board has a lane for every mate, in the order of the homes, and a row
+// says what a person would say about it: no ids, no files, no links.
+func TestBoard(t *testing.T) {
+	old := now - 9*day
+	s := build(
+		&source.Home{Name: "first mate", Tasks: []*source.Task{
+			{ID: "cart-fix", Title: "Cart: fix the total docs/cart.md https://example.com/pr/4 -", Section: "flight", Since: now - 2*day, Busy: source.Busy{Known: true, On: true, At: now}, Lines: []words.Line{line(5, "working: Building.")}},
+			{ID: "pay", Title: "Pay", Section: "flight", Lines: []words.Line{line(30, "blocked: The bank does not answer.")}},
+			{ID: "oven", Title: "Oven", Section: "flight", Lines: []words.Line{line(20, "needs-decision: QUESTION: Buy it? ANSWER: 'yes' or 'no'")}},
+			{ID: "later", Title: "", Section: "queued"},
+			{ID: "shipped", Title: "Shipped", Section: "done", Ended: now - day, Lines: []words.Line{line(60, "done: It is online.")}},
+			{ID: "long-ago", Title: "Long ago", Section: "done", Ended: old},
+			{ID: "stray", Title: "Only files"},
+		}},
+		&source.Home{Name: "shop"},
+	)
+	if len(s.Board) != 2 || s.Board[0].Mate != "first mate" || s.Board[1].Mate != "shop" || s.Board[1].Rows == nil || len(s.Board[1].Rows) != 0 {
+		t.Fatalf("lanes: %+v", s.Board)
+	}
+	var got []string
+	for _, p := range s.Board[0].Rows {
+		got = append(got, p.Title+"="+p.State)
+		if strings.Contains(p.Title, "/") || strings.Contains(p.Title, "http") {
+			t.Errorf("a title with a file or a link: %q", p.Title)
+		}
+	}
+	want := []string{"Cart: fix the total=" + model.Run, "Pay=" + model.Bad, "Oven=" + model.You, "Later=" + model.Planned, "Shipped=" + model.Done}
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("rows\n%q, want\n%q", got, want)
+	}
+	if r := s.Board[0].Rows; r[0].Since != now-2*day || r[4].At != now-60*60 {
+		t.Errorf("since %d, done at %d", r[0].Since-now, r[4].At-now)
+	}
+}

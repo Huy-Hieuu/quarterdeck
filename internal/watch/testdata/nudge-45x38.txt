@@ -1,0 +1,38 @@
+╭─ Việc theo từng mate ──────────── ✕ đóng ─╮
+│                                           │
+│   ● Tìm kiếm đơn                 Cửa hàng │
+│  đợi bạn                                  │
+│   ◆ Gửi báo giá cho Dana?     đợi 35 phút │
+│  hôm nay                                  │
+│   ✓ Trang thanh toán mới            12:49 │
+│  tuần này                                ▐│
+│   ✓ Khôi phục thử từ kho mới           T4▐│
+│   ✓ Sửa lỗi đăng nhập                  T3▐│
+│   ○ đang đợi 2  ·  sắp làm 2             ▐│
+│                                          ▐│
+│ shop-api ────────────────── ✕ 1  ◆ 1  ✓ 1▐│
+│  kẹt                                      │
+│▎  ✕ Refunds              chờ bank · 2 giờ │
+│▎    The bank has not opened its refund    │
+│▎    sandbox                               │
+│                                           │
+│                                           │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄         │
+│   "Refunds" đang kẹt. chờ bank.           │
+│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀         │
+│                                           │
+│                  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│                    nhắc bạn ấy làm tiếp   │
+│                    ↳ Refunds              │
+│                  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+│ ▲ Nhắn shop-api: làm tiếp "Refunds"       │
+│   y có   n không                          │
+│                                           │
+│╭─ Hỏi về Refunds ────────────────────────╮│
+││ Việc này kẹt ở đâu? Nhắc bạn ấy làm…    ││
+│╰─────────────────────────────────────────╯│
+╰───────────────────────────────────────────╯
+      Giữ rồi trượt, hoặc chạm một cái
+                   ▛▀▀ ▀▀▖
+                   ▌  ●  ▌
+                   ▝▀▀ ▀▀▘

@@ -80,9 +80,9 @@ func (u *ui) pointer(name string, x, y int) bool {
 
 func (u *ui) wheel(by int) {
 	switch {
-	case u.view == "work" || u.view == "read" || u.view == "tasks" || u.view == "notes" || u.view == "closely" || u.view == "quota":
+	case u.view == "work" || u.view == "read" || u.view == "tasks" || u.view == "notes" || u.view == "closely":
 		u.sel, u.down = -1, max(u.down+by, 0)
-	case u.view == "dates":
+	case u.view == "dates" || u.view == "quota":
 		u.step(sign(by))
 	case u.view == "":
 		u.scroll, u.stay = max(u.scroll+by, 0), true

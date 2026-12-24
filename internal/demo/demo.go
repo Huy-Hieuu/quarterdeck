@@ -5,8 +5,10 @@ package demo
 import (
 	"context"
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -14,6 +16,7 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
 	"github.com/Huy-Hieuu/quarterdeck/internal/deck"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/plan"
 	"github.com/Huy-Hieuu/quarterdeck/internal/source"
 	"github.com/Huy-Hieuu/quarterdeck/internal/words"
 )
@@ -25,7 +28,9 @@ type Fleet struct {
 	mu    sync.Mutex
 	mode  string // normal, away, calm
 	extra map[string]time.Time
-	said  map[string]answer // to a message, by its id
+	said  map[string]answer       // to a message, by its id
+	moved map[string]time.Weekday // dates the invented agent moved, by their id
+	reset map[string]int          // saved resets it used, by account
 }
 
 // answer is what the owner of a decision says, and when.
@@ -45,7 +50,29 @@ func New(cfg *config.Config) *Fleet {
 	}
 	cfg.TrustedLinkHosts = []string{"git.example.com", "example.com"}
 	cfg.Daily, cfg.Weekly = "20:00", "Fri 16:00"
-	return &Fleet{cfg: cfg, mode: "normal", extra: map[string]time.Time{}}
+	return &Fleet{cfg: cfg, mode: "normal", extra: map[string]time.Time{}, moved: map[string]time.Weekday{}, reset: map[string]int{}}
+}
+
+// Apply does what the invented agent was told to do, and reports whether
+// anything changed: it moves a date to a day of the week, or uses a saved
+// reset. A word to a mate goes nowhere, and counts as sent.
+func (f *Fleet) Apply(act, key, arg string) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	switch act {
+	case "move":
+		day, err := strconv.Atoi(arg)
+		if err != nil || day < 0 || day > 6 {
+			return false
+		}
+		f.moved[key] = time.Weekday(day)
+	case "reset":
+		f.reset[key]++
+	case "nudge", "pass":
+	default:
+		return false
+	}
+	return true
 }
 
 // Start has nothing to read.
@@ -74,6 +101,7 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 	f.mu.Lock()
 	mode, extra := f.mode, f.extra
 	outage, question, finished := !extra["outage"].IsZero(), !extra["question"].IsZero(), !extra["finished"].IsZero()
+	moved, reset := maps.Clone(f.moved), maps.Clone(f.reset)
 	f.mu.Unlock()
 
 	n := now.Unix()
@@ -217,14 +245,34 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 			Lines: []words.Line{line(0, "done", "", "The holiday opening hours are online.")}})
 	}
 
-	s := deck.Build(deck.Input{Now: n, Config: f.cfg, Cards: cards(f.cfg.Lang), Plan: upcoming(now, f.cfg.Lang, mode != "calm"), Homes: []*source.Home{first, shop, data, mobile, laptop},
-		Accounts: []model.Account{
-			{Name: "studio", Known: true, Left: 71, Resets: 2, Expiring: 1, Expires: now.Add(16*time.Hour).Truncate(time.Hour).Unix() - 60, Refill: clock(2, 16, 0).Unix(), Active: true, Past: past(71, .2, "112100123211001221123221")},
-			{Name: "work", Known: true, Left: 36, Resets: 3, Expiring: 2, Expires: clock(4, 0, 0).Unix(), Refill: clock(1, 11, 0).Unix(), Past: past(36, .3, "233221000123432211001122")},
-			{Name: "lab", Known: true, Left: 8, Resets: 1, Expiring: 1, Expires: clock(2, 0, 0).Unix(), Refill: clock(4, 6, 0).Unix(), Past: past(8, .5, "122344554566567677878878")},
-			{Name: "codex", Known: true, Left: 62, Refill: clock(3, 9, 0).Unix(), Past: past(62, .2, "001100022100001121000110")},
-			{Name: "spare", NoLogin: true},
-		},
+	dates := upcoming(now, f.cfg.Lang, mode != "calm")
+	for i := range dates.Dates {
+		d := &dates.Dates[i]
+		if day, ok := moved[d.ID]; ok { // the next day with that name, at the same hour
+			by, was := (int(day)-int(now.Weekday())+7)%7, time.Unix(d.When, 0).In(now.Location())
+			if by == 0 {
+				by = 7
+			}
+			d.When = clock(by, was.Hour(), was.Minute()).Unix()
+		}
+	}
+	plan.Sort(dates.Dates)
+	accounts := []model.Account{
+		{Name: "studio", Known: true, Left: 71, Resets: 2, Expiring: 1, Expires: now.Add(16*time.Hour).Truncate(time.Hour).Unix() - 60, Refill: clock(2, 16, 0).Unix(), Active: true, Past: past(71, .2, "112100123211001221123221")},
+		{Name: "work", Known: true, Left: 36, Resets: 3, Expiring: 2, Expires: clock(4, 0, 0).Unix(), Refill: clock(1, 11, 0).Unix(), Past: past(36, .3, "233221000123432211001122")},
+		{Name: "lab", Known: true, Left: 8, Resets: 1, Expiring: 1, Expires: clock(2, 0, 0).Unix(), Refill: clock(4, 6, 0).Unix(), Past: past(8, .5, "122344554566567677878878")},
+		{Name: "codex", Known: true, Left: 62, Refill: clock(3, 9, 0).Unix(), Past: past(62, .2, "001100022100001121000110")},
+		{Name: "spare", NoLogin: true},
+	}
+	for i := range accounts {
+		a := &accounts[i]
+		if used := min(reset[a.Name], a.Resets); used > 0 { // a saved reset fills it at once
+			a.Left, a.Resets, a.Expiring = 100, a.Resets-used, max(0, a.Expiring-used)
+			a.Past[len(a.Past)-1] = 100
+		}
+	}
+	s := deck.Build(deck.Input{Now: n, Config: f.cfg, Cards: cards(f.cfg.Lang), Plan: dates, Homes: []*source.Home{first, shop, data, mobile, laptop},
+		Accounts: accounts,
 		Frictions: []model.Repeat{
 			{Name: "Tests pass, the page is broken", Count: 14, Why: "nobody opened the page", Fix: "a screenshot with every change", State: model.Run},
 			{Name: "Two agents edit one file", Count: 9, Why: "no folder has an owner", Fix: "one owner per folder", State: model.Done},

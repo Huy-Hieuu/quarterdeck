@@ -238,11 +238,11 @@ func TestRecordsCannotCommandTheTerminal(t *testing.T) {
 	}
 	s := terminal(t, 100, 40, p.env, "watch")
 	s.see("Safe", "1 waiting for you", "stuck")
-	s.press("i") // what the agents ask each other is only a note
+	s.press("/i") // what the agents ask each other is only a note
 	s.see("number one fine?")
 	s.press("\x1b")
 	s.see("yesSafe? Next")
-	s.press("jj1")
+	s.press("\x1b[B\x1b[B1")
 	s.see("Copied")
 	s.press("\x03")
 	s.back("0")
