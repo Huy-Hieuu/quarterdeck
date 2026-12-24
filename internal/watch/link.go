@@ -58,7 +58,7 @@ func (l *link) run(ctx context.Context) error {
 				return err
 			}
 		} else if o := l.File.Owner(); o != nil {
-			if o.Config != l.Config.Key() {
+			if !l.joins(o, l.Config.Key()) {
 				return fmt.Errorf("%s runs with another config and the same state folder: use --state-dir", o.URL)
 			}
 			c := server.Client{URL: o.URL, Token: o.Token}
@@ -69,6 +69,13 @@ func (l *link) run(ctx context.Context) error {
 		pause(ctx, 200*time.Millisecond)
 	}
 	return nil
+}
+
+// joins reports whether a watch with this config may show what the owner of the
+// state folder reads. The same file with other words in it is no other config:
+// the owner only has not read it again yet.
+func (l *link) joins(o *state.Owner, key string) bool {
+	return o == nil || o.Config == key || o.File != "" && o.File == l.Program.Config
 }
 
 // own is the server until ctx ends or a `serve` wants to take over.
@@ -82,7 +89,7 @@ func (l *link) own(ctx context.Context, lock *state.Lock) error {
 	defer l.set(server.Client{}, nil)
 	defer local.Stop(true)
 	if lock != nil {
-		if err := lock.Announce(state.Owner{Kind: state.Watch, URL: local.URL, Token: local.Token, Config: l.Config.Key()}); err != nil {
+		if err := lock.Announce(state.Owner{Kind: state.Watch, URL: local.URL, Token: local.Token, Config: l.Config.Key(), File: l.Program.Config}); err != nil {
 			return err
 		}
 	}

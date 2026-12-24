@@ -260,6 +260,9 @@ func (u *ui) card(a *model.Ask, w, h int, o opening, bg, fieldBg color, pad bool
 	// When there is little room the box gets smaller first, then the choices
 	// lose their words. Their names always stay.
 	least := min(4, len(story)*2)
+	if box.on { // who writes has read them, and needs to see the sentence
+		least = 0
+	}
 	if a.Pic != nil && !o.putOff {
 		least += 2
 	}
@@ -272,6 +275,11 @@ func (u *ui) card(a *model.Ask, w, h int, o opening, bg, fieldBg color, pad bool
 	}
 	for l.n > 1 && lack() {
 		l.n--
+	}
+	if lack() && box.on && l.most > 0 { // the frame says where the keys go
+		for l.most, l.n = 0, box.need(w); l.n > 1 && lack(); {
+			l.n--
+		}
 	}
 	if lack() {
 		l.framed = false
@@ -312,7 +320,10 @@ func (u *ui) card(a *model.Ask, w, h int, o opening, bg, fieldBg color, pad bool
 	y++
 	if l.pic.rows > 0 {
 		u.picture(g, a, seen, bg).draw(0, y, w, a, l.pic)
-		y += l.pic.rows + 1
+		y += l.pic.rows
+		if len(l.what) > 0 || l.link || len(talk) > 0 {
+			y++
+		}
 	}
 	for _, s := range l.what {
 		g.Text(0, y, s, p.Mut, look{})
@@ -426,8 +437,10 @@ func (u *ui) share(l *layout, a *model.Ask, story []string, talk, w, room int, p
 			l.what = wrapAll(story, w, 1)
 		}
 		l.talk = min(talk, max(2, free-len(l.what)-1))
+	} else if free <= 0 {
+		l.what = nil
 	} else if len(l.what) > free {
-		l.what = wrapAll(story, w, max(1, free))
+		l.what = wrapAll(story, w, free)
 	}
 	l.loss = most - len(l.what) + talk - l.talk
 	if pic {

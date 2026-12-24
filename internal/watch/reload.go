@@ -18,6 +18,7 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/paint"
+	"github.com/Huy-Hieuu/quarterdeck/internal/state"
 )
 
 // Program is how the person started this process, so that it can start again in
@@ -116,12 +117,13 @@ type luggage struct {
 	Answered                    map[string]int64
 	Undone                      map[string]model.Answer
 	Checked                     int64
+	Panes                       state.Panes
 }
 
 func (u *ui) pack() *luggage {
 	l := &luggage{Snap: u.snap, Cur: u.cur, View: u.view, Order: u.order, All: u.all, Pane: u.pane, Agent: u.agent, Sel: u.sel, Down: u.down, Seen: u.seen,
 		Typing: u.typing, Target: u.target, Text: string(u.field.text), At: u.field.at, Final: u.final, Rev: u.rev, Base: u.base, Date: u.editDate,
-		Drafts: u.drafts, Finals: u.finals, Answered: u.answered, Undone: u.undone, Checked: u.checked}
+		Drafts: u.drafts, Finals: u.finals, Answered: u.answered, Undone: u.undone, Checked: u.checked, Panes: u.panes}
 	if !u.auto {
 		l.Theme = u.p.ID
 	}
@@ -152,7 +154,7 @@ func (u *ui) unpack(l *luggage) {
 	for _, c := range l.Past {
 		u.past = append(u.past, choice{c[0], c[1], c[2]})
 	}
-	u.checked = l.Checked
+	u.checked, u.panes = l.Checked, l.Panes
 	if l.Snap == nil {
 		return
 	}
@@ -226,8 +228,8 @@ func (u *ui) reload() {
 				problem = u.words.T("newFails", "m", err.Error())
 			case err != nil:
 				problem = u.words.T("setFails", "m", err.Error())
-			case !u.link.mine() && key != u.opt.Config.Key():
-				problem = u.words.T("serveOld")
+			case !u.link.mine() && !u.link.joins(u.link.File.Owner(), key):
+				problem = u.words.T("ownerOld")
 			default:
 				u.later(func() { u.restart = true })
 				return
@@ -242,9 +244,11 @@ func (u *ui) reload() {
 			case err != nil:
 				u.problem("net")
 			case status == 404:
-				u.warn(u.words.T("serveOld"), 3*toastFor)
+				u.warn(u.words.T("ownerOld"), 3*toastFor)
 			case status != 204:
 				u.problem("net")
+			case !u.link.mine() && u.snap.Config != u.opt.Config.Key():
+				u.warn(u.words.T("ownerOld"), 3*toastFor)
 			}
 			if problem == "" && err == nil && status == 204 {
 				u.checked = u.now().Unix()

@@ -22,11 +22,11 @@
 │   c   Chốt bằng lời của bạ│  m          đến thẻ mới                            │ giờ · 1 reset mất 25/12   │
 │ ╭─ Trao đổi ──────────────│  t          đổi màu                                │───────────────────────────╯
 │ │ Viết để trao đổi. Chưa c│  r          tải lại, và lên bản mới                │─────────────────── 6 hẹn ─╮
-│ ╰─────────────────────────│  Esc        đóng, rồi rời terminal                 │Gọi Lan về hợp…  còn 5 giờ │
-├─ Kế tiếp ─────────────────│  Ctrl-C     thoát                                  │Chốt bảng giá mùa đông     │
-│ ◆ Dana Cakes · Gửi báo giá│                                                    │Dùng reset để dành của lab │
-│ ◆ Shop App · Khi nào bạn t╰────────────────────────────────────────────────────╯Hạn nộp bản beta lên store │
-│ ◆ Corner Shop · Ai được dùng tìm kiếm đơn hàng mới t…  2 giờ │ │                                           │
+│ ╰─────────────────────────│  < >  s     dời viền, chọn viền khác               │Gọi Lan về hợp…  còn 5 giờ │
+├─ Kế tiếp ─────────────────│  Esc        đóng, rồi rời terminal                 │Chốt bảng giá mùa đông     │
+│ ◆ Dana Cakes · Gửi báo giá│  Ctrl-C     thoát                                  │Dùng reset để dành của lab │
+│ ◆ Shop App · Khi nào bạn t│                                                    │Hạn nộp bản beta lên store │
+│ ◆ Corner Shop · Ai được dù╰────────────────────────────────────────────────────╯                           │
 │ ◆ Storage · Xoá ba database thử đã cũ?                2 ngày │ │ l Sổ việc  ✓ 3 xong  ● 2 chạy             │
 ╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
  1-9 chọn   / trao đổi   c chốt   0 để sau   ← → thẻ              l sổ việc   r tải lại   ? phím   n 7 ngày

@@ -39,6 +39,21 @@ func (u *ui) hit(x, y int) (zone, bool) {
 // screen may look different now.
 func (u *ui) pointer(name string, x, y int) bool {
 	at, _ := u.hit(x, y)
+	if u.grab.edge != "" {
+		switch name {
+		case "drag":
+			return u.pull(x, y)
+		case "release":
+			if u.pull(x, y); u.dropEdge() {
+				u.pressed, u.hover = "", ""
+				return true
+			}
+		case "move", "press": // it was let go outside of the window
+			if u.dropEdge() {
+				u.pressed = ""
+			}
+		}
+	}
 	switch name {
 	case "move":
 		if at.name == u.hover {
@@ -47,6 +62,7 @@ func (u *ui) pointer(name string, x, y int) bool {
 		u.hover = at.name
 	case "press":
 		u.pressed, u.dragY, u.dragged = at.name, y, false
+		u.takeEdge(at, x, y)
 		return false
 	case "drag":
 		if y == u.dragY || !u.narrow {

@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"syscall"
@@ -63,8 +64,9 @@ const usage = `quarterdeck - the state of your AI agents, and what waits for you
 Keys in watch: 1-9 answer, Tab look at what a choice changes, Enter take it,
 v large picture, 0 later, z undo, / talk it over, c decide in your own words,
 arrows or j k other decision, + add a date, d dates, l what is done, q quota,
-n week, a agents, t colors, r read again and start a new version, ? all keys,
-Esc back and then out, Ctrl-C out. The mouse does all of it too.
+n week, a agents, t colors, r read again and start a new version, < and > move
+a border, s another border, ? all keys, Esc back and then out, Ctrl-C out.
+The mouse does all of it too, and drags the borders.
 `
 
 func main() {
@@ -176,6 +178,12 @@ func run(args []string) error {
 	a.program = watch.Launched("")
 	if !a.demo {
 		a.program.Config = config.Path(*path)
+		if full, err := filepath.Abs(a.program.Config); err == nil {
+			a.program.Config = full
+		}
+		if a.cfg.Odd != "" && cmd != "watch" { // watch says it on the screen
+			fmt.Fprintf(os.Stderr, "quarterdeck: %s: the key %q is not known and left out\n", a.program.Config, a.cfg.Odd)
+		}
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -339,7 +347,7 @@ func (a *app) serve(ctx context.Context, stop func()) error {
 		return err
 	}
 	if lock != nil {
-		if err := lock.Announce(state.Owner{Kind: state.Serve, URL: l.URL, Token: l.Token, Config: a.cfg.Key()}); err != nil {
+		if err := lock.Announce(state.Owner{Kind: state.Serve, URL: l.URL, Token: l.Token, Config: a.cfg.Key(), File: a.program.Config}); err != nil {
 			return err
 		}
 	}

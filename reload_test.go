@@ -89,9 +89,9 @@ echo '{"generatedAt":"2030-01-01T00:00:00Z","providers":[{"provider":"codex","st
 	s.restarted(pid)
 	s.until("all is read", func(t string) bool { return !strings.Contains(t, "đang tải lại") })
 
-	p.write(".config/quarterdeck/config.json", `{"lung":"vi"}`)
+	p.write(".config/quarterdeck/config.json", `{"lang":7}`)
 	s.press("r")
-	s.see("Cấu hình mới có lỗi", "lung", "2 đợi bạn")
+	s.see("Cấu hình mới có lỗi", "lang", "2 đợi bạn")
 	s.press("\x03")
 	s.back("0")
 }
@@ -189,7 +189,37 @@ func TestReloadBesideServe(t *testing.T) {
 	c := p.read(".config/quarterdeck/config.json")
 	p.write(".config/quarterdeck/config.json", strings.Replace(c, "first mate", "second mate", 1))
 	s.press("r")
-	s.see("quarterdeck serve still runs with the old version or settings")
+	s.see("Another quarterdeck reads the records, with the old version or settings")
 	s.press("\x03")
 	s.back("0")
+}
+
+// The same file with other words in it is not another config.
+func TestReloadAfterTheConfigChanged(t *testing.T) {
+	p := newPlace(t, nil)
+	p.fleet()
+	one, _ := p.installed(130, 36)
+	one.see("first mate · 1 / 2")
+	c := p.read(".config/quarterdeck/config.json")
+	p.write(".config/quarterdeck/config.json", strings.Replace(c, "first mate", "second mate", 1))
+	two := terminal(t, 130, 36, p.env, "watch")
+	two.see("first mate · 1 / 2") // the first one still reads for both
+	one.press("r")
+	one.see("second mate · 1 / 2")
+	two.see("second mate · 1 / 2")
+	two.press("r")
+	two.see("seen " + time.Now().Format("15:"))
+
+	// A key of a later version is named, and nothing stops.
+	p.write(".config/quarterdeck/config.json", strings.Replace(c, "{", `{"later_key":[1],`, 1))
+	one.until("all is read", func(t string) bool { return !strings.Contains(t, "reloading") })
+	one.press("r")
+	one.see("first mate · 1 / 2", "later_key")
+	if out, errs, ok := p.run(); !ok || !strings.Contains(out, "2 waiting for you") || !strings.Contains(errs, "later_key") {
+		t.Errorf("%v\n%s\n%s", ok, out, errs)
+	}
+	for _, s := range []*session{one, two} {
+		s.press("\x03")
+		s.back("0")
+	}
 }

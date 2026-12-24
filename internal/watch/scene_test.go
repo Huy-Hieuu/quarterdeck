@@ -278,7 +278,6 @@ func TestEverySizeHasAScreen(t *testing.T) {
 	}
 }
 
-// Any key and any touch at any time leaves a screen, and only motions that end.
 // The snapshot without a put-off decision may come before the word that it was
 // put off. The one after it opens all the same.
 func TestTheNextOneOpensWhateverComesFirst(t *testing.T) {
@@ -298,9 +297,10 @@ func TestTheNextOneOpensWhateverComesFirst(t *testing.T) {
 	}
 }
 
+// Any key and any touch at any time leaves a screen, and only motions that end.
 func TestAnyKeyAnyTime(t *testing.T) {
 	names := []string{"tab", "back-tab", "enter", "esc", "up", "down", "left", "right", "pgup", "pgdn", "home", "end", "backspace", "delete", "ctrl-u", "ctrl-w", "focus", "blur"}
-	runes := []rune("123456790/+=dlaqnzvmt?jko eđcc/r")
+	runes := []rune("123456790/+=dlaqnzvmt?jko eđcc/r<>,.ssss")
 	for seed := range uint64(12) {
 		r := rand.New(rand.NewPCG(seed, 1))
 		s := newStage(t, []string{"en", "vi"}[seed%2], "dem")
@@ -322,7 +322,10 @@ func TestAnyKeyAnyTime(t *testing.T) {
 				s.key(tty.Key{Name: "move", X: x, Y: y})
 				s.whole(what, w, h)
 				s.key(tty.Key{Name: "press", X: x, Y: y})
-				s.key(tty.Key{Name: "drag", X: x, Y: y + r.IntN(3)})
+				for range r.IntN(4) {
+					s.key(tty.Key{Name: "drag", X: r.IntN(w + 3), Y: y + r.IntN(9)})
+					s.whole("drag from "+what, w, h)
+				}
 				s.key(tty.Key{Name: "release", X: x, Y: y})
 				s.key(tty.Key{Name: "wheel-down", X: x, Y: y})
 			default:

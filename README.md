@@ -81,7 +81,8 @@ Mouse and touch do everything the keys do.
 | `z` | undo |
 | `0` | later: tomorrow, next week, or until it changes |
 | `j` `k` or the arrows | next, previous |
-| `/` | ask, or reply in your own words |
+| `/` | talk the decision over, nothing is decided |
+| `c` | decide in your own words |
 | `v` | the picture in full, or the record |
 | `+` | add a date |
 | `d` `l` `q` `n` `a` | dates, work ledger, quota, 7 days, team |
@@ -89,6 +90,8 @@ Mouse and touch do everything the keys do.
 | `m` | go to the new decision |
 | `t` | other colors |
 | `r` | read everything again, and start a new version if there is one |
+| `<` `>` | move the lit border between two panels |
+| `s` | light the next border |
 | `?` | all keys |
 | `Esc` | close what is open, then quit |
 | `Ctrl-C` | quit |
@@ -103,6 +106,11 @@ The open decision and what you typed stay, a reply in its undo time goes out fir
 Things move only when something changed, and the mark of a working agent breathes slowly.
 `--motion less` or `REDUCE_MOTION=1` keeps everything still, and over SSH that is the default.
 To select text with the mouse, hold `Shift` (`Option` in some terminals).
+
+Drag a border to give a panel more room: between the card and the panels beside it, between those panels, and above "Up next".
+It lights up under the pointer, and a double click brings the usual size back.
+Pull the middle border to the right edge and only the card is left; pull it back from there.
+The sizes are kept as shares of the window, so they fit after a restart and in any window.
 
 You can have the web page and any number of live views open at the same time.
 One process keeps the answers and the others talk to it, so all of them agree and a reply is sent at most once.
@@ -152,7 +160,9 @@ Open <http://127.0.0.1:4180/>.
 
 The terminal and the web page use the same file: `~/.config/quarterdeck/config.json`.
 To use another one, set `QUARTERDECK_CONFIG` to its path or pass `--config`.
-Every key is optional, and an unknown key is an error, so a typo does not stay hidden.
+Every key is optional.
+A key this version does not know is left out and named in a quiet note, so a newer config still works and a typo does not stay hidden.
+A running view reads a changed config when you press `r`.
 
 ```json
 {
@@ -196,7 +206,7 @@ quarterdeck starts the command directly, without a shell, and kills it with all 
   One question runs at a time.
   The command runs with your own rights, and quarterdeck does not lock it in.
   The text it gets comes from agents, so it must be a command without tools, one that can only answer.
-- `deliver` gets `{"id", "agent", "task", "question", "reply"}` as JSON on its input.
+- `deliver` gets `{"id", "agent", "project", "task", "question", "reply"}` as JSON on its input, and `context` when you talked it over first.
   It runs after `undo_seconds` (8 by default), so you can still take the reply back.
   A reply is sent at most once, and a restart never sends an old one.
 - `rewrite` gets one status report and prints one sentence.
@@ -235,7 +245,8 @@ Your first mate, or any script, writes one JSON file for each decision into the 
 
 Only `id` is required: it is `asks[].id` of `quarterdeck --json`.
 `project` says what the decision is about and stands first on the card, `topic` names it in two or three words.
-Without `project` it comes from the `repo` of the backlog row, then from the `project` of the task's meta file, then from `projects` in the config.
+Without `project` the names under `projects` in the config come next: for the start of the task id, for the repo, then for the agent.
+After them it is the plain `repo` of the backlog row or the `project` of the task's meta file.
 When none of them names it, the card says "project unknown", never a guess.
 The name of the file does not matter, as long as it ends with `.json`.
 The words of the card replace those of the record, and the full record stays one key away.
@@ -312,7 +323,7 @@ quarterdeck never makes up options.
 - It never sends a reply or calls a model unless you configured the command for it.
 - It never loads anything from another server: no fonts, no scripts, no tracking.
 
-It keeps a few small files in `~/.local/state/quarterdeck`: the last snapshot, what you answered and saw, your own dates, and which process keeps the answers.
+It keeps a few small files in `~/.local/state/quarterdeck`: the last snapshot, what you answered and saw, your own dates, the sizes of the panels, and which process keeps the answers.
 The folder is yours alone, and quarterdeck does not start when other users can write to it.
 
 ## Memory and CPU

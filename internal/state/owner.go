@@ -33,6 +33,7 @@ type Owner struct {
 	URL    string `json:"url"`
 	Token  string `json:"token"`
 	Config string `json:"config"` // see config.Key
+	File   string `json:"config_file,omitempty"`
 	PID    int    `json:"pid"`
 }
 

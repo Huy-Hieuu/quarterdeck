@@ -1,6 +1,7 @@
 package deck
 
 import (
+	"cmp"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -60,26 +61,25 @@ func (b *builder) belongs(h *source.Home, a *model.Ask, c card.Card) {
 	}
 }
 
-// project looks at the card, the backlog row, the meta file, the task a record
-// key continues, and last at the names in the config. "" means that nobody
-// said it, and then the person must see that.
+// project takes the card first, then the names in the config: for the start of
+// the task, the repo, the agent. They win over the bare repo, because one repo
+// may hold many projects. "" means that nobody said it, and then the person must
+// see that.
 func (b *builder) project(h *source.Home, id, carded string) string {
-	raw := carded
-	if raw == "" {
-		raw = b.repo(h, id)
-	}
-	if raw != "" {
+	named := func(key string) string {
 		for k, v := range b.Config.Projects {
-			if strings.EqualFold(k, raw) {
+			if key != "" && strings.EqualFold(k, key) {
 				return cell.Clean(v)
 			}
 		}
-		return raw
+		return ""
 	}
-	if _, name := match(b.Config.Projects, id); name != "" {
-		return cell.Clean(name)
+	if carded != "" {
+		return cmp.Or(named(carded), carded)
 	}
-	return cell.Clean(b.Config.Projects[h.Name])
+	repo := b.repo(h, id)
+	_, start := match(b.Config.Projects, id)
+	return cmp.Or(cell.Clean(start), named(repo), named(h.Name), repo)
 }
 
 // repo is the project the files of a home name for a task.

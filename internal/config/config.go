@@ -40,6 +40,8 @@ type Repeat struct {
 
 // Config is the whole file.
 type Config struct {
+	Odd string `json:"-"` // a key of the file that this version does not know
+
 	Lang  string `json:"lang"`
 	Port  int    `json:"port"`
 	Hours int    `json:"hours"`
@@ -132,10 +134,15 @@ func Load(path string) (*Config, error) {
 	case err != nil:
 		return nil, err
 	default:
-		d := json.NewDecoder(bytes.NewReader(b))
-		d.DisallowUnknownFields() // a typo should be loud
-		if err := d.Decode(c); err != nil {
+		if err := json.Unmarshal(b, c); err != nil {
 			return nil, fmt.Errorf("%s: %w", path, err)
+		}
+		// A key of a newer version must not stop this one. It may be a typo too,
+		// so somebody has to say it.
+		d := json.NewDecoder(bytes.NewReader(b))
+		d.DisallowUnknownFields()
+		if err := d.Decode(&Config{}); err != nil {
+			c.Odd = strings.Trim(strings.TrimPrefix(err.Error(), "json: unknown field "), `"`)
 		}
 	}
 	c.fill()

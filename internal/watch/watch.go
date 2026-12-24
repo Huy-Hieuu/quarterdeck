@@ -18,6 +18,7 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/paint"
 	"github.com/Huy-Hieuu/quarterdeck/internal/say"
+	"github.com/Huy-Hieuu/quarterdeck/internal/state"
 	"github.com/Huy-Hieuu/quarterdeck/internal/tty"
 )
 
@@ -202,6 +203,16 @@ type ui struct {
 	warned bool // quitting was asked for while a reply waits
 	quit   bool
 
+	// The borders between the panels.
+	panes         state.Panes
+	at            split // the last wide screen
+	wideW, wideH  int   // its size, 0 when the screen is not wide
+	grab          grab
+	edge          string // the one that the keys move
+	lit, litToast string // the one that was named, and while which note it is shown
+	tapped        string
+	tappedAt      time.Time
+
 	// The key r.
 	build, settings string // of the program and the config that run
 	reloading       bool
@@ -218,6 +229,7 @@ func newUI(o Options) *ui {
 		do: make(chan func(), 16), drafts: map[string]string{}, finals: map[string]string{}, moves: map[string]motion{},
 		fresh: map[string]bool{}, settled: map[string]bool{}, answered: map[string]int64{}, undone: map[string]model.Answer{}, agent: -1, sel: -1, seen: -1, seenNow: -1, seenBefore: -1, chosen: -1}
 	u.born = u.now()
+	u.panes = o.File.Panes()
 	u.build, u.settings = o.Program.build(), o.Program.settings()
 	u.p, u.auto = pickTheme(o)
 	return u
@@ -871,6 +883,12 @@ func (u *ui) key(k tty.Key) bool {
 		u.nextTheme()
 	case r == 'r':
 		u.reload()
+	case r == '<' || r == ',':
+		u.nudge(-1)
+	case r == '>' || r == '.':
+		u.nudge(1)
+	case r == 's':
+		u.nextEdge()
 	case r == '?':
 		u.help = true
 	case r == 'o':
