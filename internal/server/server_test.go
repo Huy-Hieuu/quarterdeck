@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -16,15 +17,17 @@ import (
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/say"
 	"github.com/Huy-Hieuu/quarterdeck/internal/state"
 )
 
 const evil = `</script><img src=x onerror=alert(1)>`
 
 type feed struct {
-	mu  sync.Mutex
-	rev string
-	bad bool
+	mu   sync.Mutex
+	rev  string
+	bad  bool
+	edit func(a, b *model.Ask)
 }
 
 func (f *feed) Start(context.Context, func()) {}
@@ -34,7 +37,20 @@ func (f *feed) Snapshot(now time.Time) *model.Snapshot {
 	if f.bad {
 		panic("bad record")
 	}
-	return &model.Snapshot{Now: now.Unix(), Asks: []model.Ask{{ID: "a", Question: evil, Rev: f.rev, Since: now.Unix()}, {ID: "b", Question: "B?", Rev: "1", Since: now.Unix()}}}
+	a, b := model.Ask{ID: "a", Question: evil, Rev: f.rev, Since: now.Unix()}, model.Ask{ID: "b", Question: "B?", Rev: "1", Since: now.Unix()}
+	if f.rev != "1" {
+		a.Question += f.rev
+	}
+	if f.edit != nil {
+		f.edit(&a, &b)
+	}
+	return &model.Snapshot{Now: now.Unix(), Asks: []model.Ask{a, b}}
+}
+
+func (f *feed) set(edit func(a, b *model.Ask)) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.edit = edit
 }
 
 func (f *feed) change(rev string) {
@@ -53,10 +69,10 @@ type sender struct {
 	fail bool
 }
 
-func (s *sender) Deliver(_ context.Context, a model.Ask, reply string) error {
+func (s *sender) Deliver(_ context.Context, a model.Ask, x model.Answer) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.got = append(s.got, a.ID+"="+reply)
+	s.got = append(s.got, strings.TrimSuffix(a.ID+"="+x.Text+" "+x.Kind, " "))
 	if s.fail {
 		return errors.New("no")
 	}
@@ -259,6 +275,83 @@ func TestDeliverAfterUndoTime(t *testing.T) {
 	}
 }
 
+// The two ways out of a card are answers: sent once, taken back in time, and
+// kept over a restart.
+func TestSkipAndRewrite(t *testing.T) {
+	file, out := state.File{Dir: t.TempDir()}, &sender{}
+	s := open(t, nil, out, file)
+	s.hub.cfg.Deliver.Undo = 0
+	fold := func(id string) string {
+		s.hub.Publish()
+		for _, a := range s.snap().Asks {
+			if a.ID == id {
+				return a.Fold
+			}
+		}
+		return "gone"
+	}
+	words := say.In("en")
+	s.post("/api/answer", `{"id":"a","rev":"1","kind":"skip","text":"ignored"}`)
+	s.post("/api/answer", `{"id":"b","rev":"1","kind":"rewrite"}`)
+	if fold("a") != "answered" || fold("b") != "answered" {
+		t.Error("they stay on the screen")
+	}
+	wait(t, "both sent", func() bool { s.hub.Publish(); return s.answer("a").State == "sent" && s.answer("b").State == "sent" })
+	for range 2 {
+		s = open(t, nil, out, file)
+		s.hub.cfg.Deliver.Undo = 0
+		if fold("a") != "answered" || fold("b") != "answered" {
+			t.Error("back after a restart")
+		}
+		if w := s.post("/api/answer", `{"id":"a","rev":"1","kind":"skip"}`); w.Code != 409 {
+			t.Errorf("sent a second time: %d", w.Code)
+		}
+	}
+	slices.Sort(out.got)
+	if want := []string{"a=" + words.T("skipReply") + " skip", "b=" + words.T("rewriteReply") + " rewrite"}; !slices.Equal(out.got, want) {
+		t.Errorf("got  %q\nwant %q", out.got, want)
+	}
+
+	// The card is taken away and comes back as it was, then under its other id,
+	// then with new words. Only the last one is worth a look.
+	s.feed.set(func(a, b *model.Ask) { b.Rev, b.Question, b.Fold = "raw", "raw", "note" })
+	if got := fold("b"); got != "note" {
+		t.Errorf("without its card: %q", got)
+	}
+	s.feed.set(nil)
+	if fold("b") != "answered" {
+		t.Error("the same text is back")
+	}
+	s.feed.set(func(a, b *model.Ask) { a.ID, a.Rev, b.Rev = "a#", "2", "2" })
+	if fold("a#") != "answered" {
+		t.Error("a skipped question is back under another id")
+	}
+	if fold("b") != "" || s.answer("b") != nil {
+		t.Error("the new text does not show")
+	}
+
+	s.hub.cfg.Deliver.Undo = 60
+	s.post("/api/answer", `{"id":"b","rev":"2","kind":"skip"}`)
+	if fold("b") != "answered" || s.answer("b").State != "pending" {
+		t.Error("not on its way")
+	}
+	if s.post("/api/undo", `{"id":"b"}`); fold("b") != "" {
+		t.Error("undo does not bring it back")
+	}
+	if w := s.post("/api/answer", `{"id":"b","rev":"2","kind":"other","text":"yes"}`); w.Code != 409 || s.answer("b") != nil {
+		t.Errorf("an unknown kind: %d", w.Code)
+	}
+}
+
+// A note between agents takes no answer, whatever asks for it.
+func TestANoteIsNoDecision(t *testing.T) {
+	s := open(t, nil, nil, state.File{})
+	s.feed.set(func(a, b *model.Ask) { a.Fold = "note" })
+	if w := s.post("/api/answer", `{"id":"a","rev":"1","text":"yes"}`); w.Code != 409 {
+		t.Error(w.Code)
+	}
+}
+
 func TestDeliverFailureShows(t *testing.T) {
 	s := open(t, nil, &sender{fail: true}, state.File{})
 	s.hub.cfg.Deliver.Undo = 0
@@ -386,7 +479,7 @@ func TestTalkGoesBackAndForth(t *testing.T) {
 			<-release
 			before = a.Thread
 		}
-		return model.Turn{A: "On " + a.ID + ": " + q, Src: "record", Offer: "Do " + a.ID}, nil
+		return model.Turn{A: "On " + a.ID + ": " + q, Src: "record"}, nil
 	}), nil, file)
 	if x := s.tell("a", "Why?"); !x.Wait || x.Err != "" {
 		t.Fatalf("%+v", x)
@@ -403,7 +496,7 @@ func TestTalkGoesBackAndForth(t *testing.T) {
 	s.hub.Publish() // a refresh during the reply
 	close(release)
 	wait(t, "both answers", func() bool { return len(s.thread("a")) == 1 && s.thread("a")[0].A != "" && s.thread("b")[0].A != "" })
-	if a, b := s.thread("a")[0], s.thread("b")[0]; a.A != "On a: Why?" || a.Offer != "Do a" || a.Wait || b.A != "On b: Which one?" {
+	if a, b := s.thread("a")[0], s.thread("b")[0]; a.A != "On a: Why?" || a.Wait || b.A != "On b: Which one?" {
 		t.Errorf("mixed up: %+v %+v", a, b)
 	}
 	s.tell("a", "And then?")
@@ -475,7 +568,10 @@ func TestTheTalkGoesAlongWithTheReply(t *testing.T) {
 
 type taker func(model.Ask, string)
 
-func (f taker) Deliver(_ context.Context, a model.Ask, reply string) error { f(a, reply); return nil }
+func (f taker) Deliver(_ context.Context, a model.Ask, x model.Answer) error {
+	f(a, x.Text)
+	return nil
+}
 
 func TestLongAbsenceIsRemembered(t *testing.T) {
 	s := open(t, nil, nil, state.File{})
@@ -526,7 +622,7 @@ func TestEventsPushEverySnapshot(t *testing.T) {
 // slow is a deliver command that takes a while.
 type slow struct{ start, end chan struct{} }
 
-func (s slow) Deliver(ctx context.Context, _ model.Ask, _ string) error {
+func (s slow) Deliver(ctx context.Context, _ model.Ask, _ model.Answer) error {
 	close(s.start)
 	<-s.end
 	return ctx.Err()

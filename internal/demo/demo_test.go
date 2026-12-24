@@ -15,6 +15,9 @@ func TestDemoTellsItsStoryAtAnyHour(t *testing.T) {
 		s := f.Snapshot(time.Date(2026, 3, 1, h, 30, 0, 0, time.Local))
 		open := 0
 		for _, a := range s.Asks {
+			if a.Fold == "note" {
+				continue
+			}
 			if a.Fold == "" {
 				open++
 			}
@@ -22,7 +25,7 @@ func TestDemoTellsItsStoryAtAnyHour(t *testing.T) {
 				t.Errorf("%d:30 card without options or context: %+v", h, a)
 			}
 		}
-		if open != 5 || len(s.Agents) != 5 || len(s.Accounts) != 4 || len(s.Week.Effect) != 4 {
+		if open != 5 || len(s.Agents) != 5 || len(s.Accounts) != 5 || len(s.Week.Effect) != 4 {
 			t.Errorf("%d:30 open %d, agents %d, accounts %d, effect %d", h, open, len(s.Agents), len(s.Accounts), len(s.Week.Effect))
 		}
 	}

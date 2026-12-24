@@ -1,7 +1,5 @@
-╭─ ◆ Storage · Backups ─────── đợi 19 giờ ─╮
-│ Chuyển bản sao lưu sang kho mới trên     │▐
-│ PROD?                                    │▐
-│                                          │▐
+│ PROD?                                    │
+│                                          │
 │  Hiện tại   1 Chuyển   2 Chưa            │▐
 │ ● App                                    │▐
 │ ▾ Sao lưu đêm                            │▐
@@ -14,8 +12,8 @@
 │ khôi phục thử từ đó đã chạy được.        │▐
 │                                          │▐
 │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │▐
-│ ▎ 1   Chuyển                  nên chọn   │
-│ ▎     Bắt đầu tối nay, bản cũ giữ thêm   │
+│ ▎ 1   Chuyển                  nên chọn   │▐
+│ ▎     Bắt đầu tối nay, bản cũ giữ thêm   │▐
 │ ▎     30 ngày.                           │
 │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
 │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
@@ -26,7 +24,9 @@
 │                                          │
 │   c   Chốt bằng lời của bạn              │
 │                                          │
-│   0   Để sau, đến khi nào?               │
+│   x   Bỏ qua          0   Để sau         │
+│                                          │
+│   w   Chưa hiểu, viết lại                │
 │                                          │
 │ ┏━ Trao đổi ━━━━━━━━━━━━━━━━━━━━━━━━━━━┓ │
 │ ┃ Có rủi ro gì không?                  ┃ │

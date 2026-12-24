@@ -176,7 +176,7 @@ func TestDragOnlyBorders(t *testing.T) {
 	s.mouse(32, 90, 10)
 	s.middleAt(90)
 	s.resize(60, 30)
-	s.until("one column", func(t string) bool { return middle(t) < 0 && strings.Contains(t, "Later, until when?") })
+	s.until("one column", func(t string) bool { return middle(t) < 0 && strings.Contains(t, "Hold and slide") })
 	s.mouse(32, 30, 12)
 	s.up(30, 12)
 	s.see("Ship the cart?")

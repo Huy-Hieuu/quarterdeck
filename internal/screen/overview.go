@@ -72,7 +72,7 @@ func (v *View) At(width int) *View {
 func (v *View) Waiting() []*model.Ask {
 	var out []*model.Ask
 	for i := range v.Asks {
-		if a := &v.Asks[i]; a.Open() && a.Fold != "closed" {
+		if a := &v.Asks[i]; a.Open() && a.Fold != "closed" && a.Fold != "note" {
 			out = append(out, a)
 		}
 	}
@@ -101,6 +101,18 @@ func (v *View) Overview(all bool) []cell.Line {
 	}
 	if more := v.Folded(folded); more != nil {
 		out = append(out, append(cell.Line{cell.Gap(3)}, more...).Cut(v.Width))
+	}
+	var notes lines
+	for i := range v.Asks {
+		if a := &v.Asks[i]; a.Fold == "note" {
+			notes = append(notes, cell.Line{cell.Gap(3), cell.T(cell.Dim, a.Name+": "+a.Question)}.Cut(v.Width))
+		}
+	}
+	if len(notes) > 0 {
+		out = append(out, cell.Line{cell.Gap(3), cell.T(cell.Dim, v.W.Notes(len(notes)))}.Cut(v.Width))
+		if all { // asked for on purpose
+			out = append(out, notes...)
+		}
 	}
 	part := func(rows lines) {
 		if len(rows) > 0 {
@@ -171,7 +183,7 @@ func (v *View) Down() cell.Line {
 // Folded counts the decisions that are not on screen.
 func (v *View) Folded(n map[string]int) cell.Line {
 	var parts []string
-	for _, f := range []string{"more", "old", "loose", "rest", "putOff"} {
+	for _, f := range []string{"more", "old", "loose", "putOff"} {
 		if n[f] > 0 {
 			parts = append(parts, strconv.Itoa(n[f])+" "+v.W.T(f))
 		}
@@ -296,18 +308,20 @@ func (v *View) Quota(most int) []cell.Line {
 		}
 		return lines{{head, cell.Gap(1), cell.T(cell.Dim, v.W.T(word))}}
 	}
-	names, ends := 0, 0
-	resets := make([]cell.Line, len(v.Accounts))
-	for i, a := range v.Accounts {
-		resets[i] = v.resets(a)
-		names, ends = max(names, cell.T(cell.Plain, a.Name).Width()), max(ends, resets[i].Width())
+	names := 0
+	for _, a := range v.Accounts {
+		names = max(names, cell.T(cell.Plain, a.Name).Width())
 	}
 	indent, percent, gap := 3, 6, 2
 	if v.Width < narrow {
 		indent, percent, gap = 1, 5, 1
 	}
 	// The end of a reset is worth more than a long name.
-	names = min(names, v.Width/4, max(6, v.Width-indent-percent-gap-ends))
+	names = min(names, v.Width/4)
+	if v.Width < narrow {
+		names = min(names, 6)
+	}
+	room := v.Width - indent - names - percent - gap
 	out := lines{{head}}
 	for i, a := range v.Accounts {
 		if i == most {
@@ -322,36 +336,41 @@ func (v *View) Quota(most int) []cell.Line {
 		}
 		lead := append(cell.Line{cell.Gap(indent)}, cell.Line{cell.T(cell.Bold, a.Name)}.Pad(names)...)
 		lead = append(lead, cell.Gap(percent-cell.Width(left)), cell.T(style, left), cell.Gap(gap))
-		right := cell.Span{}
+		resets, right := v.resets(&a, room), cell.Span{}
 		if a.Refill > v.Now && v.Width >= narrow {
-			right = cell.T(cell.Dim, v.W.T("fullAgain"), v.W.When(a.Refill, v.Now, false))
+			if r := cell.T(cell.Dim, v.W.T("fullAgain"), v.W.When(a.Refill, v.Now, false)); resets.Width()+2+r.Width() <= room {
+				right = r
+			}
 		}
-		out = append(out, v.columns(lead, resets[i], right))
+		out = append(out, v.columns(lead, resets, right))
 	}
 	return v.more(out, len(v.Accounts)+1)
 }
 
-// resets says how many saved resets an account has, and when they end.
-func (v *View) resets(a model.Account) cell.Line {
-	if a.Resets == 0 {
+// resets says in at most room cells how many saved resets an account has, and
+// the exact time when the first of them ends.
+func (v *View) resets(a *model.Account, room int) cell.Line {
+	switch {
+	case a.NoLogin:
+		return cell.Line{cell.T(cell.You, v.W.T("loginGone"))}
+	case a.Resets == 0:
 		return cell.Line{cell.T(cell.Dim, v.W.T("noReset"))}
+	case a.Expiring == 0:
+		return cell.Line{cell.T(cell.Plain, v.W.Resets(a))}
 	}
-	n := cell.T(cell.Plain, strconv.Itoa(a.Resets), v.W.T(plural(a.Resets, "reset", "resets")))
-	if a.Expiring == 0 {
-		return cell.Line{n}
+	look := cell.Dim
+	if a.Use || say.Soon(a, v.Now) {
+		look = cell.You
 	}
-	end, look := v.W.T("expire", "n", strconv.Itoa(a.Expiring), "e", v.W.T(plural(a.Expiring, "ends", "end")), "d", v.W.Day(a.Expires-1)), cell.Dim
-	if a.Use {
-		end, look = v.W.T("useBefore")+" "+v.W.Day(a.Expires-1), cell.You
+	n, _, _ := strings.Cut(v.W.Resets(a), ",")
+	day := v.W.Day(a.Expires) + " " + say.HM(a.Expires)
+	var out cell.Line
+	for _, s := range [][2]string{{v.W.Resets(a), v.W.Until(a, v.Now)}, {n + ",", v.W.Until(a, v.Now)}, {n + ",", day + ", " + v.W.Span(a.Expires-v.Now)}, {n + ",", day}} {
+		if out = (cell.Line{cell.T(cell.Plain, s[0]), cell.Gap(1), cell.T(look, s[1])}); out.Width() <= room {
+			break
+		}
 	}
-	return cell.Line{n, cell.T(cell.Plain, ","), cell.Gap(1), cell.T(look, end)}
-}
-
-func plural(n int, one, many string) string {
-	if n == 1 {
-		return one
-	}
-	return many
+	return out
 }
 
 func glyph(state string) cell.Span {

@@ -1,4 +1,4 @@
-import {$, $$, esc, project, brk, cut, cap, t, hm, dur, span, midnight, dayOf, day, dayName, when, wday, lang, SHAPE, isOpen, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
+import {$, $$, esc, project, brk, cut, cap, t, hm, dur, span, midnight, dayOf, day, dayName, when, wday, soon, resets, until, ending, ranked, lang, SHAPE, isOpen, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
 import {draw} from './pic.js';
 import {dates, line as dateLine} from './dates.js';
 import {tasks, closely} from './phone.js';
@@ -12,14 +12,13 @@ const TALK = line('M2 3h10v7H7l-3 2.2V10H2z').replace('<svg', '<svg class="talke
 const BACK = line('M11.5 7h-9M6 3.5L2.5 7 6 10.5'), NEXT = line('M2.5 7h9M8 3.5L11.5 7 8 10.5'), LOAD = line('M11.3 8.2A4.5 4.5 0 1 1 10.4 4l1.3 1.3M11.8 2.5v2.9H8.9');
 const READ = line('M2.5 3.5h9M2.5 7h9M2.5 10.5h5.5'), LEFT = line('M3 11.5V8M7 11.5V5.2M11 11.5v-9'), RUNS = '<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="7" r="2" fill="currentColor"/></svg>';
 const CHEV = '<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const FOLDS = ['more', 'old', 'loose', 'rest', 'putOff', 'closed', 'answered'];
+const FOLDS = ['more', 'old', 'loose', 'putOff'] // what is left is not for the person;
 
 let N; // the last snapshot
 const S = {view: 'live', ask: null, insp: null, sheet: false, raw: {}, folds: {}, awayOpen: false, just: null, past: [], fresh: true, pv: -1, date: '', says: '', back: null,
   draft: {}, sent: {}, // what is typed, and a message on its way, by decision
   trail: [], // where he was before, in the phone layout
   final: null, base: '', words: {}, // the decision whose last sentence is on the screen, and the sentences
-  all: [], // the sentences to choose from there
   mine: {}, order: []}; // answers and undos of this page that a snapshot may not know yet; the decisions as they stood
 
 const dec = id => N.asks.find(a => a.id === id);
@@ -29,7 +28,7 @@ const cur = () => pending().find(a => a.id === S.ask) || pending().find(a => !a.
 // What opens when this decision is gone: the one after it, and after the last
 // one the nearest before it. It goes by id, so new ones above change nothing.
 function beside(order, id) {
-  const i = order.indexOf(id), open = x => { const a = x !== id && dec(x); return a && isOpen(a) && !['closed', 'putOff', 'answered'].includes(a.fold); };
+  const i = order.indexOf(id), open = x => { const a = x !== id && dec(x); return a && isOpen(a) && !['closed', 'putOff', 'answered', 'note'].includes(a.fold); };
   return i < 0 ? null : order.slice(i + 1).find(open) ?? order.slice(0, i).findLast(open) ?? null;
 }
 const task = id => N.tasks.find(x => x.id === id);
@@ -83,6 +82,7 @@ function live() {
     ${stuck.length ? `<button data-stuck>${ic('bad')}<span><b class="s-bad">${stuck.length}</b> ${t('stuck')}</span></button>` : ''}
     ${N.agents.length ? running || stuck.length ? `<span class="ok">${ic('done')}${t(N.rest)}</span>` : `<span class="ok">${ic('wait')}${t(N.rest)}</span>` : ''}
   </div>
+  ${ending(N.accounts, N.now) ? `<button class="ending" data-v="quota">${esc(ending(N.accounts, N.now))}</button>` : ''}
   ${away()}
   <aside class="side" aria-label="${t('decisions')}">${queue(n)}</aside>
   <div class="loss">${total ? `<button data-loss title="${esc(Object.entries(sums).map(([k, v]) => k + ' ' + dur(v)).join(', ') + ', ' + t('lostTip', {n: N.agents.length, t: hm(N.from)}))}">${N.agents.some(a => a.segs.some(s => s.s === 'bad')) ? '<i class="sw s-bad"></i>' : ''}${N.agents.some(a => a.segs.some(s => s.s === 'you')) ? '<i class="sw s-you"></i>' : ''}<span>${t('lost')} <b class="mono">${dur(total)}</b></span></button>` : ''}</div>
@@ -90,7 +90,7 @@ function live() {
     <div class="axis mono"><div></div><div class="ax">${hours(2).map(h => `<span class="t" style="left:${x(h)}%">${hm(h)}</span>`).join('')}<span class="nowt">${hm(N.now)}</span></div><div class="f"></div><div class="f">${cap(t('tomorrow'))}</div><div class="f">${esc(third)}</div></div>
     <div class="rows">${N.agents.map(lane).join('') || `<div class="none"><b>${t('noFleet')}</b><p>${t('noFleetHint')}</p></div>`}${N.agents.length ? '<i class="nowline"></i>' : ''}</div>
   </section>
-  ${quota ? `<button class="qbar" data-v="quota" aria-label="${t('openQuota')}" style="--n:${Math.min(N.accounts.length, 5)}">${N.accounts.slice(0, 5).map(a => `<span class="qa${a.low ? ' low' : ''}"><span class="n">${esc(a.name)}</span><span class="mono">${a.known ? a.left + '%' : '?'}</span><span class="bar"><i style="width:${a.known ? a.left : 0}%"></i></span><span class="ex">${a.resets ? pips(a) : t('noReset')}${a.expiring ? `<span>${t(a.low ? 'useBefore' : 'ends')} ${day(a.expires - 1)}</span>` : ''}</span></span>`).join('')}</button>` : `<div class="qbar none">${t('noQuota')}</div>`}
+  ${quota ? `<button class="qbar" data-v="quota" aria-label="${t('openQuota')}" style="--n:${Math.min(N.accounts.length, 5)}">${ranked(N.accounts, N.now).slice(0, 5).map(a => `<span class="qa${a.low ? ' low' : ''}"><span class="n">${esc(a.name)}</span><span class="mono">${a.known ? a.left + '%' : '?'}</span><span class="bar"><i style="width:${a.known ? a.left : 0}%"></i></span><span class="ex${a.noLogin || soon(a, N.now) ? ' soon' : ''}">${a.noLogin ? t('loginGone') : a.resets ? pips(a) : t('noReset')}${a.expiring ? `<span title="${esc(resets(a) + ' ' + until(a, N.now))}">${esc(until(a, N.now, true))}</span>` : ''}</span></span>`).join('')}</button>` : `<div class="qbar none">${t('noQuota')}</div>`}
   <section class="insp off" id="insp" aria-live="polite"></section>
   <svg id="wires" aria-hidden="true"></svg></div>`;
 }
@@ -160,7 +160,13 @@ function queue(n) {
     const o = !!S.folds[f];
     h += `<button class="ask row fold${o ? ' o' : ''}" data-fold="${f}" aria-expanded="${o}">${CHEV}<span>${g.length} ${t(f)}</span></button>${o ? g.map(one).join('') : ''}`;
   }
-  return h;
+  return h + notes();
+}
+
+// what the agents told each other: one quiet line, and its list only when asked
+function notes() {
+  const g = N.asks.filter(a => a.fold === 'note'), o = !!S.folds.note; if (!g.length) return '';
+  return `<button class="ask row fold${o ? ' o' : ''}" data-fold="note" aria-expanded="${o}">${CHEV}<span>${t(g.length === 1 ? 'noteOne' : 'noteMany', {n: g.length})}</span></button>${o ? `<div class="notes"><p>${t('notesWhy')}</p>${g.map(a => `<p><b>${esc(a.project || a.name)}</b> ${esc(a.q)}</p>`).join('')}</div>` : ''}`;
 }
 
 function card(a) {
@@ -181,12 +187,13 @@ function card(a) {
   ${off ? `<p class="offnote">${t('askOff')}</p>` : `<div class="chips">${chips(a)}</div>`}`}</article>`;
 }
 // The numbers and the way to a sentence of his own decide. The box below talks.
-const choices = a => `<div class="opts">${(a.opts || []).map((o, i) => `<button class="opt${o.rec ? ' rec' : ''}" data-opt="${i}">${i < 9 ? `<kbd>${i + 1}</kbd>` : '<kbd></kbd>'}<b>${esc(o.l)}</b>${o.d ? `<span>${esc(cap(o.d))}</span>` : ''}${o.rec ? `<span class="why">${t('recommended')}${o.why ? ': ' + esc(o.why) : ''}</span>` : ''}</button>`).join('')}<button class="opt own" data-final>${own(a)}</button></div>`;
-const own = a => `<kbd>C</kbd><span>${lastWords(a)[0] ? `<b>${t('finalName')}:</b> ${esc(lastWords(a)[0])}` : t('finalRow')}</span>`;
+const choices = a => `<div class="opts">${(a.opts || []).map((o, i) => `<button class="opt${o.rec ? ' rec' : ''}" data-opt="${i}">${i < 9 ? `<kbd>${i + 1}</kbd>` : '<kbd></kbd>'}<b>${esc(o.l)}</b>${o.d ? `<span>${esc(cap(o.d))}</span>` : ''}${o.rec ? `<span class="why">${t('recommended')}${o.why ? ': ' + esc(o.why) : ''}</span>` : ''}</button>`).join('')}<button class="opt own" data-final><kbd>C</kbd><span>${t('finalRow')}</span></button></div>${ways()}`;
+// for a card the person does not want or does not understand
+const ways = () => `<div class="ways"><button data-way="skip"><kbd>X</kbd>${t('skip')}</button><button data-way="rewrite"><kbd>W</kbd>${t('rewrite')}</button></div>`;
 // the last step: the exact sentence, and only its own button or key takes it
 const finalStep = a => `<form class="take"><label for="final">${t('finalName')}</label>
   <textarea id="final" class="words" name="final" rows="2" maxlength="2000" placeholder="${t('finalHint')}">${esc(S.words[a.id] || '')}</textarea>
-  <div class="does"><button type="button" class="takeit" data-take><kbd>C</kbd>${cap(t('takeIt'))}</button>${lastWords(a).length > 1 ? `<button type="button" data-other>${cap(t('otherOne'))}</button>` : ''}<button type="button" data-back>${cap(t('goBack'))}</button></div></form>`;
+  <div class="does"><button type="button" class="takeit" data-take><kbd>C</kbd>${cap(t('takeIt'))}</button><button type="button" data-back>${cap(t('goBack'))}</button></div></form>`;
 // what a choice changes stands next to how it is now
 function picture(a, pv) {
   if (!a.opts?.[pv] || !a.pic.choices[pv]) pv = -1;
@@ -198,11 +205,6 @@ function preview(pv) {
 }
 // The talk lives on the server. What is typed or on its way lives here.
 const talkOf = a => [...(a.thread || []), ...(S.sent[a.id] && !(a.thread || []).some(x => x.wait) ? [S.sent[a.id]] : [])];
-// his last words, or what the helper suggested
-function lastWords(a) {
-  const x = talkOf(a).at(-1) || {};
-  return [...new Set([S.words[a.id], S.draft[a.id], x.offer, x.q].map(s => (s || '').trim().replace(/\s+/g, ' ')).filter(Boolean))];
-}
 // two at a time: the next suggestion takes the place of the one just used
 const chips = a => (a.chips || t('chips')).filter(q => !talkOf(a).some(x => x.q === q)).slice(0, 2).map(q => `<button data-chip="${esc(q)}">${esc(q)}</button>`).join('');
 function turns(a) {
@@ -213,7 +215,7 @@ function turns(a) {
       : x.err && (x.team || x.on === 'sending' || x.on === 'sent') ? ''
       : x.err === 'off' ? last ? `<p class="mut">${t('err').off}</p>` : ''
       : x.err ? `<p class="s-bad">${t('err')[x.err] || t('err').failed}</p>${last ? `<button class="use quiet" data-again>${cap(t('sendAgain'))}</button>` : ''}`
-      : `<p>${esc(x.a) || (x.unknown ? t('notKnown') : '')}</p>${x.offer ? `<button class="use" data-offer="${i}">${t('offer')}: ${esc(x.offer)}</button>` : ''}${x.src ? `<small>${t('per')} ${esc(x.src)}</small>` : ''}`;
+      : `<p>${esc(x.a) || (x.unknown ? t('notKnown') : '')}</p>${x.src ? `<small>${t('per')} ${esc(x.src)}</small>` : ''}`;
     const team = x.team ? `<p>${t('fleet')}: ${esc(x.team)}</p>${x.teamSrc ? `<small>${t('per')} ${esc(x.teamSrc)}</small>` : ''}` : x.on ? `<p class="mut">${t('passing')[x.on] || ''}</p>` : '';
     return `<div class="turn"><p class="me">${esc(x.q)}</p>${body}${team}</div>`;
   }).join('');
@@ -231,9 +233,8 @@ function talk(a, jump) {
 const tail = el => { if (el?.lastElementChild) el.scrollTop = el.lastElementChild.offsetTop - el.offsetTop - 5; };
 // the parts of a card that follow what is typed and said
 function named(a) {
-  const n = talkOf(a).length, l = $('.field label'), o = $('.opt.own');
+  const n = talkOf(a).length, l = $('.field label');
   if (l) l.innerHTML = t('talkName') + (n ? ` <span class="mono">${messages(n)}</span>` : '');
-  if (o) o.innerHTML = own(a);
 }
 async function tell(a, q) {
   const id = a.id; if (!q || S.sent[id]) return;
@@ -262,7 +263,7 @@ function size(el) {
 /* the last step: he sees the exact sentence, then takes it */
 function openFinal(text, base) {
   const a = cur(); if (!a) return;
-  S.words[a.id] = text || lastWords(a)[0] || ''; S.final = a.id; S.base = base || ''; S.all = []; last = Date.now();
+  S.words[a.id] = text || S.words[a.id] || ''; S.final = a.id; S.base = base || ''; last = Date.now();
   render(); show();
   const el = $('.take textarea'); if (base || !S.words[a.id]) { el.focus({preventScroll: true}); el.setSelectionRange(el.value.length, el.value.length); } else ready();
 }
@@ -271,11 +272,6 @@ function endFinal() {
   const id = S.final, typed = S.words[id] || ''; // a half typed value goes to the box below, and is not an answer there
   if (S.base) { if (typed.trim().length > S.base.trim().length) S.draft[id] ||= typed; delete S.words[id]; }
   S.final = null; S.base = ''; render(); ready();
-}
-function otherWords() { // goes round his words, the suggestion and what he wrote here
-  const a = cur(), now = S.words[a.id].trim();
-  for (const w of lastWords(a)) if (!S.all.includes(w)) S.all.push(w);
-  S.words[a.id] = S.all[(S.all.indexOf(now) + 1) % S.all.length]; render(); ready();
 }
 function take() {
   const a = cur(), text = (S.words[a?.id] || '').trim().replace(/\s+/g, ' '); if (!a || S.final !== a.id || Date.now() - last < 450) return;
@@ -346,10 +342,10 @@ function quota() {
   const grid = lab => Array.from({length: days}, (_, i) => midnight(N.now, i + 1)).map((d, i) => `<span class="dl" style="left:${px(d)}%">${lab ? i ? cap(wday(d)) : cap(t('tomorrow')) : ''}</span>`).join('');
   return `<div class="page"><h1>${esc(head[0])}</h1><p class="sub">${esc(head[1])}</p>
   ${N.accounts.length ? `<div class="ql"><div class="r h"><span>${cap(t('left'))}</span><span>${t('saved')}</span><div class="days">${grid(1)}</div></div>
-  ${N.accounts.map(a => {
+  ${ranked(N.accounts, N.now).map(a => {
     const ex = a.expiring ? px(a.expires) : 0, re = a.refill ? px(a.refill) : 0, l = re > 70 || ex && re < ex;
     return `<div class="r${a.low ? ' low' : ''}"><div><div class="nm">${esc(a.name)}${a.active ? `<small>${t('inUse')}</small>` : ''}</div><div class="big mono">${a.known ? a.left + '%' : '?'}</div><span class="bar"><i style="width:${a.known ? a.left : 0}%"></i></span></div>
-  <div class="rs">${a.resets ? `${pips(a)}<br>${a.resets} ${t(a.resets === 1 ? 'reset' : 'resets')}${a.expiring ? `<em>${t('expire', {n: a.expiring, e: t(a.expiring === 1 ? 'ends' : 'end'), d: day(a.expires - 1)})}</em>` : ''}` : `<span class="mut">${t('none')}</span>`}</div>
+  <div class="rs">${a.noLogin ? `<em class="soon">${t('loginGone')}</em>` : a.resets ? `${pips(a)}<br>${resets(a)}${a.expiring ? `<em${soon(a, N.now) ? ' class="soon"' : ''}>${esc(until(a, N.now))}</em>` : ''}` : `<span class="mut">${t('none')}</span>`}</div>
   <div class="days">${grid(0)}<i class="ln" style="width:${Math.max(re, ex)}%"></i>${ex ? `<span class="mk x${ex > 80 ? ' l' : ''}" style="left:${ex}%">${ic('you')}<span>${t('resetEnds')}</span></span>` : ''}${a.refill ? `<span class="mk${l ? ' l' : ''}" style="left:${re}%">${ic('done')}<span>${t('fullAgain')} <b class="mono">${esc(when(a.refill, N.now, false))}</b></span></span>` : ''}</div></div>`;
   }).join('')}</div>` : ''}</div>`;
 }
@@ -397,13 +393,15 @@ function render() {
     wires(); inspect(S.insp);
   }
 }
+// an answer that was taken back, or that the server did not take
+function reopen(a) { if (!a) return; delete a.answer; if (a.fold === 'answered') delete a.fold; }
 /* a new snapshot must not disturb what the person is doing */
 function update(s) {
   const first = !N, before = N; N = s;
   // What was done here a moment ago wins over a snapshot from before it.
   for (const [id, m] of Object.entries(S.mine)) {
     const a = dec(id); if (!a || s.now > m.at || a.rev !== m.rev) delete S.mine[id];
-    else if (m.answer) a.answer ||= m.answer; else delete a.answer;
+    else if (m.answer) { a.answer ||= m.answer; if (m.answer.kind) a.fold = 'answered'; } else reopen(a);
   }
   if (first) return render(), hash();
   const open = S.ask && dec(S.ask);
@@ -411,7 +409,7 @@ function update(s) {
     S.ask = beside(S.order, S.ask); if (S.view === 'closely') S.view = 'live';
   }
   const now = S.ask && dec(S.ask);
-  if (now?.fold && !['closed', 'putOff', 'answered'].includes(now.fold)) S.folds[now.fold] = true; // a refresh never takes the card away
+  if (now?.fold && !['closed', 'putOff', 'answered', 'note'].includes(now.fold)) S.folds[now.fold] = true; // a refresh never takes the card away
   // What was typed or picked for the old text must not answer the new one.
   const moved = before.asks.filter(a => dec(a.id) && dec(a.id).rev !== a.rev);
   if (moved.some(a => a.id === S.ask)) last = Date.now();
@@ -450,24 +448,29 @@ function choose(i) {
 // An undo must not reach the server before the answer it takes back.
 let turn = Promise.resolve();
 const inTurn = (what, body) => turn = turn.then(() => post(what, body));
-async function decide(a, text) {
+// a way out is an answer like the others, so it can be taken back
+function wayOut(kind) {
+  const a = cur(); if (!a || S.final || Date.now() - last < 450) return;
+  decide(a, t(kind + 'Reply'), kind);
+}
+async function decide(a, text, kind) {
   last = Date.now(); S.back = null;
   const id = a.id, order = pending().map(a => a.id), send = N.can.deliver, before = {id, draft: S.draft[id], words: S.final === id && S.words[id]};
   // The copy starts here, while the press still allows it. The page does not
   // wait for it: a refresh in between would change what "next" means.
   const copied = send || copy(text + (a.context ? ` (${a.context.replace(/\s+/g, ' ')})` : ''));
-  a.answer = {text, at: N.now, state: send ? 'pending' : 'copied'}; S.mine[id] = {rev: a.rev, answer: a.answer, at: Infinity};
+  a.answer = {text, at: N.now, state: send ? 'pending' : 'copied', kind}; if (kind) a.fold = 'answered'; S.mine[id] = {rev: a.rev, answer: a.answer, at: Infinity};
   S.past.push(before); S.draft[id] = ''; delete S.words[id]; S.just = a.agent; S.final = null; S.base = '';
   const next = S.ask = beside(order, id); S.pv = -1; S.insp = null; S.sheet = false; S.fresh = true;
   render(); ready(); show();
-  inTurn('answer', {id, rev: a.rev, text}).then(r => {
+  inTurn('answer', {id, rev: a.rev, text, kind}).then(r => {
     if (r && !r.err) { if (S.mine[id]?.answer) S.mine[id].at = Math.floor(Date.now() / 1000); return; }
-    delete S.mine[id]; delete dec(id)?.answer; restore(before);
+    delete S.mine[id]; reopen(dec(id)); restore(before);
     if (r?.err && S.ask === next) S.ask = id;
     render(); toast(t('err')[r?.err] || t('err').net);
   });
   if (!await copied) toast(t('copyFail') + ': ' + cut(text, 60), true);
-  else if (S.mine[id]?.answer || dec(id)?.answer) toast((send ? t('sending') : t('copied')) + ': ' + cut(text, 28), true, send ? N.can.undo : 6);
+  else if (S.mine[id]?.answer || dec(id)?.answer) toast(kind ? t(kind + 'Done') + (send ? '' : '. ' + t('copied')) : (send ? t('sending') : t('copied')) + ': ' + cut(text, 28), true, send ? N.can.undo : 6);
 }
 // a card comes back as it was left
 function restore(b) {
@@ -481,7 +484,7 @@ async function undo(id) {
   id ||= S.past.at(-1)?.id;
   const a = id && dec(id), was = S.past.findLast(x => x.id === id); if (!a?.answer || a.answer.state === 'sent' || a.answer.state === 'sending') return;
   if (was) restore(was);
-  const mine = S.mine[id] = {rev: a.rev, answer: null, at: Infinity}; delete a.answer; if (a.fold) S.folds[a.fold] = true;
+  const mine = S.mine[id] = {rev: a.rev, answer: null, at: Infinity}; reopen(a); if (a.fold) S.folds[a.fold] = true;
   S.ask = id; S.final = was?.words ? id : null; S.base = ''; S.insp = null; S.view = 'live'; S.fresh = true; render(); ready(); show();
   if (await inTurn('undo', {id})) mine.at = Math.floor(Date.now() / 1000);
   else { if (S.mine[id] === mine) delete S.mine[id]; toast(t('err').net); }
@@ -565,10 +568,9 @@ document.addEventListener('click', async e => {
   else if ('ends' in d) endDate(d.ends);
   else if (d.chip) tell(cur(), d.chip);
   else if ('again' in d) tell(cur(), talkOf(cur()).at(-1).q);
-  else if (d.offer) openFinal(talkOf(cur())[d.offer].offer);
+  else if (d.way) wayOut(d.way);
   else if ('final' in d) openFinal();
   else if ('take' in d) take();
-  else if ('other' in d) otherWords();
   else if ('back' in d) endFinal();
   else if ('raw' in d) { const a = cur(); S.raw[a.id] = !S.raw[a.id]; const y = $('.side').scrollTop; render(); if (!phone()) $('.side').scrollTop = y; wires(); }
   else if (d.redo) undo(d.redo);
@@ -630,6 +632,7 @@ document.addEventListener('keydown', e => {
   // choosing can move focus into the field; the digit must not land there
   else if (/^[1-9]$/.test(k)) { e.preventDefault(); if (!S.final) choose(k - 1); }
   else if (k === 'c') { e.preventDefault(); if (S.final) take(); else openFinal(); }
+  else if (k === 'x' || k === 'w') { e.preventDefault(); wayOut(k === 'x' ? 'skip' : 'rewrite'); }
   else if (k === '/') { e.preventDefault(); $('.words')?.focus(); }
 });
 addEventListener('resize', () => {

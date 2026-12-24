@@ -1,32 +1,32 @@
  quarterdeck   ◆ 5 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
-╭─ ◆ Storage · Backups ──────────── data · 1 / 5 · đợi 19 giờ ─╮ ╭─ a Đội ────────────────────── 2 đang làm ─╮
-│                           ╭─ Phím ──────────────── chuột và chạm làm được hết ─╮elease notes      đang làm │
-│ Chuyển bản sao lưu sang kh│                                                    │e last section of the rel… │
-│                           │  1-9        chọn                                   │rder search       đang làm │
-│  Hiện tại   1 Chuyển   2 C│  Tab        xem trước từng lựa chọn trên hình      │ result in the wrong order │
-│ ╭─────╮      ╭────────────│  ⏎          chọn cái đang xem                      │nvoice export     đang chờ │
-│ │ App │─────▸│ Sao lưu đêm│  v          phóng to hình, hoặc bản ghi            │fice opens its test syste… │
-│ ╰─────╯      ╰────────────│  0          để sau                                 │tore beta          đợi bạn │
-│                           │  ← →  j k   thẻ trước, thẻ sau                     │ on the store needs your…  │
-│                           │  /          trao đổi, chưa chốt gì                 │hotos             đang chờ │
-│                           │  h          hỏi đội câu vừa hỏi                    │s have no product, the li… │
-│ Mỗi đêm một bản sao toàn b│  c          chốt bằng lời của bạn                  │                           │
-│ bằng nửa, và một lần khôi │  z  ⌫       hoàn tác                               │      6 giờ qua            │
-│                           │  +          thêm một hẹn                           │⣦⣶⣶⣶  đông nhất 4 agent    │
-│ ▎ 1   Chuyển              │  d          Lịch                                   │───────────────────────────╯
-│ ▎     Bắt đầu tối nay, bản│  l          sổ việc: xong hay chưa                 │────────────────── lab 8% ─╮
-│                           │  a          Đội                                    │■■■■■■■■■  71%  □■ 26/12   │
-│   2   Chưa                │  q          Quota                                  │■■■■■■■■■  36%  □□■ 27/12  │
-│       Hai kho chạy song so│  n          7 ngày                                 │■■■■■■■■■   8%  □ 25/12    │
-│                           │  o          mở liên kết                            │■■■■■■■■■  62%             │
-│   c   Chốt bằng lời của bạ│  m          đến thẻ mới                            │ giờ · 1 reset mất 25/12   │
-│ ╭─ Trao đổi ──────────────│  t          đổi màu                                │───────────────────────────╯
-│ │ Viết để trao đổi. Chưa c│  r          tải lại, và lên bản mới                │─────────────────── 6 hẹn ─╮
-│ ╰─────────────────────────│  < >  s     dời viền, chọn viền khác               │Gọi Lan về hợp…  còn 5 giờ │
-├─ Kế tiếp ─────────────────│  Esc        đóng, rồi rời terminal                 │Chốt bảng giá mùa đông     │
-│ ◆ Dana Cakes · Gửi báo giá│  Ctrl-C     thoát                                  │Dùng reset để dành của lab │
-│ ◆ Shop App · Khi nào bạn t│                                                    │Hạn nộp bản beta lên store │
-│ ◆ Corner Shop · Ai được dù╰────────────────────────────────────────────────────╯                           │
-│ ◆ Storage · Xoá ba database thử đã cũ?                2 ngày │ │ l Sổ việc  ✓ 3 xong  ● 2 chạy             │
-╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- 1-9 chọn   / trao đổi   c chốt   0 để sau   ← → thẻ              l sổ việc   r tải lại   ? phím   n 7 ngày
+╭─ ◆ Storage · Backups ─────╭─ Phím ──────────────── chuột và chạm làm được hết ─╮────────────── 2 đang làm ─╮
+│                           │                                                    │elease notes      đang làm │
+│ Chuyển bản sao lưu sang kh│  1-9        chọn                                   │e last section of the rel… │
+│                           │  Tab        xem trước từng lựa chọn trên hình      │rder search       đang làm │
+│  Hiện tại   1 Chuyển   2 C│  ⏎          chọn cái đang xem                      │ result in the wrong order │
+│ ╭─────╮      ╭────────────│  v          phóng to hình, hoặc bản ghi            │nvoice export     đang chờ │
+│ │ App │─────▸│ Sao lưu đêm│  0          để sau                                 │fice opens its test syste… │
+│ ╰─────╯      ╰────────────│  ← →  j k   thẻ trước, thẻ sau                     │tore beta          đợi bạn │
+│                           │  /          trao đổi, chưa chốt gì                 │ on the store needs your…  │
+│                           │  h          hỏi đội câu vừa hỏi                    │hotos             đang chờ │
+│                           │  c          chốt bằng lời của bạn                  │s have no product, the li… │
+│ Mỗi đêm một bản sao toàn b│  x          bỏ qua: first mate tự xử lý            │                           │
+│ bằng nửa, và một lần khôi │  w          chưa hiểu: nhờ viết lại thẻ            │      6 giờ qua            │
+│                           │  z  ⌫       hoàn tác                               │⣦⣶⣶⣶  đông nhất 4 agent    │
+│ ▎ 1   Chuyển              │  +          thêm một hẹn                           │───────────────────────────╯
+│ ▎     Bắt đầu tối nay, bản│  d          Lịch                                   │────────────────── lab 8% ─╮
+│                           │  l          sổ việc: xong hay chưa                 │■■■■■■■■■  71%  □■ 25/12   │
+│   2   Chưa                │  i          Ghi chú của agent                      │■■■■■■■■■   8%  □ 26/12    │
+│       Hai kho chạy song so│  a          Đội                                    │■■■■■■■■■  36%  □□■ 28/12  │
+│                           │  q          Quota                                  │■■■■■■■■■  62%             │
+│   c   Chốt bằng lời của bạ│  n          7 ngày                                 │ên đăng nhập               │
+│ ╭─ Trao đổi ──────────────│  o          mở liên kết                            │05:59, còn 16 giờ · studio │
+│ │ Viết để trao đổi. Chưa c│  m          đến thẻ mới                            │───────────────────────────╯
+│ ╰─────────────────────────│  t          đổi màu                                │─────────────────── 6 hẹn ─╮
+├─ Kế tiếp ─────────────────│  r          tải lại, và lên bản mới                │Gọi Lan về hợp…  còn 5 giờ │
+│ ◆ Dana Cakes · Gửi báo giá│  < >  s     dời viền, chọn viền khác               │Chốt bảng giá mùa đông     │
+│ ◆ Shop App · Khi nào bạn t│  Esc        đóng, rồi rời terminal                 │Dùng reset để dành của lab │
+│ ◆ Corner Shop · Ai được dù│  Ctrl-C     thoát                                  │                           │
+│ ◆ Storage · Xoá ba databas│                                                    │xong  ● 2 chạy             │
+╰───────────────────────────╰────────────────────────────────────────────────────╯───────────────────────────╯
+ 1-9 chọn   / trao đổi   x bỏ qua   w chưa hiểu, viết lại         l sổ việc   r tải lại   ? phím   n 7 ngày

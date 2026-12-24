@@ -96,7 +96,7 @@ func (u *ui) pointer(name string, x, y int) bool {
 
 func (u *ui) wheel(by int) {
 	switch {
-	case u.view == "work" || u.view == "read" || u.view == "tasks" || u.view == "closely" || u.view == "quota":
+	case u.view == "work" || u.view == "read" || u.view == "tasks" || u.view == "notes" || u.view == "closely" || u.view == "quota":
 		u.sel, u.down = -1, max(u.down+by, 0)
 	case u.view == "dates":
 		u.step(sign(by))

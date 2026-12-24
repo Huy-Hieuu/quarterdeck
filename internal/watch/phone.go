@@ -276,13 +276,19 @@ func (u *ui) quotaColumn(g *grid, x, y, w, h int) {
 		default:
 			add(u.forecast(a), p.Mut)
 		}
-		switch {
-		case a.Use && a.Expires > 0:
-			add(t("useReset", "d", u.words.DayMonth(a.Expires-1)), p.You)
-		case a.Expiring > 0 && a.Expires > 0:
-			add(t("resetEnd", "n", num(a.Expiring), "d", u.words.DayMonth(a.Expires-1)), p.Mut)
-		case a.Resets > 0:
-			add(t("resetHas", "n", num(a.Resets)), p.Mut)
+		if a.NoLogin {
+			list = append(list, piece{2, func(g *grid, y int) {
+				end := g.Text(1, y, cut(a.Name, w/2), p.Mut, look{At: bold})
+				g.Right(w+1, y, cut(t("loginGone"), w-end), p.You, look{})
+			}})
+			continue
+		}
+		if a.Resets > 0 {
+			ink, at := u.resetInk(a)
+			under = append(under, line{text: cut(u.words.Resets(a), w), ink: ink, at: at}, line{text: cut(u.words.Until(a, now), w), ink: ink, at: at})
+			if a.Expiring == 0 {
+				under = under[:len(under)-1]
+			}
 		}
 		list = append(list, piece{len(under) + 3, func(g *grid, y int) {
 			value, ink := t("unknown"), p.Mut
@@ -293,7 +299,7 @@ func (u *ui) quotaColumn(g *grid, x, y, w, h int) {
 			g.Right(w+1, y, value, ink, look{At: bold})
 			u.accountMeter(g, 1, y+1, w, a, dead)
 			for i, l := range under {
-				g.Text(1, y+2+i, l.text, l.ink, look{})
+				g.Text(1, y+2+i, l.text, l.ink, look{At: l.at})
 			}
 		}})
 	}

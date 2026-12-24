@@ -15,8 +15,8 @@ import (
 // page draws one of the pages in a panel of its own.
 func (u *ui) page(g *grid, x, y, w, h int) {
 	p, t := u.p, u.words.T
-	titles := map[string]string{"quota": t("quotaName"), "week": t("week"), "dates": t("dates"), "work": t("ledger"), "tasks": t("ringTasksLong"), "closely": t("ringReadLong")}
-	keys := map[string]string{"quota": "q", "week": "n", "dates": "d", "work": "l"}
+	titles := map[string]string{"quota": t("quotaName"), "week": t("week"), "dates": t("dates"), "work": t("ledger"), "tasks": t("ringTasksLong"), "notes": t("notesName"), "closely": t("ringReadLong")}
+	keys := map[string]string{"quota": "q", "week": "n", "dates": "d", "work": "l", "notes": "i"}
 	z := u.zone("close", func() { u.toggle(u.view) })
 	b := box{line: p.Vio, title: titles[u.view], key: keys[u.view], right: "esc " + strings.ToLower(t("close")), rightZone: z}
 	switch u.view {
@@ -43,6 +43,8 @@ func (u *ui) page(g *grid, x, y, w, h int) {
 	}
 	ix, iw := x+2, w-4
 	switch u.view {
+	case "notes":
+		u.notesPage(g, ix, y+2, iw, room)
 	case "tasks":
 		u.tasksPage(g, ix, y+2, iw, room)
 	case "closely":
@@ -60,6 +62,24 @@ func (u *ui) page(g *grid, x, y, w, h int) {
 	case "work":
 		u.workPage(g, ix, y+2, iw, room)
 	}
+}
+
+// notesPage lists what the agents told each other. Nothing on it can be picked.
+func (u *ui) notesPage(g *grid, x, y, w, h int) {
+	p := u.p
+	list := []piece{u.text(u.words.T("notesWhy"), w, p.Mut, 0), gap(1)}
+	for _, a := range u.notes() {
+		list = append(list, piece{1, func(g *grid, y int) {
+			name, _ := u.project(a)
+			if a.Project == "" {
+				name = a.Name
+			}
+			at := g.Text(1, y, cut(name, w/3), p.Mut, look{})
+			at = g.Text(at, y, " · ", p.Faint, look{})
+			g.Text(at, y, cut(a.Question, w+1-at), p.Faint, look{})
+		}})
+	}
+	u.column(g, x, y, w, h, list)
 }
 
 // receiptHere reports whether the last receipt stands on the page of dates, next
@@ -166,18 +186,17 @@ func (u *ui) quotaPage(g *grid, x, y, w, h int) {
 	}
 	bw = max(bw, 8)
 	gx := x + nw + 1 + bw + 10
-	list := append([]model.Account(nil), u.accounts(4)...)
-	for i, a := range list { // the one that needs a hand is first
-		if a.Low {
-			copy(list[1:i+1], list[:i])
-			list[0] = a
-			break
-		}
-	}
+	list := u.accounts(0)
 	for i := range list {
 		a := &list[i]
 		if y+2 > end {
 			break
+		}
+		if a.NoLogin {
+			g.Text(x, y, cut(a.Name, nw), p.Mut, look{At: bold})
+			g.Text(x+nw+1, y, cut(t("loginGone"), w-nw-1), p.You, look{})
+			y += 2
+			continue
 		}
 		dead := down || !a.Known
 		g.Text(x, y, cut(a.Name, nw), p.Ink, look{At: bold})
@@ -196,26 +215,21 @@ func (u *ui) quotaPage(g *grid, x, y, w, h int) {
 			g.Text(gx+gw+2, y, cut(u.forecast(a), x+w-gx-gw-2), ink, look{At: at})
 			g.Text(gx+gw+2, y+1, cut(t("lastHours", "n", "12"), x+w-gx-gw-2), p.Faint, look{})
 		}
-		px := u.pips(g, x+nw+1, y+1, a, 2, 8, p.Mut)
-		if a.Resets > 0 {
-			px++
-		}
-		tail, ink := "", p.Mut
-		switch {
-		case a.Use && a.Expires > 0:
-			tail, ink = t("useReset", "d", u.words.DayMonth(a.Expires-1)), p.You
-		case a.Expiring > 0 && a.Expires > 0:
-			tail = t("resetEnd", "n", num(a.Expiring), "d", u.words.DayMonth(a.Expires-1))
-		case a.Resets > 0:
-			tail = t("resetHas", "n", num(a.Resets))
-		case a.Refill > 0:
-			tail = t("fullAgain") + " " + u.words.DateWord(a.Refill, now, true)
-		}
-		room := x + w - px
+		room := w - nw - 1
 		if wide {
-			room = gx - 2 - px
+			room = gx - 2 - (x + nw + 1)
 		}
-		g.Text(px, y+1, cut(tail, room), ink, look{})
+		switch {
+		case a.Resets > 0:
+			ink, at := u.resetInk(a)
+			g.Text(x+nw+1, y+1, cut(u.words.Resets(a), room), ink, look{At: at})
+			if a.Expiring > 0 {
+				y++
+				g.Text(x+nw+1, y+1, cut(u.words.Until(a, now), room), ink, look{At: at})
+			}
+		case a.Refill > 0:
+			g.Text(x+nw+1, y+1, cut(t("fullAgain")+" "+u.words.DateWord(a.Refill, now, true), room), p.Mut, look{})
+		}
 		y += 3
 	}
 }
@@ -1157,8 +1171,8 @@ func (u *ui) keysPage(g *grid) {
 		do         tty.Key // what a tap on the row does
 	}
 	list := []row{{"1-9", "kPick", tty.Key{}}, {"Tab", "kTry", tty.Key{Name: "tab"}}, {"⏎", "kTake", tty.Key{}}, {"v", "kPic", letter('v')},
-		{"0", "kLater", letter('0')}, {"← →  j k", "kCards", letter('j')}, {"/", "kTalkKey", letter('/')}, {"c", "kFinalKey", letter('c')}, {"z  ⌫", "kUndo", letter('z')},
-		{"+", "kAdd", letter('+')}, {"d", "dates", letter('d')}, {"l", "kLedger", letter('l')}, {"a", "fleet", letter('a')},
+		{"0", "kLater", letter('0')}, {"← →  j k", "kCards", letter('j')}, {"/", "kTalkKey", letter('/')}, {"c", "kFinalKey", letter('c')}, {"x", "kSkipKey", letter('x')}, {"w", "kRewriteKey", letter('w')}, {"z  ⌫", "kUndo", letter('z')},
+		{"+", "kAdd", letter('+')}, {"d", "dates", letter('d')}, {"l", "kLedger", letter('l')}, {"i", "notesName", letter('i')}, {"a", "fleet", letter('a')},
 		{"q", "quotaName", letter('q')}, {"n", "week", letter('n')}, {"o", "kLink", letter('o')}, {"m", "kNew", letter('m')},
 		{"t", "kTheme2", letter('t')}, {"r", "kReload", letter('r')}, {"Esc", "kLeave", tty.Key{}}, {"Ctrl-C", "kQuit", tty.Key{Name: "ctrl-c"}}}
 	if u.snap.Can.Forward {

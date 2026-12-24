@@ -29,4 +29,4 @@
 │ ◆ Corner Shop · Ai được dùng tìm kiếm đơn hàng mới t…  2 giờ │ │ ● bạn ghi  ● từ agent  ■ từ quota         │
 │ ◆ Storage · Xoá ba database thử đã cũ?                2 ngày │ │ ▎ Thêm một dòng: gọi Lan thứ 6 21h     +  │
 ╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- 1-9 chọn   / trao đổi   c chốt   0 để sau   ← → thẻ              l sổ việc   r tải lại   ? phím   n 7 ngày
+ 1-9 chọn   / trao đổi   x bỏ qua   w chưa hiểu, viết lại         l sổ việc   r tải lại   ? phím   n 7 ngày

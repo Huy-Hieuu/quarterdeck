@@ -105,21 +105,21 @@ func (f *Fleet) said(id string) []qa {
 
 var cannedVi = map[string][]qa{
 	"offer-dana": {
-		{"Giá đã gồm gì?", "Thiết kế, trang đặt bánh và một tháng sửa lỗi. Chưa gồm tiền tên miền.", "bản báo giá", ""},
-		{"Dana cần trước ngày nào?", "Trước cuối tuần. Cô ấy họp với hai tiệm còn lại vào Chủ nhật.", "thư của Dana", "Gửi ngay hôm nay, và ghi rõ là chưa gồm tiền tên miền."},
+		{"Giá đã gồm gì?", "Thiết kế, trang đặt bánh và một tháng sửa lỗi. Chưa gồm tiền tên miền.", "bản báo giá"},
+		{"Dana cần trước ngày nào?", "Trước cuối tuần. Cô ấy họp với hai tiệm còn lại vào Chủ nhật.", "thư của Dana"},
 	},
 	"move-backups": {
-		{"Có rủi ro gì?", "Ít. Kho cũ vẫn chạy cho đến khi kho mới có đủ một tuần bản sao.", "kế hoạch chuyển kho", "Chuyển vào tối thứ Sáu, và giữ kho cũ thêm một tuần."},
-		{"Quay lại thế nào?", "Tắt một công tắc là xong. Kho cũ còn giữ mọi bản sao của 30 ngày gần nhất.", "kế hoạch chuyển kho", ""},
+		{"Có rủi ro gì?", "Ít. Kho cũ vẫn chạy cho đến khi kho mới có đủ một tuần bản sao.", "kế hoạch chuyển kho"},
+		{"Quay lại thế nào?", "Tắt một công tắc là xong. Kho cũ còn giữ mọi bản sao của 30 ngày gần nhất.", "kế hoạch chuyển kho"},
 	},
 	"order-search": {
-		{"Lỡ có lỗi thì sao?", "Bật lại tìm kiếm cũ bằng một công tắc. Không đơn nào bị đổi.", "ghi chú của shop-api", ""},
+		{"Lỡ có lỗi thì sao?", "Bật lại tìm kiếm cũ bằng một công tắc. Không đơn nào bị đổi.", "ghi chú của shop-api"},
 	},
 	"store-beta": {
-		{"Mất bao lâu?", "Khoảng mười phút của bạn, rồi store duyệt trong một ngày.", "hướng dẫn phát hành", ""},
+		{"Mất bao lâu?", "Khoảng mười phút của bạn, rồi store duyệt trong một ngày.", "hướng dẫn phát hành"},
 	},
 	"old-databases": {
-		{"Trong đó có gì?", "Đơn hàng thử của ba dự án đã xong từ mùa xuân. Không có dữ liệu khách.", "danh sách", ""},
-		{"Lấy lại được không?", "Được, trong một tháng. Bản sao cuối nằm trong kho sao lưu.", "danh sách", ""},
+		{"Trong đó có gì?", "Đơn hàng thử của ba dự án đã xong từ mùa xuân. Không có dữ liệu khách.", "danh sách"},
+		{"Lấy lại được không?", "Được, trong một tháng. Bản sao cuối nằm trong kho sao lưu.", "danh sách"},
 	},
 }

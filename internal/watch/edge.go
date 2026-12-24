@@ -54,7 +54,7 @@ func (u *ui) usual(w, h int) split {
 	s := split{left: min(max(w*58/100, 64), 96)}
 	agents, room := len(u.snap.Agents), h-2
 	s.team = max(6, min(15, agents*2+5))
-	s.quota = max(5, min(7, len(u.snap.Accounts)+3))
+	s.quota = max(5, min(8, len(u.snap.Accounts)+3))
 	if agents > 5 {
 		s.team = max(s.team, min(agents*2+5, room-s.quota-9))
 	}

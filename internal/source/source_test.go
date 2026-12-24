@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -319,6 +320,26 @@ func TestQuotaMerge(t *testing.T) {
 	}
 	if _, err := parseOmp([]byte("not json")); err == nil {
 		t.Error("broken answer accepted")
+	}
+}
+
+// A login that can not be renewed: its old numbers are worth nothing. A login of
+// the same person that works again takes its place.
+func TestQuotaOfALoginThatExpired(t *testing.T) {
+	report := func(id int, who string) string {
+		return fmt.Sprintf(`{"provider":"anthropic","metadata":{"credentialId":%d,"email":"%s@example.com"},"limits":[{"amount":{"remainingFraction":0.5}}],"resetCredits":{"availableCount":1}}`, id, who)
+	}
+	omp, err := parseOmp([]byte(`{"reports":[` + report(1, "old") + `,` + report(3, "back") + `],"disabledCredentials":[
+	 {"id":1,"provider":"anthropic","email":"old@example.com"},{"id":2,"provider":"anthropic","email":"back@example.com"},{"id":4,"provider":"anthropic","email":"quiet@example.com"}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]model.Account{}
+	for _, a := range merge(omp, nil, QuotaOptions{}) {
+		got[a.Name] = a
+	}
+	if len(got) != 3 || !got["old"].NoLogin || got["old"].Known || got["old"].Resets != 0 || !got["quiet"].NoLogin || got["claude"].Left != 50 {
+		t.Errorf("%+v", got)
 	}
 }
 

@@ -107,7 +107,7 @@ type Ask struct {
 	Due       int64        `json:"due,omitempty"`
 	Minutes   int          `json:"mins,omitempty"`
 	Holds     bool         `json:"holds,omitempty"` // work stands still for it now
-	Fold      string       `json:"fold,omitempty"`  // "", more, old, loose, rest, putOff, closed, answered
+	Fold      string       `json:"fold,omitempty"`  // "", more, old, loose, putOff, closed, answered, note: not for the person
 	Cut       bool         `json:"cut,omitempty"`
 	Raw       string       `json:"raw,omitempty"`
 	Chips     []string     `json:"chips,omitempty"`
@@ -117,8 +117,9 @@ type Ask struct {
 	Carded    bool         `json:"card,omitempty"`    // the words and the picture are from a card file
 	Pic       *card.Pic    `json:"pic,omitempty"`
 
-	Rev    string `json:"rev"` // changes when the record, question or options change
-	Base   string `json:"-"`   // changes when the record under the card changes
+	Rev    string `json:"rev"` // changes when the words the person reads change
+	Was    string `json:"-"`   // the same as an older version counted it
+	Asked  bool   `json:"-"`   // the record or the card asks a question
 	Blocks int    `json:"-"`
 	Home   string `json:"-"` // folder local links are read from
 	Title  string `json:"-"` // of its task, in full
@@ -143,20 +144,26 @@ type Answer struct {
 	At    int64  `json:"at"`
 	State string `json:"state"` // copied, pending, sending, sent, failed
 	Rev   string `json:"rev,omitempty"`
-	Base  string `json:"base,omitempty"`
+	Ask   string `json:"ask,omitempty"`  // the question it was given to
+	Kind  string `json:"kind,omitempty"` // "" a choice, or one of the two ways out
 }
+
+// The two ways out of every decision.
+const (
+	Skip    = "skip"    // the first mate closes or handles it
+	Rewrite = "rewrite" // the person did not understand the card
+)
 
 // Turn is one message about a decision and what the helper said to it. It
 // never decides anything.
 type Turn struct {
-	ID    string `json:"id,omitempty"`
-	Q     string `json:"q"`
-	A     string `json:"a,omitempty"`
-	Src   string `json:"src,omitempty"`
-	Offer string `json:"offer,omitempty"` // a sentence the person may take as the decision
-	Wait  bool   `json:"wait,omitempty"`  // the helper still works on it
-	Err   string `json:"err,omitempty"`   // off, busy, timeout, failed
-	At    int64  `json:"at"`
+	ID   string `json:"id,omitempty"`
+	Q    string `json:"q"`
+	A    string `json:"a,omitempty"`
+	Src  string `json:"src,omitempty"`
+	Wait bool   `json:"wait,omitempty"` // the helper still works on it
+	Err  string `json:"err,omitempty"`  // off, busy, timeout, failed
+	At   int64  `json:"at"`
 
 	// What the helper does not know goes on to the agents.
 	Unknown bool   `json:"unknown,omitempty"` // the record does not hold the answer
@@ -236,9 +243,10 @@ type Account struct {
 	Expires  int64  `json:"expires,omitempty"`
 	Refill   int64  `json:"refill,omitempty"`
 	Active   bool   `json:"active,omitempty"`
-	Low      bool   `json:"low,omitempty"`  // it runs dry
-	Use      bool   `json:"use,omitempty"`  // runs dry while it still has a reset that ends soon: use that first
-	Past     []int  `json:"past,omitempty"` // what was left, one number for each ten minutes, -1: not known
+	Low      bool   `json:"low,omitempty"`     // it runs dry
+	Use      bool   `json:"use,omitempty"`     // runs dry while it still has a reset that ends soon: use that first
+	NoLogin  bool   `json:"noLogin,omitempty"` // its login has expired, so nothing about it is known
+	Past     []int  `json:"past,omitempty"`    // what was left, one number for each ten minutes, -1: not known
 }
 
 // Week is the seven-day page.

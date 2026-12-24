@@ -159,7 +159,6 @@ kbd{font:11px/1 var(--mono);opacity:.62;margin-left:8px}
 .opt .why{color:var(--ink)}
 .opt.own{align-items:center}
 .opt.own span{grid-row:1/4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.opt.own b{color:var(--ink)}
 .go{display:inline-flex;align-items:center;gap:5px;margin-top:11px;font-size:13px;text-decoration:none;color:var(--mut);border-radius:3px}
 .go:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .go svg{width:11px;height:11px}
@@ -243,13 +242,13 @@ kbd{font:11px/1 var(--mono);opacity:.62;margin-left:8px}
 .seen{height:32px;padding:0 12px;border:1px solid var(--line2);border-radius:6px;font-weight:550}
 
 /* quota strip */
-.qbar{grid-area:qb;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));align-items:center;border-top:1px solid var(--line);height:76px;padding:0 20px 0 8px;gap:28px;font-size:13px;width:100%}
+.qbar{grid-area:qb;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));align-items:center;border-top:1px solid var(--line);height:76px;padding:0 20px 0 8px;gap:18px;font-size:13px;width:100%}
 .qbar:hover{background:var(--panel)}
 .qbar:focus-visible{outline-offset:-2px}
 .qa{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:5px 9px;white-space:nowrap}
 .qa .bar{width:100%}
 .qa .ex{grid-column:1/4;display:flex;align-items:center;gap:8px;height:18px;color:var(--mut)}
-.low .ex{color:var(--you)}
+.low .ex,.ex.soon{color:var(--you)}.ex.soon,.rs em.soon{font-weight:600}.qa .ex>span:last-child{overflow:hidden;text-overflow:ellipsis}
 .qa .n{color:var(--mut)}
 .bar{display:block;height:4px;width:52px;background:var(--line2);border-radius:1px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--mut)}
@@ -272,7 +271,8 @@ kbd{font:11px/1 var(--mono);opacity:.62;margin-left:8px}
 .ql .nm small{font-size:12px;color:var(--run);font-weight:500}
 .ql .bar{width:150px;height:5px;margin-top:7px}
 .rs{line-height:20px}.rs .pips{margin-bottom:6px}.rs .pips i{width:13px;height:13px}
-.rs em{font-style:normal;color:var(--you);display:block}
+.rs em{font-style:normal;color:var(--mut);display:block}.rs em.soon,.low .rs em{color:var(--you)}
+.ending{display:none}
 .days{position:relative;height:100%;min-height:32px}
 .days .dl{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);padding:6px 0 0 8px}
 .days .ln{position:absolute;left:0;top:50%;border-top:1.5px dashed var(--line2)}
@@ -330,6 +330,7 @@ kbd{font:11px/1 var(--mono);opacity:.62;margin-left:8px}
   .live{display:block;height:auto}
   .status{padding:4px 16px 18px;gap:18px;font-size:19px;flex-wrap:nowrap;white-space:nowrap}
   .status>*{min-height:40px;gap:7px}
+  .ending{display:block;width:100%;min-height:44px;margin-top:-14px;padding:0 16px 10px;color:var(--you);font-weight:600;font-size:14px;line-height:20px;text-align:left}
   .away{display:block;min-height:0;padding:0}
   .awh{pointer-events:auto;display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 16px}
   .awh span{display:inline;color:var(--mut);font-weight:400;margin-left:auto}
@@ -444,6 +445,12 @@ kbd{font:11px/1 var(--mono);opacity:.62;margin-left:8px}
 .what,.opt,.ask.open h2{overflow-wrap:anywhere}
 .goes{display:flex;flex-wrap:wrap;gap:0 16px}
 .raw{margin-top:10px;max-height:180px;overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/18px var(--mono);color:var(--mut);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 11px}
+.ways{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 2px}
+.ways button{display:flex;align-items:center;gap:7px;min-height:30px;color:var(--mut);font-size:13px}
+.ways button:hover{color:var(--ink)}
+.notes{padding:2px 14px 10px 32px;font-size:12.5px;line-height:19px;color:var(--mut)}
+.notes p{margin-top:4px;overflow-wrap:anywhere}
+.notes b{font-weight:600}
 .offnote{margin-top:8px;font-size:12.5px;line-height:18px;color:var(--mut)}
 .plus{color:var(--mut);font-weight:400}
 .who{min-width:0}
@@ -476,6 +483,7 @@ kbd{font:11px/1 var(--mono);opacity:.62;margin-left:8px}
   .insp header,.insp h3{max-width:none}
   .insp dd,.insp dl:has(dd:nth-of-type(2)) dd{-webkit-line-clamp:5}
   .goes .go{min-height:40px}
+  .ways button{min-height:44px;font-size:14px}
   .goes{margin-top:4px}
   #down{margin-right:4px;max-width:200px}
   #down span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -12,7 +12,7 @@
 │                                          │▐
 │                                          │▐
 │ Mỗi đêm một bản sao toàn bộ dữ liệu được │▐
-│ lưu lại. Kho mới rẻ bằng nửa, và một lần │▐
+│ lưu lại. Kho mới rẻ bằng nửa, và một lần │
 │ khôi phục thử từ đó đã chạy được.        │
 │                                          │
 │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
@@ -28,10 +28,10 @@
 │                                          │
 │   c   Chốt bằng lời của bạn              │
 │                                          │
-│   0   Để sau, đến khi nào?               │
+│   x   Bỏ qua          0   Để sau         │
 │                                          │
-│ ╭─ Trao đổi ───────────────────────────╮ │
-│ │ Viết để trao đổi. Chưa chốt gì cả.   │ │
+│   w   Chưa hiểu, viết lại                │
+│                                          │
       Giữ rồi trượt, hoặc chạm một cái
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌

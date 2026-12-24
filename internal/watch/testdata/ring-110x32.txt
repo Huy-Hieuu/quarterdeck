@@ -15,18 +15,18 @@
 │                                                              │ │ ⢠⣶⣴⣾⣾⣿⣿⣷⣤⣤⣶⣴⣾⣿⣿⣦⣶⣶⣶  đông nhất 4 agent    │
 │ ▎ 1   Chuyển                                      nên chọn   │ ╰───────────────────────────────────────────╯
 │ ▎     Bắt đầu tối nay, bản cũ giữ thêm 30 ngày.              │ ╭─ q Quota ──────────────────────── lab 8% ─╮
-│                                                              │ │ studio  ■■■■■■■■■■■■■■■■  71%  □■ 26/12   │
-│   2   Chưa                                                   │ │ work    ■■■■■■■■■■■■■■■■  36%  □□■ 27/12  │
-│       Hai kho chạy song song, hỏi lại sau một tuần.          │ │ lab     ■■■■■■■■■■■■■■■■   8%  □ 25/12    │
+│                                                              │ │ studio  ■■■■■■■■■■■■■■■■  71%  □■ 25/12   │
+│   2   Chưa                                                   │ │ lab     ■■■■■■■■■■■■■■■■   8%  □ 26/12    │
+│       Hai kho chạy song song, hỏi lại sau một tuần.          │ │ work    ■■■■■■■■■■■■■■■■  36%  □□■ 28/12  │
 │                                                              │ │ codex   ■■■■■■■■■■■■■■■■  62%             │
-│   c   Chốt bằng lời của bạn                                  │ │ lab cạn trong 1 giờ · 1 reset mất 25/12   │
-│ ╭─ Trao đổi ───────────────────────────────────────────────╮ │ ╰───────────────────────────────────────────╯
-│ │ Viết để trao đổi. Chưa chốt gì cả.                       │ │ ╭─ d Lịch ────────────────────────── 6 hẹn ─╮
-│ ╰───────────────────────────────────────────── / trao đổi ─╯ │ │ Hôm nay  19:30 Gọi Lan về hợp…  còn 5 giờ │
-├─ Kế tiếp ────────────────────────────────────────────────────┤ │ Mai      21:00 Chốt bảng giá mùa đông     │
-│ ◆ Dana Cakes · Gửi báo giá cho Dana?                 35 phút │ │            ·   Dùng reset để dành của lab │
-│ ◆ Shop App · Khi nào bạn tải bản beta lên store?      3 ngày │ │ T2 28/12   ·   Hạn nộp bản beta lên store │
+│   c   Chốt bằng lời của bạn                                  │ │ spare   hết phiên đăng nhập               │
+│ ╭─ Trao đổi ───────────────────────────────────────────────╮ │ │ 1 reset hết T6 05:59, còn 16 giờ · studio │
+│ │ Viết để trao đổi. Chưa chốt gì cả.                       │ │ ╰───────────────────────────────────────────╯
+│ ╰───────────────────────────────────────────── / trao đổi ─╯ │ ╭─ d Lịch ────────────────────────── 6 hẹn ─╮
+├─ Kế tiếp ────────────────────────────────────────────────────┤ │ Hôm nay  19:30 Gọi Lan về hợp…  còn 5 giờ │
+│ ◆ Dana Cakes · Gửi báo giá cho Dana?                 35 phút │ │ Mai      21:00 Chốt bảng giá mùa đông     │
+│ ◆ Shop App · Khi nào bạn tải bản beta lên store?      3 ngày │ │            ·   Dùng reset để dành của lab │
 │ ◆ Corner Shop · Ai được dùng tìm kiếm đơn hàng mới t…  2 giờ │ │                                           │
 │ ◆ Storage · Xoá ba database thử đã cũ?                2 ngày │ │ l Sổ việc  ✓ 3 xong  ● 2 chạy             │
 ╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- 1-9 chọn   / trao đổi   c chốt   0 để sau   ← → thẻ              l sổ việc   r tải lại   ? phím   n 7 ngày
+ 1-9 chọn   / trao đổi   x bỏ qua   w chưa hiểu, viết lại         l sổ việc   r tải lại   ? phím   n 7 ngày

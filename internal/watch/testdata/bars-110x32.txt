@@ -15,18 +15,18 @@
 │                                                              │ │ ⢠⣶⣴⣾⣾⣿⣿⣷⣤⣤⣶⣴⣾⣿⣿⣦⣶⣶⣶  đông nhất 4 agent    │
 │   2   Cho xem trước                                          │ ╰───────────────────────────────────────────╯
 │       Mở danh sách kèm lần dùng cuối.                        │ ╭─ q Quota ──────────────────────── lab 8% ─╮
-│                                                              │ │ studio  ■■■■■■■■■■■■■■■■  71%  □■ 26/12   │
-│   c   Chốt bằng lời của bạn                                  │ │ work    ■■■■■■■■■■■■■■■■  36%  □□■ 27/12  │
-│ ╭─ Trao đổi ───────────────────────────────────────────────╮ │ │ lab     ■■■■■■■■■■■■■■■■   8%  □ 25/12    │
+│                                                              │ │ studio  ■■■■■■■■■■■■■■■■  71%  □■ 25/12   │
+│   c   Chốt bằng lời của bạn                                  │ │ lab     ■■■■■■■■■■■■■■■■   8%  □ 26/12    │
+│ ╭─ Trao đổi ───────────────────────────────────────────────╮ │ │ work    ■■■■■■■■■■■■■■■■  36%  □□■ 28/12  │
 │ │ Viết để trao đổi. Chưa chốt gì cả.                       │ │ │ codex   ■■■■■■■■■■■■■■■■  62%             │
-│ │                                                          │ │ │ lab cạn trong 1 giờ · 1 reset mất 25/12   │
-│ │                                                          │ │ ╰───────────────────────────────────────────╯
-│ ╰───────────────────────────────────────────── / trao đổi ─╯ │ ╭─ d Lịch ────────────────────────── 6 hẹn ─╮
-│                                                              │ │ Hôm nay  19:30 Gọi Lan về hợp…  còn 5 giờ │
-├─ Kế tiếp ────────────────────────────────────────────────────┤ │ Mai      21:00 Chốt bảng giá mùa đông     │
-│ ◆ Corner Shop · Ai được dùng tìm kiếm đơn hàng mới t…  2 giờ │ │            ·   Dùng reset để dành của lab │
-│ ◆ Shop App · Khi nào bạn tải bản beta lên store?      3 ngày │ │ T2 28/12   ·   Hạn nộp bản beta lên store │
+│ │                                                          │ │ │ spare   hết phiên đăng nhập               │
+│ │                                                          │ │ │ 1 reset hết T6 05:59, còn 16 giờ · studio │
+│ ╰───────────────────────────────────────────── / trao đổi ─╯ │ ╰───────────────────────────────────────────╯
+│                                                              │ ╭─ d Lịch ────────────────────────── 6 hẹn ─╮
+├─ Kế tiếp ────────────────────────────────────────────────────┤ │ Hôm nay  19:30 Gọi Lan về hợp…  còn 5 giờ │
+│ ◆ Corner Shop · Ai được dùng tìm kiếm đơn hàng mới t…  2 giờ │ │ Mai      21:00 Chốt bảng giá mùa đông     │
+│ ◆ Shop App · Khi nào bạn tải bản beta lên store?      3 ngày │ │            ·   Dùng reset để dành của lab │
 │ ◆ Dana Cakes · Gửi báo giá cho Dana?                 35 phút │ │                                           │
 │ ◆ Storage · Chuyển bản sao lưu sang kho mới trên PR…  19 giờ │ │ l Sổ việc  ✓ 3 xong  ● 2 chạy             │
 ╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- 1-9 chọn   / trao đổi   c chốt   0 để sau   ← → thẻ              l sổ việc   r tải lại   ? phím   n 7 ngày
+ 1-9 chọn   / trao đổi   x bỏ qua   w chưa hiểu, viết lại         l sổ việc   r tải lại   ? phím   n 7 ngày

@@ -96,7 +96,7 @@ func TestProjectKeepsTheRevision(t *testing.T) {
 	c := config.Default()
 	c.Projects = map[string]string{"ck-": "Cake House"}
 	after := Build(Input{Now: now, Config: c, Homes: []*source.Home{home()}}).Asks[0]
-	if after.Question != "Open on Sunday?" || before.Rev != after.Rev || before.Base != after.Base {
+	if after.Question != "Open on Sunday?" || before.Rev != after.Rev {
 		t.Errorf("%q %q, %s %s", before.Question, after.Question, before.Rev, after.Rev)
 	}
 }

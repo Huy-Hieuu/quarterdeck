@@ -34,7 +34,7 @@ const payload = `~' zz-a='1' " zz-b="1"><zz-evil zz-c></zz-evil><script>zz()</sc
 // to the clipboard.
 var codes = map[string]bool{"Snapshot.Run": true, "Snapshot.Demo": true, "Snapshot.Lang": true, "Ask.Fold": true, "Ask.Rev": true, "Ask.Home": true, "Ask.Title": true,
 	"Turn.Err": true, "Turn.On": true, "Answer.State": true, "Answer.Rev": true, "Task.State": true, "Agent.State": true, "Seg.State": true, "Task.Wait": true, "Task.From": true,
-	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Base": true, "Answer.Base": true, "Pic.ID": true, "Ask.Context": true, "Date.From": true, "Job.State": true}
+	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Was": true, "Answer.Ask": true, "Answer.Kind": true, "Pic.ID": true, "Ask.Context": true, "Date.From": true, "Job.State": true}
 
 // poison adds the payload to every text of a snapshot and notes which fields
 // had one. Equal texts stay equal, so names still match.
@@ -114,7 +114,7 @@ func (f *hostile) Snapshot(time.Time) *model.Snapshot {
 				Nodes: []card.Node{{ID: "n1", Label: "p-point", Sub: "p-when"}, {ID: "n2", Label: "p-point2", Sub: "p-when2"}}, Choices: []card.Choice{{Add: []card.Added{{Node: card.Node{ID: "n3", Label: "p-late", Sub: "p-later"}, After: "n1"}}}}}}),
 			ask("failed", "", model.Ask{Options: []model.Option{{Label: "o2", Reply: "o2"}},
 				Pic: &card.Pic{Kind: "bars", Unit: "p-unit", Focus: "n1", Rows: []card.Bar{{ID: "n1", Label: "p-bar", Value: 8}}, Choices: []card.Choice{{To: map[string]float64{"~n1" + payload: 100}}}}}), ask("copied", "", model.Ask{Task: "t-copied"}),
-			ask("loose", "loose", model.Ask{}), ask("old", "old", model.Ask{}), ask("older", "old", model.Ask{}), ask("closed", "closed", model.Ask{}),
+			ask("loose", "loose", model.Ask{}), ask("old", "old", model.Ask{}), ask("older", "old", model.Ask{}), ask("closed", "closed", model.Ask{}), ask("note", "note", model.Ask{}),
 		},
 		Tasks: []model.Task{
 			task("t-you", "you", model.Task{}), task("t-copied", "you", model.Task{Step: 1, Now: "t-now"}),
@@ -206,7 +206,7 @@ async function run() {
   let steps = 0, back = 0;
   for (; steps < 700; steps++) {
     for (const h of document.querySelectorAll('[data-ref]')) { const k = 'h' + h.dataset.ref; if (!done.has(k)) { done.add(k); h.dispatchEvent(new MouseEvent('mouseover', {bubbles: true})); note(); } }
-    const b = [...document.querySelectorAll('button:not([disabled])')].filter(b => !done.has(key(b)) && !b.matches('[data-opt],#theme,[data-act=theme]')).sort((a, b) => late(a) - late(b))[0];
+    const b = [...document.querySelectorAll('button:not([disabled])')].filter(b => !done.has(key(b)) && !b.matches('[data-opt],[data-way],[data-act=way],#theme,[data-act=theme]')).sort((a, b) => late(a) - late(b))[0];
     if (!b) { // this screen is done: back to the first one, as long as that opens something new
       const home = document.querySelector('[data-v=live][aria-selected=false]'); if (!home || back++ > 9) break;
       home.click(); continue;
@@ -279,7 +279,7 @@ func TestRecordTextNeverBecomesHTML(t *testing.T) {
 		cfg.Port, _ = strconv.Atoi(u.Port())
 		cfg.TrustedLinkHosts = []string{"git.example.com"}
 		hub, err := NewHub(cfg, Fleet{Feed: f, Ask: asker(func(model.Ask, string) (model.Turn, error) {
-			return model.Turn{A: "~asked" + payload, Src: "~by" + payload, Offer: "~offer" + payload}, nil
+			return model.Turn{A: "~asked" + payload, Src: "~by" + payload}, nil
 		})}, "token")
 		if err != nil {
 			t.Fatal(err)
@@ -287,7 +287,7 @@ func TestRecordTextNeverBecomesHTML(t *testing.T) {
 		text := func(s string) string { return "~" + s + payload }
 		at := time.Now().Unix()
 		hub.state.Answers = map[string]model.Answer{text("failed"): {Text: text("ans-f"), State: "failed", At: at, Rev: "1"}, text("copied"): {Text: text("ans-c"), State: "copied", At: at, Rev: "1"}}
-		hub.state.Threads = map[string][]model.Turn{text("full"): {{Q: text("turn-q"), A: text("turn-a"), Src: text("turn-src"), Offer: text("turn-offer"), On: "sent", Team: text("turn-team"), TeamSrc: text("turn-from"), At: at}, {Q: text("turn-q2"), Err: "failed", On: "failed", At: at}},
+		hub.state.Threads = map[string][]model.Turn{text("full"): {{Q: text("turn-q"), A: text("turn-a"), Src: text("turn-src"), On: "sent", Team: text("turn-team"), TeamSrc: text("turn-from"), At: at}, {Q: text("turn-q2"), Err: "failed", On: "failed", At: at}},
 			text("plain"): {{Q: text("turn-q"), A: text("turn-a"), Src: text("turn-src"), At: at}}}
 		h, err := hub.Handler(driven{os.DirFS("../../web"), driver})
 		if err != nil {
@@ -337,8 +337,8 @@ func TestRecordTextNeverBecomesHTML(t *testing.T) {
 			t.Errorf("no hostile text in %s: add one to the snapshot", f)
 		}
 	}
-	for _, s := range strings.Fields("full full-name full-q shop data what waits raw chip opt det reply why opt2 det2 reply2 recommend failed ans-f ans-c turn-q turn-a turn-src turn-offer turn-q2 asked by offer " +
-		"plain-q loose-q old-q closed-q t-you t-copied t-bad t-bad-name t-why t-note t-link t-raw t-run-name t-now2 t-wait-name seg-run seg-bad seg-odd seg-now cause " +
+	for _, s := range strings.Fields("full full-name full-q shop data what waits raw chip opt det reply why opt2 det2 reply2 recommend failed ans-f ans-c turn-q turn-a turn-src turn-q2 asked by " +
+		"plain-q loose-q old-q note-q t-you t-copied t-bad t-bad-name t-why t-note t-link t-raw t-run-name t-now2 t-wait-name seg-run seg-bad seg-odd seg-now cause " +
 		"waiton f-name f-text src-ok src-note src-bad src-down src-odd src-state quiet acc eff daily weekly r-why r-fix r-odd fric fr-why fr-fix fresh-q " +
 		"p-one p-sub p-two p-say p-new p-newsub p-set p-point p-when p-late p-later p-bar p-unit d-title d-who d-prep d-some") {
 		if !seen[s] {

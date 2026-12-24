@@ -15,17 +15,17 @@
 │                                                              │ │ ⢠⣶⣴⣾⣾⣿⣿⣷⣤⣤⣶⣴⣾⣿⣿⣦⣶⣶⣶  đông nhất 4 agent    │
 │ ↗ git.example.com/data/pull/91                               │ ╰───────────────────────────────────────────╯
 │                                                              │ ╭─ q Quota ──────────────────────── lab 8% ─╮
-│ ┏━ Chốt ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓ │ │ studio  ■■■■■■■■■■■■■■■■  71%  □■ 26/12   │
-│ ┃ Gửi ngay hôm nay, nhưng ghi rõ là giá chưa gồm tiền tên  ┃ │ │ work    ■■■■■■■■■■■■■■■■  36%  □□■ 27/12  │
-│ ┃ miền và tiền ảnh, và Dana có thể đổi ý trong vòng 14     ┃ │ │ lab     ■■■■■■■■■■■■■■■■   8%  □ 25/12    │
+│ ┏━ Chốt ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓ │ │ studio  ■■■■■■■■■■■■■■■■  71%  □■ 25/12   │
+│ ┃ Gửi ngay hôm nay, nhưng ghi rõ là giá chưa gồm tiền tên  ┃ │ │ lab     ■■■■■■■■■■■■■■■■   8%  □ 26/12    │
+│ ┃ miền và tiền ảnh, và Dana có thể đổi ý trong vòng 14     ┃ │ │ work    ■■■■■■■■■■■■■■■■  36%  □□■ 28/12  │
 │ ┃ ngày.                                                    ┃ │ │ codex   ■■■■■■■■■■■■■■■■  62%             │
-│ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ⏎ xong ━┛ │ │ lab cạn trong 1 giờ · 1 reset mất 25/12   │
-│                                                              │ ╰───────────────────────────────────────────╯
-│  ⏎ xong, c chốt câu này                                      │ ╭─ d Lịch ────────────────────────── 6 hẹn ─╮
-│                                                              │ │ Hôm nay  19:30 Gọi Lan về hợp…  còn 5 giờ │
-├─ Kế tiếp ────────────────────────────────────────────────────┤ │ Mai      21:00 Chốt bảng giá mùa đông     │
-│ ◆ Dana Cakes · Gửi báo giá cho Dana?                 35 phút │ │            ·   Dùng reset để dành của lab │
-│ ◆ Shop App · Khi nào bạn tải bản beta lên store?      3 ngày │ │ T2 28/12   ·   Hạn nộp bản beta lên store │
+│ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ⏎ xong ━┛ │ │ spare   hết phiên đăng nhập               │
+│                                                              │ │ 1 reset hết T6 05:59, còn 16 giờ · studio │
+│  ⏎ xong, c chốt câu này                                      │ ╰───────────────────────────────────────────╯
+│                                                              │ ╭─ d Lịch ────────────────────────── 6 hẹn ─╮
+├─ Kế tiếp ────────────────────────────────────────────────────┤ │ Hôm nay  19:30 Gọi Lan về hợp…  còn 5 giờ │
+│ ◆ Dana Cakes · Gửi báo giá cho Dana?                 35 phút │ │ Mai      21:00 Chốt bảng giá mùa đông     │
+│ ◆ Shop App · Khi nào bạn tải bản beta lên store?      3 ngày │ │            ·   Dùng reset để dành của lab │
 │ ◆ Corner Shop · Ai được dùng tìm kiếm đơn hàng mới t…  2 giờ │ │                                           │
 │ ◆ Storage · Xoá ba database thử đã cũ?                2 ngày │ │ l Sổ việc  ✓ 3 xong  ● 2 chạy             │
 ╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯

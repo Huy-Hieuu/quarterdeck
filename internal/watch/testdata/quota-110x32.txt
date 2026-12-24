@@ -1,22 +1,22 @@
  quarterdeck   ◆ 5 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
 ╭─ ◆ Storage · Backups ──────────── data · 1 / 5 · đợi 19 giờ ─╮ ╭─ q Quota ────────────────────── esc đóng ─╮
 │                                                              │ │                                           │
-│ Chuyển bản sao lưu sang kho mới trên PROD?                   │ │ lab      ■■■■■■■■■■■■■■■■■■■■    8%       │
-│                                                              │ │          □  Dùng 1 reset trước 25/12      │
-│  Hiện tại   1 Chuyển   2 Chưa                  Tab xem trước │ │                                           │
-│ ╭─────╮      ╭─────────────╮      ╭─────────╮                │ │ studio   ■■■■■■■■■■■■■■■■■■■■   71%       │
-│ │ App │─────▸│ Sao lưu đêm │─────▸│ Kho cũ  │                │ │          □ ■  1 reset hết 26/12           │
-│ ╰─────╯      ╰─────────────╯      ╰─ PROD ──╯                │ │                                           │
+│ Chuyển bản sao lưu sang kho mới trên PROD?                   │ │ studio   ■■■■■■■■■■■■■■■■■■■■   71%       │
+│                                                              │ │          2 reset, sớm nhất hết            │
+│  Hiện tại   1 Chuyển   2 Chưa                  Tab xem trước │ │          T6 25/12 05:59, còn 16 giờ       │
+│ ╭─────╮      ╭─────────────╮      ╭─────────╮                │ │                                           │
+│ │ App │─────▸│ Sao lưu đêm │─────▸│ Kho cũ  │                │ │ lab      ■■■■■■■■■■■■■■■■■■■■    8%       │
+│ ╰─────╯      ╰─────────────╯      ╰─ PROD ──╯                │ │          1 reset, hết                     │
+│                                                              │ │          T7 26/12 00:00, còn 1 ngày       │
+│                                                              │ │                                           │
 │                                                              │ │ work     ■■■■■■■■■■■■■■■■■■■■   36%       │
-│                                                              │ │          □ □ ■  2 reset hết 27/12         │
+│ Mỗi đêm một bản sao toàn bộ dữ liệu được lưu lại. Kho mới rẻ │ │          3 reset, sớm nhất hết            │
+│ bằng nửa, và một lần khôi phục thử từ đó đã chạy được.       │ │          T2 28/12 00:00, còn 3 ngày       │
 │                                                              │ │                                           │
-│ Mỗi đêm một bản sao toàn bộ dữ liệu được lưu lại. Kho mới rẻ │ │ codex    ■■■■■■■■■■■■■■■■■■■■   62%       │
-│ bằng nửa, và một lần khôi phục thử từ đó đã chạy được.       │ │          đầy lại CN 27/12 09:00           │
+│ ▎ 1   Chuyển                                      nên chọn   │ │ codex    ■■■■■■■■■■■■■■■■■■■■   62%       │
+│ ▎     Bắt đầu tối nay, bản cũ giữ thêm 30 ngày.              │ │          đầy lại CN 27/12 09:00           │
 │                                                              │ │                                           │
-│ ▎ 1   Chuyển                                      nên chọn   │ │                                           │
-│ ▎     Bắt đầu tối nay, bản cũ giữ thêm 30 ngày.              │ │                                           │
-│                                                              │ │                                           │
-│   2   Chưa                                                   │ │                                           │
+│   2   Chưa                                                   │ │ spare    hết phiên đăng nhập              │
 │       Hai kho chạy song song, hỏi lại sau một tuần.          │ │                                           │
 │                                                              │ │                                           │
 │   c   Chốt bằng lời của bạn                                  │ │                                           │
@@ -29,4 +29,4 @@
 │ ◆ Corner Shop · Ai được dùng tìm kiếm đơn hàng mới t…  2 giờ │ │                                           │
 │ ◆ Storage · Xoá ba database thử đã cũ?                2 ngày │ │                                           │
 ╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- 1-9 chọn   / trao đổi   c chốt   0 để sau   ← → thẻ              l sổ việc   r tải lại   ? phím   n 7 ngày
+ 1-9 chọn   / trao đổi   x bỏ qua   w chưa hiểu, viết lại         l sổ việc   r tải lại   ? phím   n 7 ngày

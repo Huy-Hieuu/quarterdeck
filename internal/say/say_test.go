@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -55,11 +56,17 @@ func TestClockAgreesWithThePage(t *testing.T) {
 	for _, lang := range []string{"en", "vi"} {
 		dir := t.TempDir()
 		w := In(lang)
-		js, _ := json.Marshal(map[string]any{"now": now, "at": at})
+		var lists [][]model.Account
+		for _, s := range at { // two that end together, one later, one without a login
+			lists = append(lists, []model.Account{{Name: "a", Resets: 1, Expiring: 1, Expires: s}, {Name: "b", Resets: 3, Expiring: 2, Expires: s}, {Name: "c", Resets: 2, Expiring: 1, Expires: s + 60}, {Name: "d", NoLogin: true}},
+				[]model.Account{{Name: "a", Resets: 1, Expiring: 1, Expires: s}, {Name: "none"}})
+		}
+		js, _ := json.Marshal(map[string]any{"now": now, "at": at, "lists": lists})
 		for name, b := range map[string][]byte{"package.json": []byte(`{"type":"module"}`), "common.js": page, "words.js": w.Script(), "run.js": []byte(`
 globalThis.document = {querySelector: () => null, querySelectorAll: () => []};
 const c = await import('./common.js'), x = ` + string(js) + `;
-console.log(JSON.stringify(x.at.map(s => [c.hm(s), c.span(s - x.now), c.day(s), c.when(s, x.now, true), c.when(s, x.now, false)])));`)} {
+console.log(JSON.stringify([...x.at.map(s => [c.hm(s), c.span(s - x.now), c.day(s), c.when(s, x.now, true), c.when(s, x.now, false)]),
+  ...x.lists.map(l => [c.ending(l, x.now), ...l.flatMap(a => [c.resets(a), c.until(a, x.now), String(c.soon(a, x.now))])])]));`)} {
 			if err := os.WriteFile(filepath.Join(dir, name), b, 0o600); err != nil {
 				t.Fatal(err)
 			}
@@ -75,6 +82,15 @@ console.log(JSON.stringify(x.at.map(s => [c.hm(s), c.span(s - x.now), c.day(s), 
 		for i, s := range at {
 			if got := []string{HM(s), w.Span(s - now), w.Day(s), w.When(s, now, true), w.When(s, now, false)}; !reflect.DeepEqual(got, times[i]) {
 				t.Errorf("%s %d: %q, the page says %q", lang, s-now, got, times[i])
+			}
+		}
+		for i, l := range lists {
+			got := []string{w.Ending(l, now, 200)}
+			for j := range l {
+				got = append(got, w.Resets(&l[j]), w.Until(&l[j], now), strconv.FormatBool(Soon(&l[j], now)))
+			}
+			if page := times[len(at)+i]; !reflect.DeepEqual(got, page) {
+				t.Errorf("%s resets: %q, the page says %q", lang, got, page)
 			}
 		}
 	}
@@ -113,7 +129,7 @@ func TestLabelsAndLanes(t *testing.T) {
 				t.Errorf("got  %q\nwant %q", strings.Join(got, ", "), want)
 			}
 		}
-		if s.Rest != "restOk" || s.Accounts[0].Use || s.Accounts[1].Use || !s.Accounts[2].Use || s.Accounts[3].Use {
+		if s.Rest != "restOk" || s.Accounts[0].Name != "full" || s.Accounts[1].Use || s.Accounts[2].Use || !s.Accounts[3].Use {
 			t.Errorf("rest %q, accounts %+v", s.Rest, s.Accounts)
 		}
 	}

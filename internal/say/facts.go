@@ -1,7 +1,11 @@
 package say
 
 import (
+	"cmp"
+	"math"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
@@ -47,7 +51,95 @@ func Fill(s *model.Snapshot) {
 	default:
 		s.Rest = "quietDay"
 	}
+	quota(s)
 	useFirst(s)
+}
+
+// quota forgets the resets that ended since the tools were read, and puts the
+// accounts first whose reset ends within a day. The rest keep their order.
+func quota(s *model.Snapshot) {
+	for i := range s.Accounts {
+		if a := &s.Accounts[i]; a.Expires != 0 && a.Expires <= s.Now {
+			a.Resets, a.Expiring, a.Expires = max(0, a.Resets-a.Expiring), 0, 0
+		}
+	}
+	rank := func(a model.Account) int64 {
+		if Soon(&a, s.Now) {
+			return a.Expires
+		}
+		return math.MaxInt64
+	}
+	slices.SortStableFunc(s.Accounts, func(a, b model.Account) int { return cmp.Compare(rank(a), rank(b)) })
+}
+
+// Soon reports whether a saved reset ends within a day.
+func Soon(a *model.Account, now int64) bool {
+	return a.Expiring > 0 && a.Expires > now && a.Expires-now < 86400
+}
+
+// Resets is the number of saved resets. Until goes on with the time when the
+// first of them ends.
+func (w *Words) Resets(a *model.Account) string {
+	s := w.count(a.Resets)
+	switch {
+	case a.Expiring == 0:
+		return s
+	case a.Resets == 1:
+		return s + ", " + w.T("expires")
+	}
+	return s + ", " + w.T("soonest")
+}
+
+func (w *Words) count(n int) string {
+	if n == 1 {
+		return "1 " + w.T("reset")
+	}
+	return strconv.Itoa(n) + " " + w.T("resets")
+}
+
+// Until is the exact end of the saved reset that ends first, and the time left.
+func (w *Words) Until(a *model.Account, now int64) string {
+	if a.Expiring == 0 {
+		return ""
+	}
+	return w.Weekday(a.Expires) + " " + w.Day(a.Expires) + " " + HM(a.Expires) + w.timeLeft(a.Expires, now)
+}
+
+func (w *Words) timeLeft(at, now int64) string {
+	if at <= now {
+		return ""
+	}
+	return ", " + w.T("timeLeft", "t", w.Span(at-now))
+}
+
+// Ending says in one line of at most room cells which resets end within a day:
+// how many end first, when, and whose they are. It is empty without one.
+func (w *Words) Ending(list []model.Account, now int64, room int) string {
+	n, first, names := 0, int64(0), []string{}
+	for i := range list {
+		a := &list[i]
+		switch {
+		case !Soon(a, now) || first != 0 && a.Expires > first:
+			continue
+		case a.Expires != first:
+			n, first, names = 0, a.Expires, nil
+		}
+		n, names = n+a.Expiring, append(names, a.Name)
+	}
+	if n == 0 {
+		return ""
+	}
+	verb, whose, out := "expires", " · "+strings.Join(names, ", "), ""
+	if n > 1 {
+		verb = "expireMany"
+	}
+	for _, day := range []string{w.Weekday(first) + " " + w.Day(first) + " ", w.Weekday(first) + " ", ""} {
+		out = w.count(n) + " " + w.T(verb) + " " + day + HM(first) + w.timeLeft(first, now) + whose
+		if cell.Width(out) <= room {
+			break
+		}
+	}
+	return out
 }
 
 // Context is the end of the talk about a decision in one line. It goes along

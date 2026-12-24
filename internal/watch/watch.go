@@ -908,7 +908,7 @@ func (u *ui) key(k tty.Key) bool {
 		return true
 	}
 	card := u.view == "" || u.view == "pic"
-	text := u.view == "read" || u.view == "closely" || u.view == "tasks" || u.view == "quota"
+	text := u.view == "read" || u.view == "closely" || u.view == "tasks" || u.view == "quota" || u.view == "notes"
 	switch {
 	case u.final != "" && u.finalKey(r, k.Name):
 	case k.Name == "esc":
@@ -953,6 +953,12 @@ func (u *ui) key(k tty.Key) bool {
 		if card {
 			u.openFinal("", "")
 		}
+	case r == 'x' && card:
+		u.wayOut(model.Skip)
+	case r == 'w' && card:
+		u.wayOut(model.Rewrite)
+	case r == 'i':
+		u.toggle("notes")
 	case r == 'h':
 		if a := u.current(); card && a != nil {
 			u.askTeam(a)
@@ -1106,8 +1112,19 @@ func (u *ui) choose(i int) {
 	case a.Options[i].Input: // only an answer once the value is typed
 		u.openFinal(a.Options[i].Reply+" ", a.Options[i].Reply)
 	default:
-		u.decide(a, i, a.Options[i].Reply, a.Options[i].Label)
+		u.decide(a, i, a.Options[i].Reply, a.Options[i].Label, "")
 	}
+}
+
+// wayOut puts a decision away without a choice: the first mate handles it, or
+// writes its card again. It is an answer like the others, so z takes it back.
+func (u *ui) wayOut(kind string) {
+	a := u.current()
+	if a == nil || u.busy || u.final != "" || u.dueOf(a) != nil || u.now().Sub(u.picked) < afterPick || u.now().Sub(u.moved) < afterMove {
+		return
+	}
+	u.putOff = false
+	u.decide(a, -1, u.words.T(kind+"Reply"), u.words.T(kind+"Done"), kind)
 }
 
 // close lets the card go and opens the one after it. The card is still held
@@ -1140,16 +1157,16 @@ type choice struct{ id, draft, final string }
 
 // decide gives the reply to the server, which sends it after the undo time.
 // Without a deliver command it is copied, but only once the server has it.
-func (u *ui) decide(a *model.Ask, i int, text, label string) {
+func (u *ui) decide(a *model.Ask, i int, text, label, kind string) {
 	u.busy = true
 	u.hold(a.ID, i)
 	id, agent, send := a.ID, a.Agent, u.snap.Can.Deliver
 	mine := choice{id: id, draft: u.drafts[id]}
-	if i < 0 {
+	if i < 0 && kind == "" {
 		mine.final = text
 	}
 	copied := withTalk(text, a.Context)
-	body := map[string]any{"id": id, "rev": a.Rev, "text": text}
+	body := map[string]any{"id": id, "rev": a.Rev, "text": text, "kind": kind}
 	go func() {
 		var no struct{ Err string }
 		status, err := u.link.post(u.ctx, "answer", body, &no)
@@ -1252,6 +1269,9 @@ func (u *ui) takeBack() {
 				if a.Answer != nil {
 					u.undone[id] = *a.Answer
 					a.Answer = nil // the next snapshot says the same
+				}
+				if a.Fold == "answered" {
+					a.Fold = ""
 				}
 				u.all = u.all || a.Fold != ""
 			}
@@ -1362,8 +1382,6 @@ func (u *ui) edit(k tty.Key) {
 		if text != "" {
 			u.tell(a, text)
 		}
-	case k.Name == "tab" && u.typing == "talk":
-		u.openFinal("", "")
 	case k.Name == "pgup" || k.Name == "pgdn":
 		u.wheel(map[string]int{"pgup": -5, "pgdn": 5}[k.Name])
 	case (k.Name == "up" || k.Name == "down") && u.typing != "date":
@@ -1460,22 +1478,6 @@ func (u *ui) saw() {
 
 // ---- deciding in own words
 
-// lastWords are the sentences that could end the talk, the newest first: what
-// was written for it, what stands in the box, what the helper offers, and what
-// was said last.
-func (u *ui) lastWords(a *model.Ask) (out []string) {
-	t := lastTurn(a)
-	if t.Unknown || t.Passed() { // a question for the agents is no decision
-		t.Q = ""
-	}
-	for _, s := range []string{u.finals[a.ID], u.drafts[a.ID], t.Offer, t.Q} {
-		if s = cell.Clean(s); s != "" && !slices.Contains(out, s) {
-			out = append(out, s)
-		}
-	}
-	return out
-}
-
 // openFinal shows the sentence that would be taken. Nothing is taken yet: that
 // is a second press of c. base is the start of a sentence that needs a value.
 func (u *ui) openFinal(text, base string) {
@@ -1485,9 +1487,7 @@ func (u *ui) openFinal(text, base string) {
 	}
 	u.show("") // keeps what is typed
 	if text == "" {
-		if list := u.lastWords(a); len(list) > 0 {
-			text = list[0]
-		}
+		text = u.finals[a.ID]
 	}
 	u.turnTo(a.ID)
 	u.final, u.rev, u.base, u.finalAt, u.toast = a.ID, a.Rev, base, u.now(), ""
@@ -1524,30 +1524,12 @@ func (u *ui) finalKey(r rune, name string) bool {
 		u.take()
 	case r == '/':
 		u.editFinal()
-	case name == "tab":
-		u.otherWords()
 	case name == "esc":
 		u.endFinal()
 	default:
-		return r >= '1' && r <= '9' || name == "enter" || name == "back-tab"
+		return r >= '1' && r <= '9' || name == "enter" || name == "tab" || name == "back-tab"
 	}
 	return true
-}
-
-// otherWords puts the next sentence that could be meant.
-func (u *ui) otherWords() {
-	a := u.current()
-	if a == nil {
-		return
-	}
-	now := u.finals[a.ID]
-	delete(u.finals, a.ID)
-	list := u.lastWords(a)
-	if len(list) == 0 {
-		list = []string{now}
-	}
-	u.finals[a.ID] = list[(slices.Index(list, now)+1)%len(list)]
-	u.finalAt = u.now()
 }
 
 // take decides with the sentence on the screen.
@@ -1562,5 +1544,5 @@ func (u *ui) take() {
 		u.editFinal()
 		return
 	}
-	u.decide(a, -1, text, text)
+	u.decide(a, -1, text, text, "")
 }

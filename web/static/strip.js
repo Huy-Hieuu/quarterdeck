@@ -1,4 +1,4 @@
-import {$, esc, project, brk, cut, cap, t, hm, span, midnight, day, when, isOpen, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
+import {$, esc, project, brk, cut, cap, t, hm, span, midnight, day, when, soon, until, ending, ranked, isOpen, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
 
 const touch = matchMedia('(max-width:640px) and (pointer:coarse)'), narrow = matchMedia('(max-width:640px)');
 const LEVELS = t('levels'), SAY = 0, MARK = 1, QUIET = 2, NEW = 1800;
@@ -65,7 +65,8 @@ function askRow(a) {
   const k = N.tasks.find(k => k.id === a.task);
   return item(a.id, G.you, a.q, N.now - a.since >= 2 * 86400 && S.open !== a.id ? span(N.now - a.since) : '', () =>
     `${a.what || a.waits ? `<p class="clamp">${brk(a.what || a.waits)}</p>` : ''}${steps(k ? k.step : -1, a.mins ? t('min', {n: a.mins}) : '')}
-    <div class="acts">${direct(a).map((o, i) => btn('ans', a.id + '\n' + i, `${esc(cut(o.l, 34))}<kbd>${i + 1}</kbd>`, 'btn' + (o.rec ? ' pri' : ''), `title="${esc(o.d)}"`)).join('')}${deckLink(a.id, direct(a).length ? t('more1') : t('inDeck'), 'btn')}</div>`, false, project(a) + ' · ');
+    <div class="acts">${direct(a).map((o, i) => btn('ans', a.id + '\n' + i, `${esc(cut(o.l, 34))}<kbd>${i + 1}</kbd>`, 'btn' + (o.rec ? ' pri' : ''), `title="${esc(o.d)}"`)).join('')}${deckLink(a.id, direct(a).length ? t('more1') : t('inDeck'), 'btn')}</div>
+    <div class="acts ways">${['skip', 'rewrite'].map(k => btn('way', a.id + '\n' + k, `${t(k)}<kbd>${k === 'skip' ? 'X' : 'W'}</kbd>`, 'btn')).join('')}</div>`, false, project(a) + ' · ');
 }
 function taskRow(k) {
   const a = k.ask, link = (k.links || [])[0];
@@ -76,7 +77,8 @@ function taskRow(k) {
 function strip() {
   const A = D.open, R = D.rest, bad = D.stuck.length, n = A.length + D.more.length, mins = A.reduce((s, a) => s + (a.mins || 0), 0), v = D.alerts[0];
   const next = N.tasks.filter(k => k.until > N.now).sort((a, b) => a.until - b.until)[0];
-  const tot = N.accounts.reduce((s, a) => s + a.resets, 0) - (D.used ? 1 : 0), exAcc = N.accounts.filter(a => a.expiring - (D.used && a === D.low ? 1 : 0) > 0).sort((a, b) => a.expires - b.expires), ex = exAcc.filter(a => day(a.expires) === day(exAcc[0].expires)).reduce((s, a) => s + a.expiring - (D.used && a === D.low ? 1 : 0), 0);
+  const tot = N.accounts.reduce((s, a) => s + a.resets, 0) - (D.used ? 1 : 0), exAcc = N.accounts.filter(a => a.expiring - (D.used && a === D.low ? 1 : 0) > 0).sort((a, b) => a.expires - b.expires);
+  const near = ending(exAcc, N.now);
   const head = n ? t('tasksWait')[n > 1 ? 1 : 0].replace('{n}', n) : t('calm');
   const sub = !online ? `${t('offline')} ${t('since', {t: hm(N.now)})}` : D.news.length ? t('awayDone', {t: span(N.away.to - N.away.from), n: D.news.length}) + (bad ? `, ${bad} ${t('stuck')}` : '') : D.outage.length ? `${D.outage[0]}, ${bad} ${t('stuck')}` : bad ? t('stuckRest', {n: bad}) : n || !next ? N.agents.some(a => a.state === 'run') ? cap(t('allOk')) : cap(t('quietDay')) : t('next', {n: next.name, t: when(next.until, N.now)});
   const lowBar = a => a.low && !(a === D.low && D.used), shown = S.all ? R : R.slice(0, 9);
@@ -89,11 +91,13 @@ function strip() {
     ${D.news.length ? `<section class="sec news"><div class="lab"><span>${t('whileAway')}</span>${btn('seen', '', t('seen'))}</div>${D.news.slice(0, 6).map(d => `<div class="row"><span class="gl">${G.done()}</span><span class="n">${esc(d.name)}<span>${esc(d.text)}</span></span><span class="m">${hm(d.at)}</span></div>`).join('')}${D.news.length > 6 ? `<div class="lab in">+${D.news.length - 6}</div>` : ''}</section>` : ''}
     ${R.length ? `<section class="sec">${btn('rest', '', `<span>${t('notYou')}</span><span>${D.mark ? t('justDone') : S.rest ? '' : R.length}</span>`, 'lab', `aria-expanded="${S.rest}"`)}${S.rest ? shown.map(taskRow).join('') + (shown.length < R.length ? btn('all', '', `<span>${R.length - shown.length} ${t('more')}</span>`, 'lab in') : '') : `<div class="fold">${R.map(k => `<span role="img" aria-label="${esc(k.name + ', ' + k.label)}" title="${esc(k.name + (k.label ? ', ' + k.label : ''))}">${glyph(k)}</span>`).join('')}</div>`}</section>` : ''}
   </div>
-  ${N.accounts.length ? `<section class="quota">${btn('quota', '', `<span class="n">Quota</span><span class="minis">${N.accounts.slice(0, 5).map(a => `<span class="bar${lowBar(a) ? ' low' : ''}"><i style="width:${a.known ? a.left : 0}%"></i></span>`).join('')}</span><span class="m">${tot} ${t(tot === 1 ? 'reset' : 'resets')}${ex ? `, ${ex} ${t(ex === 1 ? 'ends' : 'end')} ${day(exAcc[0].expires - 1)}` : ''}</span>`, 'row', `aria-expanded="${S.quota}"`)}
-  ${S.quota ? `<div class="qt"><span class="h"></span><span class="h">${cap(t('left').split(' ')[0])}</span><span class="h">${cap(t('reset'))}</span><span class="h">${cap(t('fullAgain'))}</span>${N.accounts.map(a => {
+  ${N.accounts.length ? `<section class="quota">${btn('quota', '', `<span class="n">Quota</span><span class="minis">${ranked(N.accounts, N.now).slice(0, 5).map(a => `<span class="bar${lowBar(a) ? ' low' : ''}"><i style="width:${a.known ? a.left : 0}%"></i></span>`).join('')}</span><span class="m">${tot} ${t(tot === 1 ? 'reset' : 'resets')}</span>`, 'row', `aria-expanded="${S.quota}"`)}
+  ${near && !S.quota ? btn('quota', '', esc(near), 'key soon') : ''}
+  ${S.quota ? `<div class="qt"><span class="h"></span><span class="h">${cap(t('left').split(' ')[0])}</span><span class="h">${cap(t('reset'))}</span><span class="h">${cap(t('fullAgain'))}</span>${ranked(N.accounts, N.now).map(a => {
+    if (a.noLogin) return `<span class="ell" title="${esc(a.name)}">${esc(a.name)}</span><span class="gone">${t('loginGone')}</span>`;
     const u = a === D.low && D.used, r = a.resets - (u ? 1 : 0), e = a.expiring - (u ? 1 : 0);
     return `<span class="ell" title="${esc(a.name)}">${esc(a.name)}</span><span><span class="bar${lowBar(a) ? ' low' : ''}"><i style="width:${a.known ? a.left : 0}%"></i></span>${a.known ? a.left + '%' : '?'}</span><span class="pips" role="img" aria-label="${r} ${t('resets')}">${'<i class="pip ex"></i>'.repeat(Math.min(e, 5))}${'<i class="pip"></i>'.repeat(Math.min(Math.max(r - e, 0), 5))}${r ? '' : '0'}</span><span class="f">${a.refill ? esc(when(a.refill, N.now, false)) : ''}</span>`;
-  }).join('')}</div>${ex ? `<p class="key"><i class="pip ex"></i>${cap(t('ends'))} ${[...new Set(N.accounts.filter(a => a.expiring).map(a => a.expires).sort((a, b) => a - b).map(s => day(s - 1)))].filter((_, i, l) => !i || i === l.length - 1).join(' - ')}</p>` : ''}` : ''}</section>` : ''}
+  }).join('')}</div>${exAcc.map(a => `<p class="key${soon(a, N.now) ? ' soon' : ''}"><i class="pip ex"></i><span>${esc(a.name)} · ${esc(until(a, N.now))}</span></p>`).join('')}` : ''}</section>` : ''}
   <footer class="foot">${btn('sheet', 'eff', `${t('effect')}<kbd>E</kbd>`, 'link', `aria-expanded="${S.sheet === 'eff'}"`)}${btn('theme', '', I.theme, 'ic', `aria-label="${t('theme')}" title="${t('theme')}"`)}
   ${S.toast ? `<div class="toast"><span>${esc(S.toast[0])}${S.toast[1] ? `<small>${esc(S.toast[1])}</small>` : ''}</span>${past.length ? btn('undo', '', `${t('undo')}<kbd>Z</kbd>`, 'btn') : ''}</div>` : ''}</footer></aside>`;
 }
@@ -148,6 +152,7 @@ function draw() {
 const say = s => { $('#live').textContent = ''; requestAnimationFrame(() => $('#live').textContent = s); };
 function toast(a, b, secs = 7) { S.toast = [a, b]; say(a); clearTimeout(toastT); toastT = setTimeout(() => { S.toast = null; $('.toast')?.remove(); }, secs * 1000); }
 const focusOpen = () => { const e = S.open && $(`[data-act=open][data-arg="${CSS.escape(S.open)}"]`); if (e) { e.focus({preventScroll: true}); e.parentNode.scrollIntoView({block: 'nearest'}); } };
+const reopen = a => { delete a.answer; if (a.fold === 'answered') delete a.fold; };
 const ask = id => N.asks.find(a => a.id === id);
 async function setMark(key, until) {
   N.marks = (N.marks || []).filter(k => k !== key); if (until) N.marks.push(key);
@@ -156,17 +161,19 @@ async function setMark(key, until) {
 
 const ACT = {
   open(id) { S.open = S.open === id ? null : id; S.anim = S.open; draw(); focusOpen(); },
-  async ans(x) {
-    const [id, i] = x.split('\n'), a = ask(id), o = a && direct(a)[i]; if (!o) return;
-    const A = [...D.open, ...(S.more ? D.more : [])], at = A.indexOf(a), n = A[at + 1] || A[at - 1], send = N.can.deliver, ok = send || await copy(o.reply);
-    a.answer = {text: o.reply, at: N.now, state: send ? 'pending' : 'copied'}; past.push({id});
+  ans(x) { const [id, i] = x.split('\n'), a = ask(id), o = a && direct(a)[i]; if (o) return ACT.give(a, o.reply); },
+  way(x) { const [id, kind] = x.split('\n'), a = ask(id); if (a) return ACT.give(a, t(kind + 'Reply'), kind); },
+  async give(a, reply, kind) {
+    const id = a.id;
+    const A = [...D.open, ...(S.more ? D.more : [])], at = A.indexOf(a), n = A[at + 1] || A[at - 1], send = N.can.deliver, ok = send || await copy(reply);
+    a.answer = {text: reply, at: N.now, state: send ? 'pending' : 'copied', kind}; if (kind) a.fold = 'answered'; past.push({id});
     S.open = S.anim = n ? n.id : null;
-    toast((send ? t('sending') : ok ? t('copied') : t('copyFail')) + ': ' + cut(o.reply, 30), send ? '' : t('pasteTo', {a: a.agent}), send ? N.can.undo : 7); draw(); focusOpen();
-    const r = await post('answer', {id, rev: a.rev, text: o.reply});
-    if (!r || r.err) { delete a.answer; past = past.filter(p => p.id !== id); if (r?.err) S.open = null; toast(t('err')[r?.err] || t('err').net); draw(); }
+    toast(kind && ok ? t(kind + 'Done') : (send ? t('sending') : ok ? t('copied') : t('copyFail')) + ': ' + cut(reply, 30), send ? '' : t('pasteTo', {a: a.agent}), send ? N.can.undo : 7); draw(); focusOpen();
+    const r = await post('answer', {id, rev: a.rev, text: reply, kind});
+    if (!r || r.err) { reopen(a); past = past.filter(p => p.id !== id); if (r?.err) S.open = null; toast(t('err')[r?.err] || t('err').net); draw(); }
   },
   async again(id) { const a = ask(id); await copy(a.answer.text); toast(t('copied') + ': ' + cut(a.answer.text, 30), t('pasteTo', {a: a.agent})); draw(); },
-  async back(id) { const a = ask(id); if (!a?.answer) return; delete a.answer; past = past.filter(p => p.id !== id); S.open = S.anim = id; draw(); focusOpen(); if (!await post('undo', {id})) { toast(t('err').net); draw(); } },
+  async back(id) { const a = ask(id); if (!a?.answer) return; reopen(a); past = past.filter(p => p.id !== id); S.open = S.anim = id; draw(); focusOpen(); if (!await post('undo', {id})) { toast(t('err').net); draw(); } },
   undo() { const p = past.pop(); if (!p) return; S.toast = null; say(t('undone')); if (p.id) ACT.back(p.id); else setMark(p.key, 0); },
   fixed(key) {
     const v = D.alerts.find(v => v.key === key); if (!v) return;
@@ -209,6 +216,7 @@ document.addEventListener('keydown', e => {
   if (railed() || S.sheet) return;
   if (k === 'q') return go(ACT.quota);
   if (/^[1-3]$/.test(k) && ask(S.open) && isOpen(ask(S.open)) && direct(ask(S.open))[k - 1]) return go(() => ACT.ans(S.open + '\n' + (k - 1)));
+  if ((k === 'x' || k === 'w') && ask(S.open) && isOpen(ask(S.open))) return go(() => ACT.way(S.open + '\n' + (k === 'x' ? 'skip' : 'rewrite')));
   const d = {j: 1, arrowdown: 1, k: -1, arrowup: -1}[k];
   if (d) go(() => { const R = [...document.querySelectorAll('#strip .scroll [data-act=open]')], i = R.indexOf(document.activeElement); R[i < 0 ? (d > 0 ? 0 : R.length - 1) : Math.max(0, Math.min(R.length - 1, i + d))]?.focus(); });
 });

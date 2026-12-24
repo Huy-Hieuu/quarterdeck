@@ -153,9 +153,6 @@ func (u *ui) talk(a *model.Ask, w int) (out []line) {
 			case x.Unknown:
 				put("  ", t("notKnown"), line{ink: p.Mut})
 			}
-			if x.Offer != "" {
-				put("→ ", t("offer")+": "+x.Offer, line{ink: p.You, name: "offer:" + num(i%10), do: func() { u.openFinal(x.Offer, "") }})
-			}
 			if x.Src != "" {
 				put("  ", t("per")+" "+x.Src, line{ink: p.Mut})
 			}
@@ -298,7 +295,7 @@ func (u *ui) card(a *model.Ask, w, h int, o opening, bg, fieldBg color, pad bool
 		if own {
 			n++
 			if u.narrow {
-				n += 3 // the row that puts it off, and air for a finger
+				n += 5 // the rows that put it away, and air for a finger
 			}
 		}
 		if chips {
@@ -417,11 +414,11 @@ func (u *ui) card(a *model.Ask, w, h int, o opening, bg, fieldBg color, pad bool
 		return g, y
 	}
 	if own {
-		u.finalRow(g, 0, y, w, a, bg)
+		u.finalRow(g, 0, y, w, bg)
 		y++
 		if u.narrow {
-			u.laterRow(g, 0, y+1, w, bg)
-			y += 3
+			u.awayRows(g, 0, y+1, w, bg)
+			y += 5
 		}
 	}
 	if l.framed {
@@ -430,7 +427,7 @@ func (u *ui) card(a *model.Ask, w, h int, o opening, bg, fieldBg color, pad bool
 		y += u.input(g, 0, y, w, box.line())
 	}
 	if final {
-		u.finalButtons(g, 0, y+1, w, a, bg)
+		u.finalButtons(g, 0, y+1, w, bg)
 		y += 2
 	}
 	if chips {
@@ -528,6 +525,8 @@ func (u *ui) shortCard(g *grid, a *model.Ask, w, h int, o opening, list []model.
 	}
 	if o.putOff {
 		foot = 1
+	} else if own {
+		foot++ // the ways out
 	}
 	free := max(1, h-y-foot-1)
 	switch {
@@ -551,11 +550,15 @@ func (u *ui) shortCard(g *grid, a *model.Ask, w, h int, o opening, list []model.
 		} else {
 			y += u.input(g, 0, y, w, box.line()) + 1
 		}
-		u.finalButtons(g, 0, y, w, a, p.Bg)
+		u.finalButtons(g, 0, y, w, p.Bg)
 		return y + 1
 	}
 	u.optionChips(g, 0, y, w, list, seen, own)
 	y++
+	if own {
+		u.keyRow(g, 1, y, w-1, append(u.waysOut(), hint{"0", u.words.T("later0"), "later", u.toggleLater}))
+		y++
+	}
 	switch {
 	case o.putOff:
 	case framed:

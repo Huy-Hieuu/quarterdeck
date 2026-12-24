@@ -1,5 +1,5 @@
  ◆ 5 đợi bạn   ✕ 1 kẹt                 14:19▐
-                                            ▐
+ ▲ 1 reset hết T6 05:59, còn 16 giờ · studio▐
 ╭─ ◆ Storage · Backups ─────── đợi 19 giờ ─╮▐
 │ Chuyển bản sao lưu sang kho mới trên     │▐
 │ PROD?                                    │▐
@@ -12,7 +12,7 @@
 │                                          │▐
 │                                          │▐
 │ Mỗi đêm một bản sao toàn bộ dữ liệu được │▐
-│ lưu lại. Kho mới rẻ bằng nửa, và một lần │▐
+│ lưu lại. Kho mới rẻ bằng nửa, và một lần │
 │ khôi phục thử từ đó đã chạy được.        │
 │                                          │
 │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │

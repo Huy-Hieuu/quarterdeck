@@ -147,7 +147,7 @@ func TestOverview(t *testing.T) {
 			out, errs, ok := p.run("--demo", "--lang", lang)
 			clean(t, "overview", out)
 			rows := strings.Split(strings.TrimSuffix(out, "\n"), "\n")
-			if !ok || errs != "" || len(rows) > 21 {
+			if !ok || errs != "" || len(rows) > 22 {
 				t.Errorf("%s %d: %d rows, ok %v, %s\n%s", lang, cols, len(rows), ok, errs, out)
 			}
 			for _, r := range rows {
@@ -155,8 +155,8 @@ func TestOverview(t *testing.T) {
 					t.Errorf("%s %d: a row of %d cells: %q", lang, cols, n, r)
 				}
 			}
-			for _, want := range map[string][]string{"en": {"5 waiting for you", "1 stuck", " 1 Storage · Switch the", "first mate", "8%", "use before"},
-				"vi": {"5 đợi bạn", "1 kẹt", " 1 Storage · Chuyển bản", "first mate", "8%", "dùng trước"}}[lang] {
+			for _, want := range map[string][]string{"en": {"5 waiting for you", "1 stuck", " 1 Storage · Switch the", "first mate", "8%", "2 resets, ", "login expired"},
+				"vi": {"5 đợi bạn", "1 kẹt", " 1 Storage · Chuyển bản", "first mate", "8%", "2 reset, ", "hết phiên"}}[lang] {
 				if !strings.Contains(out, want) {
 					t.Errorf("%s %d: no %q in\n%s", lang, cols, want, out)
 				}

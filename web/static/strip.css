@@ -108,7 +108,9 @@ kbd{font:inherit;font-size:11px;font-weight:400;opacity:.75}
 .pips{gap:3px}
 .pip{width:8px;height:8px;border-radius:2px;background:var(--dim)}
 .pip.ex{background:none;border:2px solid var(--yg)}
-.key{padding:0 var(--pad) 14px;font-size:var(--sm);color:var(--dim);display:flex;align-items:center;gap:6px}
+.qt>.gone{grid-column:2/5;color:var(--you)}
+.key.soon{color:var(--you);font-weight:600;text-align:left;width:100%}
+.key{padding:0 var(--pad) 8px;font-size:var(--sm);color:var(--dim);display:flex;align-items:center;gap:6px}
 
 .foot{flex:none;height:48px;border-top:1px solid var(--line);display:flex;align-items:center;padding:0 8px 0 calc(var(--pad) - 8px);position:relative;background:var(--bg)}
 .foot .link{height:32px;padding:0 8px;display:flex;align-items:center;gap:8px;border-radius:6px;color:var(--dim)}

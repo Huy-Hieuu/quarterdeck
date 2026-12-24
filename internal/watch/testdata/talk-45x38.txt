@@ -9,24 +9,24 @@
 │   không?                                 │▐
 │   Ít. Kho cũ vẫn chạy cho đến khi kho    │▐
 │   mới có đủ một tuần bản sao.            │▐
-│ → Gợi ý: Chuyển vào tối thứ Sáu, và      │▐
-│   giữ kho cũ thêm một tuần.              │▐
 │   theo kế hoạch chuyển kho               │▐
 │                                          │▐
 │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │▐
 │ ▎ 1   Chuyển                  nên chọn   │▐
 │ ▎     Bắt đầu tối nay, bản cũ giữ thêm   │▐
-│ ▎     30 ngày.                           │
-│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+│ ▎     30 ngày.                           │▐
+│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │▐
 │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
 │   2   Chưa                               │
 │       Hai kho chạy song song, hỏi lại    │
 │       sau một tuần.                      │
 │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
 │                                          │
-│   c   Chốt: Chuyển vào tối thứ Sáu, v…   │
+│   c   Chốt bằng lời của bạn              │
 │                                          │
-│   0   Để sau, đến khi nào?               │
+│   x   Bỏ qua          0   Để sau         │
+│                                          │
+│   w   Chưa hiểu, viết lại                │
 │                                          │
 │ ┏━ Trao đổi · 2 tin ━━━━━━━━━━━━━━━━━━━┓ │
 │ ┃ Viết để trao đổi. Chưa chốt gì cả.   ┃ │

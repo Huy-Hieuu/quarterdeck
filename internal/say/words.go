@@ -89,6 +89,14 @@ func (w *Words) Messages(n int) string {
 	return strings.ReplaceAll(w.messages[min(n, 2)-1], "{n}", strconv.Itoa(n))
 }
 
+// Notes says in one line how much the agents wrote that asks nothing.
+func (w *Words) Notes(n int) string {
+	if n == 1 {
+		return w.T("noteOne")
+	}
+	return w.T("noteMany", "n", strconv.Itoa(n))
+}
+
 var accents = func() map[rune]rune {
 	m := map[rune]rune{}
 	for base, list := range map[rune]string{

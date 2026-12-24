@@ -76,8 +76,8 @@ async function run() {
   type('.field textarea', ''); key('Escape', $('.field textarea'));
 
   // Only c or the button takes a sentence.
-  await nap(500); $('.turn:last-child [data-offer]').click();
-  is('the sentence', $('.take textarea').value, 'Do e'); is('nothing taken', done(), 1); is('no digit here', $('.opt'), null);
+  await nap(500); is('his own words are not offered', $('.ask.open').textContent.includes('Decide:'), false); key('c');
+  is('the box is empty', $('.take textarea').value, ''); await nap(500); is('nothing taken', done(), 1); is('no digit here', $('.opt'), null);
   key('1'); await nap(500); el = $('.take textarea'); el.focus(); el.value = 'Do e on Friday'; el.dispatchEvent(new Event('input', {bubbles: true}));
   key('Enter', el); is('Enter does not take it', done(), 1); await more(); is('a refresh keeps it', $('.take textarea').value, 'Do e on Friday');
   key('c'); is('taken', done(), 2); is('and on', at(), 'd');
@@ -104,7 +104,7 @@ func TestDeckInABrowser(t *testing.T) {
 	cfg.Port, _ = strconv.Atoi(u.Port())
 	hub, err := NewHub(cfg, Fleet{Feed: f, Ask: asker(func(a model.Ask, q string) (model.Turn, error) {
 		time.Sleep(80 * time.Millisecond)
-		return model.Turn{A: "On " + a.ID + ": " + q, Offer: "Do " + a.ID}, nil
+		return model.Turn{A: "On " + a.ID + ": " + q}, nil
 	})}, "token")
 	if err != nil {
 		t.Fatal(err)

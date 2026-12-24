@@ -1,5 +1,5 @@
  ◆ 5 đợi bạn   ✕ 1 kẹt                 14:19▐
-                                            ▐
+ ▲ 1 reset hết T6 05:59, còn 16 giờ · studio▐
 ╭─ ◆ Dana Cakes · Offer for Dana ──────────╮▐
 │ Gửi báo giá cho Dana?                    │▐
 │                                          │▐
@@ -12,7 +12,7 @@
 │ → Giao trễ một tuần                      │▐
 │                                          │▐
 │ Dana có ba tiệm bánh và muốn một trang   │▐
-│ đặt bánh. Cô ấy quyết trước cuối tuần.   │▐
+│ đặt bánh. Cô ấy quyết trước cuối tuần.   │
 │                                          │
 │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
 │ ▎ 1   Gửi                     nên chọn   │
@@ -30,7 +30,7 @@
 │                                          │
 │   c   Chốt bằng lời của bạn              │
 │                                          │
-│   0   Để sau, đến khi nào?               │
+│   x   Bỏ qua          0   Để sau         │
 │                                          │
       Giữ rồi trượt, hoặc chạm một cái
                    ▛▀▀ ▀▀▖

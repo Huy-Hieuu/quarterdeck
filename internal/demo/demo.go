@@ -163,6 +163,10 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 	if mode == "calm" {
 		mobile.Tasks[0].Lines[3] = line(141, "paused", "[wait=time]", "The upload on the store is planned until "+iso(clock(1, 9, 30)))
 	} else {
+		// What agents write to each other asks the person nothing, and is no card.
+		shop.Report = append(shop.Report, line(82, "needs-decision", "[key=index-order]", "The index job answered A, mark only."),
+			line(47, "needs-decision", "[key=slow-page]", "Proven: the slow page came from the old search."))
+		data.Report = append(data.Report, line(125, "needs-decision", "[key=copy-count]", "Waits for the second full copy, then it goes on alone."))
 		hold := func(h *source.Home, id, title, repo string, ago int, record string) {
 			for _, t := range h.Tasks {
 				if t.ID == id {
@@ -208,10 +212,11 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 
 	s := deck.Build(deck.Input{Now: n, Config: f.cfg, Cards: cards(f.cfg.Lang), Plan: upcoming(now, f.cfg.Lang, mode != "calm"), Homes: []*source.Home{first, shop, data, mobile, laptop},
 		Accounts: []model.Account{
-			{Name: "studio", Known: true, Left: 71, Resets: 2, Expiring: 1, Expires: clock(3, 0, 0).Unix(), Refill: clock(2, 16, 0).Unix(), Active: true, Past: past(71, .2, "112100123211001221123221")},
+			{Name: "studio", Known: true, Left: 71, Resets: 2, Expiring: 1, Expires: now.Add(16*time.Hour).Truncate(time.Hour).Unix() - 60, Refill: clock(2, 16, 0).Unix(), Active: true, Past: past(71, .2, "112100123211001221123221")},
 			{Name: "work", Known: true, Left: 36, Resets: 3, Expiring: 2, Expires: clock(4, 0, 0).Unix(), Refill: clock(1, 11, 0).Unix(), Past: past(36, .3, "233221000123432211001122")},
 			{Name: "lab", Known: true, Left: 8, Resets: 1, Expiring: 1, Expires: clock(2, 0, 0).Unix(), Refill: clock(4, 6, 0).Unix(), Past: past(8, .5, "122344554566567677878878")},
 			{Name: "codex", Known: true, Left: 62, Refill: clock(3, 9, 0).Unix(), Past: past(62, .2, "001100022100001121000110")},
+			{Name: "spare", NoLogin: true},
 		},
 		Frictions: []model.Repeat{
 			{Name: "Tests pass, the page is broken", Count: 14, Why: "nobody opened the page", Fix: "a screenshot with every change", State: model.Run},
@@ -266,28 +271,28 @@ func week(now time.Time, done, working, blocked, registry, login, disk int) []wo
 	return out
 }
 
-type qa struct{ q, a, src, offer string }
+type qa struct{ q, a, src string }
 
 var canned = map[string][]qa{
 	"offer-dana": {
-		{"What is in it?", "An order page for cakes, a calendar for the pick-up, and one month of support.", "the offer", ""},
-		{"Why four weeks?", "Her photos arrive in week two, and the calendar is built after that.", "call notes", "Send it, and write that the photos must arrive in week two."},
-		{"Can I change it after sending?", "Yes. The offer is open for 14 days and says that both sides may change it.", "the offer", ""},
+		{"What is in it?", "An order page for cakes, a calendar for the pick-up, and one month of support.", "the offer"},
+		{"Why four weeks?", "Her photos arrive in week two, and the calendar is built after that.", "call notes"},
+		{"Can I change it after sending?", "Yes. The offer is open for 14 days and says that both sides may change it.", "the offer"},
 	},
 	"move-backups": {
-		{"What is the risk?", "Little. The old backups run until the new storage has a full week of copies.", "the plan", "Move the backups on Friday night and keep the old ones for one more week."},
-		{"How do we go back?", "Turn the switch off. The old storage still has every copy of the last 30 days.", "the plan", ""},
+		{"What is the risk?", "Little. The old backups run until the new storage has a full week of copies.", "the plan"},
+		{"How do we go back?", "Turn the switch off. The old storage still has every copy of the last 30 days.", "the plan"},
 	},
 	"order-search": {
-		{"What changes for them?", "They can search by name, street or cake, and the result comes in one second.", "the task", ""},
-		{"Can I stop it?", "Yes. One switch brings back the old search at once.", "the task", ""},
+		{"What changes for them?", "They can search by name, street or cake, and the result comes in one second.", "the task"},
+		{"Can I stop it?", "Yes. One switch brings back the old search at once.", "the task"},
 	},
 	"store-beta": {
-		{"Why can the agent not do it?", "The store asks for a sign-in with your own account and your phone.", "the store guide", ""},
+		{"Why can the agent not do it?", "The store asks for a sign-in with your own account and your phone.", "the store guide"},
 	},
 	"old-databases": {
-		{"What is in them?", "Test orders from three projects that ended in spring. No customer data.", "the list", ""},
-		{"Can I get them back?", "Yes, for a month. A last copy of each is in the backup storage.", "the list", ""},
+		{"What is in them?", "Test orders from three projects that ended in spring. No customer data.", "the list"},
+		{"Can I get them back?", "Yes, for a month. A last copy of each is in the backup storage.", "the list"},
 	},
 }
 
@@ -308,7 +313,7 @@ func (f *Fleet) Ask(ctx context.Context, a model.Ask, q, _ string) (model.Turn, 
 	all := wordRe.FindAllString(strings.ToLower(q), -1)
 	for _, x := range f.said(a.ID) {
 		if strings.EqualFold(x.q, q) {
-			return model.Turn{A: x.a, Src: x.src, Offer: x.offer}, nil
+			return model.Turn{A: x.a, Src: x.src}, nil
 		}
 		score := 0
 		in, out := wordRe.FindAllString(strings.ToLower(x.q), -1), wordRe.FindAllString(strings.ToLower(x.a), -1)
@@ -322,7 +327,7 @@ func (f *Fleet) Ask(ctx context.Context, a model.Ask, q, _ string) (model.Turn, 
 			}
 		}
 		if score > best {
-			best, found = score, model.Turn{A: x.a, Src: x.src, Offer: x.offer}
+			best, found = score, model.Turn{A: x.a, Src: x.src}
 		}
 	}
 	if best >= 2 {
