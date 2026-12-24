@@ -15,14 +15,14 @@ import (
 // page draws one of the pages in a panel of its own.
 func (u *ui) page(g *grid, x, y, w, h int) {
 	p, t := u.p, u.words.T
-	titles := map[string]string{"quota": t("quotaName"), "week": t("week"), "dates": t("dates"), "work": t("ledger"), "tasks": t("ringTasksLong"), "notes": t("notesName"), "closely": t("ringReadLong")}
-	keys := map[string]string{"quota": "q", "week": "n", "dates": "d", "work": "l", "notes": "i"}
+	titles := map[string]string{"quota": t("quotaName"), "week": t("week"), "dates": t("dates"), "work": t("ledger"), "tasks": t("ringTasksLong"), "notes": t("notesName"), "fleet": t("fleet"), "closely": t("ringReadLong")}
+	keys := map[string]string{"quota": "q", "week": "n", "dates": "d", "work": "l", "notes": "i", "fleet": "a"}
 	z := u.zone("close", func() { u.toggle(u.view) })
 	b := box{line: p.Vio, title: titles[u.view], key: keys[u.view], right: "esc " + strings.ToLower(t("close")), rightZone: z}
 	switch u.view {
 	case "quota":
 		b.line = p.Done
-	case "tasks":
+	case "tasks", "fleet":
 		b.line = p.Run
 	case "closely":
 		b.line = p.You
@@ -45,6 +45,12 @@ func (u *ui) page(g *grid, x, y, w, h int) {
 	switch u.view {
 	case "notes":
 		u.notesPage(g, ix, y+2, iw, room)
+	case "fleet":
+		if len(u.snap.Agents) == 0 {
+			g.Text(ix, y+2, cut(t("noFleet"), iw), p.Mut, look{})
+			break
+		}
+		u.fleet(g, ix, y+2, iw, room)
 	case "tasks":
 		u.tasksPage(g, ix, y+2, iw, room)
 	case "closely":
@@ -228,7 +234,9 @@ func (u *ui) quotaPage(g *grid, x, y, w, h int) {
 				g.Text(x+nw+1, y+1, cut(u.words.Until(a, now), room), ink, look{At: at})
 			}
 		case a.Refill > 0:
-			g.Text(x+nw+1, y+1, cut(t("fullAgain")+" "+u.words.DateWord(a.Refill, now, true), room), p.Mut, look{})
+			if s := t("fullAgain") + " " + u.words.DateWord(a.Refill, now, true); gw == 0 || dead || s != u.forecast(a) {
+				g.Text(x+nw+1, y+1, cut(s, room), p.Mut, look{})
+			}
 		}
 		y += 3
 	}
@@ -1177,12 +1185,10 @@ func (u *ui) keysPage(g *grid) {
 		{"t", "kTheme2", letter('t')}, {"r", "kReload", letter('r')}, {"Esc", "kLeave", tty.Key{}}, {"Ctrl-C", "kQuit", tty.Key{Name: "ctrl-c"}}}
 	if u.snap.Can.Forward {
 		i := slices.IndexFunc(list, func(k row) bool { return k.word == "kFinalKey" })
-		list = slices.Insert(list, i, row{"h", "kTeam", letter('h')})
+		list = slices.Insert(list, i, row{"h", "kAgain", letter('h')})
 	}
-	if !u.narrow { // one column has no borders to move
-		i := len(list) - 2
-		list = slices.Insert(list, i, list[i])
-		list[i].keys, list[i].word, list[i].do = "< >  s", "kEdge", letter('s')
+	if !u.narrow { // a phone has one width
+		list = slices.Insert(list, len(list)-2, row{"< >", "kColumn", letter('>')})
 	}
 	w, h, high := min(g.W-2, 54), min(g.H, len(list)+4), len(list)
 	if h < len(list)+4 && !u.narrow { // side by side

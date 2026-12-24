@@ -114,6 +114,17 @@ func (u *ui) tasksPage(g *grid, x, y, w, h int) {
 		}
 		list = append(list, gap(1))
 	}
+	for _, r := range u.quiet() {
+		list = append(list, piece{2, func(g *grid, y int) {
+			z := u.zone(r.zone, r.do)
+			ink := p.Faint
+			if u.hot(z) {
+				ink = p.Mut
+			}
+			g.Text(1, y, cut(r.text, w), ink, look{})
+			g.Zone(0, y, w+2, 2, z)
+		}})
+	}
 	u.column(g, x, y, w, h-4, list)
 	// The other lists stay in reach of the thumb.
 	tiles := []struct{ mark, word, view string }{{"◆", t("dates"), "dates"}, {"✓", t("ledger"), "work"}, {"≡", t("week"), "week"}}
@@ -192,11 +203,8 @@ func (u *ui) closelyPage(g *grid, x, y, w, h int) {
 		name += " · " + t("waitsAge", "t", s)
 	}
 	list := []piece{u.text(name, w, p.Mut, 0), u.text(a.Question, w, p.Ink, bold), gap(1)}
-	if a.Pic != nil {
-		sz := u.fit(a, w, 1<<10, false)
-		list = append(list, piece{sz.rows, func(g *grid, y int) {
-			u.picture(g, a, u.seenIn(a), p.Bg).draw(1, y, w, a, sz)
-		}}, gap(1))
+	if k, ok := u.drawn(a, w, 1<<10, u.seenIn(a), p.Bg); ok {
+		list = append(list, k, gap(1))
 	}
 	for _, s := range u.story(a) {
 		list = append(list, u.text(s, w, p.Mut, 0), gap(1))
@@ -232,8 +240,7 @@ func (u *ui) closelyPage(g *grid, x, y, w, h int) {
 		}})
 	}
 	if talk := u.talk(a, w); len(talk) > 0 {
-		list = append(list, gap(1), u.head(t("talkName"), num(len(a.Thread)), w, p.Mut),
-			piece{len(talk), func(g *grid, y int) { u.drawTalk(g, 1, y, talk, p.Bg) }}, gap(1))
+		list = append(append(list, gap(1), u.head(t("talkName"), num(len(a.Thread)), w, p.Mut)), talk...)
 	}
 	if a.Raw != "" {
 		list = append(list, gap(1), u.head(t("record"), "", w, p.Mut), u.text(a.Raw, w, p.Mut, 0))

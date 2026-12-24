@@ -140,12 +140,11 @@ type ui struct {
 	all    bool   // folded decisions are shown too
 	view   string // "" the panels, or a page: quota, week, dates, work, pic, read, and in one column tasks, closely
 	help   bool
-	pane   bool // the arrows move over the agents
 	agent  int  // the open agent, or -1
 	sel    int  // the chosen row of a page, or -1
 	down   int  // rows a page is scrolled
-	scroll int  // rows the one column is scrolled
-	fleetY int  // where the agents are in it
+	scroll int  // rows the chat is scrolled
+	stay   bool // it stays there; else it shows what matters now
 	putOff bool // the card asks until when
 
 	// The picture: the choice looked at with Tab, and what was drawn before.
@@ -172,8 +171,8 @@ type ui struct {
 	typing   string            // "", talk, final or date
 	field    field             // what is typed
 	target   string            // the decision it is for
-	talkUp   int               // rows of the talk below the ones on the screen
-	telling  string            // the decision whose message the server does not have yet
+	telling  bool              // a message is on its way to the server
+	outbox   []message         // what the server does not have yet, the oldest first
 	drafts   map[string]string // messages that were not sent
 	final    string            // the decision that shows its final sentence
 	finals   map[string]string // that sentence, for each decision
@@ -189,7 +188,7 @@ type ui struct {
 	breathRows []int
 	refillFrom float64
 
-	narrow, short bool // one column; only the card
+	narrow, short bool // a phone; only the chat
 	zones         []zone
 	shown         *grid
 	hover         string
@@ -210,15 +209,7 @@ type ui struct {
 	trail        []spot // where the person was, the last one at the end
 	tallW, tallH int    // the tallest screen of this width: a lower one has a keyboard
 
-	// The borders between the panels.
-	panes         state.Panes
-	at            split // the last wide screen
-	wideW, wideH  int   // its size, 0 when the screen is not wide
-	grab          grab
-	edge          string // the one that the keys move
-	lit, litToast string // the one that was named, and while which note it is shown
-	tapped        string
-	tappedAt      time.Time
+	panes state.Panes
 
 	// The key r.
 	build, settings string // of the program and the config that run
@@ -713,7 +704,7 @@ func (u *ui) turnTo(id string) {
 		u.play(turning, id)
 		u.final = ""
 	}
-	u.cur, u.putOff, u.scroll, u.down, u.talkUp = id, false, 0, 0, 0
+	u.cur, u.putOff, u.scroll, u.down, u.stay = id, false, 0, 0, false
 	delete(u.fresh, id)
 }
 
@@ -729,14 +720,14 @@ func (u *ui) move(by int) {
 // ---- the picture
 
 func (u *ui) seenIn(a *model.Ask) int {
-	if a.Pic == nil || u.putOff {
+	if !pictured(a) || u.putOff {
 		return -1
 	}
 	i := u.over("opt")
 	if i < 0 {
 		i = u.seen
 	}
-	if i >= len(a.Options) || i >= len(a.Pic.Choices) {
+	if i >= len(a.Options) || !a.Flows() && i >= len(a.Pic.Choices) {
 		return -1
 	}
 	return i
@@ -766,7 +757,7 @@ func (u *ui) watchPicture() {
 // look shows what choice i changes; past the last one comes how it is now.
 func (u *ui) look(i int) {
 	a := u.current()
-	if a == nil || a.Pic == nil || u.putOff {
+	if a == nil || !pictured(a) || u.putOff {
 		return
 	}
 	u.hover = ""
@@ -793,7 +784,7 @@ func (u *ui) showOnly(view string) {
 	if u.typing != "" {
 		u.stopTyping()
 	}
-	u.view, u.sel, u.down, u.putOff, u.pane, u.agent, u.final = view, -1, 0, false, false, -1, ""
+	u.view, u.sel, u.down, u.putOff, u.agent, u.final = view, -1, 0, false, -1, ""
 }
 
 func (u *ui) toggle(view string) {
@@ -814,20 +805,16 @@ func (u *ui) leavePage() {
 }
 
 func (u *ui) toFleet() {
-	on := !u.pane
-	u.show("")
-	if !on || len(u.snap.Agents) == 0 {
+	u.toggle("fleet")
+	if u.view != "fleet" {
 		return
 	}
-	u.pane, u.agent = true, 0
 	for i, a := range u.snap.Agents {
-		if a.State == model.Run {
-			u.agent = i
-			break
+		if u.agent < 0 || a.State == model.Run {
+			if u.agent = i; a.State == model.Run {
+				break
+			}
 		}
-	}
-	if u.narrow {
-		u.scroll = max(u.fleetY-1, 0)
 	}
 }
 
@@ -904,7 +891,7 @@ func (u *ui) key(k tty.Key) bool {
 	case u.help:
 		u.help = false
 		return true
-	case u.view == "dates" && u.datesKey(r, k.Name), u.view == "work" && u.workKey(r, k.Name), u.pane && u.fleetKey(r, k.Name):
+	case u.view == "dates" && u.datesKey(r, k.Name), u.view == "work" && u.workKey(r, k.Name), u.view == "fleet" && u.fleetKey(r, k.Name):
 		return true
 	}
 	card := u.view == "" || u.view == "pic"
@@ -959,9 +946,14 @@ func (u *ui) key(k tty.Key) bool {
 		u.wayOut(model.Rewrite)
 	case r == 'i':
 		u.toggle("notes")
-	case r == 'h':
-		if a := u.current(); card && a != nil {
-			u.askTeam(a)
+	case r == 'h' && card: // what did not leave
+		if a := u.current(); a != nil {
+			for i := range a.Thread {
+				if u.canForward(&a.Thread[i]) {
+					u.sendAgain(a, a.Thread[i].ID)
+					break
+				}
+			}
 		}
 	case r == '+' || r == '=':
 		u.writeDate(nil)
@@ -980,11 +972,9 @@ func (u *ui) key(k tty.Key) bool {
 	case r == 'r':
 		u.reload()
 	case r == '<' || r == ',':
-		u.nudge(-1)
+		u.widen(-1)
 	case r == '>' || r == '.':
-		u.nudge(1)
-	case r == 's':
-		u.nextEdge()
+		u.widen(1)
 	case r == '?':
 		u.help = true
 	case r == 'o':
@@ -1042,8 +1032,6 @@ func (u *ui) fleetKey(r rune, name string) bool {
 		u.agent = min(u.agent+1, len(u.snap.Agents)-1)
 	case r == 'k' || name == "up":
 		u.agent = max(u.agent-1, 0)
-	case name == "esc" || name == "left":
-		u.pane, u.agent = false, -1
 	default:
 		return false
 	}
@@ -1142,7 +1130,7 @@ func (u *ui) close(a *model.Ask, r *receipt) {
 	was := *a
 	u.gone, u.goneOff = &was, u.putOff
 	delete(u.fresh, next)
-	u.held, u.final, u.cur, u.putOff, u.scroll, u.seen = "", "", next, false, 0, -1
+	u.held, u.final, u.cur, u.putOff, u.scroll, u.stay, u.seen = "", "", next, false, 0, false, -1
 	if u.view == "pic" || u.view == "read" {
 		u.view = ""
 	}
@@ -1316,7 +1304,7 @@ func (u *ui) toggleLater() {
 	}
 	on := !u.putOff
 	u.show("")
-	u.putOff, u.scroll = on, 0
+	u.putOff, u.scroll, u.stay = on, 0, false
 }
 
 // ---- talking
@@ -1334,6 +1322,7 @@ func (u *ui) write(a *model.Ask) {
 	}
 	u.turnTo(a.ID)
 	u.typing, u.target, u.final, u.toast = "talk", a.ID, "", ""
+	u.stay = false
 	u.field = newField(u.drafts[a.ID])
 }
 
@@ -1376,7 +1365,9 @@ func (u *ui) edit(k tty.Key) {
 			u.moveDue(a, text)
 		}
 	case k.Name == "enter":
-		if t := lastTurn(a); text == "" && failed(t) {
+		if t := lastTurn(a); text == "" && u.canForward(&t) {
+			u.sendAgain(a, t.ID)
+		} else if text == "" && failed(t) {
 			text = t.Q
 		}
 		if text != "" {
@@ -1405,55 +1396,73 @@ func lastTurn(a *model.Ask) model.Turn {
 // failed reports a message that has no answer and can be sent again.
 func failed(t model.Turn) bool { return t.Err != "" && t.Err != "off" && !t.Passed() }
 
+// message is what the person wrote about a decision.
+type message struct{ ask, text string }
+
 // tell sends a message about a decision. The box stays open for the next one,
 // and the text comes back when the server did not take it.
 func (u *ui) tell(a *model.Ask, q string) {
-	id := a.ID
-	if u.telling != "" || lastTurn(a).Wait {
+	if lastTurn(a).Wait || u.telling && !u.snap.Can.Forward {
 		u.problem("busy")
 		return
 	}
 	if u.typing == "talk" {
 		u.field = newField("")
 	}
-	delete(u.drafts, id)
-	delete(u.finals, id)
-	u.telling, u.talkUp = id, 0
+	delete(u.drafts, a.ID)
+	delete(u.finals, a.ID)
+	u.stay = false
+	u.outbox = append(u.outbox, message{a.ID, q})
+	u.post()
+}
+
+// post sends the oldest message that waits. They go one by one, so they arrive
+// in the order they were written.
+func (u *ui) post() {
+	if u.telling || len(u.outbox) == 0 {
+		return
+	}
+	u.telling = true
+	m := u.outbox[0]
 	go func() {
 		var t model.Turn
-		status, err := u.link.post(u.ctx, "ask", map[string]any{"id": id, "text": q}, &t)
+		status, err := u.link.post(u.ctx, "ask", map[string]any{"id": m.ask, "text": m.text}, &t)
 		u.later(func() {
-			u.telling = ""
+			u.telling = false
 			switch {
 			case err != nil || status != 200:
 				u.problem("net")
 			case t.Err == "busy":
 				u.problem("busy")
 			default:
+				u.outbox = u.outbox[1:]
+				u.post()
 				return
 			}
-			switch {
-			case u.typing != "talk" || u.target != id:
-				u.drafts[id] = q
-			case u.field.String() == "":
-				u.field = newField(q)
+			back := u.outbox
+			u.outbox = nil
+			for _, m := range slices.Backward(back) { // before what stands there now
+				if u.typing == "talk" && u.target == m.ask {
+					u.field = newField(strings.TrimSpace(m.text + " " + u.field.String()))
+				} else {
+					u.drafts[m.ask] = strings.TrimSpace(m.text + " " + u.drafts[m.ask])
+				}
 			}
 		})
 	}()
 }
 
-// canForward reports a question that the agents do not have yet.
+// canForward reports a message that did not reach the agent.
 func (u *ui) canForward(t *model.Turn) bool {
-	return u.snap.Can.Forward && t.ID != "" && !t.Wait && t.Team == "" && (t.On == "" || t.On == "failed")
+	return u.snap.Can.Forward && t.ID != "" && t.Team == "" && t.On == "failed"
 }
 
-// askTeam sends the last question on to the agents.
-func (u *ui) askTeam(a *model.Ask) {
-	t := lastTurn(a)
-	if u.busy || !u.canForward(&t) {
+// sendAgain gives a message to the agent once more.
+func (u *ui) sendAgain(a *model.Ask, turn string) {
+	if u.busy {
 		return
 	}
-	u.send("forward", map[string]any{"id": a.ID, "key": t.ID}, nil, func(status int) {
+	u.send("forward", map[string]any{"id": a.ID, "key": turn}, nil, func(status int) {
 		if status != 204 && status != 409 { // 409: it has left already, and the card says so
 			u.problem("net")
 		}

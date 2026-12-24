@@ -1,17 +1,17 @@
                                        14:19
 
-╭─ ✓ Quyết định ───────────────────────────╮
-│                                          │
-│ Chưa có agent nào                        │
-│                                          │
-│ Thêm một firstmate home vào config, hoặc │
-│ chạy với --demo.                         │
-╰──────────────────────────────────────────╯
 
 
 
 
 
+
+
+
+ Chưa có agent nào
+
+ Thêm một firstmate home vào config, hoặc
+ chạy với --demo.
 
 
 

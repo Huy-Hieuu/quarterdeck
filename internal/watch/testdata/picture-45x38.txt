@@ -4,33 +4,33 @@
 │ đợi 2 giờ                                ▐│
 │ Ai được dùng tìm kiếm đơn hàng mới trước?▐│
 │                                          ▐│
-│  Hiện tại  1 Nhân viên  2  3             ▐│
-│ ● Người tìm · 11 nhân viên               ▐│
-│ ▾ Tìm kiếm cũ · 8 giây                   ▐│
-│ ├▸ Tìm kiếm mới · 1 giây                 ▐│
-│ ▾ Đơn hàng                               ▐│
-│ → Khách vẫn dùng tìm kiếm cũ             ▐│
+│  Hiện tại                                ▐│
+│ ╭───────────╮  ╭─────────────╮           ▐│
+│ │ Người tìm │─▸│ Tìm kiếm cũ │           ▐│
+│ ╰───────────╯  ╰─────────────╯           ▐│
+│   ╭──────────╮                           ▐│
+│ ─▸│ Đơn hàng │                           ▐│
+│   ╰──────────╯                           ▐│
 │                                          ▐│
-│ Tìm kiếm mới trả về một đơn cũ trong một ▐│
-│ giây. Bản cũ mất tám giây.               ▐│
-│                                          ▐│
-│                                          ▐│
-│ Các lựa chọn ────────────────────────── 3▐│
-│                                          ▐│
-│ 1  Nhân viên · nên chọn                  ▐│
-│ 11 người, từ hôm nay. Họ tìm đơn cả ngày.▐│
-│ → Khách vẫn dùng tìm kiếm cũ             ▐│
-│                                          ▐│
-│ 2  Một phần khách                         │
-│ Một phần mười, chọn ngẫu nhiên.           │
-│ → Một phần khách thử trước                │
+│  1 Nhân viên nên chọn                    ▐│
+│ ┏━━━━━━━━━━━━━━┓  ╭──────────────╮        │
+│ ┃ 11 nhân viên ┃─▸│ Tìm kiếm mới │        │
+│ ┗━━━━━━━━━━━━━━┛  ╰──────────────╯        │
+│   ╭──────────╮                            │
+│ ─▸│ Đơn hàng │                            │
+│   ╰──────────╯                            │
+│  ✓ 1 giây, ít rủi ro                      │
 │                                           │
-│ 3  Tất cả                                 │
-│ Tắt tìm kiếm cũ.                          │
-│ → Mọi người dùng tìm kiếm mới             │
+│  2 Một phần khách                         │
+│ ┏━━━━━━━━━━━━┓  ╭──────────────╮          │
+│ ┃ 1/10 khách ┃─▸│ Tìm kiếm mới │          │
+│ ┗━━━━━━━━━━━━┛  ╰──────────────╯          │
+│   ╭──────────╮                            │
+│ ─▸│ Đơn hàng │                            │
+│   ╰──────────╯                            │
+│  ▲ Lỗi thì khách thấy                     │
 │                                           │
-│ ↗ git.example.com/shop/pull/214           │
-│                                           │
+│  3 Tất cả                                 │
 ╰───────────────────────────────────────────╯
       Giữ rồi trượt, hoặc chạm một cái
                    ▛▀▀ ▀▀▖

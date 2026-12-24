@@ -71,7 +71,7 @@ type Can struct {
 	Ask     bool `json:"ask"`
 	Deliver bool `json:"deliver"`
 	Undo    int  `json:"undo"`    // seconds before a reply is delivered
-	Forward bool `json:"forward"` // a question can go on to the agents
+	Forward bool `json:"forward"` // a message goes to the agent that owns the decision
 }
 
 // Away is the last long absence that was not acknowledged.
@@ -116,6 +116,7 @@ type Ask struct {
 	Context   string       `json:"context,omitempty"` // the talk in one line, it goes along with the reply
 	Carded    bool         `json:"card,omitempty"`    // the words and the picture are from a card file
 	Pic       *card.Pic    `json:"pic,omitempty"`
+	Flow      []string     `json:"now,omitempty"` // how it works today, step by step
 
 	Rev    string `json:"rev"` // changes when the words the person reads change
 	Was    string `json:"-"`   // the same as an older version counted it
@@ -130,12 +131,14 @@ func (a *Ask) Open() bool { return a.Answer == nil || a.Answer.State == "failed"
 
 // Option is one answer on a card.
 type Option struct {
-	Label  string `json:"l"`
-	Detail string `json:"d,omitempty"`
-	Reply  string `json:"reply"`
-	Rec    bool   `json:"rec,omitempty"`
-	Why    string `json:"why,omitempty"`
-	Input  bool   `json:"input,omitempty"`
+	Flow   []string  `json:"flow,omitempty"` // how it works with this choice, step by step
+	End    *card.End `json:"end,omitempty"`  // and what comes of it
+	Label  string    `json:"l"`
+	Detail string    `json:"d,omitempty"`
+	Reply  string    `json:"reply"`
+	Rec    bool      `json:"rec,omitempty"`
+	Why    string    `json:"why,omitempty"`
+	Input  bool      `json:"input,omitempty"`
 }
 
 // Answer is what the person chose.
@@ -154,8 +157,8 @@ const (
 	Rewrite = "rewrite" // the person did not understand the card
 )
 
-// Turn is one message about a decision and what the helper said to it. It
-// never decides anything.
+// Turn is one message about a decision and what was said to it. It never
+// decides anything.
 type Turn struct {
 	ID   string `json:"id,omitempty"`
 	Q    string `json:"q"`
@@ -165,21 +168,28 @@ type Turn struct {
 	Err  string `json:"err,omitempty"`  // off, busy, timeout, failed
 	At   int64  `json:"at"`
 
-	// What the helper does not know goes on to the agents.
-	Unknown bool   `json:"unknown,omitempty"` // the record does not hold the answer
-	On      string `json:"on,omitempty"`      // sending, sent, failed
-	Team    string `json:"team,omitempty"`    // their answer
+	Unknown bool `json:"unknown,omitempty"` // the helper found no answer in the record
+
+	// With a forward command the message goes to the agent that owns the decision.
+	On      string `json:"on,omitempty"`   // sending, sent, failed
+	Busy    bool   `json:"busy,omitempty"` // that agent did something after it had the message
+	Team    string `json:"team,omitempty"` // its answer
 	TeamSrc string `json:"teamSrc,omitempty"`
 	TeamAt  int64  `json:"teamAt,omitempty"`
 	Seen    bool   `json:"seen,omitempty"` // the person had it on the screen
 }
 
-// Passed reports a question that the agents have now.
+// Passed reports a message that the agent has now.
 func (t *Turn) Passed() bool { return t.On == "sending" || t.On == "sent" || t.Team != "" }
 
-// News reports an answer of the agents that the person has not seen.
+// News reports an answer of the agent that the person has not seen.
 func (a *Ask) News() bool {
 	return slices.ContainsFunc(a.Thread, func(t Turn) bool { return t.Team != "" && !t.Seen })
+}
+
+// Flows reports a card that says step by step how a choice works.
+func (a *Ask) Flows() bool {
+	return slices.ContainsFunc(a.Options, func(o Option) bool { return len(o.Flow) > 0 })
 }
 
 // Task is one piece of work.

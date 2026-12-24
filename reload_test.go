@@ -66,7 +66,7 @@ echo '{"generatedAt":"2030-01-01T00:00:00Z","providers":[{"provider":"codex","st
 	}
 	tool(81)
 	p.fleet()
-	s, _ := p.installed(130, 36)
+	s, _ := p.installed(150, 36) // with the quota beside the chat
 	s.see("Ship the cart?", "81%")
 	pid := s.process()
 	os.Remove(s.pid)
@@ -199,14 +199,14 @@ func TestReloadAfterTheConfigChanged(t *testing.T) {
 	p := newPlace(t, nil)
 	p.fleet()
 	one, _ := p.installed(130, 36)
-	one.see("first mate · 1 / 2")
+	one.see("first mate · waits 1 h")
 	c := p.read(".config/quarterdeck/config.json")
 	p.write(".config/quarterdeck/config.json", strings.Replace(c, "first mate", "second mate", 1))
 	two := terminal(t, 130, 36, p.env, "watch")
-	two.see("first mate · 1 / 2") // the first one still reads for both
+	two.see("first mate · waits 1 h") // the first one still reads for both
 	one.press("r")
-	one.see("second mate · 1 / 2")
-	two.see("second mate · 1 / 2")
+	one.see("second mate · waits 1 h")
+	two.see("second mate · waits 1 h")
 	two.press("r")
 	two.see("seen " + time.Now().Format("15:"))
 
@@ -214,7 +214,7 @@ func TestReloadAfterTheConfigChanged(t *testing.T) {
 	p.write(".config/quarterdeck/config.json", strings.Replace(c, "{", `{"later_key":[1],`, 1))
 	one.until("all is read", func(t string) bool { return !strings.Contains(t, "reloading") })
 	one.press("r")
-	one.see("first mate · 1 / 2", "later_key")
+	one.see("first mate · waits 1 h", "later_key")
 	if out, errs, ok := p.run(); !ok || !strings.Contains(out, "2 waiting for you") || !strings.Contains(errs, "later_key") {
 		t.Errorf("%v\n%s\n%s", ok, out, errs)
 	}

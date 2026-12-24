@@ -35,7 +35,8 @@ type Deliverer interface {
 	Deliver(ctx context.Context, a model.Ask, x model.Answer) error
 }
 
-// Forwarder gives a question to the agents. talk is what was said up to it.
+// Forwarder gives a message to the agent that owns the decision. talk is what
+// was said up to it.
 type Forwarder interface {
 	Forward(ctx context.Context, a model.Ask, t model.Turn, talk string) error
 }
@@ -84,7 +85,9 @@ type Hub struct {
 
 	closing bool           // takes no more replies
 	closed  bool           // writes nothing any more: the folder may have a new owner
-	sending int            // replies and questions that a command is sending now
+	line    []outgoing     // messages that wait for the forward command
+	passing bool           // it runs
+	sending int            // replies and messages that a command is sending now
 	sent    sync.WaitGroup // the same, to wait for
 }
 
@@ -215,7 +218,7 @@ func (h *Hub) overlay(s *model.Snapshot) {
 		a := &s.Asks[i]
 		h.rename(a.ID)
 		open[a.ID] = true
-		h.talk(a)
+		h.talk(a, s.Agents)
 		x, ok := h.state.Answers[a.ID]
 		if !ok || a.Fold == deck.Note { // its card is gone, and may come back as it was
 			continue
@@ -266,9 +269,22 @@ func (h *Hub) overlay(s *model.Snapshot) {
 }
 
 // talk puts what was said about a decision on it.
-func (h *Hub) talk(a *model.Ask) {
+func (h *Hub) talk(a *model.Ask, agents []model.Agent) {
 	a.Thread = h.state.Threads[a.ID]
 	a.Context = say.In(h.cfg.Lang).Context(a.Thread)
+	at := slices.IndexFunc(agents, func(x model.Agent) bool { return x.Name == a.Agent })
+	if at < 0 || agents[at].State != model.Run || len(agents[at].Segs) == 0 {
+		return
+	}
+	// It works, and it did something after the message came: it is on it.
+	segs := agents[at].Segs
+	last := segs[len(segs)-1].To
+	for i, t := range a.Thread {
+		if t.On == "sent" && t.Team == "" && last > t.At {
+			a.Thread = slices.Clone(a.Thread)
+			a.Thread[i].Busy = true
+		}
+	}
 }
 
 // LaterKey is the mark of a decision that was put off. It belongs to one
@@ -468,7 +484,7 @@ func (h *Hub) deliver(id, rev string, p *pendingReply) {
 		h.Changed()
 		return
 	}
-	h.talk(&a)
+	h.talk(&a, nil)
 	x.State = "sending"
 	h.state.Answers[id] = x
 	h.sending++
@@ -515,12 +531,14 @@ func (h *Hub) persist() {
 	}
 }
 
-// message keeps what the person says about a decision, before the helper sees
-// it. The decision it returns holds the talk up to this message.
+// message keeps what the person says about a decision, before anybody sees it.
+// With a forward command it goes straight to the agent that owns the decision;
+// only without one a helper answers. The decision it returns holds the talk up
+// to this message.
 func (h *Hub) message(id, q string) (model.Ask, model.Turn, bool) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	t := model.Turn{ID: NewToken()[:12], Q: q, At: h.now().Unix(), Wait: h.ask != nil}
+	t := model.Turn{ID: NewToken()[:12], Q: q, At: h.now().Unix(), Wait: h.ask != nil && h.fwd == nil}
 	a, ok := h.find(id)
 	if !ok {
 		return a, t, false
@@ -550,18 +568,18 @@ func (h *Hub) message(id, q string) (model.Ask, model.Turn, bool) {
 	list = append(slices.Clone(list), t)
 	h.state.Threads[id] = list[max(0, len(list)-maxTurns):]
 	h.persist()
+	if t.On == "sending" {
+		h.pass(a, t)
+	}
 	return a, t, true
 }
 
-// answered puts what the helper said to its message. It returns the message as
-// it is kept, and whether it has to go on to the agents.
-func (h *Hub) answered(id string, t model.Turn) (model.Turn, bool) {
+// answered puts what the helper said to its message.
+func (h *Hub) answered(id string, t model.Turn) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	goes := t.Unknown && h.handOn(&t)
 	h.turn(id, t.ID, func(x *model.Turn) { *x = t })
 	h.persist()
-	return t, goes
 }
 
 // turn changes one message. A new list each time: a snapshot has the old one.

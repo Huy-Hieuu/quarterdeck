@@ -1,32 +1,32 @@
  quarterdeck   ◆ 5 waiting for you   ✕ 1 stuck   rest ok                                    seen 14:17  14:19
-╭─ ◆ Storage · Backups ──────────── data · 1 / 5 · waits 19 h ─╮ ╭─ a Team ────────────────────── 2 working ─╮
-│                                                              │ │ ● first mate  Release notes       working │
-│ Switch the backups to the new storage on PROD?               │ │   └─ Writing the last section of the rel… │
-│                                                              │ │ ● shop-api    Order search        working │
-│  Now   1 Switch   2 Not now                      Tab preview │ │   └─ Fixing one result in the wrong order │
-│ ╭─────╮      ╭─────────╮      ╭───────────╮                  │ │ ○ data        Invoice export      waiting │
-│ │ App │─────▸│ Nightly │─────▸│ Old store │                  │ │   └─ The tax office opens its test syste… │
-│ ╰─────╯      ╰─────────╯      ╰─ PROD ────╯                  │ │ ◆ mobile      Store beta  waiting for you │
-│                                                              │ │   └─ The upload on the store needs your…  │
-│                                                              │ │ ○ laptop-2    Photos              waiting │
-│                                                              │ │   └─ Nine photos have no product, the li… │
-│ Every night a copy of all data is saved. The new storage     │ │                                           │
-│ costs half, and a full restore from it worked.               │ │    ⢀⢀⣤⣤⡀    ⢠⣤⣀      last 6 hours         │
-│                                                              │ │ ⢠⣶⣴⣾⣾⣿⣿⣷⣤⣤⣶⣴⣾⣿⣿⣦⣶⣶⣶  peak 4 at once       │
-│ ▎[1]  Switch                                   recommended   │ ╰───────────────────────────────────────────╯
-│ ▎     Starts tonight. The old copies stay for 30 days.       │ ╭─ q Quota ──────────────────────── lab 8% ─╮
-│                                                              │ │ studio  ■■■■■■■■■■■·····  71%  □■ 25 Dec  │
-│  [2]  Not now                                                │ │ lab     ■···············   8%  □ 26 Dec   │
-│       Both run side by side, asked again in a week.          │ │ work    ■■■■■■··········  36%  □□■ 28 Dec │
-│                                                              │ │ codex   ■■■■■■■■■■······  62%             │
-│  [c]  Decide in your own words                               │ │ spare   login expired                     │
-│ ╭─ Talk ───────────────────────────────────────────────────╮ │ │ 1 reset expires 05:59, 16 h left · studio │
-│ │ Talk it over here. Nothing is decided yet.               │ │ ╰───────────────────────────────────────────╯
-│ ╰───────────────────────────────────────────────── / talk ─╯ │ ╭─ d Dates ─────────────────────── 6 dates ─╮
-├─ Up next ────────────────────────────────────────────────────┤ │ Today    19:30 Call Lan about the… in 5 h │
-│ ◆ Dana Cakes · Send the offer to Dana?                35 min │ │ Tomorrow 21:00 Agree on the winter prices │
-│ ◆ Shop App · When will you upload the beta to the s…  3 days │ │            ·   Use a saved reset of lab   │
-│ ◆ Corner Shop · Who gets the new order search first?     2 h │ │                                           │
-│ ◆ Storage · Delete three old test databases?          2 days │ │ l Work ledger  ✓ 3 done  ● 2 running      │
-╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- 1-9 pick   / talk   x skip   w not clear, rewrite   0 later      l work ledger   r reload   ? keys
+             ▲ 1 reset expires Fri 25 Dec 05:59, 16 h left · studio
+             ◆ data · waits 19 h                                                            1 / 5
+             ┃ Storage · Backups
+             ┃ Switch the backups to the new storage on PROD?
+             ┃ Every night a copy of all data is saved. The new storage costs half, and a full
+             ┃ restore from it worked.
+             ┃ ↗ git.example.com/data/pull/91
+
+               Now                         1 Switch recommended        2 Not now
+                         App                         App                         App
+                   ▾ Nightly copy              ▾ Nightly copy              ▾ Nightly copy
+              ╭────────────▾───────────╮  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓
+              │       Old store        │  ┃       New store        ┃  ┃   Old and new store    ┃
+              ╰────────────────────────╯  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛
+                                               ✓ Half the price           ▲ You pay for both
+
+             ▎[1]  Switch                                                           recommended
+             ▎     Starts tonight. The old copies stay for 30 days.
+
+              [2]  Not now
+                   Both run side by side, asked again in a week.
+
+             [c] Decide in your own words   [x] Skip   [w] Not clear, rewrite it   [0] Later
+
+
+             ╭─ Write to data ──────────────────────────────────────────────────────────────────╮
+             │ It goes straight to data. Nothing is decided yet.                                │
+             ╰───────────────────────────────────────────────────────────────────────── / talk ─╯
+             Up next: Dana Cakes · Send the offer t… +3   3 notes between agents, nothing for you
+
+             1-9 pick   / talk   ← → cards   a team   q quota   d dates   l work ledger   ? keys

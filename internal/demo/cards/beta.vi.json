@@ -6,13 +6,32 @@
     {
       "label": "Bây giờ",
       "why": "Mở hướng dẫn, bước đầu là đăng nhập.",
-      "reply": "now"
+      "reply": "now",
+      "flow": [
+        "Đăng nhập store",
+        "Tải bản build lên",
+        "Store duyệt 1 ngày"
+      ],
+      "end": {
+        "text": "Có thể ra sáng mai",
+        "tone": "good"
+      }
     },
     {
       "label": "Sáng mai",
       "why": "Duyệt mất một ngày. Hỏi lại sau 09:00.",
       "recommended": true,
-      "reply": "tomorrow morning"
+      "reply": "tomorrow morning",
+      "flow": [
+        "Ngủ một đêm",
+        "Đăng nhập store",
+        "Tải bản build lên",
+        "Store duyệt 1 ngày"
+      ],
+      "end": {
+        "text": "Ra muộn hơn 1 ngày",
+        "tone": "warn"
+      }
     }
   ],
   "link": "https://example.com/store-guide"

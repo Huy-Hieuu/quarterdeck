@@ -13,7 +13,8 @@ import (
 )
 
 const good = `{"id":"shop/ovens","project":"Old Bakery","question":"Buy the second oven?","why":"The queue on Saturday is an hour long.",
-"options":[{"label":"Buy it","why":"It arrives on Tuesday.","recommended":true,"reply":"buy it"},{"label":"Not yet"}],
+"options":[{"label":"Buy it","why":"It arrives on Tuesday.","recommended":true,"reply":"buy it","flow":["Dough","Two ovens","Shop"],"end":{"text":"Half the queue","tone":"good"}},{"label":"Not yet","flow":["Dough","One oven","Shop"]}],
+"now":["Dough","One oven","Shop"],
 "link":"https://example.com/ovens","pic":%s}`
 
 const (
@@ -116,8 +117,47 @@ func TestCheckNamesWhatIsTooLong(t *testing.T) {
 		t.Error(says)
 	}
 	// Vietnamese letters count as one, however they are written.
-	if says := Check([]byte(`{"id":"a","project":"Tiệm bánh","question":"` + strings.Repeat("ế", 59) + `?","options":[{"label":"Có"},{"label":"Không"}]}`)); says != "" {
+	if says := Check([]byte(`{"id":"a","project":"Tiệm bánh","question":"` + strings.Repeat("ế", 59) + `?","options":[{"label":"Có","flow":["Bột","Lò mới"]},{"label":"Không","flow":["Bột","Lò cũ"]}]}`)); says != "" {
 		t.Error(says)
+	}
+}
+
+// Two choices without a flow cannot be compared, and half a comparison would
+// mislead: one bad flow takes the others with it.
+func TestFlows(t *testing.T) {
+	const a, b = `"flow":["App","New store"],"end":{"text":"Cheap","tone":"good"}`, `"flow":["App","Old store"]`
+	card := func(now, a, b string) []byte {
+		return []byte(`{"id":"a","project":"P","question":"Move?","now":` + now + `,"options":[{"label":"Yes",` + a + `},{"label":"No",` + b + `}]}`)
+	}
+	c, broken, err := Parse(card(`["App"]`, a, b))
+	if err != nil || broken != nil || len(c.Now) != 1 || c.Options[0].End.Tone != "good" || c.Options[1].Flow[1] != "Old store" {
+		t.Fatalf("%+v %v %v", c, broken, err)
+	}
+	if says := Check(card(`null`, a, b)); says != "" {
+		t.Error(says)
+	}
+	for _, x := range []struct {
+		in   []byte
+		want string
+	}{
+		{card(`null`, `"why":"x"`, `"why":"y"`), "flow"},
+		{card(`["App"]`, `"why":"x"`, `"why":"y"`), "now is only drawn"},
+		{card(`null`, a, `"why":"y"`), "option 2 has no flow"},
+		{card(`null`, a, `"flow":["App"]`), "1 steps"},
+		{card(`null`, a, `"flow":["1","2","3","4","5","6"]`), "6 steps"},
+		{card(`null`, a, `"flow":["App","\u200b"]`), "step 2 of flow of option 2 is empty"},
+		{card(`null`, a, `"flow":"App"`), "list of short texts"},
+		{card(`null`, `"flow":["App","B"],"end":{"text":"x","tone":"red"}`, b), "tone"},
+		{card(`null`, `"flow":["App","B"],"end":{"tone":"bad"}`, b), "no text"},
+		{card(`null`, a, `"flow":["App","`+strings.Repeat("s", 17)+`"]`), "17 characters, at most 16"},
+	} {
+		if says := Check(x.in); !strings.Contains(says, x.want) {
+			t.Errorf("%s: %q, want %q", x.in, says, x.want)
+		}
+	}
+	c, _, err = Parse(card(`["App"]`, a, `"flow":["App"]`))
+	if err != nil || c.Options[0].Flow != nil || c.Options[0].End != nil || c.Now != nil || c.Options[0].Label != "Yes" {
+		t.Errorf("half a comparison stays: %+v %v", c, err)
 	}
 }
 

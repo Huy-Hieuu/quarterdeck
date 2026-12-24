@@ -242,7 +242,7 @@ func (h *Hub) events(w http.ResponseWriter, r *http.Request) {
 }
 
 // question takes a message about a decision. Whatever it says, the decision
-// stays open. The answer of the helper comes with a later snapshot.
+// stays open. The answer comes with a later snapshot.
 func (h *Hub) question(w http.ResponseWriter, id, q string) {
 	if !goodText(q) {
 		http.Error(w, "bad request", http.StatusBadRequest)
@@ -256,11 +256,8 @@ func (h *Hub) question(w http.ResponseWriter, id, q string) {
 	if t.Err != "busy" {
 		h.Publish()
 	}
-	switch {
-	case t.Wait:
+	if t.Wait {
 		go h.help(a, t)
-	case t.On == "sending":
-		go h.forward(a, t)
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(t)
@@ -282,11 +279,8 @@ func (h *Hub) help(a model.Ask, t model.Turn) {
 		t.Err = "failed"
 	}
 	t.Unknown = got.Unknown
-	t, goes := h.answered(a.ID, t)
+	h.answered(a.ID, t)
 	h.Publish()
-	if goes {
-		h.forward(a, t)
-	}
 }
 
 // health reports the processor time used so far, by the server and by the

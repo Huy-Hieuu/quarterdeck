@@ -42,21 +42,6 @@ func (u *ui) pointer(name string, x, y int) bool {
 		return true
 	}
 	at, _ := u.hit(x, y)
-	if u.grab.edge != "" {
-		switch name {
-		case "drag":
-			return u.pull(x, y)
-		case "release":
-			if u.pull(x, y); u.dropEdge() {
-				u.pressed, u.hover = "", ""
-				return true
-			}
-		case "move", "press": // it was let go outside of the window
-			if u.dropEdge() {
-				u.pressed = ""
-			}
-		}
-	}
 	switch name {
 	case "move":
 		if at.name == u.hover {
@@ -65,7 +50,6 @@ func (u *ui) pointer(name string, x, y int) bool {
 		u.hover = at.name
 	case "press":
 		u.pressed, u.dragY, u.dragged = at.name, y, false
-		u.takeEdge(at, x, y)
 		return false
 	case "drag":
 		if y == u.dragY || !u.narrow {
@@ -100,10 +84,8 @@ func (u *ui) wheel(by int) {
 		u.sel, u.down = -1, max(u.down+by, 0)
 	case u.view == "dates":
 		u.step(sign(by))
-	case u.view == "" && u.narrow:
-		u.scroll = max(u.scroll+by, 0)
 	case u.view == "":
-		u.talkUp = max(u.talkUp-by, 0)
+		u.scroll, u.stay = max(u.scroll+by, 0), true
 	}
 }
 

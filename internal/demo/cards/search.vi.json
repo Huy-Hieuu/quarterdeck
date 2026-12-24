@@ -2,22 +2,54 @@
   "id": "shop-api/order-search",
   "question": "Ai được dùng tìm kiếm đơn hàng mới trước?",
   "why": "Tìm kiếm mới trả về một đơn cũ trong một giây. Bản cũ mất tám giây.",
+  "now": [
+    "Người tìm",
+    "Tìm kiếm cũ",
+    "Đơn hàng"
+  ],
   "options": [
     {
       "label": "Nhân viên",
       "why": "11 người, từ hôm nay. Họ tìm đơn cả ngày.",
       "recommended": true,
-      "reply": "staff"
+      "reply": "staff",
+      "flow": [
+        "11 nhân viên",
+        "Tìm kiếm mới",
+        "Đơn hàng"
+      ],
+      "end": {
+        "text": "1 giây, ít rủi ro",
+        "tone": "good"
+      }
     },
     {
       "label": "Một phần khách",
       "why": "Một phần mười, chọn ngẫu nhiên.",
-      "reply": "a share of customers: 10 percent"
+      "reply": "a share of customers: 10 percent",
+      "flow": [
+        "1/10 khách",
+        "Tìm kiếm mới",
+        "Đơn hàng"
+      ],
+      "end": {
+        "text": "Lỗi thì khách thấy",
+        "tone": "warn"
+      }
     },
     {
       "label": "Tất cả",
       "why": "Tắt tìm kiếm cũ.",
-      "reply": "everyone"
+      "reply": "everyone",
+      "flow": [
+        "Tất cả",
+        "Tìm kiếm mới",
+        "Đơn hàng"
+      ],
+      "end": {
+        "text": "Không còn bản cũ",
+        "tone": "warn"
+      }
     }
   ],
   "link": "https://git.example.com/shop/pull/214",

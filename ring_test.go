@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -65,11 +66,11 @@ func TestRingSlide(t *testing.T) {
 	slide("Read")
 	s.see("╭─ Read closely", "Choices")
 	s.pull(20, 25, 20, 6) // a page scrolls with a finger
-	s.see("MINUTES: 1")
+	s.see("RECOMMEND: Switch")
 	slide("Quota")
 	s.see("╭─ Quota", "studio")
 	slide("Back")
-	s.see("╭─ Read closely", "MINUTES: 1") // and it is where it was
+	s.see("╭─ Read closely", "RECOMMEND: Switch") // and it is where it was
 	slide("Back")
 	s.see("╭─ Tasks running now")
 	slide("Back")
@@ -120,7 +121,7 @@ func TestRingTap(t *testing.T) {
 	s.tap(2, 2)
 	s.until("the ring is closed", closed)
 
-	x, y := s.spot("[1]  Switch") // over a choice a tap only closes the ring
+	x, y := s.spot("1 Switch recommended") // over a choice a tap only closes the ring
 	time.Sleep(time.Second)
 	s.tap(bx, by)
 	s.see("✕ ⢈⡇")
@@ -175,4 +176,32 @@ func TestRingOtherSize(t *testing.T) {
 	s.see("╭─ Tasks running now")
 	s.press("\x03")
 	s.back("0")
+}
+
+// mouse sends what a terminal sends: press 0, drag 32, move 35. x and y count
+// from 0. up is the release of the button.
+func (s *session) mouse(code, x, y int) { s.press(fmt.Sprintf("\x1b[<%d;%d;%dM", code, x+1, y+1)) }
+func (s *session) up(x, y int)          { s.press(fmt.Sprintf("\x1b[<0;%d;%dm", x+1, y+1)) }
+
+// pull presses at one cell, goes over every third one, and lets go at the last.
+func (s *session) pull(x, y, tox, toy int) {
+	s.mouse(35, x, y)
+	s.mouse(0, x, y)
+	for n := max(abs(tox-x), abs(toy-y)); n > 0; n -= 3 {
+		s.mouse(32, tox-sign(tox-x)*min(n, abs(tox-x)), toy-sign(toy-y)*min(n, abs(toy-y)))
+	}
+	s.mouse(32, tox, toy)
+	s.up(tox, toy)
+}
+
+func abs(n int) int { return max(n, -n) }
+
+func sign(n int) int {
+	switch {
+	case n < 0:
+		return -1
+	case n > 0:
+		return 1
+	}
+	return 0
 }

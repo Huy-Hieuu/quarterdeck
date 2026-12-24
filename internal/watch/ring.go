@@ -198,12 +198,12 @@ type spot struct {
 	View, Cur               string
 	Scroll, Down, Sel, Seen int
 	Agent                   int
-	Pane, PutOff            bool
+	Stay, PutOff            bool
 	Final, Rev, Base        string
 }
 
 func (u *ui) here() spot {
-	return spot{u.view, u.cur, u.scroll, u.down, u.sel, u.seen, u.agent, u.pane, u.putOff, u.final, u.rev, u.base}
+	return spot{u.view, u.cur, u.scroll, u.down, u.sel, u.seen, u.agent, u.stay, u.putOff, u.final, u.rev, u.base}
 }
 
 // mark notes this place before another one opens. Only the one column has a
@@ -251,7 +251,7 @@ func (u *ui) stepBack() {
 	case u.putOff:
 		u.putOff = false
 	case u.agent >= 0:
-		u.pane, u.agent = false, -1
+		u.agent = -1
 	case u.final != "":
 		u.endFinal()
 	default:
@@ -270,14 +270,14 @@ func (u *ui) goBack() {
 	u.trail = u.trail[:n-1]
 	u.showOnly(s.View)
 	if place(u.open(), s.Cur) >= 0 && s.Cur != u.cur {
-		u.cur, u.talkUp = s.Cur, 0
+		u.cur = s.Cur
 		delete(u.fresh, s.Cur)
 		u.seenAsk, u.seenNow, u.seenBefore = s.Cur, s.Seen, s.Seen
 		u.stop(picturing)
 		u.stop(turning)
 	}
 	u.scroll, u.down, u.sel, u.seen = s.Scroll, s.Down, s.Sel, s.Seen
-	u.agent, u.pane, u.putOff = s.Agent, s.Pane, s.PutOff
+	u.agent, u.stay, u.putOff = s.Agent, s.Stay, s.PutOff
 	if a := u.find(s.Final); a != nil && s.Final == u.cur && a.Rev == s.Rev {
 		u.final, u.rev, u.base, u.finalAt = s.Final, s.Rev, s.Base, u.now()
 	}

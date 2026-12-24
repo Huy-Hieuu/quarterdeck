@@ -107,7 +107,7 @@ func TestForwardGivesTheQuestionAsJSON(t *testing.T) {
 	}
 	b, _ := os.ReadFile(out)
 	var got map[string]string
-	want := map[string]string{"id": "data/b", "agent": "data", "project": "Storage", "task": "data/b", "question_id": "q1", "question": `How "long"?`, "record_question": "Switch?", "talk": "me: x"}
+	want := map[string]string{"id": "data/b", "agent": "data", "owner": "data", "project": "Storage", "task": "data/b", "question_id": "q1", "question": `How "long"?`, "record_question": "Switch?", "talk": "me: x"}
 	if json.Unmarshal(b, &got) != nil || !maps.Equal(got, want) {
 		t.Errorf("%s", b)
 	}

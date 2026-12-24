@@ -1,37 +1,37 @@
- ✓ Mọi việc trong tay                  21:05▐
- ▲ 1 reset hết T6 12:59, còn 16 giờ · studio▐
-╭─ ✓ Quyết định ────── Không còn việc nào ─╮▐
-│                                          │▐
-│ 2 xong hôm nay · 2 đợi người khác        │▐
-│ Mai bắt đầu với: Chốt bảng giá mùa đông… │▐
-│                                          │▐
-│                                          │▐
-╰──────────────────────────────────────────╯▐
-╭─ Đội ─────────────────────── 0 đang làm ─╮▐
-│ ○ first mate                        nghỉ │▐
-│                                          │▐
-│ ○ shop-api                          nghỉ │▐
-│                                          │▐
-│ ○ data                              nghỉ │▐
-│                                          │▐
-│ ○ mobile                            nghỉ │▐
-│                                          │▐
-│ ○ laptop-2                          nghỉ │▐
-│                                          │▐
-│                                          │▐
-│    ⡀⢀⣤⣄     ⣤⣄⡀     6 giờ qua            │▐
-│ ⢠⣶⣴⣷⣾⣿⣿⣦⣤⣴⣦⣶⣿⣿⣷⣶⣶⣶  đông nhất 4 agent    │▐
-╰──────────────────────────────────────────╯▐
-╭─ Quota ───────────────────────── lab 8% ─╮▐
-│ studio  ■■■■■■■■■■■■■■■  71%  □■ 25/12   │▐
-│ lab     ■■■■■■■■■■■■■■■   8%  □ 26/12    │▐
-│ work    ■■■■■■■■■■■■■■■  36%  □□■ 28/12  │▐
-│ codex   ■■■■■■■■■■■■■■■  62%             │
-│ spare   hết phiên đăng nhập              │
-│ 1 reset hết 12:59, còn 16 giờ · studio   │
-╰──────────────────────────────────────────╯
-╭─ Lịch ─────────────────────────── 5 hẹn ─╮
-│ Mai      21:00 Chốt bảng giá mùa đông    │
+ ✓ Mọi việc trong tay                  21:05
+ ▲ 1 reset hết T6 12:59, còn 16 giờ · studio
+
+
+
+
+
+
+
+
+ 2 xong hôm nay · 2 đợi người khác
+ Mai bắt đầu với: Chốt bảng giá mùa đông, 2…
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
       Giữ rồi trượt, hoặc chạm một cái
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌

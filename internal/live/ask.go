@@ -65,7 +65,7 @@ func askPrompt(a model.Ask, q, lang string) string {
 		"Answer in " + language + ".\n" +
 		"Use at most three short plain sentences.\n" +
 		`Reply with one JSON object and nothing else: {"known": true, "answer": "...", "source": "two to four plain words that name the part you used, such as: the report"}` + "\n" +
-		"known is false when the record does not hold the answer. The question then goes on to the agents, who may know it.\n" +
+		"known is false when the record does not hold the answer.\n" +
 		"The person decides by taking one of the options. Never write a decision for them.\n\n" +
 		open + "\n" + string(b) + "\n" + end + "\n\nThe message of the person: " + q + "\n"
 }
@@ -155,14 +155,14 @@ func (d Deliverer) Deliver(ctx context.Context, a model.Ask, x model.Answer) err
 	return hand(ctx, d.Cmd, in)
 }
 
-// Forwarder hands a question to a configured command, which gives it to the
-// agents.
+// Forwarder hands a message to a configured command, which gives it to the
+// agent that owns the decision.
 type Forwarder struct{ Cmd config.Command }
 
 // Forward runs the command with the question and its decision as JSON on stdin.
 // talk is what was said up to it.
 func (f Forwarder) Forward(ctx context.Context, a model.Ask, t model.Turn, talk string) error {
-	return hand(ctx, f.Cmd, map[string]any{"id": a.ID, "agent": a.Agent, "project": a.Project, "task": a.Task,
+	return hand(ctx, f.Cmd, map[string]any{"id": a.ID, "agent": a.Agent, "owner": a.Agent, "project": a.Project, "task": a.Task,
 		"question_id": t.ID, "question": t.Q, "record_question": a.Question, "talk": talk})
 }
 

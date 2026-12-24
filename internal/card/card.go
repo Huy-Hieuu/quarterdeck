@@ -31,12 +31,15 @@ type Card struct {
 	Options  []Option
 	Link     words.Link
 	Pic      *Pic
+	Now      []string // how it works today, step by step
 }
 
 // Option is one choice.
 type Option struct {
 	Label, Why, Reply string
 	Recommended       bool
+	Flow              []string // how it works with this choice
+	End               *End     // what comes of it
 }
 
 const (
@@ -45,8 +48,8 @@ const (
 	most     = 9 // options: the keys 1 to 9
 )
 
-// Parse reads one file. A picture that is not sound is left out and named in
-// the second result; every other mistake makes the card unusable.
+// Parse reads one file. A picture or a flow that is not sound is left out and
+// named in the second result; every other mistake makes the card unusable.
 func Parse(b []byte) (c Card, picture, err error) {
 	var r struct {
 		ID       string `json:"id"`
@@ -55,11 +58,14 @@ func Parse(b []byte) (c Card, picture, err error) {
 		Question string `json:"question"`
 		Why      string `json:"why"`
 		Options  []struct {
-			Label       string `json:"label"`
-			Why         string `json:"why"`
-			Reply       string `json:"reply"`
-			Recommended bool   `json:"recommended"`
+			Label       string          `json:"label"`
+			Why         string          `json:"why"`
+			Reply       string          `json:"reply"`
+			Recommended bool            `json:"recommended"`
+			Flow        json.RawMessage `json:"flow"`
+			End         json.RawMessage `json:"end"`
 		} `json:"options"`
+		Now  json.RawMessage `json:"now"`
 		Link string          `json:"link"`
 		Pic  json.RawMessage `json:"pic"`
 	}
@@ -77,7 +83,9 @@ func Parse(b []byte) (c Card, picture, err error) {
 	if len(r.Options) > most {
 		return c, nil, fmt.Errorf("%d options, the keys go to %d", len(r.Options), most)
 	}
+	var steps, ends []json.RawMessage
 	for i, o := range r.Options {
+		steps, ends = append(steps, o.Flow), append(ends, o.End)
 		x := Option{Label: short(o.Label, 80), Why: short(o.Why, 400), Reply: short(o.Reply, 2000), Recommended: o.Recommended}
 		if x.Label == "" {
 			return c, nil, fmt.Errorf("option %d has no label", i+1)
@@ -97,6 +105,7 @@ func Parse(b []byte) (c Card, picture, err error) {
 	if len(r.Pic) > 0 && string(r.Pic) != "null" {
 		c.Pic, picture = parsePic(r.Pic, len(c.Options))
 	}
+	picture = errors.Join(picture, c.flows(r.Now, steps, ends))
 	return c, picture, nil
 }
 
@@ -112,6 +121,8 @@ const (
 	guideDetail   = 48
 	guideSmall    = 12
 	guideSay      = 32
+	guideStep     = 16
+	guideEnd      = 22
 )
 
 // Check says in one line what is wrong with a file, "" when it is fine.
@@ -127,7 +138,7 @@ func Check(b []byte) string {
 		}
 	}
 	if picture != nil {
-		out = append(out, picture.Error())
+		out = append(out, strings.ReplaceAll(picture.Error(), "\n", "; "))
 	}
 	if c.Question == "" {
 		out = append(out, "question is missing")
@@ -152,6 +163,22 @@ func Check(b []byte) string {
 	}
 	if rec > 1 {
 		out = append(out, "more than one option is recommended")
+	}
+	flows := false
+	for i, s := range c.Now {
+		long(fmt.Sprintf("step %d of now", i+1), s, guideStep)
+	}
+	for i, o := range c.Options {
+		flows = flows || o.Flow != nil
+		for k, s := range o.Flow {
+			long(fmt.Sprintf("step %d of option %d", k+1, i+1), s, guideStep)
+		}
+		if o.End != nil {
+			long(fmt.Sprintf("end of option %d", i+1), o.End.Text, guideEnd)
+		}
+	}
+	if picture == nil && len(c.Options) > 1 && !flows {
+		out = append(out, `no option has a flow: give each 2 to 5 short steps, "flow": ["step", "step"], so the person can compare them`)
 	}
 	if p := c.Pic; p != nil {
 		p.check(long, func(s string) { out = append(out, "pic: "+s) })

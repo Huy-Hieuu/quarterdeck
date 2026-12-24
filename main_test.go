@@ -224,7 +224,7 @@ func (p *place) hostileFleet() {
 func TestRecordsCannotCommandTheTerminal(t *testing.T) {
 	p := newPlace(t, nil)
 	p.hostileFleet()
-	for _, args := range [][]string{{}, {"--all"}, {"show", "1"}, {"show", "2"}, {"--json"}, {"snapshot"}, {"show", "1", "--json"}} {
+	for _, args := range [][]string{{}, {"--all"}, {"show", "1"}, {"--json"}, {"snapshot"}, {"show", "1", "--json"}} {
 		out, errs, ok := p.run(args...)
 		clean(t, fmt.Sprint(args), out)
 		if !ok || !strings.Contains(out, "Safe") || strings.Contains(out, "owned") && !strings.Contains(out, `"`) {
@@ -237,7 +237,11 @@ func TestRecordsCannotCommandTheTerminal(t *testing.T) {
 		}
 	}
 	s := terminal(t, 100, 40, p.env, "watch")
-	s.see("Safe", "2 waiting for you", "stuck")
+	s.see("Safe", "1 waiting for you", "stuck")
+	s.press("i") // what the agents ask each other is only a note
+	s.see("number one fine?")
+	s.press("\x1b")
+	s.see("yesSafe? Next")
 	s.press("jj1")
 	s.see("Copied")
 	s.press("\x03")

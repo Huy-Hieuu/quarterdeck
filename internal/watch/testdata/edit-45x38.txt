@@ -1,37 +1,37 @@
- ◆ 5 đợi bạn   ✕ 1 kẹt                 14:19▐
- ▲ 1 reset hết T6 05:59, còn 16 giờ · studio▐
-╭─ ◆ Storage · Backups ─────── đợi 19 giờ ─╮▐
-│ Chuyển bản sao lưu sang kho mới trên     │▐
-│ PROD?                                    │▐
-│                                          │▐
-│  Hiện tại   1 Chuyển   2 Chưa            │▐
-│ ● App                                    │▐
-│ ▾ Sao lưu đêm                            │▐
-│ ▾ Kho cũ · PROD                          │▐
-│                                          │▐
-│                                          │▐
-│                                          │▐
-│ Mỗi đêm một bản sao toàn bộ dữ liệu được │▐
-│ lưu lại. Kho mới rẻ bằng nửa, và một lần │▐
-│ khôi phục thử từ đó đã chạy được.        │▐
-│                                          │▐
-│ ┏━ Chốt ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓ │▐
-│ ┃ Gửi ngay hôm nay, nhưng ghi rõ là    ┃ │
-│ ┃ giá chưa gồm tiền tên miền và tiền   ┃ │
-│ ┃ ảnh, và Dana có thể đổi ý trong      ┃ │
-│ ┃ vòng 14 ngày.                        ┃ │
-│ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ⏎ xong ━┛ │
-│                                          │
-│  ⏎ xong, c chốt câu này                  │
-╰──────────────────────────────────────────╯
-╭─ Kế tiếp ────────────────────────────────╮
-│ ◆ Dana Cakes · Gửi báo giá cho…  35 phút │
-│ ◆ Shop App · Khi nào bạn tải bả…  3 ngày │
-│ ◆ Corner Shop · Ai được dùng tìm…  2 giờ │
-│ ◆ Storage · Xoá ba database thử…  2 ngày │
-│   3 ghi chú của agent, không cần bạn     │
-╰──────────────────────────────────────────╯
-╭─ Đội ─────────────────────── 2 đang làm ─╮
+ ◆ 5 đợi bạn   ✕ 1 kẹt                 14:19
+ ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
+ ◆ data · đợi 19 giờ                   1 / 5▐
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+   Storage · Backups                        ▐
+   Chuyển bản sao lưu sang kho mới trên     ▐
+   PROD?                                    ▐
+   Mỗi đêm một bản sao toàn bộ dữ liệu      ▐
+   được lưu lại. Kho mới rẻ bằng nửa, và    ▐
+   một lần khôi phục thử từ đó đã chạy      ▐
+   được.                                    ▐
+   ↗ git.example.com/data/pull/91           ▐
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+                                            ▐
+  Hiện tại                                  ▐
+ ╭─────╮  ╭─────────────────╮  ╭────────╮   ▐
+ │ App │─▸│ Sao lưu mỗi đêm │─▸│ Kho cũ │   ▐
+ ╰─────╯  ╰─────────────────╯  ╰────────╯   ▐
+                                            ▐
+  1 Chuyển nên chọn                         ▐
+ ╭─────╮  ╭─────────────────╮  ┏━━━━━━━━━┓
+ │ App │─▸│ Sao lưu mỗi đêm │─▸┃ Kho mới ┃
+ ╰─────╯  ╰─────────────────╯  ┗━━━━━━━━━┛
+  ✓ Rẻ bằng nửa
+
+  2 Chưa
+ ┏━ Chốt ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+ ┃ Gửi ngay hôm nay, nhưng ghi rõ là giá   ┃
+ ┃ chưa gồm tiền tên miền và tiền ảnh, và  ┃
+ ┃ Dana có thể đổi ý trong vòng 14 ngày.   ┃
+ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ⏎ xong ━┛
+
+  ⏎ xong, c chốt câu này
+ Kế tiếp: Dana Cakes · Gửi báo giá cho D… +3
       Giữ rồi trượt, hoặc chạm một cái
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌

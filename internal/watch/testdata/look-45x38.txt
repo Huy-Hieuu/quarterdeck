@@ -1,37 +1,37 @@
- ◆ 5 đợi bạn   ✕ 1 kẹt                 14:19▐
- ▲ 1 reset hết T6 05:59, còn 16 giờ · studio▐
-╭─ ◆ Storage · Backups ─────── đợi 19 giờ ─╮▐
-│ Chuyển bản sao lưu sang kho mới trên     │▐
-│ PROD?                                    │▐
-│                                          │▐
-│  Hiện tại   1 Chuyển   2 Chưa            │▐
-│ ● App                                    │▐
-│ ▾ Sao lưu đêm                            │▐
-│ ▾ Kho cũ · PROD                          │▐
-│ └▸ Kho mới · rẻ bằng nửa                 │▐
-│ → Kho cũ giữ thêm 30 ngày                │▐
-│                                          │▐
-│ Mỗi đêm một bản sao toàn bộ dữ liệu được │▐
-│ lưu lại. Kho mới rẻ bằng nửa, và một lần │
-│ khôi phục thử từ đó đã chạy được.        │
-│                                          │
-│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
-│ ▎ 1   Chuyển                  nên chọn   │
-│ ▎     Bắt đầu tối nay, bản cũ giữ thêm   │
-│ ▎     30 ngày.                           │
-│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
-│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
-│   2   Chưa                               │
-│       Hai kho chạy song song, hỏi lại    │
-│       sau một tuần.                      │
-│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
-│                                          │
-│   c   Chốt bằng lời của bạn              │
-│                                          │
-│   x   Bỏ qua          0   Để sau         │
-│                                          │
-│   w   Chưa hiểu, viết lại                │
-│                                          │
+ ◆ 5 đợi bạn   ✕ 1 kẹt                 14:19
+ ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
+ ◆ data · đợi 19 giờ                   1 / 5▐
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+   Storage · Backups                        ▐
+   Chuyển bản sao lưu sang kho mới trên     ▐
+   PROD?                                    ▐
+   Mỗi đêm một bản sao toàn bộ dữ liệu      ▐
+   được lưu lại. Kho mới rẻ bằng nửa, và    ▐
+   một lần khôi phục thử từ đó đã chạy      ▐
+   được.                                    ▐
+   ↗ git.example.com/data/pull/91           ▐
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+                                            ▐
+  Hiện tại                                  ▐
+ ╭─────╮  ╭─────────────────╮  ╭────────╮
+ │ App │─▸│ Sao lưu mỗi đêm │─▸│ Kho cũ │
+ ╰─────╯  ╰─────────────────╯  ╰────────╯
+
+  1 Chuyển nên chọn
+ ╭─────╮  ╭─────────────────╮  ┏━━━━━━━━━┓
+ │ App │─▸│ Sao lưu mỗi đêm │─▸┃ Kho mới ┃
+ ╰─────╯  ╰─────────────────╯  ┗━━━━━━━━━┛
+  ✓ Rẻ bằng nửa
+
+  2 Chưa
+ ╭─────╮  ╭─────────────────╮
+ │ App │─▸│ Sao lưu mỗi đêm │
+
+  1 Chuyển   2 Chưa   c Chốt
+ ╭─ Nhắn data ─────────────────────────────╮
+ │ Lời của bạn tới thẳng data. Chưa chốt…  │
+ ╰─────────────────────────────────────────╯
+ Kế tiếp: Dana Cakes · Gửi báo giá cho D… +3
       Giữ rồi trượt, hoặc chạm một cái
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌

@@ -25,6 +25,13 @@ type Fleet struct {
 	mu    sync.Mutex
 	mode  string // normal, away, calm
 	extra map[string]time.Time
+	said  map[string]answer // to a message, by its id
+}
+
+// answer is what the owner of a decision says, and when.
+type answer struct {
+	model.Turn
+	at time.Time
 }
 
 // New makes a demo and fills in the parts of cfg it shows.
@@ -224,7 +231,7 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 			{Name: "The same question twice", Count: 6, Why: "the first answer was not saved", Fix: "keep answers with the task", State: model.Run},
 		}})
 	for i := range s.Asks {
-		for _, x := range f.said(s.Asks[i].ID) {
+		for _, x := range f.known(s.Asks[i].ID) {
 			s.Asks[i].Chips = append(s.Asks[i].Chips, x.q)
 		}
 	}
@@ -302,18 +309,38 @@ var wordRe = regexp.MustCompile(`[\p{L}\p{N}$]+`)
 
 var common = strings.Fields("what is the a an it to do does can i me my of in on for and or are was be if this that how why when with not no so will would")
 
-// Ask finds the prepared answer that shares the most words with the question.
-func (f *Fleet) Ask(ctx context.Context, a model.Ask, q, _ string) (model.Turn, error) {
-	select {
-	case <-ctx.Done():
-		return model.Turn{}, ctx.Err()
-	case <-time.After(700 * time.Millisecond):
+// thinks is how long the owner of a decision takes for an answer.
+const thinks = 6 * time.Second
+
+// Forward gives a message to the owner of the decision, who is part of the demo.
+func (f *Fleet) Forward(_ context.Context, a model.Ask, t model.Turn, _ string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.said == nil {
+		f.said = map[string]answer{}
 	}
+	f.said[t.ID] = answer{f.find(a, t.Q), time.Now().Add(thinks)}
+	return nil
+}
+
+// Reply is its answer, once it had the time for it.
+func (f *Fleet) Reply(question string) (text, from string, at int64) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	x, ok := f.said[question]
+	if !ok || time.Now().Before(x.at) {
+		return "", "", 0
+	}
+	return x.A, x.Src, x.at.Unix()
+}
+
+// find takes the prepared answer that shares the most words with the message.
+func (f *Fleet) find(a model.Ask, q string) model.Turn {
 	best, found := 0, model.Turn{}
 	all := wordRe.FindAllString(strings.ToLower(q), -1)
-	for _, x := range f.said(a.ID) {
+	for _, x := range f.known(a.ID) {
 		if strings.EqualFold(x.q, q) {
-			return model.Turn{A: x.a, Src: x.src}, nil
+			return model.Turn{A: x.a, Src: x.src}
 		}
 		score := 0
 		in, out := wordRe.FindAllString(strings.ToLower(x.q), -1), wordRe.FindAllString(strings.ToLower(x.a), -1)
@@ -331,7 +358,10 @@ func (f *Fleet) Ask(ctx context.Context, a model.Ask, q, _ string) (model.Turn, 
 		}
 	}
 	if best >= 2 {
-		return found, nil
+		return found
 	}
-	return model.Turn{A: "The demo knows only a few answers. With your own ask command, the record goes to your model and the answer comes back here.", Src: "demo"}, nil
+	if f.cfg.Lang == "vi" {
+		return model.Turn{A: "Bản demo chỉ biết vài câu trả lời. Khi bạn đặt lệnh forward, lời của bạn tới thẳng agent giữ việc này, và nó trả lời ở đây.", Src: "demo"}
+	}
+	return model.Turn{A: "The demo knows only a few answers. With your own forward command the message goes to the agent that owns the card, and its answer comes here.", Src: "demo"}
 }

@@ -9,13 +9,10 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/paint"
 )
 
-const (
-	boxRows  = 3 // rows of text the box has when there is room
-	boxGrows = 8 // and with a long text; then it scrolls
-)
+const boxGrows = 8 // rows of text the box may have; then it scrolls
 
 // answerBox is where the person writes: a frame with a name, and in its lower
-// border what the keys do. It has the same place whether it is used or not.
+// border what the keys do. It stands at the bottom, and grows upwards.
 type answerBox struct {
 	zone     string
 	start    func()
@@ -28,12 +25,6 @@ type answerBox struct {
 	bold     bool
 	foot     []string // what the keys do, the last one goes first when there is no room
 	bg, base color
-}
-
-// need is how many rows of text the box would like to have.
-func (b *answerBox) need(w int) int {
-	rows, _, _ := b.text.rows(w - 5)
-	return max(boxRows, min(len(rows), boxGrows))
 }
 
 // draw takes n rows of text and the two of the frame.
@@ -135,8 +126,8 @@ func (u *ui) boxOf(a *model.Ask, bg, base color) answerBox {
 	}
 	b := answerBox{zone: "field", start: func() { u.write(a) }, name: t("talkName"), hint: t("talkHint"), text: newField(u.drafts[a.ID]),
 		ink: p.Mut, bg: bg, base: base, foot: []string{"/ " + t("kTalk")}}
-	if n := len(a.Thread); n > 0 {
-		b.name += " · " + u.words.Messages(n)
+	if u.snap.Can.Forward && a.Agent != "" {
+		b.name, b.hint = t("writeTo", "n", a.Agent), t("ownerHint", "n", a.Agent)
 	}
 	due := u.dueOf(a) != nil
 	if due {

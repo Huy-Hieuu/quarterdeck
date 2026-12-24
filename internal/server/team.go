@@ -13,16 +13,23 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/source"
 )
 
-// A question that the record does not answer goes on to the agents, once. The
-// answer comes back as a file with the id of the question as its name.
+// A message goes to the agent that owns the decision, once. Its answer comes
+// back as a file with the id of the message as its name.
 
 const (
-	teamEvery = 3 * time.Second // looks for their answers
+	teamEvery = 3 * time.Second // looks for the answers
 	maxReply  = 64 << 10
 )
 
-// handOn marks a question as on its way to the agents. It must be called with
-// the lock held. When it returns true, forward has to follow.
+// outgoing is a message for the forward command. ask.Thread holds what was said
+// before it.
+type outgoing struct {
+	ask  model.Ask
+	turn model.Turn
+}
+
+// handOn marks a message as on its way to the agent. It must be called with
+// the lock held. When it returns true, pass has to follow.
 func (h *Hub) handOn(t *model.Turn) bool {
 	if h.fwd == nil || t.ID == "" {
 		return false
@@ -37,7 +44,31 @@ func (h *Hub) handOn(t *model.Turn) bool {
 	return true
 }
 
-// forward runs the command. a.Thread holds what was said before the question.
+// pass puts a message in the line. They leave one after the other, in the order
+// they were written. It must be called with the lock held.
+func (h *Hub) pass(a model.Ask, t model.Turn) {
+	h.line = append(h.line, outgoing{a, t})
+	if h.passing {
+		return
+	}
+	h.passing = true
+	go func() {
+		for {
+			h.mu.Lock()
+			if len(h.line) == 0 {
+				h.passing = false
+				h.mu.Unlock()
+				return
+			}
+			next := h.line[0]
+			h.line = h.line[1:]
+			h.mu.Unlock()
+			h.forward(next.ask, next.turn)
+		}
+	}()
+}
+
+// forward runs the command.
 func (h *Hub) forward(a model.Ask, t model.Turn) {
 	defer h.sent.Done()
 	talk := say.In(h.cfg.Lang).Talk(append(slices.Clone(a.Thread), t))
@@ -55,8 +86,8 @@ func (h *Hub) forward(a model.Ask, t model.Turn) {
 	h.Publish()
 }
 
-// forwardAgain sends a question on because the person wants it. One that has
-// left does not leave a second time.
+// forwardAgain sends a message that did not leave. One that has left does not
+// leave a second time.
 func (h *Hub) forwardAgain(id, turn string) bool {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -76,13 +107,13 @@ func (h *Hub) forwardAgain(id, turn string) bool {
 	h.turn(id, turn, func(x *model.Turn) { *x = t })
 	h.persist()
 	a.Thread = list[:i]
-	go h.forward(a, t)
+	h.pass(a, t)
 	return true
 }
 
 // waitForTeam looks for answers until ctx ends.
 func (h *Hub) waitForTeam(ctx context.Context) {
-	if h.cfg.Replies == "" {
+	if h.replies() == nil {
 		return
 	}
 	tick := time.NewTicker(teamEvery)
@@ -102,11 +133,25 @@ func (h *Hub) waitForTeam(ctx context.Context) {
 	}
 }
 
+// replies is where the answers are read from: the folder, or the demo itself.
+func (h *Hub) replies() func(question string) (text, from string, at int64) {
+	if h.cfg.Replies != "" {
+		return func(question string) (string, string, int64) { return readReply(h.cfg.Replies, question) }
+	}
+	if f, ok := h.fwd.(interface {
+		Reply(question string) (text, from string, at int64)
+	}); ok {
+		return f.Reply
+	}
+	return nil
+}
+
 // collect takes the answers that have come. It looks only for the questions it
 // sent, so other files in the folder do nothing. The first answer stays. It
 // must be called with the lock held.
 func (h *Hub) collect() (news bool) {
-	if h.cfg.Replies == "" {
+	read := h.replies()
+	if read == nil {
 		return false
 	}
 	now := h.now().Unix()
@@ -115,7 +160,7 @@ func (h *Hub) collect() (news bool) {
 			if t.On == "" || t.Team != "" {
 				continue
 			}
-			text, from, at := readReply(h.cfg.Replies, t.ID)
+			text, from, at := read(t.ID)
 			if text == "" {
 				continue
 			}

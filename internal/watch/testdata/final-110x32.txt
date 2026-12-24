@@ -1,32 +1,32 @@
  quarterdeck   ◆ 5 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
-╭─ ◆ Storage · Backups ──────────── data · 1 / 5 · đợi 19 giờ ─╮ ╭─ a Đội ────────────────────── 2 đang làm ─╮
-│                                                              │ │ ● first mate  Release notes      đang làm │
-│ Chuyển bản sao lưu sang kho mới trên PROD?                   │ │   └─ Writing the last section of the rel… │
-│                                                              │ │ ● shop-api    Order search       đang làm │
-│ ◆ Kho cũ                                              v hình │ │   └─ Fixing one result in the wrong order │
-│                                                              │ │ ○ data        Invoice export     đang chờ │
-│ Mỗi đêm một bản sao toàn bộ dữ liệu được lưu lại. Kho mới rẻ │ │   └─ The tax office opens its test syste… │
-│ bằng nửa, và một lần khôi phục thử từ đó đã chạy được.       │ │ ◆ mobile      Store beta          đợi bạn │
-│                                                              │ │   └─ The upload on the store needs your…  │
-│ › Dana cần trước ngày nào?                                   │ │ ○ laptop-2    Photos             đang chờ │
-│   Tắt một công tắc là xong. Kho cũ còn giữ mọi bản sao của   │ │   └─ Nine photos have no product, the li… │
-│   30 ngày gần nhất.                                          │ │                                           │
-│   theo kế hoạch chuyển kho                                   │ │    ⢀⢀⣤⣤⡀    ⢠⣤⣀      6 giờ qua            │
-│                                                              │ │ ⢠⣶⣴⣾⣾⣿⣿⣷⣤⣤⣶⣴⣾⣿⣿⣦⣶⣶⣶  đông nhất 4 agent    │
-│ ┏━ Chốt ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓ │ ╰───────────────────────────────────────────╯
-│ ┃ Câu mà agent sẽ nhận                                     ┃ │ ╭─ q Quota ──────────────────────── lab 8% ─╮
-│ ┃                                                          ┃ │ │ studio  ■■■■■■■■■■■■■■■■  71%  □■ 25/12   │
-│ ┃                                                          ┃ │ │ lab     ■■■■■■■■■■■■■■■■   8%  □ 26/12    │
-│ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ⏎ xong ━┛ │ │ work    ■■■■■■■■■■■■■■■■  36%  □□■ 28/12  │
-│                                                              │ │ codex   ■■■■■■■■■■■■■■■■  62%             │
-│  ⏎ xong, c chốt câu này                                      │ │ spare   hết phiên đăng nhập               │
-│                                                              │ │ 1 reset hết T6 05:59, còn 16 giờ · studio │
-│                                                              │ ╰───────────────────────────────────────────╯
-│                                                              │ ╭─ d Lịch ────────────────────────── 6 hẹn ─╮
-├─ Kế tiếp ────────────────────────────────────────────────────┤ │ Hôm nay  19:30 Gọi Lan về hợp…  còn 5 giờ │
-│ ◆ Dana Cakes · Gửi báo giá cho Dana?                 35 phút │ │ Mai      21:00 Chốt bảng giá mùa đông     │
-│ ◆ Shop App · Khi nào bạn tải bản beta lên store?      3 ngày │ │            ·   Dùng reset để dành của lab │
-│ ◆ Corner Shop · Ai được dùng tìm kiếm đơn hàng mới t…  2 giờ │ │                                           │
-│ ◆ Storage · Xoá ba database thử đã cũ?                2 ngày │ │ l Sổ việc  ✓ 3 xong  ● 2 chạy             │
-╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- ⏎ xong                                                           l sổ việc   r tải lại   ? phím   n 7 ngày
+             ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
+             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+               Storage · Backups                                                                 ▐
+               Chuyển bản sao lưu sang kho mới trên PROD?                                        ▐
+               Mỗi đêm một bản sao toàn bộ dữ liệu được lưu lại. Kho mới rẻ bằng nửa, và một     ▐
+               lần khôi phục thử từ đó đã chạy được.                                             ▐
+               ↗ git.example.com/data/pull/91                                                    ▐
+             ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+                                                                                                 ▐
+               Hiện tại                    1 Chuyển nên chọn           2 Chưa                    ▐
+                         App                         App                         App             ▐
+                 ▾ Sao lưu mỗi đêm           ▾ Sao lưu mỗi đêm           ▾ Sao lưu mỗi đêm       ▐
+              ╭────────────▾───────────╮  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓ ▐
+              │         Kho cũ         │  ┃        Kho mới         ┃  ┃   Kho cũ và kho mới    ┃ ▐
+              ╰────────────────────────╯  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛ ▐
+                                                ✓ Rẻ bằng nửa           ▲ Trả tiền cả hai kho    ▐
+                                                                                                 ▐
+                                                                                                 ▐
+                                                                     ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+                                                                       Dana cần trước ngày nào?  ▐
+                                                                     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+                                                                              Đã gửi data · 14:19▐
+                                                                                                 ▐
+             ┏━ Chốt ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+             ┃ Câu mà agent sẽ nhận                                                             ┃
+             ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ⏎ xong ━┛
+
+              ⏎ xong, c chốt câu này
+             Kế tiếp: Dana Cakes · Gửi báo giá cho Dana? +3    3 ghi chú của agent, không cần bạn
+
+             ⏎ xong

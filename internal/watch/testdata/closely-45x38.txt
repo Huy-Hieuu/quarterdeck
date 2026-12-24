@@ -4,34 +4,34 @@
 │ Chuyển bản sao lưu sang kho mới trên     ▐│
 │ PROD?                                    ▐│
 │                                          ▐│
-│  Hiện tại   1 Chuyển   2 Chưa            ▐│
-│ ● App                                    ▐│
-│ ▾ Sao lưu đêm                            ▐│
-│ ▾ Kho cũ · PROD                          ▐│
+│  Hiện tại                                ▐│
+│ ╭─────╮  ╭─────────────────╮  ╭────────╮ ▐│
+│ │ App │─▸│ Sao lưu mỗi đêm │─▸│ Kho cũ │ ▐│
+│ ╰─────╯  ╰─────────────────╯  ╰────────╯ ▐│
 │                                          ▐│
+│  1 Chuyển nên chọn                       ▐│
+│ ╭─────╮  ╭─────────────────╮  ┏━━━━━━━━━┓▐│
+│ │ App │─▸│ Sao lưu mỗi đêm │─▸┃ Kho mới ┃▐│
+│ ╰─────╯  ╰─────────────────╯  ┗━━━━━━━━━┛▐│
+│  ✓ Rẻ bằng nửa                           ▐│
 │                                          ▐│
-│                                          ▐│
-│ Mỗi đêm một bản sao toàn bộ dữ liệu được ▐│
-│ lưu lại. Kho mới rẻ bằng nửa, và một lần ▐│
-│ khôi phục thử từ đó đã chạy được.        ▐│
-│                                          ▐│
-│                                          ▐│
-│ Các lựa chọn ────────────────────────── 2▐│
-│                                          ▐│
-│ 1  Chuyển · nên chọn                     ▐│
-│ Bắt đầu tối nay, bản cũ giữ thêm 30 ngày.▐│
-│ → Kho cũ giữ thêm 30 ngày                ▐│
-│                                          ▐│
-│ 2  Chưa                                  ▐│
-│ Hai kho chạy song song, hỏi lại sau một   │
-│ tuần.                                     │
-│ → Hai kho chạy song song một tuần         │
+│  2 Chưa                                  ▐│
+│ ╭─────╮  ╭─────────────────╮             ▐│
+│ │ App │─▸│ Sao lưu mỗi đêm │             ▐│
+│ ╰─────╯  ╰─────────────────╯              │
+│   ┏━━━━━━━━━━━━━━━━━━━┓                   │
+│ ─▸┃ Kho cũ và kho mới ┃                   │
+│   ┗━━━━━━━━━━━━━━━━━━━┛                   │
+│  ▲ Trả tiền cả hai kho                    │
 │                                           │
-│ ↗ git.example.com/data/pull/91            │
+│ Mỗi đêm một bản sao toàn bộ dữ liệu được  │
+│ lưu lại. Kho mới rẻ bằng nửa, và một lần  │
+│ khôi phục thử từ đó đã chạy được.         │
 │                                           │
 │                                           │
-│ Bản ghi gốc ────────────────────────────  │
+│ Các lựa chọn ────────────────────────── 2 │
 │                                           │
+│ 1  Chuyển · nên chọn                      │
 ╰───────────────────────────────────────────╯
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌

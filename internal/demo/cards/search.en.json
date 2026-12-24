@@ -2,22 +2,54 @@
   "id": "shop-api/order-search",
   "question": "Who gets the new order search first?",
   "why": "The new search finds an old order in one second. The old one takes eight.",
+  "now": [
+    "Who asks",
+    "Old search",
+    "Orders"
+  ],
   "options": [
     {
       "label": "Staff",
       "why": "Eleven people, from today. They search all day.",
       "recommended": true,
-      "reply": "staff"
+      "reply": "staff",
+      "flow": [
+        "11 staff",
+        "New search",
+        "Orders"
+      ],
+      "end": {
+        "text": "1 second, little risk",
+        "tone": "good"
+      }
     },
     {
       "label": "Some customers",
       "why": "One in ten, picked at random.",
-      "reply": "a share of customers: 10 percent"
+      "reply": "a share of customers: 10 percent",
+      "flow": [
+        "1 in 10 customers",
+        "New search",
+        "Orders"
+      ],
+      "end": {
+        "text": "Customers see a bug",
+        "tone": "warn"
+      }
     },
     {
       "label": "Everyone",
       "why": "The old search is switched off.",
-      "reply": "everyone"
+      "reply": "everyone",
+      "flow": [
+        "Everyone",
+        "New search",
+        "Orders"
+      ],
+      "end": {
+        "text": "No old search left",
+        "tone": "warn"
+      }
     }
   ],
   "link": "https://git.example.com/shop/pull/214",

@@ -96,7 +96,7 @@ func upcoming(now time.Time, lang string, asking bool) *model.Plan {
 }
 
 // said are the prepared answers in the language of the cards.
-func (f *Fleet) said(id string) []qa {
+func (f *Fleet) known(id string) []qa {
 	if strings.HasPrefix(f.cfg.Lang, "vi") {
 		return cannedVi[short(id)]
 	}

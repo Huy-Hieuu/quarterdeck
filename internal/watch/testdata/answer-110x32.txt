@@ -1,32 +1,32 @@
  quarterdeck   ◆ 4 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
-╭─ ◆ Dana Cakes · Offer for Dana ──────── 1 / 4 · đợi 35 phút ─╮ ╭─ a Đội ────────────────────── 2 đang làm ─╮
-│ ✓ Đã chọn: Chuyển                                     ↶ z 6s │ │ ● first mate  Release notes      đang làm │
-│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━─────────────── │ │   └─ Writing the last section of the rel… │
-│                                                              │ │ ● shop-api    Order search       đang làm │
-│                                                              │ │   └─ Fixing one result in the wrong order │
-│ Gửi báo giá cho Dana?                                        │ │ ○ data        Invoice export     đang chờ │
-│                                                              │ │   └─ The tax office opens its test syste… │
-│ ◆ Gửi báo giá                                         v hình │ │ ◆ mobile      Store beta          đợi bạn │
-│                                                              │ │   └─ The upload on the store needs your…  │
-│ Dana có ba tiệm bánh và muốn một trang đặt bánh. Cô ấy quyế… │ │ ○ laptop-2    Photos             đang chờ │
-│                                                              │ │   └─ Nine photos have no product, the li… │
-│ ▎ 1   Gửi                                         nên chọn   │ │                                           │
-│ ▎     1.900 USD, bốn tuần, PDF hai trang.                    │ │    ⢀⢀⣤⣤⡀    ⢠⣤⣀      6 giờ qua            │
-│                                                              │ │ ⢠⣶⣴⣾⣾⣿⣿⣷⣤⣤⣶⣴⣾⣿⣿⣦⣶⣶⣶  đông nhất 4 agent    │
-│   2   Lùi ngày bắt đầu                                       │ ╰───────────────────────────────────────────╯
-│       Sửa PDF trước, rồi bạn xem lại.                        │ ╭─ q Quota ──────────────────────── lab 8% ─╮
-│                                                              │ │ studio  ■■■■■■■■■■■■■■■■  71%  □■ 25/12   │
-│   3   Đọc trước                                              │ │ lab     ■■■■■■■■■■■■■■■■   8%  □ 26/12    │
-│       Mở PDF, chưa gửi gì.                                   │ │ work    ■■■■■■■■■■■■■■■■  36%  □□■ 28/12  │
-│                                                              │ │ codex   ■■■■■■■■■■■■■■■■  62%             │
-│   c   Chốt bằng lời của bạn                                  │ │ spare   hết phiên đăng nhập               │
-│ ╭─ Trao đổi ───────────────────────────────────────────────╮ │ │ 1 reset hết T6 05:59, còn 16 giờ · studio │
-│ │ Viết để trao đổi. Chưa chốt gì cả.                       │ │ ╰───────────────────────────────────────────╯
-│ ╰───────────────────────────────────────────── / trao đổi ─╯ │ ╭─ d Lịch ────────────────────────── 6 hẹn ─╮
-├─ Kế tiếp ────────────────────────────────────────────────────┤ │ Hôm nay  19:30 Gọi Lan về hợp…  còn 5 giờ │
-│ ◆ Shop App · Khi nào bạn tải bản beta lên store?      3 ngày │ │ Mai      21:00 Chốt bảng giá mùa đông     │
-│ ◆ Corner Shop · Ai được dùng tìm kiếm đơn hàng mới t…  2 giờ │ │            ·   Dùng reset để dành của lab │
-│ ◆ Storage · Xoá ba database thử đã cũ?                2 ngày │ │                                           │
-│   3 ghi chú của agent, không cần bạn                         │ │ l Sổ việc  ✓ 3 xong  ● 2 chạy             │
-╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- 1-9 chọn   / trao đổi   x bỏ qua   w chưa hiểu, viết lại         l sổ việc   r tải lại   ? phím   n 7 ngày
+             ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
+             ✓ Đã chọn: Chuyển                                                             ↶ z 6s
+             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━─────────────────────
+
+             ◆ first mate · đợi 35 phút                                                     1 / 4▐
+             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+               Dana Cakes · Offer for Dana                                                       ▐
+               Gửi báo giá cho Dana?                                                             ▐
+               Dana có ba tiệm bánh và muốn một trang đặt bánh. Cô ấy quyết trước cuối tuần.     ▐
+               ↗ example.com/offer-dana                                                          ▐
+             ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+                                                                                                 ▐
+               1 Gửi nên chọn              2 Lùi ngày bắt đầu          3 Đọc trước               ▐
+                                          ┏━━━━━━━━━━━━━━━━━━━━━━━━┓  ┏━━━━━━━━━━━━━━━━━━━━━━━━┓ ▐
+                                          ┃   Sửa ngày trong PDF   ┃  ┃      Bạn đọc PDF       ┃ ▐
+                                          ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛ ▐
+                     Gửi báo giá               ▾ Gửi báo giá               ▾ Gửi báo giá
+                 ▾ Dana đọc 2 ngày           ▾ Dana đọc 2 ngày           ▾ Dana đọc 2 ngày
+              ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓               │
+              ┃     Bắt đầu tuần 2     ┃  ┃     Bắt đầu tuần 3     ┃               │
+              ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛               │
+                ✓ Kịp trước cuối tuần           ▲ Trễ một tuần          ○ Chưa gửi gì hôm nay
+
+
+              1 Gửi   2 Lùi ngày bắ…   3 Đọc trước   c Chốt
+             ╭─ Nhắn first mate ────────────────────────────────────────────────────────────────╮
+             │ Lời của bạn tới thẳng first mate. Chưa chốt gì cả.                               │
+             ╰───────────────────────────────────────────────────────────────────── / trao đổi ─╯
+             Kế tiếp: Shop App · Khi nào bạn tải bản bet… +2   3 ghi chú của agent, không cần bạn
+
+             1-9 chọn   / trao đổi   ← → thẻ   a đội   q quota   d lịch   l sổ việc   ? phím

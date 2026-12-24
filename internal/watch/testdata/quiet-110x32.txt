@@ -1,32 +1,32 @@
  quarterdeck   ✕ 1 kẹt   còn lại ổn                                                         kiểm 14:17  14:19
-╭─ ✓ Quyết định ────────────────────────── Không còn việc nào ─╮ ╭─ a Đội ────────────────────── 2 đang làm ─╮
-│                                                              │ │ ● first mate  Release notes      đang làm │
-│ Tiếp theo  Gọi Lan về hợp đồng, 19:30                        │ │   └─ Writing the last section of the rel… │
-│                                                              │ │ ● shop-api    Order search       đang làm │
-│                                                              │ │   └─ Fixing one result in the wrong order │
-│                                                              │ │ ○ data        Invoice export     đang chờ │
-│                                                              │ │   └─ The tax office opens its test syste… │
-│                                                              │ │ ○ mobile      Store beta         đang chờ │
-│                                                              │ │   └─ The upload on the store is planned   │
-│                                                              │ │ ○ laptop-2    Photos             đang chờ │
-│                                                              │ │   └─ Nine photos have no product, the li… │
-│                                                              │ │                                           │
-│                                                              │ │    ⢀⢀⣤⣤⡀    ⢠⣤⣀      6 giờ qua            │
-│                                                              │ │ ⢠⣶⣴⣾⣾⣿⣿⣷⣤⣤⣶⣴⣾⣿⣿⣦⣶⣶⣶  đông nhất 4 agent    │
-│                                                              │ ╰───────────────────────────────────────────╯
-│                                                              │ ╭─ q Quota ──────────────────────── lab 8% ─╮
-│                                                              │ │ studio  ■■■■■■■■■■■■■■■■  71%  □■ 25/12   │
-│                                                              │ │ lab     ■■■■■■■■■■■■■■■■   8%  □ 26/12    │
-│                                                              │ │ work    ■■■■■■■■■■■■■■■■  36%  □□■ 28/12  │
-│                                                              │ │ codex   ■■■■■■■■■■■■■■■■  62%             │
-│                                                              │ │ spare   hết phiên đăng nhập               │
-│                                                              │ │ 1 reset hết T6 05:59, còn 16 giờ · studio │
-│                                                              │ ╰───────────────────────────────────────────╯
-│                                                              │ ╭─ d Lịch ────────────────────────── 6 hẹn ─╮
-│                                                              │ │ Hôm nay  19:30 Gọi Lan về hợp…  còn 5 giờ │
-│                                                              │ │ Mai      21:00 Chốt bảng giá mùa đông     │
-│                                                              │ │            ·   Dùng reset để dành của lab │
-│                                                              │ │                                           │
-│                                                              │ │ l Sổ việc  ✓ 4 xong  ● 2 chạy             │
-╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- 1-9 chọn   / trao đổi   x bỏ qua   w chưa hiểu, viết lại         l sổ việc   r tải lại   ? phím   n 7 ngày
+             ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
+
+
+
+
+
+
+
+
+             Tiếp theo  Gọi Lan về hợp đồng, 19:30
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+             1-9 chọn   / trao đổi   ← → thẻ   a đội   q quota   d lịch   l sổ việc   ? phím

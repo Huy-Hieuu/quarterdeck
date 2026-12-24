@@ -7,17 +7,44 @@
       "label": "Gửi",
       "why": "1.900 USD, bốn tuần, PDF hai trang.",
       "recommended": true,
-      "reply": "send"
+      "reply": "send",
+      "flow": [
+        "Gửi báo giá",
+        "Dana đọc 2 ngày",
+        "Bắt đầu tuần 2"
+      ],
+      "end": {
+        "text": "Kịp trước cuối tuần",
+        "tone": "good"
+      }
     },
     {
       "label": "Lùi ngày bắt đầu",
       "why": "Sửa PDF trước, rồi bạn xem lại.",
-      "reply": "move the start by one week"
+      "reply": "move the start by one week",
+      "flow": [
+        "Sửa ngày trong PDF",
+        "Gửi báo giá",
+        "Dana đọc 2 ngày",
+        "Bắt đầu tuần 3"
+      ],
+      "end": {
+        "text": "Trễ một tuần",
+        "tone": "warn"
+      }
     },
     {
       "label": "Đọc trước",
       "why": "Mở PDF, chưa gửi gì.",
-      "reply": "read it first"
+      "reply": "read it first",
+      "flow": [
+        "Bạn đọc PDF",
+        "Gửi báo giá",
+        "Dana đọc 2 ngày"
+      ],
+      "end": {
+        "text": "Chưa gửi gì hôm nay"
+      }
     }
   ],
   "link": "https://example.com/offer-dana",

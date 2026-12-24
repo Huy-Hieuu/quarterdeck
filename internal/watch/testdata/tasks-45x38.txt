@@ -11,7 +11,7 @@
 │   release notes                          ▐│
 │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐│
 │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐│
-│ ● Order search                           ▐│
+│ ● Order search                            │
 │   shop-api · Thử                          │
 │   Để Find an old order in one second      │
 │   Fixing one result in the wrong order    │
