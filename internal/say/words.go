@@ -22,7 +22,7 @@ type Words struct {
 	Lang                      string
 	raw                       json.RawMessage
 	text                      map[string]string // the plain entries of the file
-	Waits, Err, Passing       map[string]string
+	Waits, Err                map[string]string
 	Steps, Chips              []string
 	units                     Units
 	weekday, weekdayLong, mon []string
@@ -38,7 +38,7 @@ var languages = sync.OnceValue(func() map[string]*Words {
 	for lang, b := range raw {
 		var all map[string]json.RawMessage
 		var x struct {
-			Waits, Err, Passing                  map[string]string
+			Waits, Err                           map[string]string
 			Steps, Chips, Wd, Wdl, Mon, Messages []string
 			Units                                Units
 		}
@@ -48,7 +48,7 @@ var languages = sync.OnceValue(func() map[string]*Words {
 		if err := json.Unmarshal(b, &x); err != nil {
 			panic(err)
 		}
-		w := &Words{Lang: lang, raw: b, text: map[string]string{}, Waits: x.Waits, Err: x.Err, Passing: x.Passing, Steps: x.Steps, Chips: x.Chips,
+		w := &Words{Lang: lang, raw: b, text: map[string]string{}, Waits: x.Waits, Err: x.Err, Steps: x.Steps, Chips: x.Chips,
 			units: x.Units, weekday: x.Wd, weekdayLong: x.Wdl, mon: x.Mon, messages: x.Messages}
 		for k, v := range all {
 			var s string
@@ -87,6 +87,14 @@ func (w *Words) T(key string, pairs ...string) string {
 // Messages is a number of messages in words.
 func (w *Words) Messages(n int) string {
 	return strings.ReplaceAll(w.messages[min(n, 2)-1], "{n}", strconv.Itoa(n))
+}
+
+// Notes says in one line how much the agents wrote that asks nothing.
+func (w *Words) Notes(n int) string {
+	if n == 1 {
+		return w.T("noteOne")
+	}
+	return w.T("noteMany", "n", strconv.Itoa(n))
 }
 
 var accents = func() map[rune]rune {

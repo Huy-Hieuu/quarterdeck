@@ -1,38 +1,38 @@
-│                                          │
-│ Mỗi đêm một bản sao toàn bộ dữ liệu được │
-│ lưu lại. Kho mới rẻ bằng nửa, và một lần │
-│ khôi phục thử từ đó đã chạy được.        │▐
-│                                          │▐
-│ › Dana cần trước ngày nào?               │▐
-│   Tắt một công tắc là xong. Kho cũ còn   │▐
-│   giữ mọi bản sao của 30 ngày gần        │▐
-│   nhất.                                  │▐
-│   theo kế hoạch chuyển kho               │▐
-│                                          │▐
-│ › Còn thiếu gì trong bản báo giá         │▐
-│   không?                                 │▐
-│   Ít. Kho cũ vẫn chạy cho đến khi kho    │▐
-│   mới có đủ một tuần bản sao.            │▐
-│ → Gợi ý: Chuyển vào tối thứ Sáu, và      │▐
-│   giữ kho cũ thêm một tuần.              │▐
-│   theo kế hoạch chuyển kho               │▐
-│                                          │
-│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
-│ ▎ 1   Chuyển                  nên chọn   │
-│ ▎     Bắt đầu tối nay, bản cũ giữ thêm   │
-│ ▎     30 ngày.                           │
-│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
-│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
-│   2   Chưa                               │
-│       Hai kho chạy song song, hỏi lại    │
-│       sau một tuần.                      │
-│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
-│                                          │
-│   c   Chốt: Chuyển vào tối thứ Sáu, v…   │
-│ ┏━ Trao đổi · 2 tin ━━━━━━━━━━━━━━━━━━━┓ │
-│ ┃ Viết để trao đổi. Chưa chốt gì cả.   ┃ │
-│ ┃                                      ┃ │
-│ ┃                                      ┃ │
+ ◆ 5 đợi bạn   ✕ 1 kẹt                 14:19
+ ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
+ Storage · Chuyển bản sao lưu sang kho mới
+ trên PROD?
+ ───────────────────────────────────────────
+   x   Bỏ qua           0   Để sau
 
-  Để sau      Lịch       Việc       Quota
+   w   Chưa hiểu, viết lại
 
+
+                ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+                  Dana cần trước ngày nào?
+                ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+          ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+            Còn thiếu gì trong bản báo giá
+            không?
+          ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+                                       14:19
+
+ data · 14:20                               ▐
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄       ▐
+   Trước chủ nhật. Cô ấy đi vắng từ         ▐
+   thứ hai.                                 ▐
+   › Dana cần trước ngày nào?               ▐
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       ▐
+                                            ▐
+ ● data đang trả lời ···                    ▐
+                                            ▐
+
+  1 Chuyển   2 Chưa   c Chốt
+ ┏━ Nhắn data ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+ ┃ Lời của bạn tới thẳng data. Chưa chốt…  ┃
+ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ Kế tiếp: Dana Cakes · Gửi báo giá cho D… +3
+      Giữ rồi trượt, hoặc chạm một cái
+                   ▛▀▀ ▀▀▖
+                   ▌  ●  ▌
+                   ▝▀▀ ▀▀▘

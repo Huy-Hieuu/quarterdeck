@@ -1,38 +1,38 @@
- ◆ 4 đợi bạn   ✕ 1 kẹt                 14:19▐
-                                            ▐
- ✓ Đã chọn: Chuyển            ↶ hoàn tác 6s ▐
- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸────────── ▐
-                                            ▐
-╭─ ◆ Dana Cakes · Offer for Dana ──────────╮▐
-│ Gửi báo giá cho Dana?                    │▐
-│                                          │▐
-│  Hiện tại  1  2  3                       │▐
-│  hôm nay  ◆ Gửi báo giá                  │▐
-│   2 ngày  ○ Dana quyết                   │▐
-│   tuần 2  ○ Bắt đầu                      │▐
-│   tuần 6  ○ Giao                         │▐
-│                                          │▐
-│                                          │▐
-│                                          │▐
-│ Dana có ba tiệm bánh và muốn một trang   │
-│ đặt bánh. Cô ấy quyết trước cuối tuần.   │
-│                                          │
-│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
-│ ▎ 1   Gửi                     nên chọn   │
-│ ▎     1.900 USD, bốn tuần, PDF hai       │
-│ ▎     trang.                             │
-│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
-│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
-│   2   Lùi ngày bắt đầu                   │
-│       Sửa PDF trước, rồi bạn xem lại.    │
-│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
-│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
-│   3   Đọc trước                          │
-│       Mở PDF, chưa gửi gì.               │
-│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
-│                                          │
-│   c   Chốt bằng lời của bạn              │
-│ ╭─ Trao đổi ───────────────────────────╮ │
+ ◆ 4 đợi bạn   ✕ 1 kẹt                 14:19
+ ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
+ ✓ Đã chọn: Chuyển             ↶ hoàn tác 6s
+ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸──────────
 
-  Để sau      Lịch       Việc       Quota
+ ◆ first mate · đợi 35 phút            1 / 4▐
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+   Dana Cakes · Offer for Dana              ▐
+   Gửi báo giá cho Dana?                    ▐
+   Dana có ba tiệm bánh và muốn một trang   ▐
+   đặt bánh. Cô ấy quyết trước cuối tuần.   ▐
+   ↗ example.com/offer-dana                 ▐
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+                                            ▐
+  1 Gửi nên chọn
+ ╭─────────────╮  ╭─────────────────╮
+ │ Gửi báo giá │─▸│ Dana đọc 2 ngày │
+ ╰─────────────╯  ╰─────────────────╯
+   ┏━━━━━━━━━━━━━━━━┓
+ ─▸┃ Bắt đầu tuần 2 ┃
+   ┗━━━━━━━━━━━━━━━━┛
+  ✓ Kịp trước cuối tuần
 
+  2 Lùi ngày bắt đầu
+ ┏━━━━━━━━━━━━━━━━━━━━┓  ╭─────────────╮
+ ┃ Sửa ngày trong PDF ┃─▸│ Gửi báo giá │
+ ┗━━━━━━━━━━━━━━━━━━━━┛  ╰─────────────╯
+   ╭─────────────────╮  ┏━━━━━━━━━━━━━━━━┓
+
+  1 Gửi   2 Lùi ngà…   3 Đọc trư…   c Chốt
+ ╭─ Nhắn first mate ───────────────────────╮
+ │ Lời của bạn tới thẳng first mate. Chư…  │
+ ╰─────────────────────────────────────────╯
+ Kế tiếp: Shop App · Khi nào bạn tải bản… +2
+      Giữ rồi trượt, hoặc chạm một cái
+                   ▛▀▀ ▀▀▖
+                   ▌  ●  ▌
+                   ▝▀▀ ▀▀▘

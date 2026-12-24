@@ -68,8 +68,8 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 	mux.HandleFunc("GET /api/health", health)
 
 	type body struct {
-		ID, Text, Key, Event, Rev, Raw string
-		Until                          int64
+		ID, Text, Key, Event, Rev, Raw, Kind string
+		Until                                int64
 	}
 	post := func(path string, f func(http.ResponseWriter, *http.Request, body)) {
 		mux.HandleFunc("POST "+path, func(w http.ResponseWriter, r *http.Request) {
@@ -100,11 +100,18 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 		w.WriteHeader(http.StatusNoContent)
 	}
 	post("/api/answer", func(w http.ResponseWriter, r *http.Request, b body) {
+		switch b.Kind { // the words of the two ways out are ours, not of the page
+		case "":
+		case model.Skip, model.Rewrite:
+			b.Text = say.In(h.cfg.Lang).T(b.Kind + "Reply")
+		default:
+			b.Text = ""
+		}
 		if !goodText(b.Text) {
 			reply(w, false)
 			return
 		}
-		err := h.answer(b.ID, b.Rev, b.Text)
+		err := h.answer(b.ID, b.Rev, b.Text, b.Kind)
 		if errors.Is(err, errStaleDecision) {
 			h.Changed()
 			w.Header().Set("Content-Type", "application/json")
@@ -235,7 +242,7 @@ func (h *Hub) events(w http.ResponseWriter, r *http.Request) {
 }
 
 // question takes a message about a decision. Whatever it says, the decision
-// stays open. The answer of the helper comes with a later snapshot.
+// stays open. The answer comes with a later snapshot.
 func (h *Hub) question(w http.ResponseWriter, id, q string) {
 	if !goodText(q) {
 		http.Error(w, "bad request", http.StatusBadRequest)
@@ -249,11 +256,8 @@ func (h *Hub) question(w http.ResponseWriter, id, q string) {
 	if t.Err != "busy" {
 		h.Publish()
 	}
-	switch {
-	case t.Wait:
+	if t.Wait {
 		go h.help(a, t)
-	case t.On == "sending":
-		go h.forward(a, t)
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(t)
@@ -267,7 +271,7 @@ func (h *Hub) help(a model.Ask, t model.Turn) {
 	if err != nil {
 		log.Print("ask: ", err)
 	}
-	t.A, t.Src, t.Offer, t.Wait = got.A, got.Src, got.Offer, false
+	t.A, t.Src, t.Wait = got.A, got.Src, false
 	switch {
 	case errors.Is(err, source.ErrTimeout):
 		t.Err = "timeout"
@@ -275,11 +279,8 @@ func (h *Hub) help(a model.Ask, t model.Turn) {
 		t.Err = "failed"
 	}
 	t.Unknown = got.Unknown
-	t, goes := h.answered(a.ID, t)
+	h.answered(a.ID, t)
 	h.Publish()
-	if goes {
-		h.forward(a, t)
-	}
 }
 
 // health reports the processor time used so far, by the server and by the

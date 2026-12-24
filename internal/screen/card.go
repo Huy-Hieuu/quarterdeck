@@ -1,6 +1,7 @@
 package screen
 
 import (
+	"cmp"
 	"net/url"
 	"strconv"
 	"strings"
@@ -92,47 +93,44 @@ func (v *View) Card(a *model.Ask) []cell.Line {
 		}
 	}
 	for _, t := range a.Thread {
-		c.turn(t)
+		c.turn(t, a.Agent)
 	}
 	return c.out
 }
 
-func (c *card) turn(t model.Turn) {
+func (c *card) turn(t model.Turn, agent string) {
 	c.blank()
 	c.text(cell.Bold, cell.Line{cell.T(cell.Dim, "?")}, 2, t.Q)
-	defer c.team(t)
-	if t.Err != "" && t.Passed() {
-		return
-	}
-	if t.Err != "" {
-		word := c.W.Err[t.Err]
-		if word == "" {
-			word = c.W.Err["failed"]
-		}
-		c.text(cell.Bad, nil, 2, word)
-		return
-	}
-	if t.A == "" && t.Unknown {
+	if t.A == "" && t.Unknown && t.On == "" { // an agent that has the message answers it, not the helper
 		t.A = c.W.T("notKnown")
 	}
-	for row := range strings.SplitSeq(t.A, "\n") {
-		c.text(cell.Plain, nil, 2, row)
+	if t.A != "" {
+		for row := range strings.SplitSeq(t.A, "\n") {
+			c.text(cell.Plain, nil, 2, row)
+		}
+		c.from(t.Src)
 	}
-	if t.Src != "" {
-		c.text(cell.Dim, nil, 2, c.W.T("per")+" "+t.Src)
+	who := cmp.Or(agent, c.W.T("fleet"))
+	switch {
+	case t.Team != "":
+		c.text(cell.Plain, nil, 2, who+": "+t.Team)
+		c.from(t.TeamSrc)
+	case t.On == "sent" && t.Busy:
+		c.text(cell.Dim, nil, 2, c.W.T("replying", "n", who))
+	case t.On == "sent":
+		c.text(cell.Dim, nil, 2, c.W.T("sentTo", "n", who))
+	case t.On == "sending":
+		c.text(cell.Dim, nil, 2, c.W.T("sendingTo", "n", who))
+	case t.On == "failed":
+		c.text(cell.Bad, nil, 2, c.W.T("notSentTo", "n", who))
+	case t.Err != "":
+		c.text(cell.Bad, nil, 2, cmp.Or(c.W.Err[t.Err], c.W.Err["failed"]))
 	}
 }
 
-// team is what came of a question that went on to the agents.
-func (c *card) team(t model.Turn) {
-	switch {
-	case t.Team != "":
-		c.text(cell.Plain, nil, 2, c.W.T("fleet")+": "+t.Team)
-		if t.TeamSrc != "" {
-			c.text(cell.Dim, nil, 2, c.W.T("per")+" "+t.TeamSrc)
-		}
-	case t.On != "":
-		c.text(cell.Dim, nil, 2, c.W.Passing[t.On])
+func (c *card) from(src string) {
+	if src != "" {
+		c.text(cell.Dim, nil, 2, c.W.T("per")+" "+src)
 	}
 }
 

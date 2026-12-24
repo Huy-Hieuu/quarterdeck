@@ -1,38 +1,38 @@
- ◆ 5 đợi bạn   ✕ 1 kẹt                 14:19▐
+ ◆ 5 đợi bạn   ✕ 1 kẹt                 14:19
+ ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
+ ◆ data · đợi 2 ngày                   5 / 5▐
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+   Storage · Old test databases             ▐
+   Xoá ba database thử đã cũ?               ▐
+   Từ mùa xuân không ai mở chúng, và ổ đĩa  ▐
+   sắp đầy.                                 ▐
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
                                             ▐
-╭─ ◆ Storage · Old test databases ─────────╮▐
-│ Xoá ba database thử đã cũ?               │▐
-│                                          │▐
-│  Hiện tại   1 Xoá   2 Cho xem trước      │▐
-│ Ổ đĩa   ■■■■■■■■■■■   58%  trước 92%     │▐
-│ Bản sao ■■■■■■■■■■■   41%  trước 35%     │▐
-│ → Tối nay trống thêm 40 GB               │▐
-│                                          │▐
-│ Từ mùa xuân không ai mở chúng, và ổ đĩa  │▐
-│ sắp đầy.                                 │▐
-│                                          │▐
-│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │▐
-│ ▎ 1   Xoá                     nên chọn   │▐
-│ ▎     Trống thêm 40 GB, bản sao cuối     │▐
-│ ▎     giữ một tháng.                     │▐
-│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │▐
-│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
-│   2   Cho xem trước                      │
-│       Mở danh sách kèm lần dùng cuối.    │
-│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
-│                                          │
-│   c   Chốt bằng lời của bạn              │
-│ ╭─ Trao đổi ───────────────────────────╮ │
-│ │ Viết để trao đổi. Chưa chốt gì cả.   │ │
-│ │                                      │ │
-│ │                                      │ │
-│ ╰──────────────────────────────────────╯ │
-╰──────────────────────────────────────────╯
-╭─ Kế tiếp ──────────────────────────── 4 ─╮
-│ ◆ Corner Shop · Ai được dùng tìm…  2 giờ │
-│ ◆ Shop App · Khi nào bạn tải bả…  3 ngày │
-│ ◆ Dana Cakes · Gửi báo giá cho…  35 phút │
-│ ◆ Storage · Chuyển bản sao lưu…   19 giờ │
-
-  Để sau      Lịch       Việc       Quota
-
+  Hiện tại   1 Xoá   2 Cho xem trước        ▐
+ Ổ đĩa   ■■■■■■■■■■■■■■   58%  trước 92%    ▐
+ Bản sao ■■■■■■■■■■■■■■   41%  trước 35%    ▐
+ → Tối nay trống thêm 40 GB                 ▐
+                                            ▐
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+ ▎ 1   Xoá                        nên chọn  ▐
+ ▎     Trống thêm 40 GB, bản sao cuối giữ   ▐
+ ▎     một tháng.                           ▐
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+   2   Cho xem trước                        ▐
+       Mở danh sách kèm lần dùng cuối.      ▐
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+                                            ▐
+   c   Chốt bằng lời của bạn                ▐
+                                            ▐
+   x   Bỏ qua           0   Để sau          ▐
+                                            ▐
+   w   Chưa hiểu, viết lại
+ ╭─ Nhắn data ─────────────────────────────╮
+ │ Lời của bạn tới thẳng data. Chưa chốt…  │
+ ╰─────────────────────────────────────────╯
+ Kế tiếp: Storage · Chuyển bản sao lưu s… +3
+      Giữ rồi trượt, hoặc chạm một cái
+                   ▛▀▀ ▀▀▖
+                   ▌  ●  ▌
+                   ▝▀▀ ▀▀▘

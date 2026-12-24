@@ -1,38 +1,38 @@
- ◆ 5 đợi bạn   ✕ 1 kẹt                 14:19▐
-                                            ▐
-╭─ ◆ Storage · Backups ─────── đợi 19 giờ ─╮▐
-│ Chuyển bản sao lưu sang kho mới trên     │▐
-│ PROD?                                    │▐
-│                                          │▐
-│╭─ Phím ───── chuột và chạm làm được hết ─╮▐
-││                                         │▐
-││  1-9        chọn                        │▐
-││  Tab        xem trước từng lựa chọn t…  │▐
-││  ⏎          chọn cái đang xem           │▐
-││  v          phóng to hình, hoặc bản g…  │▐
-││  0          để sau                      │▐
-││  ← →  j k   thẻ trước, thẻ sau          │▐
-││  /          trao đổi, chưa chốt gì      │▐
-││  h          hỏi đội câu vừa hỏi         │▐
-││  c          chốt bằng lời của bạn       │▐
-││  z  ⌫       hoàn tác                    │
-││  +          thêm một hẹn                │
-││  d          Lịch                        │
-││  l          sổ việc: xong hay chưa      │
-││  a          Đội                         │
-││  q          Quota                       │
-││  n          7 ngày                      │
-││  o          mở liên kết                 │
-││  m          đến thẻ mới                 │
-││  t          đổi màu                     │
-││  r          tải lại, và lên bản mới     │
-││  Esc        đóng, rồi rời terminal      │
-││  Ctrl-C     thoát                       │
-││                                         │
-│╰─────────────────────────────────────────╯
-│ │                                      │ │
-│ ╰──────────────────────────────────────╯ │
-╰──────────────────────────────────────────╯
-
-  Để sau      Lịch       Việc       Quota
-
+ ◆ 5 đợi bạn   ✕ 1 kẹt                 14:19
+ ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
+ ◆ data · đợi 19 giờ                   1 / 5▐
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+ ╭─ Phím ───── chuột và chạm làm được hết ─╮▐
+ │                                         │▐
+ │  1-9        chọn                        │▐
+ │  Tab        xem trước từng lựa chọn t…  │▐
+ │  ⏎          chọn cái đang xem           │▐
+ │  v          phóng to hình, hoặc bản g…  │▐
+ │  0          để sau                      │▐
+ │  ← →  j k   thẻ trước, thẻ sau          │▐
+ │  /          trao đổi, chưa chốt gì      │▐
+ │  h          gửi lại lời chưa tới        │▐
+ │  c          chốt bằng lời của bạn       │▐
+ │  x          bỏ qua: first mate tự xử…   │
+ │  w          chưa hiểu: nhờ viết lại t…  │
+ │  z  ⌫       hoàn tác                    │
+ │  +          thêm một hẹn                │
+ │  d          Lịch                        │
+ │  l          sổ việc: xong hay chưa      │
+ │  i          Ghi chú của agent           │
+ │  a          Đội                         │
+ │  q          Quota                       │
+ │  n          7 ngày                      │
+ │  o          mở liên kết                 │
+ │  m          đến thẻ mới                 │
+ │  t          đổi màu                     │
+ │  r          tải lại, và lên bản mới     │
+ │  Esc        đóng, rồi rời terminal      │
+ │  Ctrl-C     thoát                       │
+ │                                         │
+ ╰─────────────────────────────────────────╯
+ Kế tiếp: Dana Cakes · Gửi báo giá cho D… +3
+      Giữ rồi trượt, hoặc chạm một cái
+                   ▛▀▀ ▀▀▖
+                   ▌  ●  ▌
+                   ▝▀▀ ▀▀▘

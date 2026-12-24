@@ -110,7 +110,7 @@ func TestTheEndOfAResetIsNeverCut(t *testing.T) {
 		say.Fill(s)
 		v := New(s, 40, s.Now)
 		for _, r := range v.Quota(5)[1:] {
-			if l := r.String(); !strings.HasSuffix(l, v.W.Day(ends-1)) || cell.Width(l) > 40 {
+			if l := r.String(); !strings.Contains(l, v.W.Day(ends)+" "+say.HM(ends)) || cell.Width(l) > 40 {
 				t.Errorf("%q", l)
 			}
 		}

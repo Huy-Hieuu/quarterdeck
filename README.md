@@ -52,13 +52,24 @@ When there is none, it reads the sources first, which can take a few seconds, an
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/watch-light.png">
-  <img src="docs/watch-dark.png" alt="The live view: a decision with a small drawing of what the first choice changes, two choices, the next decisions below, and team, quota and dates on the right">
+  <img src="docs/watch-dark.png" alt="The live view: a decision as a chat in the middle, with three lanes that compare how it runs now and with each choice, two choices, a box to write to the agent, and team, quota and dates small on the right">
 </picture>
 
-- **One decision at a time**, with a picture of how it works now.
-  `Tab` shows on the picture what each choice changes, before you pick one.
-- **What waits after it** is a short list below the card.
-- **Team, quota and dates** stand beside it, and each opens as a page.
+- **One decision at a time, as a chat** with the agent that asks.
+  Its question comes first, then the choices, then what you wrote to each other.
+- **What each choice leads to** stands side by side: how it runs now and with each choice, and how it ends.
+  Steps they share are quiet, the step that differs is lit.
+  `Tab` goes from choice to choice and lights its lane before you pick one.
+- **Write to the agent** in the box below, as many messages as you like, with a [`forward` command](#talk-with-your-agents).
+  Under each message stands how far it is: sending, sent, answering, or not sent.
+  An answer that comes while you look at another decision puts a mark on the line below.
+- **Only what you have to decide** is a card.
+  What agents write to each other is one quiet line, and `i` shows it.
+- **Not yours, or not clear?**
+  `x` tells the agent to handle it, `w` asks it to write the card again in plain words.
+- **What waits after it** is one line.
+- **Team, quota and dates** stand small beside the chat when the window is wide enough, and each opens as a page.
+- **A saved reset that ends** within a day is named above the card, with the time that is left.
 - **Dates** (`d`) are yours, those of your agents and the ends of saved resets that matter.
   Press `+` and type one line, such as `call Ana friday 9pm`; you see how it was read before you save it.
   When a date with a time arrives, it becomes a card.
@@ -67,32 +78,40 @@ When there is none, it reads the sources first, which can take a few seconds, an
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/phone-light.png">
-  <img align="right" src="docs/phone-dark.png" width="300" alt="The live view on a phone, 45 columns wide: the same card and picture in one column, with four buttons at the bottom">
+  <img align="right" src="docs/phone-dark.png" width="300" alt="The live view on a phone, 45 columns wide: the same card in one column, and over it the open ring with Back, Tasks, Read, Quota, Reload and Next">
 </picture>
 
 It fits a phone too: below 96 columns or 24 rows everything stands in one column, and when the keyboard is open only the question and its choices stay.
+A round button stands at the bottom there, in reach of your thumb.
+Hold it and a ring of six items opens: go back, the tasks that run now, the whole decision to read closely, the quota, reload, and the next decision.
+Slide toward one, read its name above your finger, and let go.
+Let go in the middle and nothing happens.
+A short tap works too: it leaves the ring open for a second tap.
+The ring only moves between screens and never answers a decision, and the way back leads to the same decision, the same rows and the words you had typed.
 Mouse and touch do everything the keys do.
 
 | Key | Does |
 | --- | --- |
 | `1` to `9` | pick a choice |
-| `Tab` | preview the next choice on the picture |
+| `Tab` | light what the next choice leads to |
 | `Enter` | take the previewed choice, open or end a row |
 | `z` | undo |
 | `0` | later: tomorrow, next week, or until it changes |
 | `j` `k` or the arrows | next, previous |
-| `/` | talk the decision over, nothing is decided |
+| `/` | write to the agent, nothing is decided |
 | `c` | decide in your own words |
-| `h` | ask the team your last question, with a [`forward` command](#questions-for-the-team) |
+| `x` | skip: the agent closes it or handles it |
+| `w` | not clear: have the card written again |
+| `h` | send a message again that did not arrive |
 | `v` | the picture in full, or the record |
 | `+` | add a date |
 | `d` `l` `q` `n` `a` | dates, work ledger, quota, 7 days, team |
+| `i` | notes between agents |
 | `o` | open the link |
 | `m` | go to the new decision |
 | `t` | other colors |
 | `r` | read everything again, and start a new version if there is one |
-| `<` `>` | move the lit border between two panels |
-| `s` | light the next border |
+| `<` `>` | make the chat narrower or wider |
 | `?` | all keys |
 | `Esc` | close what is open, then quit |
 | `Ctrl-C` | quit |
@@ -109,10 +128,8 @@ Things move only when something changed, and the mark of a working agent breathe
 `--motion less` or `REDUCE_MOTION=1` keeps everything still, and over SSH that is the default.
 To select text with the mouse, hold `Shift` (`Option` in some terminals).
 
-Drag a border to give a panel more room: between the card and the panels beside it, between those panels, and above "Up next".
-It lights up under the pointer, and a double click brings the usual size back.
-Pull the middle border to the right edge and only the card is left; pull it back from there.
-The sizes are kept as shares of the window, so they fit after a restart and in any window.
+The chat is 84 columns wide, which is easy to read.
+`<` and `>` change that, from 60 to 120, and the width is kept.
 
 You can have the web page and any number of live views open at the same time.
 One process keeps the answers and the others talk to it, so all of them agree and a reply is sent at most once.
@@ -127,17 +144,17 @@ Open <http://127.0.0.1:4180/>.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/deck-light.png">
-  <img src="docs/deck-dark.png" alt="The deck: five decisions on the left, one time line per agent on the right, quota at the bottom">
+  <img src="docs/deck-dark.png" alt="The page: a decision as a chat in the middle with lanes that compare the choices, and team, quota and dates small on the right">
 </picture>
 
-- **Decisions** on the left are cards: the question, what it is about, the options, and which one the agent recommends.
-  Press a number to pick one, and the short reply is on your clipboard, ready to paste.
-  A [decision card](#decision-cards) adds a picture, and pointing at a choice shows what it changes.
-- **Ask about a decision** in the same card when you forgot what it is.
-  The answer names its source and stays with the card.
-- **The time line** has one lane per agent.
+- **Now** is the same chat as in the live view: one decision, what each choice leads to, and your talk with the agent that asks.
+  Press a number to pick a choice, and the short reply is on your clipboard, ready to paste.
+  Pointing at a choice lights its lane, and a click on a lane only looks.
+  The other decisions are one line at the bottom that opens as a list.
+- **Team** has a time line with one lane per agent.
   Grey is past work, red is time lost to a block, amber is time spent waiting for you.
 - **Quota** shows what is left per account, when it is full again, and how many saved resets you have and when they end.
+- **On a phone** the page stands in one column and has the same round button and ring as the live view.
 - **Dates** shows what is coming and what is done or not, as in the terminal.
 - **7 days** shows whether the work is split evenly and which errors keep coming back.
 - **The strip** at `/strip` is the same news in a narrow column for the side of your screen.
@@ -154,8 +171,10 @@ Open <http://127.0.0.1:4180/>.
 | `1` to `9` | pick an option |
 | `z` | undo |
 | `j` `k` or the arrows | next, previous decision |
-| `/` | ask or type a reply |
-| `b` `d` `q` `n` | now, dates, quota, 7 days |
+| `/` | write to the agent, nothing is decided |
+| `c` | decide in your own words |
+| `x` `w` | skip, have the card written again |
+| `b` `a` `d` `q` `n` | now, team, dates, quota, 7 days |
 | `t` | light or dark |
 
 ## Config
@@ -189,10 +208,10 @@ A running view reads a changed config when you press `r`.
 | `names` | short names for tasks, by task id | |
 | `projects` | the name to show for a project, by repo, by the start of a task id such as `ws-`, or by agent | |
 | `away_after_minutes` | after this long without you, the page sums up what finished | `120` |
-| `ask` | command that answers a question about a decision | off |
+| `ask` | command that answers a question about a decision when there is no `forward` | off |
 | `deliver` | command that sends the reply you picked | off, the reply is copied |
-| `forward` | command that takes a question to your agents when the record does not answer it | off |
-| `replies` | folder with [the answers to those questions](#questions-for-the-team) | |
+| `forward` | command that takes what you write to [the agent that asks](#talk-with-your-agents) | off |
+| `replies` | folder with [its answers](#talk-with-your-agents) | |
 | `rewrite` | command that shortens a status sentence | off |
 | `repeats` | word groups that count as the same error | network, login, CI, rate limit |
 | `friction_log` | Markdown table with the causes of repeated problems | |
@@ -205,24 +224,26 @@ A running view reads a changed config when you press `r`.
 `ask`, `deliver`, `forward` and `rewrite` take a `command` as a list of arguments and a `timeout_seconds`.
 quarterdeck starts the command directly, without a shell, and kills it with all its children when the time is up.
 
-- `ask` gets the decision and your question as text on its input.
+- `ask` is a helper for when your agents cannot be reached: it is used only without a `forward` command.
+  It gets the decision and your question as text on its input.
   It prints `{"known": true, "answer": "...", "source": "..."}` or plain text.
   `known` is `false` when the record does not hold the answer.
   One question runs at a time.
   The command runs with your own rights, and quarterdeck does not lock it in.
   The text it gets comes from agents, so it must be a command without tools, one that can only answer.
 - `deliver` gets `{"id", "agent", "project", "task", "question", "reply"}` as JSON on its input, and `context` when you talked it over first.
+  `kind` is there when you did not choose: `skip` when the agent should close the decision or handle it itself, and `rewrite` when the card was not clear and should be written again.
+  `reply` then says the same in words.
   It runs after `undo_seconds` (8 by default), so you can still take the reply back.
   A reply is sent at most once, and a restart never sends an old one.
 - `rewrite` gets one status report and prints one sentence.
   A sentence with a number or a name that the report does not have is thrown away.
 
-### Questions for the team
+### Talk with your agents
 
-The helper behind `ask` knows only the record of a decision.
-When it says `"known": false`, the question goes on to your agents through `forward`, and the card says that it waits for the answer.
-`h` sends the last question on yourself, also when the helper did answer.
-Without an `ask` command every question goes straight to the agents.
+With a `forward` command, everything you write in the box goes straight to the agent that asks.
+Nothing answers in its place, and nothing you write there decides anything.
+Messages leave one at a time in the order you wrote them, and a restart loses none.
 
 `forward` gets this as JSON on its input:
 
@@ -230,18 +251,19 @@ Without an `ask` command every question goes straight to the agents.
 {
   "id": "data/move-backups",
   "agent": "data",
+  "owner": "data",
   "project": "Storage",
   "task": "data/move-backups",
   "question_id": "3f9a1c20b7de",
   "question": "How long does a restore take?",
   "record_question": "Switch the backups to the new storage?",
-  "talk": "me: How long does a restore take? / helper: The record does not say."
+  "talk": "me: Is the old store kept? / team: Yes, for 30 days. / me: How long does a restore take?"
 }
 ```
 
-`question` is yours, `record_question` is the decision it is about, and `talk` is the end of the conversation in one line.
-Exit code 0 means that the question arrived, and then it is never sent again.
-After any other exit code the card says so and `h` tries again with the same `question_id`, so your command can drop one it already has.
+`question` is your message, `owner` is the agent it is for, `record_question` is the decision it is about, and `talk` is the end of the conversation in one line.
+Exit code 0 means that the message arrived, and then it is never sent again.
+After any other exit code the card says that it was not sent, and `h` tries again with the same `question_id`, so your command can drop one it already has.
 
 The answer is a file in the `replies` folder, named `<question_id>.json`:
 
@@ -256,9 +278,9 @@ The answer is a file in the `replies` folder, named `<question_id>.json`:
 
 `source` and `at` may be left out; `at` is in Unix seconds or like `2025-01-01T00:00:00Z`.
 Write it under another name first and rename it, so it is never read half written.
-The answer shows in the talk within a few seconds, and the decision is marked `answered` in the list until you open it.
+The answer shows in the talk within a few seconds, and when you look at another decision the line below says who answered.
 It decides nothing: the choices stay as they are.
-The first answer to a question stays, and a file for any other id is left alone.
+The first answer to a message stays, and a file for any other id is left alone.
 
 ## Decision cards
 
@@ -274,20 +296,17 @@ Your first mate, or any script, writes one JSON file for each decision into the 
   "question": "Switch the backups to the new storage?",
   "why": "The new storage costs half, and a full restore from it worked.",
   "options": [
-    { "label": "Switch", "why": "Starts tonight. The old copies stay for 30 days.", "recommended": true, "reply": "switch" },
-    { "label": "Not now", "why": "Both run side by side, asked again in a week.", "reply": "not now" }
+    {
+      "label": "Switch", "why": "Starts tonight. The old copies stay for 30 days.", "recommended": true, "reply": "switch",
+      "flow": ["App", "Nightly copy", "New store"], "end": { "text": "Half the price", "tone": "good" }
+    },
+    {
+      "label": "Not now", "why": "Both run side by side, asked again in a week.", "reply": "not now",
+      "flow": ["App", "Nightly copy", "Both stores"], "end": { "text": "You pay for both", "tone": "warn" }
+    }
   ],
-  "link": "https://git.example.com/data/pull/91",
-  "pic": {
-    "kind": "flow",
-    "nodes": [["app", "App"], ["dump", "Nightly"], ["old", "Old store", "PROD"]],
-    "links": [["app", "dump"], ["dump", "old"]],
-    "focus": "old",
-    "choices": [
-      { "add": [["new", "New store", "dump", "", "half price"]], "drop": ["old"], "say": "The old store stays 30 days" },
-      { "add": [["new", "New store", "dump", "", "on trial"]], "say": "Both run side by side for a week" }
-    ]
-  }
+  "now": ["App", "Nightly copy", "Old store"],
+  "link": "https://git.example.com/data/pull/91"
 }
 ```
 
@@ -299,7 +318,34 @@ When none of them names it, the card says "project unknown", never a guess.
 The name of the file does not matter, as long as it ends with `.json`.
 The words of the card replace those of the record, and the full record stays one key away.
 
-A picture has one of three kinds:
+The flows compare the choices, so the reader sees what each one leads to:
+
+- `flow` of an option has 2 to 5 short steps, up to 16 characters each.
+  Give it to every option or to none.
+- `end` is how that choice ends, in up to 22 characters, and its `tone` is `good`, `warn` or `bad`.
+- `now` is how it runs today, with 1 to 5 steps, and may be left out.
+
+Write the same step with the same words in every flow: what they share is drawn quietly, and what differs is lit.
+
+To ask something again after it was answered, change the `question`; new words around the same question do not bring it back.
+A card that was sent back with `w` returns as soon as anything on it changes.
+
+A card without flows can have a picture instead:
+
+```json
+"pic": {
+  "kind": "flow",
+  "nodes": [["app", "App"], ["dump", "Nightly"], ["old", "Old store", "PROD"]],
+  "links": [["app", "dump"], ["dump", "old"]],
+  "focus": "old",
+  "choices": [
+    { "add": [["new", "New store", "dump", "", "half price"]], "drop": ["old"], "say": "The old store stays 30 days" },
+    { "add": [["new", "New store", "dump", "", "on trial"]], "say": "Both run side by side for a week" }
+  ]
+}
+```
+
+It has one of three kinds:
 
 | `kind` | Shows | Parts |
 | --- | --- | --- |
@@ -315,8 +361,8 @@ A picture has one of three kinds:
 - `set` gives parts, by id, other small words, another time or another number.
 - `say` is one short line about what follows.
 
-`quarterdeck card check *.json` names mistakes and texts that are too long for a phone.
-A picture with a mistake is left out and the words stay.
+`quarterdeck card check *.json` names mistakes, texts that are too long for a phone, and choices without a flow.
+A picture or a flow with a mistake is left out and the words stay.
 
 With a `cards` folder the order changes, because your first mate has said what matters.
 Decisions with a card come first, then those that arrived during the last 24 hours.
@@ -371,7 +417,7 @@ quarterdeck never makes up options.
 - It never sends a reply or calls a model unless you configured the command for it.
 - It never loads anything from another server: no fonts, no scripts, no tracking.
 
-It keeps a few small files in `~/.local/state/quarterdeck`: the last snapshot, what you answered and saw, your own dates, the sizes of the panels, and which process keeps the answers.
+It keeps a few small files in `~/.local/state/quarterdeck`: the last snapshot, what you answered and saw, your own dates, the width of the chat, whether you used the round button, and which process keeps the answers.
 The folder is yours alone, and quarterdeck does not start when other users can write to it.
 
 ## Memory and CPU

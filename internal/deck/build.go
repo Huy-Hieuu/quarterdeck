@@ -52,6 +52,7 @@ type builder struct {
 	used   map[string]bool
 	snap   *model.Snapshot
 	lanes  []*lane
+	other  map[string]string // another name of a decision to the id on its card
 }
 
 type lane struct {

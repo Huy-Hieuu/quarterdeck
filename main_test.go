@@ -147,7 +147,7 @@ func TestOverview(t *testing.T) {
 			out, errs, ok := p.run("--demo", "--lang", lang)
 			clean(t, "overview", out)
 			rows := strings.Split(strings.TrimSuffix(out, "\n"), "\n")
-			if !ok || errs != "" || len(rows) > 21 {
+			if !ok || errs != "" || len(rows) > 22 {
 				t.Errorf("%s %d: %d rows, ok %v, %s\n%s", lang, cols, len(rows), ok, errs, out)
 			}
 			for _, r := range rows {
@@ -155,8 +155,8 @@ func TestOverview(t *testing.T) {
 					t.Errorf("%s %d: a row of %d cells: %q", lang, cols, n, r)
 				}
 			}
-			for _, want := range map[string][]string{"en": {"5 waiting for you", "1 stuck", " 1 Storage · Switch the", "first mate", "8%", "use before"},
-				"vi": {"5 đợi bạn", "1 kẹt", " 1 Storage · Chuyển bản", "first mate", "8%", "dùng trước"}}[lang] {
+			for _, want := range map[string][]string{"en": {"5 waiting for you", "1 stuck", " 1 Storage · Switch the", "first mate", "8%", "2 resets, ", "login expired"},
+				"vi": {"5 đợi bạn", "1 kẹt", " 1 Storage · Chuyển bản", "first mate", "8%", "2 reset, ", "hết phiên"}}[lang] {
 				if !strings.Contains(out, want) {
 					t.Errorf("%s %d: no %q in\n%s", lang, cols, want, out)
 				}
@@ -224,7 +224,7 @@ func (p *place) hostileFleet() {
 func TestRecordsCannotCommandTheTerminal(t *testing.T) {
 	p := newPlace(t, nil)
 	p.hostileFleet()
-	for _, args := range [][]string{{}, {"--all"}, {"show", "1"}, {"show", "2"}, {"--json"}, {"snapshot"}, {"show", "1", "--json"}} {
+	for _, args := range [][]string{{}, {"--all"}, {"show", "1"}, {"--json"}, {"snapshot"}, {"show", "1", "--json"}} {
 		out, errs, ok := p.run(args...)
 		clean(t, fmt.Sprint(args), out)
 		if !ok || !strings.Contains(out, "Safe") || strings.Contains(out, "owned") && !strings.Contains(out, `"`) {
@@ -237,7 +237,11 @@ func TestRecordsCannotCommandTheTerminal(t *testing.T) {
 		}
 	}
 	s := terminal(t, 100, 40, p.env, "watch")
-	s.see("Safe", "2 waiting for you", "stuck")
+	s.see("Safe", "1 waiting for you", "stuck")
+	s.press("i") // what the agents ask each other is only a note
+	s.see("number one fine?")
+	s.press("\x1b")
+	s.see("yesSafe? Next")
 	s.press("jj1")
 	s.see("Copied")
 	s.press("\x03")

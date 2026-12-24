@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"log"
+	"maps"
 	"regexp"
 	"slices"
 	"sort"
@@ -29,8 +30,10 @@ var (
 	nothingRe = regexp.MustCompile(`(?i)^(nothing|none|no current work)\b`)
 )
 
-// ask adds a decision. A record that breaks a rule is still a decision: it is
-// shown with its name and its raw text.
+// ask adds a record that may be a decision. It is one when it asks something in
+// plain words and offers at least one choice; with a card folder the first mate
+// says so by writing a card. All else is a note between agents: it is kept and
+// counted, and never put in front of the person.
 func (b *builder) ask(h *source.Home, a model.Ask) {
 	a.Agent, a.Home = h.Name, h.Path
 	out := a
@@ -40,27 +43,82 @@ func (b *builder) ask(h *source.Home, a model.Ask) {
 		}
 		out.Question = out.Name
 	}
-	out.Base = revision(&out)
-	if c, ok := b.Cards[a.ID]; ok && out.Fold != "closed" {
+	c, ok := b.cardOf(a.ID)
+	if ok && out.Fold != "closed" {
 		written(&out, c)
 	}
-	out.Rev = revision(&out)
-	try("project of "+a.ID, func() { b.belongs(h, &out, b.Cards[a.ID]) })
+	out.Rev = revision(out.Raw, out.Question, out.Options)
+	if out.Carded { // the words the person read; the record under them may go on
+		out.Was, out.Rev = out.Rev, revision(out.Question, out.What, out.Waits, out.Options, out.Flow)
+	}
+	try("project of "+a.ID, func() { b.belongs(h, &out, c) })
+	clear := out.Asked && len(out.Options) > 0 && (out.Carded || b.Cards == nil)
+	if !clear && out.Fold != "closed" {
+		out.Fold, out.Holds = Note, false
+	}
 	b.snap.Asks = append(b.snap.Asks, out)
 }
 
-func revision(a *model.Ask) string {
-	content, _ := json.Marshal([]any{a.Raw, a.Question, a.Options})
+// Note is the fold of a record that asks the person nothing.
+const Note = "note"
+
+func revision(parts ...any) string {
+	content, _ := json.Marshal(parts)
 	sum := sha256.Sum256(content)
 	return hex.EncodeToString(sum[:])
+}
+
+// names are the names one decision goes by. A second mate reports a hold of
+// its own under a second id, and so is an open line of a task.
+func names(id string) []string {
+	id = strings.TrimSuffix(id, "#")
+	at, key, ok := strings.Cut(id, "#")
+	if !ok {
+		return []string{id}
+	}
+	home, _, task := strings.Cut(at, "/")
+	if task { // home/task#key, and the same key in the report of its home
+		return []string{id, home + "#" + key}
+	}
+	if m := holdKey.FindStringSubmatch(key); m != nil {
+		key = m[1]
+	}
+	return []string{at + "/" + key, at + "#" + key}
+}
+
+// Same reports two ids of one decision.
+func Same(a, b string) bool {
+	return a == b || slices.ContainsFunc(names(a), func(n string) bool { return slices.Contains(names(b), n) })
+}
+
+// cardOf finds the card of a decision, also when it was written for its other id.
+func (b *builder) cardOf(id string) (card.Card, bool) {
+	if c, ok := b.Cards[id]; ok {
+		return c, true
+	}
+	if b.other == nil {
+		b.other = map[string]string{}
+		for _, id := range slices.Sorted(maps.Keys(b.Cards)) {
+			for _, n := range names(id) {
+				b.other[n] = id
+			}
+		}
+	}
+	for _, n := range names(id) {
+		if c, ok := b.Cards[b.other[n]]; ok {
+			return c, true
+		}
+	}
+	return card.Card{}, false
 }
 
 // written puts the words of a card in the place of the record. A part the card
 // does not have keeps what the record says.
 func written(a *model.Ask, c card.Card) {
-	a.Carded, a.Pic, a.Fold = true, c.Pic, ""
+	a.ID = c.ID // the id the first mate knows its card by
+	a.Carded, a.Pic, a.Flow, a.Fold = true, c.Pic, c.Now, ""
 	if c.Question != "" {
-		a.Question, a.Cut = c.Question, false
+		a.Question, a.Asked, a.Cut = c.Question, true, false
 	}
 	if c.Why != "" {
 		a.What, a.Waits = c.Why, ""
@@ -73,7 +131,7 @@ func written(a *model.Ask, c card.Card) {
 	}
 	a.Options, a.Recommend = nil, ""
 	for _, o := range c.Options {
-		a.Options = append(a.Options, model.Option{Label: o.Label, Detail: o.Why, Reply: o.Reply, Rec: o.Recommended})
+		a.Options = append(a.Options, model.Option{Label: o.Label, Detail: o.Why, Reply: o.Reply, Rec: o.Recommended, Flow: o.Flow, End: o.End})
 	}
 }
 
@@ -93,7 +151,7 @@ func try(what string, f func()) (ok bool) {
 func (b *builder) card(a model.Ask) model.Ask {
 	r := b.Memo.record(a.Raw)
 	a.Question, a.Waits, a.Recommend = r.Question, r.Waits, r.Recommend
-	a.Links, a.Path, a.Minutes, a.Cut = r.Links, r.Path, r.Minutes, r.Cut
+	a.Links, a.Path, a.Minutes, a.Cut, a.Asked = r.Links, r.Path, r.Minutes, r.Cut, r.Asks
 	if a.Question == "" {
 		a.Question = a.Name
 	}
@@ -155,21 +213,25 @@ func (b *builder) card(a model.Ask) model.Ask {
 // asks removes duplicates, ranks, and folds what does not fit.
 func (b *builder) asks() {
 	seen := map[string]bool{}
-	// Records come before loose reports, so a duplicate keeps its record.
+	// Cards come first, then records, so a duplicate keeps the better one.
 	first := func(a *model.Ask) int {
 		switch {
 		case a.Carded:
 			return 0
 		case a.Fold == "":
 			return 1
+		case a.Fold != Note:
+			return 2
 		}
-		return 2
+		return 3
 	}
 	sort.SliceStable(b.snap.Asks, func(i, j int) bool { return first(&b.snap.Asks[i]) < first(&b.snap.Asks[j]) })
 	list := slices.DeleteFunc(b.snap.Asks, func(a model.Ask) bool {
-		k := strings.ToLower(a.Question)
-		dup := seen[a.ID] || seen["q:"+k]
-		seen[a.ID], seen["q:"+k] = true, true
+		list := append(names(a.ID), "q:"+strings.ToLower(a.Question))
+		dup := slices.ContainsFunc(list, func(n string) bool { return seen[n] })
+		for _, n := range list {
+			seen[n] = true
+		}
 		return dup
 	})
 	Rank(list, b.Now)
@@ -212,21 +274,9 @@ func Rank(list []model.Ask, now int64) {
 
 // Fold keeps the first decisions on screen. One old decision a day takes the
 // last place, so old ones are not forgotten; the others stay in counted folds.
-// With a card folder the first mate says what matters: every card is on screen,
-// and of the others only what arrived during the last day. All that is left is
-// one fold.
+// With a card folder the first mate says what matters: every card is on screen.
 func Fold(list []model.Ask, now int64, cards bool) []model.Ask {
 	if cards {
-		for i := range list {
-			switch a := &list[i]; a.Fold {
-			case "old", "loose":
-				a.Fold = "rest"
-			case "":
-				if !a.Carded && a.Answer == nil && now-a.Since > day {
-					a.Fold = "rest"
-				}
-			}
-		}
 		sort.SliceStable(list, func(i, j int) bool { return list[i].Fold == "" && list[j].Fold != "" })
 		return list
 	}

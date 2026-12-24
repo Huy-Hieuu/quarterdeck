@@ -34,7 +34,7 @@ const payload = `~' zz-a='1' " zz-b="1"><zz-evil zz-c></zz-evil><script>zz()</sc
 // to the clipboard.
 var codes = map[string]bool{"Snapshot.Run": true, "Snapshot.Demo": true, "Snapshot.Lang": true, "Ask.Fold": true, "Ask.Rev": true, "Ask.Home": true, "Ask.Title": true,
 	"Turn.Err": true, "Turn.On": true, "Answer.State": true, "Answer.Rev": true, "Task.State": true, "Agent.State": true, "Seg.State": true, "Task.Wait": true, "Task.From": true,
-	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Base": true, "Answer.Base": true, "Pic.ID": true, "Ask.Context": true, "Date.From": true, "Job.State": true}
+	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Was": true, "Answer.Ask": true, "Answer.Kind": true, "Pic.ID": true, "Ask.Context": true, "Date.From": true, "Job.State": true}
 
 // poison adds the payload to every text of a snapshot and notes which fields
 // had one. Equal texts stay equal, so names still match.
@@ -106,7 +106,7 @@ func (f *hostile) Snapshot(time.Time) *model.Snapshot {
 	s := &model.Snapshot{Lang: "en", Now: now, From: now - 6*3600,
 		Sources: []model.Source{{Name: "src-ok", State: "ok", At: now, Note: "src-note"}, {Name: "src-bad", State: "down", Note: "src-down"}, {Name: "src-odd", State: "src-state"}},
 		Asks: []model.Ask{
-			ask("full", "", model.Ask{Project: "project", Task: "t-you", What: "what", Waits: "waits", Due: now + 7200, Minutes: 5, Links: links("a-link"), Path: "path", Tags: []string{"tag"}, Raw: "raw", Cut: true, Chips: []string{"chip"},
+			ask("full", "", model.Ask{Project: "project", Task: "t-you", What: "what", Waits: "waits", Due: now + 7200, Minutes: 5, Links: links("a-link"), Path: "path", Tags: []string{"tag"}, Raw: "raw", Cut: true,
 				Pic: &card.Pic{Kind: "flow", Nodes: []card.Node{{ID: "n1", Label: "p-one", Sub: "p-sub"}, {ID: "n2", Label: "p-two"}}, Links: [][2]int{{0, 1}}, Focus: "n2",
 					Choices: []card.Choice{{Say: "p-say", Add: []card.Added{{Node: card.Node{ID: "n3", Label: "p-new", Sub: "p-newsub"}, From: "n1", To: "n2"}}}, {Set: map[string]string{"n1": "p-set"}, Drop: []string{"n2"}}}},
 				Options: []model.Option{{Label: "opt", Detail: "det", Reply: "reply", Rec: true, Why: "why"}, {Label: "opt2", Detail: "det2", Reply: "reply2", Input: true}}}),
@@ -114,7 +114,8 @@ func (f *hostile) Snapshot(time.Time) *model.Snapshot {
 				Nodes: []card.Node{{ID: "n1", Label: "p-point", Sub: "p-when"}, {ID: "n2", Label: "p-point2", Sub: "p-when2"}}, Choices: []card.Choice{{Add: []card.Added{{Node: card.Node{ID: "n3", Label: "p-late", Sub: "p-later"}, After: "n1"}}}}}}),
 			ask("failed", "", model.Ask{Options: []model.Option{{Label: "o2", Reply: "o2"}},
 				Pic: &card.Pic{Kind: "bars", Unit: "p-unit", Focus: "n1", Rows: []card.Bar{{ID: "n1", Label: "p-bar", Value: 8}}, Choices: []card.Choice{{To: map[string]float64{"~n1" + payload: 100}}}}}), ask("copied", "", model.Ask{Task: "t-copied"}),
-			ask("loose", "loose", model.Ask{}), ask("old", "old", model.Ask{}), ask("older", "old", model.Ask{}), ask("closed", "closed", model.Ask{}),
+			ask("flowing", "", model.Ask{Chips: []string{"chip"}, Flow: []string{"f-now", "f-same"}, Options: []model.Option{{Label: "o3", Reply: "o3", Flow: []string{"f-same", "f-step"}, End: &card.End{Text: "f-end", Tone: "f-tone"}}, {Label: "o4", Reply: "o4", Flow: []string{"f-same", "f-other"}}}}),
+			ask("loose", "loose", model.Ask{}), ask("old", "old", model.Ask{}), ask("older", "old", model.Ask{}), ask("closed", "closed", model.Ask{}), ask("note", "note", model.Ask{}),
 		},
 		Tasks: []model.Task{
 			task("t-you", "you", model.Task{}), task("t-copied", "you", model.Task{Step: 1, Now: "t-now"}),
@@ -197,16 +198,16 @@ const check = e => {
 const note = () => { for (const m of document.documentElement.outerHTML.toLowerCase().matchAll(/~([\w-]+)~/g)) seen.add(m[1]); };
 new MutationObserver(l => l.forEach(m => { m.addedNodes.forEach(check); if (m.type === 'attributes') check(m.target); })).observe(document, {childList: true, subtree: true, attributes: true});
 const nap = ms => new Promise(r => setTimeout(r, ms));
-const late = b => b.matches('[data-act=rail],[data-act=unrail]') ? 3 : b.matches('[data-act=ans],.use,.seen,[data-act=seen],[data-act=later],[data-act=fixed]') ? 2 : b.matches('[data-v],#down,[data-act=sheet],[data-act=close]') ? 1 : 0;
+const late = b => b.matches('[data-fold]') ? -1 : b.matches('[data-act=rail],[data-act=unrail]') ? 3 : b.matches('[data-act=ans],.use,.seen,[data-act=seen],[data-act=later],[data-act=fixed]') ? 2 : b.matches('[data-v],#down,[data-act=sheet],[data-act=close]') ? 1 : 0;
 const where = () => (document.querySelector('.ask.open')?.dataset.ask || document.querySelector('#strip .open button')?.dataset.arg || '') + document.querySelector('[role=tab][aria-selected=true]')?.dataset.v;
 const key = b => where() + JSON.stringify(b.dataset) + b.id + b.className;
 async function run() {
-  for (let i = 0; i < 100 && !document.querySelector('.lane,#strip .row'); i++) await nap(50);
+  for (let i = 0; i < 100 && !document.querySelector('.ask.open,#strip .row'); i++) await nap(50);
   check(document.documentElement); note();
   let steps = 0, back = 0;
   for (; steps < 700; steps++) {
     for (const h of document.querySelectorAll('[data-ref]')) { const k = 'h' + h.dataset.ref; if (!done.has(k)) { done.add(k); h.dispatchEvent(new MouseEvent('mouseover', {bubbles: true})); note(); } }
-    const b = [...document.querySelectorAll('button:not([disabled])')].filter(b => !done.has(key(b)) && !b.matches('[data-opt],#theme,[data-act=theme]')).sort((a, b) => late(a) - late(b))[0];
+    const b = [...document.querySelectorAll('button:not([disabled])')].filter(b => !done.has(key(b)) && !b.matches('[data-opt],[data-way],[data-act=way],#theme,[data-act=theme]')).sort((a, b) => late(a) - late(b))[0];
     if (!b) { // this screen is done: back to the first one, as long as that opens something new
       const home = document.querySelector('[data-v=live][aria-selected=false]'); if (!home || back++ > 9) break;
       home.click(); continue;
@@ -214,7 +215,7 @@ async function run() {
     done.add(key(b)); b.click(); await nap(2); note();
   }
   for (const i of [1, 0]) { // pick each option of the full card; a click right after another one does not count
-    document.querySelector('[data-v=live]')?.click(); document.querySelector('button[data-ask^="~full"]')?.click(); await nap(600);
+    document.querySelector('[data-v=live]')?.click(); if (!document.querySelector('button[data-ask^="~full"]')) document.querySelector('.all')?.click(); document.querySelector('button[data-ask^="~full"]')?.click(); await nap(600);
     document.querySelector('[data-opt="' + i + '"]')?.click(); await nap(50); note();
   }
   const rail = document.querySelector('[data-act=rail]');
@@ -279,7 +280,7 @@ func TestRecordTextNeverBecomesHTML(t *testing.T) {
 		cfg.Port, _ = strconv.Atoi(u.Port())
 		cfg.TrustedLinkHosts = []string{"git.example.com"}
 		hub, err := NewHub(cfg, Fleet{Feed: f, Ask: asker(func(model.Ask, string) (model.Turn, error) {
-			return model.Turn{A: "~asked" + payload, Src: "~by" + payload, Offer: "~offer" + payload}, nil
+			return model.Turn{A: "~asked" + payload, Src: "~by" + payload}, nil
 		})}, "token")
 		if err != nil {
 			t.Fatal(err)
@@ -287,7 +288,7 @@ func TestRecordTextNeverBecomesHTML(t *testing.T) {
 		text := func(s string) string { return "~" + s + payload }
 		at := time.Now().Unix()
 		hub.state.Answers = map[string]model.Answer{text("failed"): {Text: text("ans-f"), State: "failed", At: at, Rev: "1"}, text("copied"): {Text: text("ans-c"), State: "copied", At: at, Rev: "1"}}
-		hub.state.Threads = map[string][]model.Turn{text("full"): {{Q: text("turn-q"), A: text("turn-a"), Src: text("turn-src"), Offer: text("turn-offer"), On: "sent", Team: text("turn-team"), TeamSrc: text("turn-from"), At: at}, {Q: text("turn-q2"), Err: "failed", On: "failed", At: at}},
+		hub.state.Threads = map[string][]model.Turn{text("full"): {{Q: text("turn-q"), A: text("turn-a"), Src: text("turn-src"), On: "sent", Team: text("turn-team"), TeamSrc: text("turn-from"), At: at}, {Q: text("turn-q2"), Err: "failed", On: "failed", At: at}},
 			text("plain"): {{Q: text("turn-q"), A: text("turn-a"), Src: text("turn-src"), At: at}}}
 		h, err := hub.Handler(driven{os.DirFS("../../web"), driver})
 		if err != nil {
@@ -337,10 +338,10 @@ func TestRecordTextNeverBecomesHTML(t *testing.T) {
 			t.Errorf("no hostile text in %s: add one to the snapshot", f)
 		}
 	}
-	for _, s := range strings.Fields("full full-name full-q shop data what waits raw chip opt det reply why opt2 det2 reply2 recommend failed ans-f ans-c turn-q turn-a turn-src turn-offer turn-q2 asked by offer " +
-		"plain-q loose-q old-q closed-q t-you t-copied t-bad t-bad-name t-why t-note t-link t-raw t-run-name t-now2 t-wait-name seg-run seg-bad seg-odd seg-now cause " +
+	for _, s := range strings.Fields("full full-name full-q shop data what waits raw chip opt det reply why opt2 det2 reply2 recommend failed ans-f ans-c turn-q turn-a turn-src turn-q2 asked by " +
+		"plain-q loose-q old-q note-q t-you t-copied t-bad t-bad-name t-why t-note t-link t-raw t-run-name t-now2 t-wait-name seg-run seg-bad seg-odd seg-now cause " +
 		"waiton f-name f-text src-ok src-note src-bad src-down src-odd src-state quiet acc eff daily weekly r-why r-fix r-odd fric fr-why fr-fix fresh-q " +
-		"p-one p-sub p-two p-say p-new p-newsub p-set p-point p-when p-late p-later p-bar p-unit d-title d-who d-prep d-some") {
+		"p-one p-sub p-two p-say p-new p-newsub p-set p-point p-when p-late p-later p-bar p-unit f-now f-same f-step f-end f-other flowing-q d-title d-who d-prep d-some") {
 		if !seen[s] {
 			t.Errorf("the text %q was on no screen, so this test says nothing about it", s)
 		}

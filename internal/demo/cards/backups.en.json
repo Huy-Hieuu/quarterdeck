@@ -2,17 +2,40 @@
   "id": "data/move-backups",
   "question": "Switch the backups to the new storage on PROD?",
   "why": "Every night a copy of all data is saved. The new storage costs half, and a full restore from it worked.",
+  "now": [
+    "App",
+    "Nightly copy",
+    "Old store"
+  ],
   "options": [
     {
       "label": "Switch",
       "why": "Starts tonight. The old copies stay for 30 days.",
       "recommended": true,
-      "reply": "switch"
+      "reply": "switch",
+      "flow": [
+        "App",
+        "Nightly copy",
+        "New store"
+      ],
+      "end": {
+        "text": "Half the price",
+        "tone": "good"
+      }
     },
     {
       "label": "Not now",
       "why": "Both run side by side, asked again in a week.",
-      "reply": "not now"
+      "reply": "not now",
+      "flow": [
+        "App",
+        "Nightly copy",
+        "Old and new store"
+      ],
+      "end": {
+        "text": "You pay for both",
+        "tone": "warn"
+      }
     }
   ],
   "link": "https://git.example.com/data/pull/91",

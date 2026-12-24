@@ -1,32 +1,32 @@
  quarterdeck   ◆ 5 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
-╭─ ◆ Storage · Old test databases ──────── 5 / 5 · đợi 2 ngày ─╮ ╭─ a Đội ────────────────────── 2 đang làm ─╮
-│                                                              │ │ ● first mate  Release notes      đang làm │
-│ Xoá ba database thử đã cũ?                                   │ │   └─ Writing the last section of the rel… │
-│                                                              │ │ ● shop-api    Order search       đang làm │
-│  Hiện tại   1 Xoá   2 Cho xem trước                          │ │   └─ Fixing one result in the wrong order │
-│ Ổ đĩa   ■■■■■■■■■■■■■■■■■■■■■■■■■■■■   58%  trước 92%        │ │ ○ data        Invoice export     đang chờ │
-│ Bản sao ■■■■■■■■■■■■■■■■■■■■■■■■■■■■   41%  trước 35%        │ │   └─ The tax office opens its test syste… │
-│ → Tối nay trống thêm 40 GB                                   │ │ ◆ mobile      Store beta          đợi bạn │
-│                                                              │ │   └─ The upload on the store needs your…  │
-│ Từ mùa xuân không ai mở chúng, và ổ đĩa sắp đầy.             │ │ ○ laptop-2    Photos             đang chờ │
-│                                                              │ │   └─ Nine photos have no product, the li… │
-│ ▎ 1   Xoá                                         nên chọn   │ │                                           │
-│ ▎     Trống thêm 40 GB, bản sao cuối giữ một tháng.          │ │    ⢀⢀⣤⣤⡀    ⢠⣤⣀      6 giờ qua            │
-│                                                              │ │ ⢠⣶⣴⣾⣾⣿⣿⣷⣤⣤⣶⣴⣾⣿⣿⣦⣶⣶⣶  đông nhất 4 agent    │
-│   2   Cho xem trước                                          │ ╰───────────────────────────────────────────╯
-│       Mở danh sách kèm lần dùng cuối.                        │ ╭─ q Quota ──────────────────────── lab 8% ─╮
-│                                                              │ │ studio  ■■■■■■■■■■■■■■■■  71%  □■ 26/12   │
-│   c   Chốt bằng lời của bạn                                  │ │ work    ■■■■■■■■■■■■■■■■  36%  □□■ 27/12  │
-│ ╭─ Trao đổi ───────────────────────────────────────────────╮ │ │ lab     ■■■■■■■■■■■■■■■■   8%  □ 25/12    │
-│ │ Viết để trao đổi. Chưa chốt gì cả.                       │ │ │ codex   ■■■■■■■■■■■■■■■■  62%             │
-│ │                                                          │ │ │ lab cạn trong 1 giờ · 1 reset mất 25/12   │
-│ │                                                          │ │ ╰───────────────────────────────────────────╯
-│ ╰───────────────────────────────────────────── / trao đổi ─╯ │ ╭─ d Lịch ────────────────────────── 6 hẹn ─╮
-│                                                              │ │ Hôm nay  19:30 Gọi Lan về hợp…  còn 5 giờ │
-├─ Kế tiếp ────────────────────────────────────────────────────┤ │ Mai      21:00 Chốt bảng giá mùa đông     │
-│ ◆ Corner Shop · Ai được dùng tìm kiếm đơn hàng mới t…  2 giờ │ │            ·   Dùng reset để dành của lab │
-│ ◆ Shop App · Khi nào bạn tải bản beta lên store?      3 ngày │ │ T2 28/12   ·   Hạn nộp bản beta lên store │
-│ ◆ Dana Cakes · Gửi báo giá cho Dana?                 35 phút │ │                                           │
-│ ◆ Storage · Chuyển bản sao lưu sang kho mới trên PR…  19 giờ │ │ l Sổ việc  ✓ 3 xong  ● 2 chạy             │
-╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- 1-9 chọn   / trao đổi   c chốt   0 để sau   ← → thẻ              l sổ việc   r tải lại   ? phím   n 7 ngày
+             ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
+             ◆ data · đợi 2 ngày                                                            5 / 5
+             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+               Storage · Old test databases
+               Xoá ba database thử đã cũ?
+               Từ mùa xuân không ai mở chúng, và ổ đĩa sắp đầy.
+             ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+
+              Hiện tại   1 Xoá   2 Cho xem trước    → Tối nay trống thêm 40 GB
+             Ổ đĩa   ■■■■■■■■■■■■■■■■■■■■■■■■■■■■   58%  trước 92%
+             Bản sao ■■■■■■■■■■■■■■■■■■■■■■■■■■■■   41%  trước 35%
+
+             ▎ 1   Xoá                                                                 nên chọn
+             ▎     Trống thêm 40 GB, bản sao cuối giữ một tháng.
+
+               2   Cho xem trước
+                   Mở danh sách kèm lần dùng cuối.
+
+              c  Chốt bằng lời của bạn    x  Bỏ qua    w  Chưa hiểu, viết lại    0  Để sau
+
+
+
+
+
+
+             ╭─ Nhắn data ──────────────────────────────────────────────────────────────────────╮
+             │ Lời của bạn tới thẳng data. Chưa chốt gì cả.                                     │
+             ╰───────────────────────────────────────────────────────────────────── / trao đổi ─╯
+             Kế tiếp: Storage · Chuyển bản sao lưu sang… +3    3 ghi chú của agent, không cần bạn
+
+             1-9 chọn   / trao đổi   ← → thẻ   a đội   q quota   d lịch   l sổ việc   ? phím

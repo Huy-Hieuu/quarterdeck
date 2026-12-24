@@ -117,7 +117,7 @@ func merge(omp, axi []account, o QuotaOptions) []model.Account {
 	all := slices.Clone(omp)
 	have := map[string]bool{}
 	for _, a := range omp {
-		have[a.provider] = true
+		have[a.provider] = have[a.provider] || !a.NoLogin
 	}
 	for _, a := range axi {
 		if !have[a.provider] {
@@ -126,7 +126,9 @@ func merge(omp, axi []account, o QuotaOptions) []model.Account {
 	}
 	count := map[string]int{}
 	for _, a := range all {
-		count[a.provider]++
+		if !a.NoLogin {
+			count[a.provider]++
+		}
 	}
 	nth := map[string]int{}
 	var out []model.Account
@@ -136,7 +138,7 @@ func merge(omp, axi []account, o QuotaOptions) []model.Account {
 		switch {
 		case o.Names[a.email] != "":
 			a.Name = o.Names[a.email]
-		case count[a.provider] == 1:
+		case count[a.provider] == 1 && !a.NoLogin:
 			a.Name = a.provider
 			if n := o.Names[a.provider]; n != "" {
 				a.Name = n
@@ -154,8 +156,17 @@ func merge(omp, axi []account, o QuotaOptions) []model.Account {
 		}
 		out = append(out, a.Account)
 	}
-	// Accounts with saved resets first.
-	slices.SortStableFunc(out, func(a, b model.Account) int { return min(b.Resets, 1) - min(a.Resets, 1) })
+	// Accounts with saved resets first, those without a login last.
+	rank := func(a model.Account) int {
+		switch {
+		case a.NoLogin:
+			return 2
+		case a.Resets == 0:
+			return 1
+		}
+		return 0
+	}
+	slices.SortStableFunc(out, func(a, b model.Account) int { return rank(a) - rank(b) })
 	return out
 }
 
@@ -176,6 +187,8 @@ func parseOmp(b []byte) ([]account, error) {
 			} `json:"limits"`
 			Metadata struct {
 				Email string `json:"email"`
+				Org   string `json:"orgId"`
+				ID    int64  `json:"credentialId"`
 			} `json:"metadata"`
 			Resets struct {
 				Available int `json:"availableCount"`
@@ -185,12 +198,29 @@ func parseOmp(b []byte) ([]account, error) {
 				} `json:"credits"`
 			} `json:"resetCredits"`
 		} `json:"reports"`
+		// The logins that can not be renewed. A report of one of them is old.
+		Gone []struct {
+			ID       int64  `json:"id"`
+			Provider string `json:"provider"`
+			Email    string `json:"email"`
+			Org      string `json:"orgId"`
+		} `json:"disabledCredentials"`
 	}
 	if err := json.Unmarshal(b, &v); err != nil {
 		return nil, errors.New("answer is not readable")
 	}
+	gone := map[int64]bool{}
+	for _, g := range v.Gone {
+		gone[g.ID] = g.ID != 0
+	}
+	type who struct{ provider, email, org string }
+	have := map[who]bool{}
 	var out []account
 	for _, r := range v.Reports {
+		if gone[r.Metadata.ID] {
+			continue
+		}
+		have[who{r.Provider, r.Metadata.Email, r.Metadata.Org}] = true
 		a := account{provider: provider(r.Provider), email: r.Metadata.Email}
 		for _, l := range r.Limits {
 			if l.Scope.Tier != "" || l.Amount.Remaining == nil {
@@ -211,6 +241,12 @@ func parseOmp(b []byte) ([]account, error) {
 		}
 		a.Expiring = min(a.Expiring, a.Resets)
 		out = append(out, a)
+	}
+	for _, g := range v.Gone {
+		if k := (who{g.Provider, g.Email, g.Org}); g.Email == "" || !have[k] { // else the person signed in again
+			have[k] = true
+			out = append(out, account{Account: model.Account{NoLogin: true}, provider: provider(g.Provider), email: g.Email})
+		}
 	}
 	return out, nil
 }

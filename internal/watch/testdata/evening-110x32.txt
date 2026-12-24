@@ -1,32 +1,32 @@
  quarterdeck   ✓ Mọi việc trong tay                                                         kiểm 21:03  21:05
-╭─ ✓ Quyết định ────────────────────────── Không còn việc nào ─╮ ╭─ a Đội ────────────────────── 0 đang làm ─╮
-│                                                              │ │ ○ first mate                         nghỉ │
-│ 2 xong hôm nay · 2 đợi người khác                            │ │                                           │
-│ Mai bắt đầu với: Chốt bảng giá mùa đông, 21:00               │ │ ○ shop-api                           nghỉ │
-│                                                              │ │                                           │
-│                                                              │ │ ○ data                               nghỉ │
-│                                                              │ │                                           │
-│                                                              │ │ ○ mobile                             nghỉ │
-│                                                              │ │                                           │
-│                                                              │ │ ○ laptop-2                           nghỉ │
-│                                                              │ │                                           │
-│                                                              │ │                                           │
-│                                                              │ │    ⢀⢀⣤⣤⡀    ⢠⣤⣀      6 giờ qua            │
-│                                                              │ │ ⢠⣶⣴⣾⣾⣿⣿⣷⣤⣤⣶⣴⣾⣿⣿⣦⣶⣶⣶  đông nhất 4 agent    │
-│                                                              │ ╰───────────────────────────────────────────╯
-│                                                              │ ╭─ q Quota ──────────────────────── lab 8% ─╮
-│                                                              │ │ studio  ■■■■■■■■■■■■■■■■  71%  □■ 26/12   │
-│                                                              │ │ work    ■■■■■■■■■■■■■■■■  36%  □□■ 27/12  │
-│                                                              │ │ lab     ■■■■■■■■■■■■■■■■   8%  □ 25/12    │
-│                                                              │ │ codex   ■■■■■■■■■■■■■■■■  62%             │
-│                                                              │ │ lab cạn trong 1 giờ · 1 reset mất 25/12   │
-│                                                              │ ╰───────────────────────────────────────────╯
-│                                                              │ ╭─ d Lịch ────────────────────────── 5 hẹn ─╮
-│                                                              │ │ Mai      21:00 Chốt bảng giá mùa đông     │
-│                                                              │ │            ·   Dùng reset để dành của lab │
-│                                                              │ │ T2 28/12   ·   Hạn nộp bản beta lên store │
-│                                                              │ │          09:30 Họp ra mắt bản beta        │
-│                                                              │ │                                           │
-│                                                              │ │ l Sổ việc  ✓ 4 xong  ● 2 chạy             │
-╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- 1-9 chọn   / trao đổi   c chốt   0 để sau   ← → thẻ              l sổ việc   r tải lại   ? phím   n 7 ngày
+             ▲ 1 reset hết T6 25/12 12:59, còn 16 giờ · studio
+
+
+
+
+
+
+
+
+             2 xong hôm nay · 2 đợi người khác
+             Mai bắt đầu với: Chốt bảng giá mùa đông, 21:00
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+             1-9 chọn   / trao đổi   ← → thẻ   a đội   q quota   d lịch   l sổ việc   ? phím

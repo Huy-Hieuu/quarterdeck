@@ -9,13 +9,10 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/paint"
 )
 
-const (
-	boxRows  = 3 // rows of text the box has when there is room
-	boxGrows = 8 // and with a long text; then it scrolls
-)
+const boxGrows = 8 // rows of text the box may have; then it scrolls
 
 // answerBox is where the person writes: a frame with a name, and in its lower
-// border what the keys do. It has the same place whether it is used or not.
+// border what the keys do. It stands at the bottom, and grows upwards.
 type answerBox struct {
 	zone     string
 	start    func()
@@ -28,12 +25,6 @@ type answerBox struct {
 	bold     bool
 	foot     []string // what the keys do, the last one goes first when there is no room
 	bg, base color
-}
-
-// need is how many rows of text the box would like to have.
-func (b *answerBox) need(w int) int {
-	rows, _, _ := b.text.rows(w - 5)
-	return max(boxRows, min(len(rows), boxGrows))
 }
 
 // draw takes n rows of text and the two of the frame.
@@ -135,8 +126,8 @@ func (u *ui) boxOf(a *model.Ask, bg, base color) answerBox {
 	}
 	b := answerBox{zone: "field", start: func() { u.write(a) }, name: t("talkName"), hint: t("talkHint"), text: newField(u.drafts[a.ID]),
 		ink: p.Mut, bg: bg, base: base, foot: []string{"/ " + t("kTalk")}}
-	if n := len(a.Thread); n > 0 {
-		b.name += " · " + u.words.Messages(n)
+	if u.snap.Can.Forward && a.Agent != "" {
+		b.name, b.hint = t("writeTo", "n", a.Agent), t("ownerHint", "n", a.Agent)
 	}
 	due := u.dueOf(a) != nil
 	if due {
@@ -148,9 +139,9 @@ func (u *ui) boxOf(a *model.Ask, bg, base color) answerBox {
 		case due:
 			b.foot = []string{"⏎ " + t("move"), "Esc"}
 		case len(u.field.text) == 0 && failed(lastTurn(a)):
-			b.foot = []string{"⏎ " + t("sendAgain"), "Tab " + t("kFinal"), "Esc"}
+			b.foot = []string{"⏎ " + t("sendAgain"), "Esc"}
 		default:
-			b.foot = []string{"⏎ " + t("toSend"), "Tab " + t("kFinal"), "Esc"}
+			b.foot = []string{"⏎ " + t("toSend"), "Esc"}
 		}
 	}
 	if u.narrow { // a finger has none of these keys
@@ -159,38 +150,57 @@ func (u *ui) boxOf(a *model.Ask, bg, base color) answerBox {
 	return b
 }
 
-// finalRow is the way to end the talk. It stands with the choices, away from
-// the box, and shows the words it would start with.
-func (u *ui) finalRow(g *grid, x, y, w int, a *model.Ask, base color) {
+// finalRow is the way to answer in own words. It stands with the choices, away
+// from the box, and never shows what was only said in the talk: a question of
+// the person is no decision.
+func (u *ui) finalRow(g *grid, x, y, w int, base color) {
+	rows := 1
+	if u.narrow { // the row of air under it belongs to it, for a finger
+		rows = 2
+	}
+	u.wayRow(g, x, y, w, rows, base, hint{"c", u.words.T("finalRow"), "take", func() { u.openFinal("", "") }})
+}
+
+// awayRows put the decision away. They stand with the choices of a phone; with
+// a keyboard the foot of the screen names their keys.
+func (u *ui) awayRows(g *grid, x, y, w int, base color) {
+	list := u.waysOut()
+	half := w / 2
+	u.wayRow(g, x, y, half, 2, base, list[0])
+	u.wayRow(g, x+half, y, w-half, 2, base, hint{"0", u.words.T("later0"), "later", u.toggleLater})
+	list[1].word = u.words.T("rewrite")
+	u.wayRow(g, x, y+2, w, 2, base, list[1])
+}
+
+// waysOut are for a card the person does not want or does not understand.
+func (u *ui) waysOut() []hint {
+	return []hint{
+		{"x", u.words.T("skip"), "skip", func() { u.wayOut(model.Skip) }},
+		{"w", u.words.T("rewrite"), "rewrite", func() { u.wayOut(model.Rewrite) }}}
+}
+
+func (u *ui) wayRow(g *grid, x, y, w, rows int, base color, h hint) {
 	p := u.p
-	z := u.zone("take", func() { u.openFinal("", "") })
+	z := u.zone(h.zone, h.do)
 	ink, l := p.Mut, look{Bg: base, Zn: z}
 	if u.hot(z) {
 		ink, l.Bg = p.Ink, p.Raise
 		g.Fill(x, y, w, 1, p.Raise, z)
 	}
-	g.Zone(x, y, w, 1, z)
-	u.keycap(g, x+1, y, "c", paint.Mix(p.Raise, p.Ink, .16), z)
-	text := u.words.T("finalRow")
-	if list := u.lastWords(a); len(list) > 0 {
-		text = u.words.T("finalName") + ": " + list[0]
-	}
-	g.Text(x+6, y, cut(text, w-8), ink, l)
+	g.Zone(x, y, w, rows, z)
+	u.keycap(g, x+1, y, h.key, paint.Mix(p.Raise, p.Ink, .16), z)
+	g.Text(x+6, y, cut(h.word, w-8), ink, l)
 }
 
 // finalButtons says what can be done with the sentence. c takes it, never
 // Enter: that key sends messages.
-func (u *ui) finalButtons(g *grid, x, y, w int, a *model.Ask, base color) {
+func (u *ui) finalButtons(g *grid, x, y, w int, base color) {
 	p, t := u.p, u.words.T
 	if u.typing == "final" {
 		g.Text(x+1, y, cut("⏎ "+t("finish")+", c "+t("takeIt"), w-1), p.Mut, look{Bg: base})
 		return
 	}
-	list := []hint{{"c", t("takeIt"), "take", u.take}, {"/", t("editIt"), "edit", u.editFinal}}
-	if len(u.lastWords(a)) > 1 {
-		list = append(list, hint{"Tab", t("otherOne"), "other", u.otherWords})
-	}
-	list = append(list, hint{"Esc", t("goBack"), "back", u.endFinal})
+	list := []hint{{"c", t("takeIt"), "take", u.take}, {"/", t("editIt"), "edit", u.editFinal}, {"Esc", t("goBack"), "back", u.endFinal}}
 	size := func() (n int) {
 		for _, h := range list {
 			n += wd(h.key) + wd(h.word) + 6

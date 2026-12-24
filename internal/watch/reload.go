@@ -106,8 +106,9 @@ type luggage struct {
 	Snap                        *model.Snapshot
 	Cur, View, Theme            string
 	Order                       []string
-	All, Pane                   bool
+	All, Stay                   bool
 	Agent, Sel, Down, Seen      int
+	Scroll                      int
 	Typing, Target, Text, Final string
 	At                          int
 	Rev, Base                   string
@@ -118,12 +119,13 @@ type luggage struct {
 	Undone                      map[string]model.Answer
 	Checked                     int64
 	Panes                       state.Panes
+	Trail                       []spot
 }
 
 func (u *ui) pack() *luggage {
-	l := &luggage{Snap: u.snap, Cur: u.cur, View: u.view, Order: u.order, All: u.all, Pane: u.pane, Agent: u.agent, Sel: u.sel, Down: u.down, Seen: u.seen,
+	l := &luggage{Snap: u.snap, Cur: u.cur, View: u.view, Order: u.order, All: u.all, Stay: u.stay, Agent: u.agent, Sel: u.sel, Down: u.down, Seen: u.seen, Scroll: u.scroll,
 		Typing: u.typing, Target: u.target, Text: string(u.field.text), At: u.field.at, Final: u.final, Rev: u.rev, Base: u.base, Date: u.editDate,
-		Drafts: u.drafts, Finals: u.finals, Answered: u.answered, Undone: u.undone, Checked: u.checked, Panes: u.panes}
+		Drafts: u.drafts, Finals: u.finals, Answered: u.answered, Undone: u.undone, Checked: u.checked, Panes: u.panes, Trail: u.trail}
 	if !u.auto {
 		l.Theme = u.p.ID
 	}
@@ -161,8 +163,8 @@ func (u *ui) unpack(l *luggage) {
 	u.cur, u.order, u.all = l.Cur, l.Order, l.All
 	u.update(l.Snap)
 	u.cur, u.order = l.Cur, l.Order
-	u.view, u.pane, u.agent, u.sel, u.down, u.seen = l.View, l.Pane, l.Agent, l.Sel, l.Down, l.Seen
-	u.final, u.rev, u.base, u.finalAt = l.Final, l.Rev, l.Base, u.now()
+	u.view, u.stay, u.agent, u.sel, u.down, u.seen, u.scroll = l.View, l.Stay, l.Agent, l.Sel, l.Down, l.Seen, l.Scroll
+	u.trail, u.final, u.rev, u.base, u.finalAt = l.Trail, l.Final, l.Rev, l.Base, u.now()
 	u.typing, u.target, u.editDate, u.field = l.Typing, l.Target, l.Date, newField(l.Text)
 	u.field.at = max(0, min(l.At, len(u.field.text)))
 	u.reloading, u.resumed = true, true // until the sources that take long have answered
@@ -260,7 +262,7 @@ func (u *ui) reload() {
 // restartNow reports whether nothing would be lost by a restart: no reply waits
 // for its undo time, no message waits for the helper.
 func (u *ui) restartNow() bool {
-	if !u.restart || u.busy || u.telling != "" {
+	if !u.restart || u.busy || u.telling {
 		return false
 	}
 	if !u.link.mine() {

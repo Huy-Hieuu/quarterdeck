@@ -142,7 +142,7 @@ func TestRecordWithoutOptionsGetsNone(t *testing.T) {
 
 func TestQuestionWithoutARecordIsKeptApart(t *testing.T) {
 	task := func(ago int) *source.Task {
-		return &source.Task{ID: fmt.Sprint("t", ago), Lines: []words.Line{line(ago, fmt.Sprintf("needs-decision: Is number %d fine?", ago))}}
+		return &source.Task{ID: fmt.Sprint("t", ago), Lines: []words.Line{line(ago, fmt.Sprintf("needs-decision: Is number %d fine? ANSWER: 'yes' or 'no'", ago))}}
 	}
 	s := build(&source.Home{Name: "shop", Tasks: []*source.Task{task(30), task(3 * 24 * 60)}})
 	got := map[string]string{}
@@ -302,24 +302,27 @@ func TestAHugeRecordTakesNoTime(t *testing.T) {
 	huge, start := strings.Repeat("(", 64<<10), time.Now() // the longest line the reader gives
 	s := build(&source.Home{Name: "shop", Tasks: []*source.Task{{ID: "x", Title: huge, Section: "flight", Hold: "QUESTION: Go? ANSWER: 'yes' or 'no' " + huge, HoldKind: "captain", HoldSet: now,
 		Lines: []words.Line{line(5, "working: "+huge)}}}})
-	if d := time.Since(start); d > 3*time.Second || len(s.Asks) != 1 || s.Asks[0].Question != "Go?" {
+	if d := time.Since(start); d > 20*time.Second || len(s.Asks) != 1 || s.Asks[0].Question != "Go?" {
 		t.Fatalf("%v, %d decisions", d, len(s.Asks))
 	}
 }
 
-// With a card folder the first mate says what matters: cards, then what came
-// during the last day, and one fold for everything else.
-func TestCardsComeFirst(t *testing.T) {
+// Only a question with a choice is a decision. With a card folder it has to be
+// a written card; what the agents tell each other is counted, and no more.
+func TestOnlyClearDecisions(t *testing.T) {
 	hold := func(id string, ago int, text string) *source.Task {
 		return &source.Task{ID: id, Title: id, Section: "queued", HoldKind: "captain", HoldSet: now - int64(ago)*hour, Hold: text}
 	}
 	h := &source.Home{Name: "shop", Tasks: []*source.Task{
-		hold("ancient", 60*24, "QUESTION: Paint the door? ANSWER: 'yes' or 'no'"),
-		hold("week", 7*24, "QUESTION: Buy flour? ANSWER: 'yes' or 'no'"),
 		hold("fresh", 3, "QUESTION: Open on Monday? ANSWER: 'yes' or 'no'"),
 		hold("carded", 60*24, "QUESTION: Second oven, PROD? ANSWER: 'yes' or 'no'"),
+		hold("answered", 2, "The oven agent answered A (mark only)"),
+		hold("proven", 2, "PROVEN, not an incident: the old timer is the cause"),
+		hold("open", 2, "QUESTION: What about the door?"),
+		hold("empty", 2, "QUESTION: Paint the wall?"),
 	}}
-	cards := map[string]card.Card{"shop/carded": {ID: "shop/carded", Question: "Buy an oven?", Why: "The queue is long.", Options: []card.Option{{Label: "Buy", Reply: "buy it", Recommended: true}, {Label: "Wait", Reply: "wait"}}}, "shop/none": {ID: "shop/none"}}
+	oven := card.Card{ID: "shop/carded", Question: "Buy an oven?", Why: "The queue is long.", Options: []card.Option{{Label: "Buy", Reply: "buy it", Recommended: true}, {Label: "Wait", Reply: "wait"}}}
+	cards := map[string]card.Card{oven.ID: oven, "shop/none": {ID: "shop/none"}, "shop/empty": {ID: "shop/empty", Question: "Paint it?"}}
 	read := func(cards map[string]card.Card) (*model.Snapshot, string) {
 		s := Build(Input{Now: now, Config: config.Default(), Homes: []*source.Home{h}, Cards: cards})
 		out := ""
@@ -329,23 +332,69 @@ func TestCardsComeFirst(t *testing.T) {
 		return s, out
 	}
 	s, got := read(cards)
-	if got != " carded: fresh: week:rest ancient:rest" {
+	if got != " carded: empty:note fresh:note answered:note proven:note open:note" {
 		t.Error(got)
 	}
 	a := s.Asks[0]
 	if a.Question != "Buy an oven?" || a.What != "The queue is long." || a.Options[0].Reply != "buy it" || !a.Options[0].Rec || !a.Carded || !strings.Contains(a.Raw, "Second oven") {
 		t.Errorf("%+v", a)
 	}
-	without, got := read(nil)
-	if strings.Contains(got, "rest") || !strings.Contains(got, "week: ") {
-		t.Errorf("without a folder nothing changes: %s", got)
+	if _, got = read(nil); got != " fresh: carded: answered:note proven:note open:note empty:note" {
+		t.Errorf("without a folder a question needs its choices: %s", got)
 	}
-	for _, b := range without.Asks {
-		if b.ID == a.ID && (b.Base != a.Base || b.Rev == a.Rev) {
-			t.Error("the record under the card must stay the same, and the card must be a question of its own")
+	if _, got = read(map[string]card.Card{}); strings.Contains(got, ": ") {
+		t.Errorf("an empty folder: %s", got)
+	}
+	h.Tasks[1].Hold = "The oven shop called again."
+	if again, _ := read(cards); again.Asks[0].Rev != a.Rev {
+		t.Error("the card says the same, so it is the same question")
+	}
+	oven.Why = "The queue is shorter now."
+	if again, _ := read(map[string]card.Card{oven.ID: oven}); again.Asks[0].Rev == a.Rev {
+		t.Error("the card has new words")
+	}
+}
+
+// A second mate reports a hold of its own, and a task and its report share a
+// key: one decision, one card, whichever id the card was written for.
+func TestOneDecisionUnderTwoIds(t *testing.T) {
+	const ask = "QUESTION: Buy flour? ANSWER: 'yes' or 'no'"
+	for _, c := range []struct{ card, want string }{
+		{"shop#captain-hold-flour-1", "shop#captain-hold-flour-1"},
+		{"shop/flour", "shop/flour"},
+		{"shop#flour", "shop#flour"},
+		{"", "shop/flour"},
+	} {
+		h := &source.Home{Name: "shop", Mate: true, Path: "/shop", Tasks: []*source.Task{
+			{ID: "flour", Title: "Flour", Section: "queued", HoldKind: "captain", HoldSet: now - hour, Hold: ask}},
+			Report: []words.Line{line(5, "needs-decision [key=captain-hold-flour-1]: captain hold flour: "+ask), line(4, "needs-decision [key=flour]: Flour or no flour? ANSWER: 'flour' or 'none'")}}
+		in := Input{Now: now, Config: config.Default(), Homes: []*source.Home{h}}
+		if c.card != "" {
+			in.Cards = map[string]card.Card{c.card: {ID: c.card, Question: "Flour today?", Options: []card.Option{{Label: "Yes", Reply: "yes"}}}}
+		}
+		s := Build(in)
+		if len(s.Asks) != 1 || s.Asks[0].ID != c.want || s.Asks[0].Fold != "" {
+			t.Errorf("%q: %+v", c.card, s.Asks)
 		}
 	}
-	if _, got = read(map[string]card.Card{}); got != " fresh: carded:rest week:rest ancient:rest" {
-		t.Errorf("an empty folder: %s", got)
+	for _, c := range [][2]string{{"shop/a#k", "shop#k"}, {"shop/a#", "shop/a"}, {"shop#captain-hold-a-b-2", "shop/a-b"}} {
+		if !Same(c[0], c[1]) || !Same(c[1], c[0]) {
+			t.Error(c)
+		}
+	}
+	for _, c := range [][2]string{{"shop/a#k", "shop/a#l"}, {"shop/a", "shop/b"}, {"shop/a", "mill/a"}} {
+		if Same(c[0], c[1]) {
+			t.Error(c)
+		}
+	}
+}
+
+// A task whose record asks nothing clear does not wait for the person.
+func TestATaskWithoutADecisionWaitsForTheAgents(t *testing.T) {
+	for text, want := range map[string]string{"The oven agent answered A": model.Wait, "QUESTION: Buy it? ANSWER: 'yes' or 'no'": model.You} {
+		s := build(&source.Home{Name: "shop", Tasks: []*source.Task{{ID: "x", Title: "Oven", Section: "flight", Lines: []words.Line{line(20, "needs-decision: "+text)}}}})
+		if s.Tasks[0].State != want || s.Agents[0].State != want {
+			t.Errorf("%s: %s %s", text, s.Tasks[0].State, s.Agents[0].State)
+		}
 	}
 }

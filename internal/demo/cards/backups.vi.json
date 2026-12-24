@@ -2,17 +2,40 @@
   "id": "data/move-backups",
   "question": "Chuyển bản sao lưu sang kho mới trên PROD?",
   "why": "Mỗi đêm một bản sao toàn bộ dữ liệu được lưu lại. Kho mới rẻ bằng nửa, và một lần khôi phục thử từ đó đã chạy được.",
+  "now": [
+    "App",
+    "Sao lưu mỗi đêm",
+    "Kho cũ"
+  ],
   "options": [
     {
       "label": "Chuyển",
       "why": "Bắt đầu tối nay, bản cũ giữ thêm 30 ngày.",
       "recommended": true,
-      "reply": "switch"
+      "reply": "switch",
+      "flow": [
+        "App",
+        "Sao lưu mỗi đêm",
+        "Kho mới"
+      ],
+      "end": {
+        "text": "Rẻ bằng nửa",
+        "tone": "good"
+      }
     },
     {
       "label": "Chưa",
       "why": "Hai kho chạy song song, hỏi lại sau một tuần.",
-      "reply": "not now"
+      "reply": "not now",
+      "flow": [
+        "App",
+        "Sao lưu mỗi đêm",
+        "Kho cũ và kho mới"
+      ],
+      "end": {
+        "text": "Trả tiền cả hai kho",
+        "tone": "warn"
+      }
     }
   ],
   "link": "https://git.example.com/data/pull/91",

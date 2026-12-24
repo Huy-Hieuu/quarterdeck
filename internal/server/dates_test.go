@@ -81,21 +81,25 @@ func TestLater(t *testing.T) {
 	}
 }
 
-// The first mate takes a card away when it was answered. The answer holds as
-// long as the record under it says the same.
-func TestAnswerOutlivesItsCard(t *testing.T) {
-	x := model.Answer{Rev: "card", Base: "record"}
+// An answered question stays answered when the text around it changes. A card
+// that was not understood is back with any new word of it.
+func TestWhatBringsAQuestionBack(t *testing.T) {
+	picked := model.Answer{Rev: "1", Ask: "Go?"}
 	for _, c := range []struct {
+		x    model.Answer
 		a    model.Ask
 		want bool
 	}{
-		{model.Ask{Rev: "card", Base: "record", Carded: true}, true},
-		{model.Ask{Rev: "plain", Base: "record"}, true},
-		{model.Ask{Rev: "card two", Base: "record", Carded: true}, false},
-		{model.Ask{Rev: "plain", Base: "record two"}, false},
+		{picked, model.Ask{Rev: "1", Question: "Go?"}, true},
+		{picked, model.Ask{Rev: "2", Question: "Go?"}, true},
+		{picked, model.Ask{Rev: "2", Question: "Stop?"}, false},
+		{model.Answer{Rev: "1"}, model.Ask{Rev: "2", Was: "1", Question: "Go?"}, true}, // kept by an older version
+		{model.Answer{Rev: "1", Ask: "Go?", Kind: model.Skip}, model.Ask{Rev: "2", Question: "Go?"}, true},
+		{model.Answer{Rev: "1", Ask: "Go?", Kind: model.Rewrite}, model.Ask{Rev: "1", Question: "Go?"}, true},
+		{model.Answer{Rev: "1", Ask: "Go?", Kind: model.Rewrite}, model.Ask{Rev: "2", Question: "Go?"}, false},
 	} {
-		if holds(x, &c.a) != c.want {
-			t.Errorf("%+v", c.a)
+		if holds(c.x, &c.a) != c.want {
+			t.Errorf("%+v %+v", c.x, c.a)
 		}
 	}
 }

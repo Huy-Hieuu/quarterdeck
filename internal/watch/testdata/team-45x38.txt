@@ -1,38 +1,38 @@
- ◆ 5 đợi bạn   ✕ 1 kẹt                 14:19▐
-                                            ▐
-╭─ ◆ Storage · Backups ─────── đợi 19 giờ ─╮▐
-│ Chuyển bản sao lưu sang kho mới trên     │▐
-│ PROD?                                    │▐
-│                                          │▐
-│  Hiện tại   1 Chuyển   2 Chưa            │▐
-│ ● App                                    │▐
-│ ▾ Sao lưu đêm                            │▐
-│ ▾ Kho cũ · PROD                          │▐
-│                                          │▐
-│                                          │▐
-│                                          │▐
-│ Mỗi đêm một bản sao toàn bộ dữ liệu được │▐
-│ lưu lại. Kho mới rẻ bằng nửa, và một lần │▐
-│ khôi phục thử từ đó đã chạy được.        │▐
-│                                          │
-│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
-│ ▎ 1   Chuyển                  nên chọn   │
-│ ▎     Bắt đầu tối nay, bản cũ giữ thêm   │
-│ ▎     30 ngày.                           │
-│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
-│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
-│   2   Chưa                               │
-│       Hai kho chạy song song, hỏi lại    │
-│       sau một tuần.                      │
-│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
-│                                          │
-│   c   Chốt bằng lời của bạn              │
-│ ╭─ Trao đổi ───────────────────────────╮ │
-│ │ Viết để trao đổi. Chưa chốt gì cả.   │ │
-│ │                                      │ │
-│ │                                      │ │
-│ ╰──────────────────────────────────────╯ │
-╰──────────────────────────────────────────╯
-
-  Để sau      Lịch       Việc       Quota
-
+╭─ Đội ──────────────────────────── ✕ đóng ─╮
+│                                           │
+│▎● first mate  Release notes      đang làm │
+│▎  └─ Writing the last section of the rel… │
+│▎     Để Say in plain words what changed…  │
+│▎     ━━━━ ━━━━ Làm ━━━━ ━━━━ ━━━━         │
+│▎                                          │
+│ ● shop-api    Order search       đang làm │
+│   └─ Fixing one result in the wrong order │
+│ ○ data        Invoice export     đang chờ │
+│   └─ The tax office opens its test syste… │
+│ ◆ mobile      Store beta          đợi bạn │
+│   └─ The upload on the store needs your…  │
+│ ○ laptop-2    Photos             đang chờ │
+│   └─ Nine photos have no product, the li… │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+│                                           │
+│    ⢀⢀⣤⣤⡀    ⢠⣤⣀      6 giờ qua            │
+│ ⢠⣶⣴⣾⣾⣿⣿⣷⣤⣤⣶⣴⣾⣿⣿⣦⣶⣶⣶  đông nhất 4 agent    │
+╰───────────────────────────────────────────╯
+      Giữ rồi trượt, hoặc chạm một cái
+                   ▛▀▀ ▀▀▖
+                   ▌  ●  ▌
+                   ▝▀▀ ▀▀▘

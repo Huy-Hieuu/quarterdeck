@@ -15,14 +15,30 @@ var strength = map[string]int{model.Run: 4, model.Bad: 3, model.You: 2, model.Wa
 // finish turns lanes into agents and sorts everything.
 func (b *builder) finish() {
 	asking := map[string]int64{}
-	open := map[string]bool{}
+	open := map[string]bool{} // the tasks with a decision
 	for _, a := range b.snap.Asks {
-		open[a.Agent] = open[a.Agent] || a.Fold != "closed"
+		if a.Fold != "closed" && a.Fold != Note {
+			open[a.Task] = true
+			for _, n := range names(a.ID) {
+				open[n] = true
+			}
+		}
 		if a.Holds && (asking[a.Agent] == 0 || a.Since < asking[a.Agent]) {
 			asking[a.Agent] = a.Since
 		}
 	}
 	for _, l := range b.lanes {
+		// A task that asks nothing clear waits for the agents, not for the person.
+		for _, t := range l.tasks {
+			if t.State == model.You && !open[t.ID] {
+				t.State, t.Wait = model.Wait, ""
+			}
+		}
+		for i := range l.spans {
+			if s := &l.spans[i]; s.state == model.You && s.to >= b.Now && !open[s.task] {
+				s.state = model.Wait
+			}
+		}
 		if since := asking[l.name]; since > 0 {
 			l.spans = append(l.spans, span{from: max(since, l.live, b.from), to: b.Now, state: model.You})
 			l.live = max(l.live, since)
@@ -44,7 +60,7 @@ func (b *builder) finish() {
 			}
 			continue
 		}
-		b.snap.Agents = append(b.snap.Agents, model.Agent{Name: l.name, State: laneState(l, segs, b.Now, open[l.name]), Segs: segs})
+		b.snap.Agents = append(b.snap.Agents, model.Agent{Name: l.name, State: laneState(l, segs, b.Now), Segs: segs})
 	}
 	sort.SliceStable(b.snap.Done, func(i, j int) bool { return b.snap.Done[i].At > b.snap.Done[j].At })
 	since := min(b.from, b.Now-day)
@@ -57,7 +73,7 @@ func order(state string) int {
 	return slices.Index([]string{model.Bad, model.You, model.Run, model.Wait, model.Done}, state)
 }
 
-func laneState(l *lane, segs []model.Seg, now int64, asks bool) string {
+func laneState(l *lane, segs []model.Seg, now int64) string {
 	if n := len(segs); n > 0 && segs[n-1].To >= now-minute {
 		return segs[n-1].State
 	}

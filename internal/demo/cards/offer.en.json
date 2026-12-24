@@ -7,17 +7,44 @@
       "label": "Send",
       "why": "$1,900, four weeks, a two-page PDF.",
       "recommended": true,
-      "reply": "send"
+      "reply": "send",
+      "flow": [
+        "Send the offer",
+        "Dana reads 2 days",
+        "Start in week 2"
+      ],
+      "end": {
+        "text": "Before the weekend",
+        "tone": "good"
+      }
     },
     {
       "label": "Start later",
       "why": "The PDF is changed first, then you see it again.",
-      "reply": "move the start by one week"
+      "reply": "move the start by one week",
+      "flow": [
+        "Change the PDF",
+        "Send the offer",
+        "Dana reads 2 days",
+        "Start in week 3"
+      ],
+      "end": {
+        "text": "A week later",
+        "tone": "warn"
+      }
     },
     {
       "label": "Read it first",
       "why": "Opens the PDF. Nothing is sent.",
-      "reply": "read it first"
+      "reply": "read it first",
+      "flow": [
+        "You read the PDF",
+        "Send the offer",
+        "Dana reads 2 days"
+      ],
+      "end": {
+        "text": "Nothing leaves today"
+      }
     }
   ],
   "link": "https://example.com/offer-dana",

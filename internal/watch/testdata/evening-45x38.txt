@@ -1,38 +1,38 @@
- ✓ Mọi việc trong tay                  21:05▐
-                                            ▐
-╭─ ✓ Quyết định ────── Không còn việc nào ─╮▐
-│                                          │▐
-│ 2 xong hôm nay · 2 đợi người khác        │▐
-│ Mai bắt đầu với: Chốt bảng giá mùa đông… │▐
-│                                          │▐
-│                                          │▐
-╰──────────────────────────────────────────╯▐
-╭─ Đội ─────────────────────── 0 đang làm ─╮▐
-│ ○ first mate                        nghỉ │▐
-│                                          │▐
-│ ○ shop-api                          nghỉ │▐
-│                                          │▐
-│ ○ data                              nghỉ │▐
-│                                          │▐
-│ ○ mobile                            nghỉ │▐
-│                                          │▐
-│ ○ laptop-2                          nghỉ │▐
-│                                          │▐
-│                                          │▐
-│    ⡀⢀⣤⣄     ⣤⣄⡀     6 giờ qua            │▐
-│ ⢠⣶⣴⣷⣾⣿⣿⣦⣤⣴⣦⣶⣿⣿⣷⣶⣶⣶  đông nhất 4 agent    │▐
-╰──────────────────────────────────────────╯▐
-╭─ Quota ───────────────────────── lab 8% ─╮▐
-│ studio  ■■■■■■■■■■■■■■■  71%  □■ 26/12   │▐
-│ work    ■■■■■■■■■■■■■■■  36%  □□■ 27/12  │▐
-│ lab     ■■■■■■■■■■■■■■■   8%  □ 25/12    │▐
-│ codex   ■■■■■■■■■■■■■■■  62%             │▐
-│ lab cạn trong 1 giờ · 1 reset mất 25/12  │▐
-╰──────────────────────────────────────────╯▐
-╭─ Lịch ─────────────────────────── 5 hẹn ─╮
-│ Mai      21:00 Chốt bảng giá mùa đông    │
-│            ·   Dùng reset để dành của l… │
-│ T2 28/12   ·   Hạn nộp bản beta lên sto… │
+ ✓ Mọi việc trong tay                  21:05
+ ▲ 1 reset hết T6 12:59, còn 16 giờ · studio
 
-  Để sau      Lịch       Việc       Quota
 
+
+
+
+
+
+
+ 2 xong hôm nay · 2 đợi người khác
+ Mai bắt đầu với: Chốt bảng giá mùa đông, 2…
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      Giữ rồi trượt, hoặc chạm một cái
+                   ▛▀▀ ▀▀▖
+                   ▌  ●  ▌
+                   ▝▀▀ ▀▀▘

@@ -26,12 +26,26 @@ export const midnight = (s, add = 0) => { const d = date(s); return new Date(d.g
 export const dayOf = (s, now) => Math.round((midnight(s) - midnight(now)) / 86400); // 0 today, 1 tomorrow
 export const wday = (s, long) => (long ? T.wdl : T.wd)[date(s).getDay()];
 export const day = s => { const d = date(s); const name = T.mon[d.getMonth()]; return d.getDate() + (name ? ' ' + name : '/' + (d.getMonth() + 1)); };
+export const stamp = s => day(s) + ' ' + hm(s);
 // a limit at 23:59 or 00:00 belongs to the day that ends
 export function dayName(s, now, long) {
   const n = dayOf(s, now);
   return n === 0 ? '' : n === 1 ? (long ? T.tmrLong : T.tmr) : n > 0 && n < 7 ? wday(s, long) : day(s);
 }
 export const when = (s, now, long = true) => (hm(s) + ' ' + dayName(s, now, long)).trim();
+
+// the saved resets, as in internal/say/facts.go; the same test compares the two
+const count = n => n + ' ' + t(n === 1 ? 'reset' : 'resets'), left = (s, now) => s > now ? ', ' + t('timeLeft', {t: span(s - now)}) : '';
+export const soon = (a, now) => a.expiring > 0 && a.expires > now && a.expires - now < 86400;
+export const resets = a => count(a.resets) + (a.expiring ? ', ' + t(a.resets === 1 ? 'expires' : 'soonest') : '');
+export const until = (a, now, short) => a.expiring ? `${short ? '' : wday(a.expires) + ' '}${day(a.expires)} ${hm(a.expires)}` + left(a.expires, now) : '';
+export function ending(list, now) { // the resets that end within a day, in one line
+  const near = list.filter(a => soon(a, now)), at = Math.min(...near.map(a => a.expires)), first = near.filter(a => a.expires === at), n = first.reduce((s, a) => s + a.expiring, 0);
+  return n ? `${count(n)} ${t(n === 1 ? 'expires' : 'expireMany')} ${wday(at)} ${day(at)} ${hm(at)}${left(at, now)} · ${first.map(a => a.name).join(', ')}` : '';
+}
+// in sight are the accounts with a reset that ends within a day, then those that run dry
+const rank = (a, now) => soon(a, now) ? 0 : a.low ? 1 : a.noLogin ? 3 : 2;
+export const ranked = (list, now) => list.length > 4 ? [...list].sort((a, b) => rank(a, now) - rank(b, now)) : list;
 
 // icons
 export const SHAPE = {

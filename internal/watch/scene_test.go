@@ -13,6 +13,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/card"
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
 	"github.com/Huy-Hieuu/quarterdeck/internal/demo"
@@ -63,9 +64,7 @@ func (s *stage) feed(change func(*model.Snapshot)) {
 func (s *stage) talked(messages ...string) {
 	s.feed(func(n *model.Snapshot) {
 		for i, q := range messages {
-			t, _ := s.fleet.Ask(context.Background(), n.Asks[0], q, "")
-			t.Q, t.At = q, s.clock.Unix()+int64(i)
-			n.Asks[0].Thread = append(n.Asks[0].Thread, t)
+			n.Asks[0].Thread = append(n.Asks[0].Thread, model.Turn{ID: fmt.Sprint("q", i), Q: q, At: s.clock.Unix() + int64(i), On: "sent"})
 		}
 	})
 	s.wait(time.Second)
@@ -95,10 +94,13 @@ func (s *stage) wait(d time.Duration) {
 	s.settle()
 }
 
-// team is what came of question i of the first decision.
+// team is what came of message i of the first decision.
 func (s *stage) team(i int, is model.Turn) {
 	talk := slices.Clone(s.snap.Asks[slices.IndexFunc(s.snap.Asks, func(a model.Ask) bool { return len(a.Thread) > 0 })].Thread)
-	is.ID, is.Q, is.At, is.TeamAt = "q", talk[i].Q, talk[i].At, s.clock.Unix()+60
+	is.ID, is.Q, is.At = talk[i].ID, talk[i].Q, talk[i].At
+	if is.Team != "" {
+		is.TeamAt = s.clock.Unix() + 60
+	}
 	talk[i] = is
 	s.feed(func(n *model.Snapshot) { n.Asks[0].Thread = talk })
 	s.wait(time.Second)
@@ -114,18 +116,25 @@ var scenes = map[string]func(*stage){
 	"type":    func(s *stage) { s.press("/"); s.write("Có rủi ro gì không?") },
 	"talk": func(s *stage) {
 		s.talked("Dana cần trước ngày nào?", "Còn thiếu gì trong bản báo giá không?")
+		s.team(0, model.Turn{On: "sent", Team: "Trước chủ nhật. Cô ấy đi vắng từ thứ hai."})
+		s.team(1, model.Turn{On: "sent", Busy: true})
 		s.press("/")
 	},
-	"passed": func(s *stage) {
+	"sent": func(s *stage) { s.talked("Dana cần trước ngày nào?", "Dana trả bằng gì?") },
+	"asked": func(s *stage) { // the helper of an older version did not know it
+		s.talked("Dana cần trước ngày nào?")
+		s.team(0, model.Turn{Unknown: true, On: "sent"})
+	},
+	"failed": func(s *stage) {
 		s.talked("Dana cần trước ngày nào?", "Dana trả bằng gì?")
-		s.team(1, model.Turn{Unknown: true, On: "sent"})
+		s.team(1, model.Turn{On: "failed"})
 	},
 	"reply": func(s *stage) { // it comes while he reads another card
 		s.talked("Dana trả bằng gì?", "Dana cần trước ngày nào?")
 		s.press("j")
-		s.team(0, model.Turn{Unknown: true, On: "sent", Team: "Dana chuyển khoản, trong 7 ngày sau khi nhận trang.", TeamSrc: "thư của Dana"})
+		s.team(0, model.Turn{On: "sent", Team: "Dana chuyển khoản, trong 7 ngày sau khi nhận trang."})
 		s.press("k", "j")
-		s.team(0, model.Turn{Unknown: true, On: "sent", Team: "Dana chuyển khoản, trong 7 ngày sau khi nhận trang.", TeamSrc: "thư của Dana"})
+		s.team(0, model.Turn{On: "sent", Team: "Dana chuyển khoản, trong 7 ngày sau khi nhận trang."})
 	},
 	"final": func(s *stage) { s.talked("Dana cần trước ngày nào?"); s.press("c") },
 	"edit": func(s *stage) {
@@ -138,7 +147,14 @@ var scenes = map[string]func(*stage){
 	"add":   func(s *stage) { s.press("+"); s.write("họp với Lan thứ 6 21h") },
 	"work":  func(s *stage) { s.press("l", "j") },
 	"team":  func(s *stage) { s.press("a") },
-	"keys":  func(s *stage) { s.press("?") },
+	"ring": func(s *stage) {
+		s.phoneOf(45, 38)
+		s.touch("press", 22, 36)
+		s.touch("drag", 17, 30)
+	},
+	"tasks":   func(s *stage) { s.phoneOf(45, 38).tapItem(1) },
+	"closely": func(s *stage) { s.phoneOf(45, 38).tapItem(2) },
+	"keys":    func(s *stage) { s.press("?") },
 	"answer": func(s *stage) {
 		a := s.current()
 		s.close(a, &receipt{what: s.words.T("chosen"), text: a.Options[0].Label, about: a.ID, name: a.Name, back: s.takeBack})
@@ -321,7 +337,7 @@ func TestTheNextOneOpensWhateverComesFirst(t *testing.T) {
 // Any key and any touch at any time leaves a screen, and only motions that end.
 func TestAnyKeyAnyTime(t *testing.T) {
 	names := []string{"tab", "back-tab", "enter", "esc", "up", "down", "left", "right", "pgup", "pgdn", "home", "end", "backspace", "delete", "ctrl-u", "ctrl-w", "focus", "blur"}
-	runes := []rune("123456790/+=dlaqnzvmt?jkho eđcc/r<>,.ssss")
+	runes := []rune("123456790/+=dlaqnzvmt?jkho eđcc/r<>,.iixw")
 	for seed := range uint64(12) {
 		r := rand.New(rand.NewPCG(seed, 1))
 		s := newStage(t, []string{"en", "vi"}[seed%2], "dem")
@@ -374,13 +390,13 @@ func TestAnyKeyAnyTime(t *testing.T) {
 func TestNoFrameWithoutMotion(t *testing.T) {
 	s := newStage(t, "en", "dem")
 	s.wait(time.Minute)
-	s.paint(110, 32)
+	s.paint(160, 40)
 	end := s.clock.Add(time.Hour)
 	if next := s.nextFrame(end); next.Sub(s.clock) > time.Second/breathFps {
 		t.Error("the mark of a working agent does not breathe")
 	}
 	s.key(tty.Key{Name: "blur"})
-	s.paint(110, 32)
+	s.paint(160, 40)
 	if next := s.nextFrame(end); next != end {
 		t.Errorf("a frame after %v in a window nobody looks at", next.Sub(s.clock))
 	}
@@ -390,14 +406,14 @@ func TestNoFrameWithoutMotion(t *testing.T) {
 			n.Agents[i].State = model.Idle
 		}
 	})
-	s.paint(110, 32)
+	s.paint(160, 40)
 	if next := s.nextFrame(end); next != end {
 		t.Errorf("a frame after %v while nobody works", next.Sub(s.clock))
 	}
 	s = newStage(t, "en", "dem")
 	s.less = true
 	s.press("j", "tab")
-	s.paint(110, 32)
+	s.paint(160, 40)
 	if next := s.nextFrame(end); next != end || len(s.moves) > 0 {
 		t.Errorf("less motion still moves: %v", s.moves)
 	}
@@ -412,8 +428,10 @@ func TestHostileTexts(t *testing.T) {
 			for i := range n.Asks {
 				a := &n.Asks[i]
 				a.Question, a.What, a.Name, a.Agent = evil+a.Question, evil, evil, evil
+				a.Flow = []string{evil, evil}
 				for j := range a.Options {
 					a.Options[j].Label, a.Options[j].Detail = evil, evil
+					a.Options[j].Flow, a.Options[j].End = []string{evil, evil, evil}, &card.End{Text: evil}
 				}
 				if a.Pic == nil {
 					continue

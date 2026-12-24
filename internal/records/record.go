@@ -24,6 +24,7 @@ type Option struct {
 // Record is a parsed decision.
 type Record struct {
 	Question  string
+	Asks      bool   // it is a question, and not only its first sentence
 	About     string // what the decision is about
 	Waits     string // what stands still until the answer
 	Recommend string
@@ -67,6 +68,7 @@ func Parse(text string) Record {
 	} else {
 		r.Question = words.Capital(question(head, plain))
 	}
+	r.Asks = fields["question"] != "" || strings.HasSuffix(r.Question, "?")
 	r.About = words.Capital(clean(fields["about"]))
 	r.Waits = words.Capital(clean(fields["waits"]))
 	r.Recommend = words.Capital(clean(fields["recommend"]))

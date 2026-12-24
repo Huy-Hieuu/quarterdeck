@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -39,13 +40,8 @@ func (f *team) count() int {
 	return len(f.got)
 }
 
-// record knows the question "Known?" and nothing else.
-var record = asker(func(_ model.Ask, q string) (model.Turn, error) {
-	if q == "Known?" {
-		return model.Turn{A: "Yes, it is."}, nil
-	}
-	return model.Turn{A: "The record does not say.", Unknown: true}, nil
-})
+// record is a helper that knows the answer to everything.
+var record = asker(func(model.Ask, string) (model.Turn, error) { return model.Turn{A: "Yes, it is."}, nil })
 
 type place struct {
 	file    state.File
@@ -85,30 +81,69 @@ func (s *site) press(path, id, key string) int {
 	return s.post(path, string(b)).Code
 }
 
-func TestOnlyWhatTheRecordLacksGoesOn(t *testing.T) {
+// The words go straight to the agent that owns the decision, each one once and
+// in the order they were written. The helper is not asked.
+func TestEveryMessageGoesToTheOwner(t *testing.T) {
 	p, f := newPlace(t), &team{}
-	s := p.open(t, record, f)
-	s.tell("a", "Known?")
-	if x := s.said("a", 0, ""); x.A != "Yes, it is." || f.count() != 0 {
-		t.Fatalf("%+v, sent %d", x, f.count())
+	helper := 0
+	s := p.open(t, asker(func(model.Ask, string) (model.Turn, error) { helper++; return model.Turn{A: "I know."}, nil }), f)
+	words := []string{"Who pays?", "keep it short", "keep it short", "And when?"}
+	for _, q := range words {
+		s.tell("a", q)
 	}
-	s.tell("a", "Who pays?")
-	x := s.said("a", 1, "sent")
-	if f.count() != 1 || f.got[0].ID != x.ID || f.got[0].Q != "Who pays?" || !strings.Contains(f.talk[0], "me: Known? / helper: Yes, it is. / me: Who pays?") {
-		t.Fatalf("%+v %q", f.got, f.talk)
+	for i := range words {
+		s.said("a", i, "sent")
 	}
-	// The key sends a question the helper did answer, and each one once.
-	s.tell("a", "Known?")
-	x = s.said("a", 2, "")
-	if c := s.press("/api/forward", "a", x.ID); c != 204 {
-		t.Fatal(c)
+	if helper != 0 || f.count() != len(words) {
+		t.Fatalf("helper %d, sent %d", helper, f.count())
 	}
-	s.said("a", 2, "sent")
-	if c := s.press("/api/forward", "a", x.ID); c != 409 || f.count() != 2 {
+	for i, x := range s.thread("a") {
+		if x.A != "" || x.Q != words[i] || f.got[i].Q != words[i] || f.got[i].ID != x.ID {
+			t.Errorf("%d: %+v, sent %+v", i, x, f.got[i])
+		}
+	}
+	if !strings.Contains(f.talk[3], "me: keep it short / me: And when?") {
+		t.Errorf("%q", f.talk[3])
+	}
+	if c := s.press("/api/forward", "a", s.thread("a")[0].ID); c != 409 || f.count() != len(words) {
 		t.Errorf("sent twice: %d %d", c, f.count())
 	}
 	if c := s.press("/api/forward", "a", "nothing"); c != 409 {
 		t.Error(c)
+	}
+	if s = p.open(t, nil, f); len(s.thread("a")) != len(words) || f.count() != len(words) {
+		t.Errorf("after a restart: %+v, sent %d", s.thread("a"), f.count())
+	}
+}
+
+// "Is answering" is said only when the agent works and did something after the
+// message came, never because a message was sent.
+func TestAnOwnerIsAnsweringOnlyWithAReason(t *testing.T) {
+	h := &Hub{cfg: config.Default(), state: &state.State{}}
+	h.state.Threads = map[string][]model.Turn{"a": {{On: "sent", At: 100}, {On: "failed", At: 110}, {On: "sent", At: 120, Team: "Yes."}, {On: "sent", At: 300}}}
+	busy := func(state string, to int64) (out []bool) {
+		a := model.Ask{ID: "a", Agent: "shop"}
+		h.talk(&a, []model.Agent{{Name: "data", State: model.Run, Segs: []model.Seg{{To: 999}}}, {Name: "shop", State: state, Segs: []model.Seg{{To: to}}}})
+		for _, x := range a.Thread {
+			out = append(out, x.Busy)
+		}
+		return
+	}
+	for _, x := range []struct {
+		state string
+		to    int64
+		want  []bool
+	}{
+		{model.Run, 200, []bool{true, false, false, false}},
+		{model.Run, 100, []bool{false, false, false, false}},
+		{"wait", 200, []bool{false, false, false, false}},
+	} {
+		if got := busy(x.state, x.to); !slices.Equal(got, x.want) {
+			t.Errorf("%s until %d: %v", x.state, x.to, got)
+		}
+	}
+	if h.state.Threads["a"][0].Busy {
+		t.Error("the guess is kept")
 	}
 }
 
@@ -144,12 +179,9 @@ func TestAnswersOfTheTeam(t *testing.T) {
 	one := s.said("a", 0, "sent")
 	s.tell("a", "And when?")
 	two := s.said("a", 1, "sent")
-	s.tell("a", "Known?")
-	three := s.said("a", 2, "")
 
 	// None of these is an answer to a question that was sent.
 	p.reply(t, "unknown0id00", map[string]any{"question_id": "unknown0id00", "answer": "x"})
-	p.reply(t, three.ID, map[string]any{"question_id": three.ID, "answer": "x"})
 	p.reply(t, one.ID, map[string]any{"question_id": two.ID, "answer": "x"})
 	p.reply(t, two.ID, []byte(`{"question_id": "`+two.ID+`", "answer": "Half`))
 	s.hub.Publish()

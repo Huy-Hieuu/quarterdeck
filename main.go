@@ -63,11 +63,11 @@ const usage = `quarterdeck - the state of your AI agents, and what waits for you
 
 Keys in watch: 1-9 answer, Tab look at what a choice changes, Enter take it,
 v large picture, 0 later, z undo, / talk it over, c decide in your own words,
-h ask the team your last question, arrows or j k other decision, + add a date,
-d dates, l what is done, q quota, n week, a agents, t colors, r read again and
-start a new version, < and > move a border, s another border, ? all keys,
-Esc back and then out, Ctrl-C out.
-The mouse does all of it too, and drags the borders.
+x skip, w have it written again, h send a message again that did not arrive,
+arrows or j k other decision, + add a date, d dates, l what is done, q quota,
+n week, a agents, i notes, t colors, r read again and start a new version,
+< and > narrower or wider, ? all keys, Esc back and then out, Ctrl-C out.
+The mouse does all of it too.
 `
 
 func main() {
@@ -209,7 +209,7 @@ func run(args []string) error {
 func (a *app) fleet() server.Fleet {
 	if a.demo {
 		d := demo.New(a.cfg)
-		return server.Fleet{Feed: d, Ask: d}
+		return server.Fleet{Feed: d, Forward: d}
 	}
 	f := server.Fleet{Feed: live.New(a.cfg), File: a.file}
 	if a.cfg.Ask.On() {

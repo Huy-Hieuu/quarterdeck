@@ -71,7 +71,7 @@ type Can struct {
 	Ask     bool `json:"ask"`
 	Deliver bool `json:"deliver"`
 	Undo    int  `json:"undo"`    // seconds before a reply is delivered
-	Forward bool `json:"forward"` // a question can go on to the agents
+	Forward bool `json:"forward"` // a message goes to the agent that owns the decision
 }
 
 // Away is the last long absence that was not acknowledged.
@@ -107,7 +107,7 @@ type Ask struct {
 	Due       int64        `json:"due,omitempty"`
 	Minutes   int          `json:"mins,omitempty"`
 	Holds     bool         `json:"holds,omitempty"` // work stands still for it now
-	Fold      string       `json:"fold,omitempty"`  // "", more, old, loose, rest, putOff, closed, answered
+	Fold      string       `json:"fold,omitempty"`  // "", more, old, loose, putOff, closed, answered, note: not for the person
 	Cut       bool         `json:"cut,omitempty"`
 	Raw       string       `json:"raw,omitempty"`
 	Chips     []string     `json:"chips,omitempty"`
@@ -116,9 +116,11 @@ type Ask struct {
 	Context   string       `json:"context,omitempty"` // the talk in one line, it goes along with the reply
 	Carded    bool         `json:"card,omitempty"`    // the words and the picture are from a card file
 	Pic       *card.Pic    `json:"pic,omitempty"`
+	Flow      []string     `json:"now,omitempty"` // how it works today, step by step
 
-	Rev    string `json:"rev"` // changes when the record, question or options change
-	Base   string `json:"-"`   // changes when the record under the card changes
+	Rev    string `json:"rev"` // changes when the words the person reads change
+	Was    string `json:"-"`   // the same as an older version counted it
+	Asked  bool   `json:"-"`   // the record or the card asks a question
 	Blocks int    `json:"-"`
 	Home   string `json:"-"` // folder local links are read from
 	Title  string `json:"-"` // of its task, in full
@@ -129,12 +131,14 @@ func (a *Ask) Open() bool { return a.Answer == nil || a.Answer.State == "failed"
 
 // Option is one answer on a card.
 type Option struct {
-	Label  string `json:"l"`
-	Detail string `json:"d,omitempty"`
-	Reply  string `json:"reply"`
-	Rec    bool   `json:"rec,omitempty"`
-	Why    string `json:"why,omitempty"`
-	Input  bool   `json:"input,omitempty"`
+	Flow   []string  `json:"flow,omitempty"` // how it works with this choice, step by step
+	End    *card.End `json:"end,omitempty"`  // and what comes of it
+	Label  string    `json:"l"`
+	Detail string    `json:"d,omitempty"`
+	Reply  string    `json:"reply"`
+	Rec    bool      `json:"rec,omitempty"`
+	Why    string    `json:"why,omitempty"`
+	Input  bool      `json:"input,omitempty"`
 }
 
 // Answer is what the person chose.
@@ -143,36 +147,49 @@ type Answer struct {
 	At    int64  `json:"at"`
 	State string `json:"state"` // copied, pending, sending, sent, failed
 	Rev   string `json:"rev,omitempty"`
-	Base  string `json:"base,omitempty"`
+	Ask   string `json:"ask,omitempty"`  // the question it was given to
+	Kind  string `json:"kind,omitempty"` // "" a choice, or one of the two ways out
 }
 
-// Turn is one message about a decision and what the helper said to it. It
-// never decides anything.
-type Turn struct {
-	ID    string `json:"id,omitempty"`
-	Q     string `json:"q"`
-	A     string `json:"a,omitempty"`
-	Src   string `json:"src,omitempty"`
-	Offer string `json:"offer,omitempty"` // a sentence the person may take as the decision
-	Wait  bool   `json:"wait,omitempty"`  // the helper still works on it
-	Err   string `json:"err,omitempty"`   // off, busy, timeout, failed
-	At    int64  `json:"at"`
+// The two ways out of every decision.
+const (
+	Skip    = "skip"    // the first mate closes or handles it
+	Rewrite = "rewrite" // the person did not understand the card
+)
 
-	// What the helper does not know goes on to the agents.
-	Unknown bool   `json:"unknown,omitempty"` // the record does not hold the answer
-	On      string `json:"on,omitempty"`      // sending, sent, failed
-	Team    string `json:"team,omitempty"`    // their answer
+// Turn is one message about a decision and what was said to it. It never
+// decides anything.
+type Turn struct {
+	ID   string `json:"id,omitempty"`
+	Q    string `json:"q"`
+	A    string `json:"a,omitempty"`
+	Src  string `json:"src,omitempty"`
+	Wait bool   `json:"wait,omitempty"` // the helper still works on it
+	Err  string `json:"err,omitempty"`  // off, busy, timeout, failed
+	At   int64  `json:"at"`
+
+	Unknown bool `json:"unknown,omitempty"` // the helper found no answer in the record
+
+	// With a forward command the message goes to the agent that owns the decision.
+	On      string `json:"on,omitempty"`   // sending, sent, failed
+	Busy    bool   `json:"busy,omitempty"` // that agent did something after it had the message
+	Team    string `json:"team,omitempty"` // its answer
 	TeamSrc string `json:"teamSrc,omitempty"`
 	TeamAt  int64  `json:"teamAt,omitempty"`
 	Seen    bool   `json:"seen,omitempty"` // the person had it on the screen
 }
 
-// Passed reports a question that the agents have now.
+// Passed reports a message that the agent has now.
 func (t *Turn) Passed() bool { return t.On == "sending" || t.On == "sent" || t.Team != "" }
 
-// News reports an answer of the agents that the person has not seen.
+// News reports an answer of the agent that the person has not seen.
 func (a *Ask) News() bool {
 	return slices.ContainsFunc(a.Thread, func(t Turn) bool { return t.Team != "" && !t.Seen })
+}
+
+// Flows reports a card that says step by step how a choice works.
+func (a *Ask) Flows() bool {
+	return slices.ContainsFunc(a.Options, func(o Option) bool { return len(o.Flow) > 0 })
 }
 
 // Task is one piece of work.
@@ -236,9 +253,10 @@ type Account struct {
 	Expires  int64  `json:"expires,omitempty"`
 	Refill   int64  `json:"refill,omitempty"`
 	Active   bool   `json:"active,omitempty"`
-	Low      bool   `json:"low,omitempty"`  // it runs dry
-	Use      bool   `json:"use,omitempty"`  // runs dry while it still has a reset that ends soon: use that first
-	Past     []int  `json:"past,omitempty"` // what was left, one number for each ten minutes, -1: not known
+	Low      bool   `json:"low,omitempty"`     // it runs dry
+	Use      bool   `json:"use,omitempty"`     // runs dry while it still has a reset that ends soon: use that first
+	NoLogin  bool   `json:"noLogin,omitempty"` // its login has expired, so nothing about it is known
+	Past     []int  `json:"past,omitempty"`    // what was left, one number for each ten minutes, -1: not known
 }
 
 // Week is the seven-day page.

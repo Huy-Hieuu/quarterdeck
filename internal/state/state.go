@@ -178,3 +178,24 @@ func (f File) SaveLook(name string) error {
 	}
 	return os.WriteFile(filepath.Join(f.Dir, "look"), []byte(name+"\n"), 0o600)
 }
+
+// RingUsed reports whether the round button of the phone was used before. Then
+// it needs no words.
+func (f File) RingUsed() bool {
+	if f.Dir == "" || f.check() != nil {
+		return false
+	}
+	_, err := os.Lstat(filepath.Join(f.Dir, "ring"))
+	return err == nil
+}
+
+// SaveRing notes that it was used.
+func (f File) SaveRing() error {
+	if f.Dir == "" {
+		return nil
+	}
+	if err := f.prepare(); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(f.Dir, "ring"), []byte("used\n"), 0o600)
+}
