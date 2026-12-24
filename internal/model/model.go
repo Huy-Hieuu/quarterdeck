@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"slices"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/card"
 	"github.com/Huy-Hieuu/quarterdeck/internal/words"
 )
 
@@ -40,6 +41,8 @@ type Snapshot struct {
 	Can      Can        `json:"can"`
 	Rest     string     `json:"rest,omitempty"`   // word for the fleet as a whole: restOk, allOk, quietDay
 	Config   string     `json:"config,omitempty"` // which config it was read with, see config.Key
+	Cards    bool       `json:"cards,omitempty"`  // a card folder is read: what has no card and is not new stays folded
+	Plan     *Plan      `json:"plan,omitempty"`   // dates to come and the work file
 }
 
 // MarshalJSON writes an empty list as [], never as null: the pages loop over
@@ -101,14 +104,17 @@ type Ask struct {
 	Due       int64        `json:"due,omitempty"`
 	Minutes   int          `json:"mins,omitempty"`
 	Holds     bool         `json:"holds,omitempty"` // work stands still for it now
-	Fold      string       `json:"fold,omitempty"`  // "", more, old, loose, closed, answered
+	Fold      string       `json:"fold,omitempty"`  // "", more, old, loose, rest, putOff, closed, answered
 	Cut       bool         `json:"cut,omitempty"`
 	Raw       string       `json:"raw,omitempty"`
 	Chips     []string     `json:"chips,omitempty"`
 	Answer    *Answer      `json:"answer,omitempty"`
 	Thread    []Turn       `json:"thread,omitempty"`
+	Carded    bool         `json:"card,omitempty"` // the words and the picture are from a card file
+	Pic       *card.Pic    `json:"pic,omitempty"`
 
 	Rev    string `json:"rev"` // changes when the record, question or options change
+	Base   string `json:"-"`   // changes when the record under the card changes
 	Blocks int    `json:"-"`
 	Home   string `json:"-"` // folder local links are read from
 }
@@ -132,6 +138,7 @@ type Answer struct {
 	At    int64  `json:"at"`
 	State string `json:"state"` // copied, pending, sending, sent, failed
 	Rev   string `json:"rev,omitempty"`
+	Base  string `json:"base,omitempty"`
 }
 
 // Turn is one question about a decision and its answer.
@@ -204,8 +211,9 @@ type Account struct {
 	Expires  int64  `json:"expires,omitempty"`
 	Refill   int64  `json:"refill,omitempty"`
 	Active   bool   `json:"active,omitempty"`
-	Low      bool   `json:"low,omitempty"` // it runs dry
-	Use      bool   `json:"use,omitempty"` // runs dry while it still has a reset that ends soon: use that first
+	Low      bool   `json:"low,omitempty"`  // it runs dry
+	Use      bool   `json:"use,omitempty"`  // runs dry while it still has a reset that ends soon: use that first
+	Past     []int  `json:"past,omitempty"` // what was left, one number for each ten minutes, -1: not known
 }
 
 // Week is the seven-day page.
@@ -232,4 +240,40 @@ type Repeat struct {
 	Why   string `json:"why,omitempty"`
 	Fix   string `json:"fix,omitempty"`
 	State string `json:"state,omitempty"`
+}
+
+// Plan is what comes next and what is done.
+type Plan struct {
+	Dates   []Date `json:"dates,omitempty"`
+	Work    []Job  `json:"work,omitempty"`
+	Checked int64  `json:"checked,omitempty"` // when the first mate looked at the work file last
+	File    bool   `json:"file,omitempty"`    // there is a work file
+}
+
+// Date is something at a day, or at a time of it.
+type Date struct {
+	ID        string `json:"id"`
+	When      int64  `json:"when,omitempty"` // 0: no day yet
+	Timed     bool   `json:"timed,omitempty"`
+	Title     string `json:"title"`
+	Who       string `json:"who,omitempty"`
+	Prep      string `json:"prep,omitempty"`
+	Act       string `json:"act,omitempty"`
+	From      string `json:"from"`            // you: written here, agent: from the work file
+	Yours     bool   `json:"yours,omitempty"` // it is the person's turn, not an agent's
+	Tentative bool   `json:"tentative,omitempty"`
+	Raw       string `json:"raw,omitempty"` // the words it was written with
+}
+
+// Job is one row of the work file.
+type Job struct {
+	Title   string      `json:"title"`
+	Group   string      `json:"group,omitempty"`
+	State   string      `json:"state"` // done, running, you, others, planned
+	At      int64       `json:"at,omitempty"`
+	When    int64       `json:"when,omitempty"`
+	Proof   *words.Link `json:"proof,omitempty"`
+	Waits   string      `json:"waits,omitempty"`
+	Act     string      `json:"act,omitempty"`
+	Checked int64       `json:"checked,omitempty"`
 }

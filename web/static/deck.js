@@ -1,4 +1,6 @@
 import {$, $$, esc, brk, cut, cap, t, hm, dur, span, midnight, dayOf, day, dayName, when, wday, lang, SHAPE, isOpen, effectNote, known, linkName, isQuestion, copy, post, listen, store, theme} from './common.js';
+import {draw} from './pic.js';
+import {dates, line as dateLine} from './dates.js';
 
 const phone = () => matchMedia('(max-width:960px)').matches;
 const ic = s => `<svg class="ic s-${esc(s)}" viewBox="0 0 14 14" aria-hidden="true">${SHAPE[s] || ''}</svg>`;
@@ -6,10 +8,10 @@ const line = p => `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="${p}" fi
 const OUT = line('M5 3H3v8h8V9M8 2.5h3.5V6M11.5 2.5L6.5 7.5'), SEND = line('M7 12V2.5M3 6.3l4-4 4 4');
 const TALK = line('M2 3h10v7H7l-3 2.2V10H2z').replace('<svg', '<svg class="talked"'), REDO = line('M2.5 5.5h6a3 3 0 0 1 0 6H6M5 3L2.5 5.5 5 8').replace('<svg', '<svg class="re"');
 const CHEV = '<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const FOLDS = ['more', 'old', 'loose', 'closed', 'answered'];
+const FOLDS = ['more', 'old', 'loose', 'rest', 'putOff', 'closed', 'answered'];
 
 let N; // the last snapshot
-const S = {view: 'live', ask: null, insp: null, sheet: false, need: null, draft: {}, talk: {}, raw: {}, folds: {}, awayOpen: false, just: null, past: [], fresh: true};
+const S = {view: 'live', ask: null, insp: null, sheet: false, need: null, draft: {}, talk: {}, raw: {}, folds: {}, awayOpen: false, just: null, past: [], fresh: true, pv: -1, date: '', says: '', back: null};
 
 const dec = id => N.asks.find(a => a.id === id);
 const listed = () => N.asks.filter(a => !a.fold || S.folds[a.fold]);
@@ -148,6 +150,7 @@ function queue(n) {
 function card(a) {
   const off = !N.can.ask, links = (a.links || []).slice(0, 2);
   return `<article class="ask open${S.fresh ? ' in' : ''}" data-ask="${esc(a.id)}" tabindex="-1" aria-label="${esc(a.q)}"><h2>${brk(a.q)}</h2>
+  ${a.pic ? `<div class="pic">${picture(a, S.pv)}</div>` : ''}
   ${a.what ? `<p class="what">${brk(a.what)}</p>` : ''}${a.waits ? `<p class="what"><b>${t('onHold')}:</b> ${esc(a.waits)}</p>` : ''}
   ${a.due > N.now ? `<p class="what due">${t('answerBy')} ${esc(when(a.due, N.now))}</p>` : ''}
   ${a.answer?.state === 'failed' ? `<p class="what fail">${t('failed')}: ${esc(a.answer.text)}</p>` : ''}
@@ -159,6 +162,15 @@ function card(a) {
   <div class="need" hidden></div>
   <form class="field"><textarea name="q" rows="1" maxlength="2000" aria-label="${off ? t('replyHint') : t('askHint')}" placeholder="${off ? t('replyHint') : t('askHint')}">${esc(S.draft[a.id] || '')}</textarea><kbd>/</kbd><button aria-label="${off ? t('reply') : t('ask')}">${SEND}</button></form>
   ${off ? `<p class="offnote">${t('askOff')}</p>` : `<div class="chips">${chips(a)}</div>`}</article>`;
+}
+// what a choice changes stands next to how it is now
+function picture(a, pv) {
+  if (!a.opts?.[pv] || !a.pic.choices[pv]) pv = -1;
+  return `<div class="pvs">${[{l: t('asIs')}, ...a.opts].map((o, i) => `<button data-pv="${i - 1}" aria-pressed="${i - 1 === pv}">${i ? i + ' ' : ''}${esc(o.l)}</button>`).join('')}</div>${draw(a.pic, pv)}<p class="says">${pv >= 0 ? esc(a.pic.choices[pv].say || '') : ''}</p>`;
+}
+function preview(pv) {
+  const el = $('.pic'), a = cur(); if (!el || !a?.pic || preview.on === pv) return;
+  preview.on = pv; el.innerHTML = picture(a, pv);
 }
 // The answers live on the server. What is typed or on its way lives here.
 const talkOf = a => [...(a.thread || []).map(x => ({...x, kind: x.err ? 'err' : 'qa'})), ...(S.talk[a.id] || [])];
@@ -303,7 +315,7 @@ function week() {
 
 let online = true;
 function chrome() {
-  $('.tabs').innerHTML = [['live', t('now')], ['quota', 'Quota'], ['week', t('week')]].map(([v, l]) => `<button role="tab" data-v="${v}" aria-selected="${v === S.view}">${l}</button>`).join('');
+  $('.tabs').innerHTML = [['live', t('now')], ['dates', t('dates')], ['quota', 'Quota'], ['week', t('week')]].map(([v, l]) => `<button role="tab" data-v="${v}" aria-selected="${v === S.view}">${l}</button>`).join('');
   $('.tabs').setAttribute('aria-label', t('screens')); $('#theme').title = t('theme'); $('#theme').setAttribute('aria-label', t('theme'));
   const bad = online ? (N?.sources || []).filter(s => s.state === 'down') : [], d = $('#down');
   d.hidden = online && !bad.length;
@@ -315,7 +327,8 @@ function chrome() {
 function render() {
   if (!N) return;
   const v = $('#view'), c = cur(); S.ask = c ? c.id : null;
-  v.innerHTML = {live, quota, week}[S.view](); chrome();
+  preview.on = S.pv;
+  v.innerHTML = {live, quota, week, dates: () => dates(N.plan?.dates || [], N.now, S.date, S.says)}[S.view](); chrome();
   over.ref = over.ask = undefined; S.just = null; S.fresh = false;
   if (S.view === 'live') {
     const el = $('.field textarea'); if (el) size(el);
@@ -333,7 +346,7 @@ function update(s) {
   if (moved.some(a => a.id === S.ask)) last = Date.now();
   if (moved.some(a => a.answer?.state === 'pending' || a.id === S.ask && (S.need || S.draft[a.id]))) toast(t('err').stale);
   if (moved.some(a => a.id === S.ask)) S.need = null;
-  const f = document.activeElement, typing = f?.matches?.('.field textarea'), sel = typing && [f.selectionStart, f.selectionEnd], ref = f?.dataset?.ref, card = f?.classList.contains('open');
+  const f = document.activeElement, dated = f?.matches?.('.add input'), typing = f?.matches?.('.field textarea'), sel = (typing || dated) && [f.selectionStart, f.selectionEnd], ref = f?.dataset?.ref, card = f?.classList.contains('open');
   const side = $('.side')?.scrollTop, th = $('.thread')?.scrollTop, page = $('.page')?.scrollTop, raw = $('.raw')?.scrollTop, id = S.ask, hover = over.ref;
   render();
   const same = S.ask === id;
@@ -343,6 +356,7 @@ function update(s) {
   if ($('.raw') && raw) $('.raw').scrollTop = raw;
   if ($('.page') && page) $('.page').scrollTop = page;
   if (typing && same) { const e = $('.field textarea'); e.focus({preventScroll: true}); e.setSelectionRange(...sel); }
+  else if (dated) { const e = $('.add input'); e.focus({preventScroll: true}); e.setSelectionRange(...sel); }
   else if (card || typing) ready();
   else if (ref) $$('[data-ref]').find(e => e.dataset.ref === ref)?.focus({preventScroll: true});
   if (hover && S.view === 'live') { over.ref = hover; inspect(hover); }
@@ -364,29 +378,54 @@ function choose(i) {
   decide(a, o.reply);
 }
 async function decide(a, text) {
-  last = Date.now();
+  last = Date.now(); S.back = null;
   const p = pending(), next = p[p.indexOf(a) + 1] || p[0], send = N.can.deliver;
   const ok = send || await copy(text);
   a.answer = {text, at: N.now, state: send ? 'pending' : 'copied'}; S.past.push(a.id);
   S.draft[a.id] = ''; delete S.talk[a.id]; S.just = a.agent; S.need = null;
-  S.ask = next === a ? null : next.id; S.insp = null; S.sheet = false; S.fresh = true;
+  S.ask = next === a ? null : next.id; S.pv = -1; S.insp = null; S.sheet = false; S.fresh = true;
   render(); ready(); show();
   toast(ok ? (send ? t('sending') : t('copied')) + ': ' + cut(text, 28) : t('copyFail') + ': ' + cut(text, 60), true, send ? N.can.undo : 6);
   const r = await post('answer', {id: a.id, rev: a.rev, text});
   if (!r || r.err) { delete a.answer; S.past = S.past.filter(x => x !== a.id); if (r?.err) S.ask = a.id; render(); toast(t('err')[r?.err] || t('err').net); }
 }
 async function undo(id) {
-  id ||= S.past.at(-1); $('#toast').hidden = true; last = 0;
+  $('#toast').hidden = true; last = 0;
+  if (!id && S.back) { const f = S.back; S.back = null; return f(); }
+  id ||= S.past.at(-1);
   const a = id && dec(id); if (!a?.answer || a.answer.state === 'sent' || a.answer.state === 'sending') return;
   S.past = S.past.filter(x => x !== id); delete a.answer; if (a.fold) S.folds[a.fold] = true;
   S.ask = id; S.insp = null; S.need = null; S.view = 'live'; S.fresh = true; render(); ready(); show();
   if (!await post('undo', {id})) toast(t('err').net);
 }
-function pick(id) { S.ask = id; S.insp = null; S.need = null; S.sheet = false; S.fresh = true; render(); ready(); show(); }
+function pick(id) { S.ask = id; S.pv = -1; S.insp = null; S.need = null; S.sheet = false; S.fresh = true; render(); ready(); show(); }
 function show() {
   const o = $('.ask.open'); if (!o) return;
   if (phone()) o.scrollIntoView({block: 'start'});
 }
+// dates: the server reads the line, so the terminal and the page mean the same
+let looking;
+function look() {
+  const raw = S.date.trim(); clearTimeout(looking);
+  looking = setTimeout(async () => {
+    const d = raw && await post('dates', {event: 'look', raw});
+    if (raw !== S.date.trim()) return;
+    S.says = d ? dateLine(d) : ''; const el = $('.dates>.says'); if (el) el.innerHTML = S.says;
+  }, 120);
+}
+async function addDate() {
+  const raw = S.date.trim(); if (!raw) return;
+  const d = await post('dates', {raw}); if (!d) return toast(t('err').net);
+  if (S.date.trim() === raw) { S.date = S.says = ''; const e = $('.add input'); if (e) e.value = ''; $('.dates>.says')?.replaceChildren(); }
+  took(t('dateAdded') + ': ' + d.title, () => post('dates', {event: 'gone', id: d.id}));
+}
+async function endDate(id) {
+  const d = (N.plan?.dates || []).find(d => d.id === id);
+  if (!d || !await post('dates', {event: 'done', id})) return toast(t('err').net);
+  took(t('dateDone') + ': ' + d.title, () => post('dates', {event: 'back', id}));
+}
+const HOLD = 8; // seconds to take a date back
+function took(text, back) { S.back = back; toast(cut(text, 60), true, HOLD); setTimeout(() => { if (S.back === back) S.back = null; }, HOLD * 1000); }
 function go(v) { S.view = v; S.sheet = false; S.insp = null; S.fresh = true; render(); scrollTo(0, 0); }
 
 document.addEventListener('click', async e => {
@@ -397,6 +436,8 @@ document.addEventListener('click', async e => {
   else if (b.id === 'theme') theme();
   else if (b.id === 'down') go('week');
   else if (d.opt) choose(+d.opt);
+  else if (d.pv) { S.pv = +d.pv; preview(S.pv); $(`[data-pv="${S.pv}"]`)?.focus({preventScroll: true}); }
+  else if ('ends' in d) endDate(d.ends);
   else if (d.chip) ask(cur(), d.chip);
   else if (d.use) decide(cur(), talkOf(cur())[d.use].q);
   else if (d.asq) { const a = cur(), q = talkOf(a)[d.asq].q; S.talk[a.id] = S.talk[a.id].filter(x => x.q !== q); ask(a, q); }
@@ -422,7 +463,9 @@ document.addEventListener('click', async e => {
 });
 function sheet() { S.sheet = !!S.insp; $('.live')?.classList.toggle('sheet', S.sheet); over.ref = undefined; inspect(S.insp); }
 const over = e => {
-  if (!N || S.view !== 'live' || phone()) return;
+  if (!N || S.view !== 'live') return;
+  const o = e.target.closest?.('.opt'); if (o) preview(+o.dataset.opt); else if (!e.target.closest?.('.pic')) preview(S.pv);
+  if (phone()) return;
   const b = e.target.closest?.('[data-ref]'), l = e.target.closest?.('[data-loss]'), rows = $('.rows');
   const id = b?.dataset.ref.startsWith('ask|') ? b.dataset.ref.slice(4) : null, q = id && dec(id), on = q && isOpen(q) ? id : null;
   $$('.seg').forEach(s => s.classList.toggle('flash', !!l && /bad|you/.test(s.dataset.s)));
@@ -435,10 +478,11 @@ const over = e => {
 };
 document.addEventListener('mouseover', over);
 document.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) over(e); });
-document.addEventListener('submit', e => { e.preventDefault(); submit(); });
-document.addEventListener('input', e => { if (e.target.matches('.field textarea')) { S.draft[cur().id] = e.target.value; size(e.target); wires(); } });
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.matches('.add')) addDate(); else submit(); });
+document.addEventListener('input', e => { if (e.target.matches('.add input')) { S.date = e.target.value; look(); } else if (e.target.matches('.field textarea')) { S.draft[cur().id] = e.target.value; size(e.target); wires(); } });
 document.addEventListener('keydown', e => {
   if (!N) return;
+  if (e.target.matches?.('.add input')) { if (e.key === 'Escape') e.target.blur(); return; }
   if (e.target.matches?.('textarea')) {
     if (e.key === 'Escape') { need(null); ready(); }
     // Enter also ends an input method composition; only a finished word may send
@@ -446,10 +490,11 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat && !/^Arrow/.test(e.key)) return;
-  const k = e.key.toLowerCase(), v = {b: 'live', q: 'quota', n: 'week'}[k];
+  const k = e.key.toLowerCase(), v = {b: 'live', d: 'dates', q: 'quota', n: 'week'}[k];
   if (v) return go(v);
   if (k === 't') return theme();
   if (k === 'z') return undo();
+  if (k === '+' || k === '=') { e.preventDefault(); go('dates'); return $('.add input').focus(); }
   if (S.view !== 'live') return;
   if (k === 'escape') { S.insp = null; sheet(); }
   const p = pending(); if (!p.length) return;

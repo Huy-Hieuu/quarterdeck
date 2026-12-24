@@ -1,0 +1,100 @@
+{
+  "id": "shop-api/order-search",
+  "question": "Who gets the new order search first?",
+  "why": "The new search finds an old order in one second. The old one takes eight.",
+  "options": [
+    {
+      "label": "Staff",
+      "why": "Eleven people, from today. They search all day.",
+      "recommended": true,
+      "reply": "staff"
+    },
+    {
+      "label": "Some customers",
+      "why": "One in ten, picked at random.",
+      "reply": "a share of customers: 10 percent"
+    },
+    {
+      "label": "Everyone",
+      "why": "The old search is switched off.",
+      "reply": "everyone"
+    }
+  ],
+  "link": "https://git.example.com/shop/pull/214",
+  "pic": {
+    "kind": "flow",
+    "nodes": [
+      [
+        "who",
+        "Who asks"
+      ],
+      [
+        "old",
+        "Old search",
+        "8 seconds"
+      ],
+      [
+        "db",
+        "Orders"
+      ]
+    ],
+    "links": [
+      [
+        "who",
+        "old"
+      ],
+      [
+        "old",
+        "db"
+      ]
+    ],
+    "focus": "old",
+    "choices": [
+      {
+        "add": [
+          [
+            "new",
+            "New search",
+            "who",
+            "db",
+            "1 second"
+          ]
+        ],
+        "set": {
+          "who": "11 staff"
+        },
+        "say": "Customers keep the old search"
+      },
+      {
+        "add": [
+          [
+            "new",
+            "New search",
+            "who",
+            "db",
+            "1 second"
+          ]
+        ],
+        "set": {
+          "who": "1 in 10"
+        },
+        "say": "A few customers try it first"
+      },
+      {
+        "add": [
+          [
+            "new",
+            "New search",
+            "who",
+            "db",
+            "1 second"
+          ]
+        ],
+        "drop": [
+          "old"
+        ],
+        "say": "All customers get the new one"
+      }
+    ]
+  }
+}

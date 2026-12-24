@@ -1,0 +1,282 @@
+// Package card reads the decision cards a first mate writes: a question in
+// plain words, two or three choices, and a picture of what each one changes.
+// The files are untrusted, like every record.
+package card
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
+	"github.com/Huy-Hieuu/quarterdeck/internal/words"
+)
+
+// Card is one decision in plain words. Every part but the id may be missing.
+type Card struct {
+	ID       string
+	Question string
+	Why      string
+	Options  []Option
+	Link     words.Link
+	Pic      *Pic
+}
+
+// Option is one choice.
+type Option struct {
+	Label, Why, Reply string
+	Recommended       bool
+}
+
+const (
+	maxFile  = 64 << 10
+	maxCards = 500
+	most     = 9 // options: the keys 1 to 9
+)
+
+// Parse reads one file. A picture that is not sound is left out and named in
+// the second result; every other mistake makes the card unusable.
+func Parse(b []byte) (c Card, picture, err error) {
+	var r struct {
+		ID       string `json:"id"`
+		Question string `json:"question"`
+		Why      string `json:"why"`
+		Options  []struct {
+			Label       string `json:"label"`
+			Why         string `json:"why"`
+			Reply       string `json:"reply"`
+			Recommended bool   `json:"recommended"`
+		} `json:"options"`
+		Link string          `json:"link"`
+		Pic  json.RawMessage `json:"pic"`
+	}
+	if len(b) > maxFile {
+		return c, nil, fmt.Errorf("the file is larger than %d KB", maxFile>>10)
+	}
+	if err := json.Unmarshal(b, &r); err != nil {
+		return c, nil, err
+	}
+	if c.ID = r.ID; c.ID == "" {
+		return c, nil, errors.New("id is missing: use asks[].id of quarterdeck --json")
+	}
+	c.Question, c.Why = short(r.Question, 400), short(r.Why, 1200)
+	if len(r.Options) > most {
+		return c, nil, fmt.Errorf("%d options, the keys go to %d", len(r.Options), most)
+	}
+	for i, o := range r.Options {
+		x := Option{Label: short(o.Label, 80), Why: short(o.Why, 400), Reply: short(o.Reply, 2000), Recommended: o.Recommended}
+		if x.Label == "" {
+			return c, nil, fmt.Errorf("option %d has no label", i+1)
+		}
+		if x.Reply == "" {
+			x.Reply = x.Label
+		}
+		c.Options = append(c.Options, x)
+	}
+	if r.Link != "" {
+		l, ok := words.SafeLink(r.Link)
+		if !ok {
+			return c, nil, errors.New("link must be a full http or https address")
+		}
+		c.Link = l
+	}
+	if len(r.Pic) > 0 && string(r.Pic) != "null" {
+		c.Pic, picture = parsePic(r.Pic, len(c.Options))
+	}
+	return c, picture, nil
+}
+
+func short(s string, n int) string { return cell.Cut(cell.Clean(s), n) }
+
+// The guide: what still reads at one glance, on a phone too.
+const (
+	guideQuestion = 60
+	guideWhy      = 160
+	guideLabel    = 18
+	guideDetail   = 48
+	guideSmall    = 12
+	guideSay      = 32
+)
+
+// Check says in one line what is wrong with a file, "" when it is fine.
+func Check(b []byte) string {
+	c, picture, err := Parse(b)
+	if err != nil {
+		return err.Error()
+	}
+	var out []string
+	long := func(what, s string, n int) {
+		if w := cell.Width(s); w > n {
+			out = append(out, fmt.Sprintf("%s has %d characters, at most %d", what, w, n))
+		}
+	}
+	if picture != nil {
+		out = append(out, picture.Error())
+	}
+	if c.Question == "" {
+		out = append(out, "question is missing")
+	}
+	long("question", c.Question, guideQuestion)
+	long("why", c.Why, guideWhy)
+	if n := len(c.Options); n < 2 || n > 3 {
+		out = append(out, fmt.Sprintf("%d options, 2 or 3 are best", n))
+	}
+	rec := 0
+	for i, o := range c.Options {
+		long(fmt.Sprintf("label of option %d", i+1), o.Label, guideLabel)
+		long(fmt.Sprintf("why of option %d", i+1), o.Why, guideDetail)
+		if o.Recommended {
+			rec++
+		}
+	}
+	if rec > 1 {
+		out = append(out, "more than one option is recommended")
+	}
+	if p := c.Pic; p != nil {
+		p.check(long, func(s string) { out = append(out, "pic: "+s) })
+	}
+	return strings.Join(out, "; ")
+}
+
+func (p *Pic) check(long func(string, string, int), say func(string)) {
+	label := 12 // of one box: three wide ones, or four narrow ones
+	switch {
+	case p.Kind == "bars":
+		label = 8
+		if len(p.Rows) > 4 {
+			say("more than 4 bars")
+		}
+		for _, r := range p.Rows {
+			long("pic: "+r.ID, r.Label, label)
+		}
+	case p.Kind == "time":
+		if len(p.Nodes) > 4 {
+			label = 10
+		}
+		if len(p.Nodes) > 5 {
+			say("more than 5 points")
+		}
+	default:
+		if len(p.Nodes) > 3 {
+			label = 8
+		}
+		if len(p.Nodes) > 4 {
+			say("more than 4 boxes")
+		}
+	}
+	for _, n := range p.Nodes {
+		long("pic: "+n.ID, n.Label, label)
+		long("pic: small words of "+n.ID, n.Sub, guideSmall)
+	}
+	total := map[string]bool{}
+	for i, c := range p.Choices {
+		long(fmt.Sprintf("pic: say of choice %d", i+1), c.Say, guideSay)
+		if len(c.Add) > 1 {
+			say(fmt.Sprintf("choice %d adds more than one part", i+1))
+		}
+		for _, a := range c.Add {
+			total[a.ID] = true
+			long("pic: "+a.ID, a.Label, 12)
+			long("pic: small words of "+a.ID, a.Sub, guideSmall)
+		}
+		for id, s := range c.Set {
+			long("pic: small words of "+id, s, guideSmall)
+		}
+	}
+	if len(p.Nodes)+len(total) > 6 {
+		say("more than 6 parts with what the choices add")
+	}
+}
+
+// Folder keeps the cards of a folder in memory. It reads a file again only
+// when it changed. It is not safe for two callers at once.
+type Folder struct {
+	Path  string
+	known map[string]kept
+	cards map[string]Card
+}
+
+type kept struct {
+	size int64
+	at   time.Time
+	card *Card // nil: not usable
+}
+
+// Read returns the cards by the id of their decision, and whether they
+// changed. A file that cannot be used is skipped and counted.
+func (f *Folder) Read() (cards map[string]Card, bad int, changed bool, err error) {
+	root, err := os.OpenRoot(f.Path)
+	if err != nil {
+		return f.cards, 0, false, err
+	}
+	defer root.Close()
+	d, err := root.OpenFile(".", os.O_RDONLY|syscall.O_DIRECTORY|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return f.cards, 0, false, err
+	}
+	list, err := d.ReadDir(4 * maxCards)
+	d.Close()
+	if err != nil && err != io.EOF {
+		return f.cards, 0, false, err
+	}
+	next := map[string]kept{}
+	for _, e := range list {
+		name := e.Name()
+		if !strings.EqualFold(filepath.Ext(name), ".json") || strings.HasPrefix(name, ".") || len(next) >= maxCards {
+			continue
+		}
+		fi, err := root.Stat(name)
+		if err != nil || !fi.Mode().IsRegular() {
+			continue
+		}
+		k, ok := f.known[name]
+		if !ok || k.size != fi.Size() || !k.at.Equal(fi.ModTime()) {
+			changed = true
+			k = kept{size: fi.Size(), at: fi.ModTime()}
+			if b, err := small(root, name); err == nil {
+				if c, _, err := Parse(b); err == nil {
+					k.card = &c
+				}
+			}
+		}
+		next[name] = k
+	}
+	if changed = changed || len(next) != len(f.known); changed || f.cards == nil {
+		f.known, f.cards = next, map[string]Card{}
+		at := map[string]time.Time{}
+		for _, name := range slices.Sorted(maps.Keys(next)) {
+			k := next[name]
+			// Two files for one decision: the newer one is meant.
+			if k.card != nil && !k.at.Before(at[k.card.ID]) {
+				f.cards[k.card.ID], at[k.card.ID] = *k.card, k.at
+			}
+		}
+	}
+	for _, k := range f.known {
+		if k.card == nil {
+			bad++
+		}
+	}
+	return f.cards, bad, changed, nil
+}
+
+func small(root *os.Root, name string) ([]byte, error) {
+	f, err := root.OpenFile(name, os.O_RDONLY|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	if fi, err := f.Stat(); err != nil || !fi.Mode().IsRegular() {
+		return nil, fs.ErrInvalid
+	}
+	return io.ReadAll(io.LimitReader(f, maxFile+1))
+}

@@ -94,7 +94,7 @@ func (w *Words) IsQuestion(s string) bool {
 	if strings.HasSuffix(strings.TrimSpace(s), "?") {
 		return true
 	}
-	plain := strings.Join(wordRe.FindAllString(strings.ToLower(bare(s)), -1), " ")
+	plain := strings.Join(wordRe.FindAllString(strings.ToLower(Bare(s)), -1), " ")
 	for _, p := range w.question {
 		if p.MatchString(plain) {
 			return true
@@ -116,8 +116,8 @@ var accents = func() map[rune]rune {
 	return m
 }()
 
-// bare takes the accents off Vietnamese letters, composed or not.
-func bare(s string) string {
+// Bare takes the accents off Vietnamese letters, composed or not.
+func Bare(s string) string {
 	return strings.Map(func(r rune) rune {
 		if r >= 0x300 && r <= 0x36f {
 			return -1

@@ -1,0 +1,100 @@
+{
+  "id": "shop-api/order-search",
+  "question": "Ai được dùng tìm kiếm đơn hàng mới trước?",
+  "why": "Tìm kiếm mới trả về một đơn cũ trong một giây. Bản cũ mất tám giây.",
+  "options": [
+    {
+      "label": "Nhân viên",
+      "why": "11 người, từ hôm nay. Họ tìm đơn cả ngày.",
+      "recommended": true,
+      "reply": "staff"
+    },
+    {
+      "label": "Một phần khách",
+      "why": "Một phần mười, chọn ngẫu nhiên.",
+      "reply": "a share of customers: 10 percent"
+    },
+    {
+      "label": "Tất cả",
+      "why": "Tắt tìm kiếm cũ.",
+      "reply": "everyone"
+    }
+  ],
+  "link": "https://git.example.com/shop/pull/214",
+  "pic": {
+    "kind": "flow",
+    "nodes": [
+      [
+        "who",
+        "Người tìm"
+      ],
+      [
+        "old",
+        "Tìm kiếm cũ",
+        "8 giây"
+      ],
+      [
+        "db",
+        "Đơn hàng"
+      ]
+    ],
+    "links": [
+      [
+        "who",
+        "old"
+      ],
+      [
+        "old",
+        "db"
+      ]
+    ],
+    "focus": "old",
+    "choices": [
+      {
+        "add": [
+          [
+            "new",
+            "Tìm kiếm mới",
+            "who",
+            "db",
+            "1 giây"
+          ]
+        ],
+        "set": {
+          "who": "11 nhân viên"
+        },
+        "say": "Khách vẫn dùng tìm kiếm cũ"
+      },
+      {
+        "add": [
+          [
+            "new",
+            "Tìm kiếm mới",
+            "who",
+            "db",
+            "1 giây"
+          ]
+        ],
+        "set": {
+          "who": "vài khách"
+        },
+        "say": "Một phần khách thử trước"
+      },
+      {
+        "add": [
+          [
+            "new",
+            "Tìm kiếm mới",
+            "who",
+            "db",
+            "1 giây"
+          ]
+        ],
+        "drop": [
+          "old"
+        ],
+        "say": "Mọi người dùng tìm kiếm mới"
+      }
+    ]
+  }
+}

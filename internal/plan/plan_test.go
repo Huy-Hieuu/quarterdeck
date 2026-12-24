@@ -1,0 +1,144 @@
+package plan
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+)
+
+// A Thursday, 10:40.
+var now = time.Date(2026, 12, 24, 10, 40, 0, 0, time.FixedZone("test", 7*3600))
+
+func TestParse(t *testing.T) {
+	for _, c := range []struct{ lang, in, when, title string }{
+		{"vi", "gọi Lan thứ 6 21h", "2026-12-25T21:00", "Gọi Lan"},
+		{"vi", "họp ra mắt 28/12 9h30", "2026-12-28T09:30", "Họp ra mắt"},
+		{"vi", "mai 8h chạy bộ", "2026-12-25T08:00", "Chạy bộ"},
+		{"vi", "Mai 8h chạy bộ", "2026-12-25T08:00", "Chạy bộ"}, // a phone writes the first letter large
+		{"vi", "gọi Mai 15h", "2026-12-24T15:00", "Gọi Mai"},
+		{"vi", "gọi Mai mai 15h", "2026-12-25T15:00", "Gọi Mai"},
+		{"vi", "chủ nhật ăn tối với mẹ", "2026-12-27", "Ăn tối với mẹ"},
+		{"vi", "cn 9h chợ", "2026-12-27T09:00", "Chợ"},
+		{"vi", "nộp báo cáo t2 tuần sau", "2027-01-04", "Nộp báo cáo"},
+		{"vi", "mua hoa hôm nay", "2026-12-24", "Mua hoa"},
+		{"vi", "trả sách mốt", "2026-12-26", "Trả sách"},
+		{"vi", "uống thuốc 9h", "2026-12-25T09:00", "Uống thuốc"}, // nine has passed
+		{"vi", "nghĩ tên cho quán", "", "Nghĩ tên cho quán"},
+		{"vi", "gia hạn 5/1", "2027-01-05", "Gia hạn"}, // next year
+		{"vi", "gia hạn 31/2", "", "Gia hạn 31/2"},
+		{"vi", "bánh 25h", "", "Bánh 25h"},
+		{"en", "call Dana friday 3pm", "2026-12-25T15:00", "Call Dana"},
+		{"en", "lunch with Mai at 12:15 am tomorrow", "2026-12-25T00:15", "Lunch with Mai"},
+		{"en", "send mai the plan", "", "Send mai the plan"},
+		{"en", "dentist next week", "2026-12-31", "Dentist"},
+		{"en", "thursday", "2026-12-31", ""},
+		{"en", "sat 10:00 market", "2026-12-26T10:00", "Market"},
+	} {
+		l := Parse(c.in, now, c.lang)
+		got := ""
+		if !l.When.IsZero() {
+			got = l.When.Format(dayOnly)
+			if l.Timed {
+				got = l.When.Format(stamp)
+			}
+		}
+		if got != c.when || l.Title != c.title {
+			t.Errorf("%s %q: %q %q, want %q %q", c.lang, c.in, got, l.Title, c.when, c.title)
+		}
+	}
+	// Some keyboards send an accent on its own after its letter.
+	if l := Parse("go\u0323i Lan thu\u031b\u0301 6 21h", now, "vi"); l.Title != "Go\u0323i Lan" || l.When.Format(stamp) != "2026-12-25T21:00" {
+		t.Errorf("%+v", l)
+	}
+}
+
+func TestBook(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "state", "dates.jsonl")
+	b := &Book{Path: path}
+	list := func(b *Book, file ...model.Date) string {
+		all, err := b.Merge(file, now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var s []string
+		for _, d := range all {
+			at := "-"
+			if d.When > 0 {
+				at = time.Unix(d.When, 0).In(now.Location()).Format("02 15:04")
+			}
+			s = append(s, d.Title+" "+at)
+		}
+		return strings.Join(s, ", ")
+	}
+	id, err := b.Add("gọi Lan thứ 6 21h", "vi", now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.Add("mua hoa", "vi", now)
+	file := model.Date{ID: "w1", Title: "Launch", When: now.Add(time.Hour).Unix(), Timed: true}
+	if got := list(b, file); got != "Launch 24 11:40, Gọi Lan 25 21:00, Mua hoa -" {
+		t.Error(got)
+	}
+	d := model.Date{ID: id, Title: "Gọi Lan", Raw: "gọi Lan thứ 6 21h"}
+	if err := b.Edit(d, "gọi Lan 28/12 8h", "vi", now); err != nil {
+		t.Fatal(err)
+	}
+	b.Move(file, now.Add(2*time.Hour), now)
+	if got := list(b, file); got != "Launch 24 12:40, Gọi Lan 28 08:00, Mua hoa -" {
+		t.Error(got)
+	}
+	b.End(id, true, now)
+	b.End("w1", true, now)
+	if got := list(b, file); got != "Mua hoa -" {
+		t.Error(got)
+	}
+	b.Restore(id, now)
+	b.Restore("w1", now)
+	want := "Launch 24 11:40, Gọi Lan 28 08:00, Mua hoa -"
+	if got := list(b, file); got != want {
+		t.Error(got)
+	}
+	if err := b.End("dnone", true, now); err != ErrNoDate {
+		t.Error(err)
+	}
+
+	// Another process reads the same. Half a line after a crash costs only itself.
+	f, _ := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0)
+	f.WriteString(`{"id":"d9","add":"2026-12`)
+	f.Close()
+	c := &Book{Path: path}
+	if got := list(c, file); got != want {
+		t.Error(got)
+	}
+	if _, err := c.Add("sau sự cố", "vi", now); err != nil {
+		t.Fatal(err)
+	}
+	if got := list(b, file); got != want+", Sau sự cố -" {
+		t.Error(got)
+	}
+	if fi, _ := os.Stat(path); fi.Mode().Perm() != 0o600 {
+		t.Error(fi.Mode())
+	}
+}
+
+func TestReadWork(t *testing.T) {
+	p, err := Read([]byte(`{"checked":"2026-12-24T10:38","extra":1,"dates":[
+	{"when":"2026-12-28","title":"Launch \u001b[2J","who":"Dana"},{"when":"2026-12-25T09:30","title":"Call","who":"you"},{"when":"some day","title":"Later"},{"when":"2026-12-25"}],
+	"work":[{"title":"Page","state":"done","at":"2026-12-23","proof":"https://example.com/1"},{"title":"Bad link","state":"done","proof":"javascript:1"},{"title":"Odd","state":"flying"},{"state":"done"}]}`), now.Location())
+	if err != nil || len(p.Dates) != 3 || len(p.Work) != 2 {
+		t.Fatalf("%+v %v", p, err)
+	}
+	if d := p.Dates; d[0].Title != "Call" || !d[0].Yours || !d[0].Timed || strings.Contains(d[1].Title, "\x1b") || d[1].Who != "Dana" || d[1].Timed || d[2].When != 0 {
+		t.Errorf("%+v", d)
+	}
+	if p.Work[0].Proof == nil || p.Work[1].Proof != nil || p.Work[0].Checked != p.Checked || p.Checked != now.Unix()-120 {
+		t.Errorf("%+v", p.Work)
+	}
+	if _, err := Read([]byte(`[1]`), now.Location()); err == nil {
+		t.Error("a list is no work file")
+	}
+}

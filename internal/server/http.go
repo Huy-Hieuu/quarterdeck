@@ -17,6 +17,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/plan"
 	"github.com/Huy-Hieuu/quarterdeck/internal/say"
 	"github.com/Huy-Hieuu/quarterdeck/internal/source"
 )
@@ -67,8 +68,8 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 	mux.HandleFunc("GET /api/health", health)
 
 	type body struct {
-		ID, Text, Key, Event, Rev string
-		Until                     int64
+		ID, Text, Key, Event, Rev, Raw string
+		Until                          int64
 	}
 	post := func(path string, f func(http.ResponseWriter, *http.Request, body)) {
 		mux.HandleFunc("POST "+path, func(w http.ResponseWriter, r *http.Request) {
@@ -86,7 +87,7 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 				http.Error(w, errClosed.Error(), http.StatusServiceUnavailable)
 				return
 			}
-			b.Text = strings.TrimSpace(b.Text)
+			b.Text, b.Raw = strings.TrimSpace(b.Text), strings.TrimSpace(b.Raw)
 			f(w, r, b)
 		})
 	}
@@ -127,6 +128,7 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 		reply(w, true)
 	})
 	post("/api/ask", func(w http.ResponseWriter, r *http.Request, b body) { h.question(w, r, b.ID, b.Text) })
+	post("/api/dates", func(w http.ResponseWriter, r *http.Request, b body) { h.postDate(w, b.Event, b.ID, b.Raw, b.Until) })
 	if d, ok := h.feed.(DemoSwitch); ok {
 		post("/api/demo", func(w http.ResponseWriter, r *http.Request, b body) {
 			h.mu.Lock()
@@ -136,6 +138,7 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 			clear(h.state.Answers)
 			clear(h.state.Threads)
 			clear(h.state.Marks)
+			h.dates = plan.Book{}
 			h.state.Away = nil
 			h.mu.Unlock()
 			reply(w, d.Play(b.Event))

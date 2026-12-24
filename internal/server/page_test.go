@@ -19,6 +19,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/card"
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/state"
@@ -33,7 +34,7 @@ const payload = `~' zz-a='1' " zz-b="1"><zz-evil zz-c></zz-evil><script>zz()</sc
 // hold even when one of them is a surprise.
 var codes = map[string]bool{"Snapshot.Run": true, "Snapshot.Demo": true, "Snapshot.Lang": true, "Ask.Fold": true, "Ask.Rev": true, "Ask.Home": true,
 	"Turn.Err": true, "Answer.State": true, "Answer.Rev": true, "Task.State": true, "Agent.State": true, "Seg.State": true, "Task.Wait": true, "Task.From": true,
-	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true}
+	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Base": true, "Answer.Base": true, "Pic.ID": true, "Date.From": true, "Job.State": true}
 
 // poison adds the payload to every text of a snapshot and notes which fields
 // had one. Equal texts stay equal, so names still match.
@@ -46,6 +47,15 @@ func poison(v reflect.Value, field string, filled map[string]bool) {
 	case reflect.Slice:
 		for i := range v.Len() {
 			poison(v.Index(i), field, filled)
+		}
+	case reflect.Map: // the picture names its parts with the keys
+		if v.Type().Elem().Kind() == reflect.String {
+			for _, k := range v.MapKeys() {
+				x := v.MapIndex(k).String()
+				v.SetMapIndex(k, reflect.Value{})
+				v.SetMapIndex(reflect.ValueOf("~"+k.String()+payload), reflect.ValueOf("~"+x+payload))
+				filled[field] = true
+			}
 		}
 	case reflect.Struct:
 		for i := range v.NumField() {
@@ -97,9 +107,13 @@ func (f *hostile) Snapshot(time.Time) *model.Snapshot {
 		Sources: []model.Source{{Name: "src-ok", State: "ok", At: now, Note: "src-note"}, {Name: "src-bad", State: "down", Note: "src-down"}, {Name: "src-odd", State: "src-state"}},
 		Asks: []model.Ask{
 			ask("full", "", model.Ask{Task: "t-you", What: "what", Waits: "waits", Due: now + 7200, Minutes: 5, Links: links("a-link"), Path: "path", Tags: []string{"tag"}, Raw: "raw", Cut: true, Chips: []string{"chip"},
+				Pic: &card.Pic{Kind: "flow", Nodes: []card.Node{{ID: "n1", Label: "p-one", Sub: "p-sub"}, {ID: "n2", Label: "p-two"}}, Links: [][2]int{{0, 1}}, Focus: "n2",
+					Choices: []card.Choice{{Say: "p-say", Add: []card.Added{{Node: card.Node{ID: "n3", Label: "p-new", Sub: "p-newsub"}, From: "n1", To: "n2"}}}, {Set: map[string]string{"n1": "p-set"}, Drop: []string{"n2"}}}},
 				Options: []model.Option{{Label: "opt", Detail: "det", Reply: "reply", Rec: true, Why: "why"}, {Label: "opt2", Detail: "det2", Reply: "reply2", Input: true}}}),
-			ask("plain", "", model.Ask{Recommend: "recommend"}),
-			ask("failed", "", model.Ask{}), ask("copied", "", model.Ask{Task: "t-copied"}),
+			ask("plain", "", model.Ask{Recommend: "recommend", Options: []model.Option{{Label: "o1", Reply: "o1"}}, Pic: &card.Pic{Kind: "time", Focus: "n1",
+				Nodes: []card.Node{{ID: "n1", Label: "p-point", Sub: "p-when"}, {ID: "n2", Label: "p-point2", Sub: "p-when2"}}, Choices: []card.Choice{{Add: []card.Added{{Node: card.Node{ID: "n3", Label: "p-late", Sub: "p-later"}, After: "n1"}}}}}}),
+			ask("failed", "", model.Ask{Options: []model.Option{{Label: "o2", Reply: "o2"}},
+				Pic: &card.Pic{Kind: "bars", Unit: "p-unit", Focus: "n1", Rows: []card.Bar{{ID: "n1", Label: "p-bar", Value: 8}}, Choices: []card.Choice{{To: map[string]float64{"~n1" + payload: 100}}}}}), ask("copied", "", model.Ask{Task: "t-copied"}),
 			ask("loose", "loose", model.Ask{}), ask("old", "old", model.Ask{}), ask("older", "old", model.Ask{}), ask("closed", "closed", model.Ask{}),
 		},
 		Tasks: []model.Task{
@@ -120,6 +134,8 @@ func (f *hostile) Snapshot(time.Time) *model.Snapshot {
 			Repeats:   []model.Repeat{{Name: "cause", Count: 3, Why: "r-why", Fix: "r-fix", State: "run"}, {Name: "r-odd", Count: 1, State: "r-state"}},
 			Frictions: []model.Repeat{{Name: "fric", Count: 2, Why: "fr-why", Fix: "fr-fix", State: "fr-state"}}},
 		Away: &model.Away{From: now - 9*3600, To: now - 60},
+		Plan: &model.Plan{Dates: []model.Date{{ID: "w1", Title: "d-title", When: now + 86400, Timed: true, Who: "d-who", Prep: "d-prep", Act: "d-act", Raw: "d-raw", From: "agent"}, {ID: "w2", Title: "d-some", From: "agent", Tentative: true}},
+			Work: []model.Job{{Title: "job", Group: "job-group", Waits: "job-waits", Act: "job-act", Proof: &words.Link{Label: "job-link", URL: "https://x.example/?job"}, State: "running"}}},
 	}
 	if f.more.Load() {
 		s.Asks = append(s.Asks, ask("fresh", "", model.Ask{Due: now + 3600}))
@@ -306,7 +322,8 @@ func TestRecordTextNeverBecomesHTML(t *testing.T) {
 	}
 	for _, s := range strings.Fields("full full-name full-q shop data what waits raw chip opt det reply why opt2 det2 reply2 recommend failed ans-f ans-c turn-q turn-a turn-src turn-q2 asked by " +
 		"plain-q loose-q old-q closed-q t-you t-copied t-bad t-bad-name t-why t-note t-link t-raw t-run-name t-now2 t-wait-name seg-run seg-bad seg-odd seg-now cause " +
-		"waiton f-name f-text src-ok src-note src-bad src-down src-odd src-state quiet acc eff daily weekly r-why r-fix r-odd fric fr-why fr-fix fresh-q") {
+		"waiton f-name f-text src-ok src-note src-bad src-down src-odd src-state quiet acc eff daily weekly r-why r-fix r-odd fric fr-why fr-fix fresh-q " +
+		"p-one p-sub p-two p-say p-new p-newsub p-set p-point p-when p-late p-later p-bar p-unit d-title d-who d-prep d-some") {
 		if !seen[s] {
 			t.Errorf("the text %q was on no screen, so this test says nothing about it", s)
 		}

@@ -1,0 +1,77 @@
+{
+  "id": "first mate/offer-dana",
+  "question": "Gửi báo giá cho Dana?",
+  "why": "Dana có ba tiệm bánh và muốn một trang đặt bánh. Cô ấy quyết trước cuối tuần.",
+  "options": [
+    {
+      "label": "Gửi",
+      "why": "1.900 USD, bốn tuần, PDF hai trang.",
+      "recommended": true,
+      "reply": "send"
+    },
+    {
+      "label": "Lùi ngày bắt đầu",
+      "why": "Sửa PDF trước, rồi bạn xem lại.",
+      "reply": "move the start by one week"
+    },
+    {
+      "label": "Đọc trước",
+      "why": "Mở PDF, chưa gửi gì.",
+      "reply": "read it first"
+    }
+  ],
+  "link": "https://example.com/offer-dana",
+  "pic": {
+    "kind": "time",
+    "points": [
+      [
+        "send",
+        "hôm nay",
+        "Gửi báo giá"
+      ],
+      [
+        "ok",
+        "2 ngày",
+        "Dana quyết"
+      ],
+      [
+        "start",
+        "tuần 2",
+        "Bắt đầu"
+      ],
+      [
+        "ship",
+        "tuần 6",
+        "Giao"
+      ]
+    ],
+    "focus": "send",
+    "choices": [
+      {
+        "say": "Dana có hai ngày để đọc"
+      },
+      {
+        "set": {
+          "send": "mai",
+          "start": "tuần 3",
+          "ship": "tuần 7"
+        },
+        "say": "Giao trễ một tuần"
+      },
+      {
+        "add": [
+          [
+            "read",
+            "hôm nay",
+            "Bạn đọc",
+            ""
+          ]
+        ],
+        "set": {
+          "send": "chưa gửi"
+        },
+        "say": "Chưa có gì đến Dana"
+      }
+    ]
+  }
+}

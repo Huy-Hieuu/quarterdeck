@@ -1,0 +1,77 @@
+{
+  "id": "data/move-backups",
+  "question": "Chuyển bản sao lưu sang kho mới trên PROD?",
+  "why": "Mỗi đêm một bản sao toàn bộ dữ liệu được lưu lại. Kho mới rẻ bằng nửa, và một lần khôi phục thử từ đó đã chạy được.",
+  "options": [
+    {
+      "label": "Chuyển",
+      "why": "Bắt đầu tối nay, bản cũ giữ thêm 30 ngày.",
+      "recommended": true,
+      "reply": "switch"
+    },
+    {
+      "label": "Chưa",
+      "why": "Hai kho chạy song song, hỏi lại sau một tuần.",
+      "reply": "not now"
+    }
+  ],
+  "link": "https://git.example.com/data/pull/91",
+  "pic": {
+    "kind": "flow",
+    "nodes": [
+      [
+        "app",
+        "App"
+      ],
+      [
+        "dump",
+        "Sao lưu đêm"
+      ],
+      [
+        "old",
+        "Kho cũ",
+        "PROD"
+      ]
+    ],
+    "links": [
+      [
+        "app",
+        "dump"
+      ],
+      [
+        "dump",
+        "old"
+      ]
+    ],
+    "focus": "old",
+    "choices": [
+      {
+        "add": [
+          [
+            "new",
+            "Kho mới",
+            "dump",
+            "",
+            "rẻ bằng nửa"
+          ]
+        ],
+        "drop": [
+          "old"
+        ],
+        "say": "Kho cũ giữ thêm 30 ngày"
+      },
+      {
+        "add": [
+          [
+            "new",
+            "Kho mới",
+            "dump",
+            "",
+            "chạy thử"
+          ]
+        ],
+        "say": "Hai kho chạy song song một tuần"
+      }
+    ]
+  }
+}

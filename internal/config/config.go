@@ -85,6 +85,10 @@ type Config struct {
 	FrictionLog string   `json:"friction_log"`
 	Daily       string   `json:"measured_daily"`
 	Weekly      string   `json:"measured_weekly"`
+
+	// What a first mate writes for the person, see the README.
+	Cards string `json:"cards,omitempty"` // folder with decision cards
+	Work  string `json:"work,omitempty"`  // file with dates and work
 }
 
 // DefaultPath is where the file is looked for.
@@ -150,7 +154,7 @@ func (c *Config) fill() {
 			c.Homes[i].Name = "first mate"
 		}
 	}
-	c.FrictionLog = Expand(c.FrictionLog)
+	c.FrictionLog, c.Cards, c.Work = Expand(c.FrictionLog), Expand(c.Cards), Expand(c.Work)
 	def(&c.Rex.Every, 180)
 	def(&c.Rex.Timeout, 20)
 	def(&c.Quota.Every, 300)

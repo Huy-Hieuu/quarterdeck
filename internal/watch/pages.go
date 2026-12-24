@@ -1,0 +1,1179 @@
+package watch
+
+import (
+	"math"
+	"strings"
+
+	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/paint"
+	"github.com/Huy-Hieuu/quarterdeck/internal/plan"
+	"github.com/Huy-Hieuu/quarterdeck/internal/say"
+	"github.com/Huy-Hieuu/quarterdeck/internal/tty"
+)
+
+// page draws one of the pages in a panel of its own.
+func (u *ui) page(g *grid, x, y, w, h int) {
+	p, t := u.p, u.words.T
+	titles := map[string]string{"quota": t("quotaName"), "week": t("week"), "dates": t("dates"), "work": t("ledger")}
+	keys := map[string]string{"quota": "q", "week": "n", "dates": "d", "work": "l"}
+	z := u.zone("close", func() { u.toggle(u.view) })
+	b := box{line: p.Vio, title: titles[u.view], key: keys[u.view], right: "esc " + strings.ToLower(t("close")), rightZone: z}
+	if u.view == "quota" {
+		b.line = p.Done
+	}
+	if u.narrow {
+		b.right = "✕ " + strings.ToLower(t("close"))
+	}
+	if u.hot(z) {
+		b.rightInk = p.Ink
+	}
+	u.box(g, x, y, w, h, b)
+	if u.narrow {
+		g.Zone(x+w-12, y, 12, 2, z)
+	}
+	room := h - 3
+	switch {
+	case u.narrow && u.toast != "":
+		u.drawToast(g, x+2, y+h-2, w-4)
+		room--
+	case u.narrow || u.receiptHere():
+		room -= u.drawReceipt(g, x+1, y+h-3, w-2)
+	}
+	ix, iw := x+2, w-4
+	switch u.view {
+	case "quota":
+		u.quotaPage(g, ix, y+2, iw, room)
+	case "week":
+		u.weekPage(g, ix, y+2, iw, room)
+	case "dates":
+		u.datesPage(g, ix, y+2, iw, room)
+	case "work":
+		u.workPage(g, ix, y+2, iw, room)
+	}
+}
+
+// receiptHere reports whether the last receipt stands on the page of dates, next
+// to the date it is about, and not above the open card.
+func (u *ui) receiptHere() bool { return u.view == "dates" && u.done != nil && u.done.about == "" }
+
+// taken is how much of an account each slice of the last twelve hours took,
+// 0 to 1, in n slices.
+func taken(a *model.Account, n int) []float64 {
+	out := make([]float64, n)
+	if len(a.Past) == 0 {
+		return out
+	}
+	last := -1
+	for i, v := range a.Past {
+		if v < 0 {
+			continue
+		}
+		if last > v {
+			out[i*n/len(a.Past)] += float64(last-v) / 8
+		}
+		last = v
+	}
+	for i := range out {
+		out[i] = min(out[i], 1)
+	}
+	return out
+}
+
+// forecast says in a few words whether an account lasts until it is full again.
+func (u *ui) forecast(a *model.Account) string {
+	t, now := u.words.T, u.now().Unix()
+	first, last, slots := -1, -1, 0
+	for i := len(a.Past) - 1; i >= max(0, len(a.Past)-18); i-- { // three hours
+		v := a.Past[i]
+		if v < 0 {
+			continue
+		}
+		if last < 0 {
+			last = v
+			slots = i
+		}
+		if first >= 0 && v < first {
+			break // it was filled after this
+		}
+		first = v
+		if i < slots-17 {
+			break
+		}
+	}
+	span := 0
+	for i := len(a.Past) - 1; i >= 0 && first >= 0; i-- {
+		if a.Past[i] == first {
+			span = len(a.Past) - 1 - i
+			break
+		}
+	}
+	if used := first - a.Left; used > 0 && span > 0 {
+		runs := int64(float64(a.Left) / float64(used) * float64(span) * 600)
+		switch {
+		case a.Refill > 0 && now+runs > a.Refill:
+			return t("lasts", "d", u.words.Weekday(a.Refill))
+		case runs < 48*3600:
+			return t("dryIn", "t", u.words.Span(runs))
+		}
+	}
+	switch {
+	case a.Low:
+		return t("dry")
+	case a.Refill > now:
+		return t("fullAgain") + " " + u.words.DateWord(a.Refill, now, true)
+	}
+	return ""
+}
+
+func (u *ui) quotaPage(g *grid, x, y, w, h int) {
+	p, t, now := u.p, u.words.T, u.now().Unix()
+	if len(u.snap.Accounts) == 0 {
+		g.Text(x, y, cut(t("noQuota"), w), p.Mut, look{})
+		return
+	}
+	end := y + h
+	down, since := u.quotaDown()
+	if down {
+		s := t("sourceDown", "n", "quota")
+		if since > 0 {
+			s += " " + t("since", "t", u.words.When(since, now, false))
+		}
+		g.Text(x, y, "✕", p.Bad, look{})
+		g.Text(x+2, y, cut(s, w-2), p.Ink, look{})
+		y += 2
+	}
+	// Wide: the meter on the left, and on the right how fast it went and
+	// whether it lasts.
+	wide := w >= 60
+	nw, gw := u.accountNames(min(16, w/3))+1, 0
+	bw := min(30, w-nw-13)
+	if wide {
+		nw = min(nw, 13)
+		if gw = 14; w < 72 {
+			gw = 8
+		}
+		bw = min(28, w-nw-gw-30)
+	}
+	bw = max(bw, 8)
+	gx := x + nw + 1 + bw + 10
+	list := append([]model.Account(nil), u.accounts()...)
+	for i, a := range list { // the one that needs a hand is first
+		if a.Low {
+			copy(list[1:i+1], list[:i])
+			list[0] = a
+			break
+		}
+	}
+	for i := range list {
+		a := &list[i]
+		if y+2 > end {
+			break
+		}
+		dead := down || !a.Known
+		g.Text(x, y, cut(a.Name, nw), p.Ink, look{At: bold})
+		u.accountMeter(g, x+nw+1, y, bw, a, dead)
+		if dead {
+			g.Right(x+nw+1+bw+1+max(6, wd(t("unknown"))), y, t("unknown"), p.Mut, look{})
+		} else {
+			g.Right(x+nw+1+bw+6, y, num(int(math.Round(u.leftOf(a))))+"%", p.Amount(u.leftOf(a)/100), look{At: bold})
+		}
+		if gw > 0 && !dead {
+			u.graph(g, gx, y, gw, 2, taken(a, gw*2), func(v float64) color { return p.Amount(1 - v) })
+			ink, at := p.Ink, paint.Attr(0)
+			if a.Low {
+				ink, at = p.Bad, bold
+			}
+			g.Text(gx+gw+2, y, cut(u.forecast(a), x+w-gx-gw-2), ink, look{At: at})
+			g.Text(gx+gw+2, y+1, cut(t("lastHours", "n", "12"), x+w-gx-gw-2), p.Faint, look{})
+		}
+		px := u.pips(g, x+nw+1, y+1, a, 2, 8, p.Mut)
+		if a.Resets > 0 {
+			px++
+		}
+		tail, ink := "", p.Mut
+		switch {
+		case a.Use && a.Expires > 0:
+			tail, ink = t("useReset", "d", u.words.DayMonth(a.Expires-1)), p.You
+		case a.Expiring > 0 && a.Expires > 0:
+			tail = t("resetEnd", "n", num(a.Expiring), "d", u.words.DayMonth(a.Expires-1))
+		case a.Resets > 0:
+			tail = t("resetHas", "n", num(a.Resets))
+		case a.Refill > 0:
+			tail = t("fullAgain") + " " + u.words.DateWord(a.Refill, now, true)
+		}
+		room := x + w - px
+		if wide {
+			room = gx - 2 - px
+		}
+		g.Text(px, y+1, cut(tail, room), ink, look{})
+		y += 3
+	}
+}
+
+func (u *ui) weekPage(g *grid, x, y, w, h int) {
+	p, t := u.p, u.words.T
+	end, wk := y+h, u.snap.Week
+	if len(wk.Effect)+len(wk.Repeats)+len(wk.Frictions) == 0 {
+		g.Text(x, y, cut(t("noWeek"), w), p.Mut, look{})
+		return
+	}
+	if len(wk.Effect) > 0 {
+		g.Text(x, y, cut(t("doneWeek"), w), p.Mut, look{})
+		y += 2
+		most, bw := 1, max(8, min(36, w-20))
+		for _, e := range wk.Effect {
+			most = max(most, e.Done)
+		}
+		for _, e := range wk.Effect {
+			if y >= end-4 {
+				break
+			}
+			g.Text(x, y, cut(e.Name, 10), p.Ink, look{})
+			u.meter(g, x+11, y, bw, float64(e.Done)/float64(most)*100, paint.Mix(p.BRun, p.Run, .75), p.Line)
+			g.Right(x+11+bw+4, y, num(e.Done), p.Ink, look{At: bold})
+			if s := t("nStuck", "n", num(e.Blocked)); e.Blocked > 8 && 11+bw+6+wd(s) <= w {
+				g.Text(x+11+bw+6, y, s, p.Bad, look{})
+			}
+			y++
+		}
+		y++
+	}
+	for _, part := range []struct {
+		title string
+		list  []model.Repeat
+	}{{t("repeated"), wk.Repeats}, {t("frictions"), wk.Frictions}} {
+		if len(part.list) == 0 || y+4 > end {
+			continue
+		}
+		g.Text(x, y, cut(part.title, w), p.Mut, look{})
+		y += 2
+		for _, r := range part.list {
+			if y+2 > end {
+				break
+			}
+			n := t("nTimes", "n", num(r.Count))
+			g.Text(x, y, cut(r.Name, w-wd(n)-2), p.Ink, look{At: bold})
+			g.Right(x+w, y, n, p.Mut, look{})
+			if r.Why != "" {
+				g.Text(x, y+1, cut(strings.ToLower(t("because"))+" "+r.Why, w), p.Mut, look{})
+				y++
+			}
+			y += 2
+		}
+	}
+}
+
+// ---- dates
+
+// dates are those of the snapshot, with the ends of saved resets that matter.
+func (u *ui) dates() []model.Date {
+	if u.dated != nil {
+		return u.dated
+	}
+	out := []model.Date{}
+	if u.snap.Plan != nil {
+		out = append(out, u.snap.Plan.Dates...)
+	}
+	for _, a := range u.snap.Accounts {
+		if a.Use && a.Expires > u.now().Unix() {
+			out = append(out, model.Date{ID: "quota/" + a.Name, When: a.Expires - 1, Title: u.words.T("useFirst", "n", a.Name), From: "quota"})
+		}
+	}
+	plan.Sort(out)
+	u.dated = out
+	return out
+}
+
+func (u *ui) nextDate() *model.Date {
+	now := u.now().Unix()
+	for i, d := range u.dates() {
+		if d.When != 0 && (d.Timed && d.When >= now || !d.Timed && say.DayOf(d.When, now) >= 0) {
+			return &u.dates()[i]
+		}
+	}
+	return nil
+}
+
+// dayWord names the day of a date in a few cells.
+func (u *ui) dayWord(d *model.Date) string {
+	w, now := u.words, u.now().Unix()
+	if d.When == 0 {
+		return w.T("noDay")
+	}
+	switch say.DayOf(d.When, now) {
+	case 0:
+		return w.T("today")
+	case 1:
+		return w.T("tomorrow")
+	}
+	if w.Lang == "vi" {
+		return w.Weekday(d.When) + " " + w.DayMonth(d.When)
+	}
+	return w.DayMonth(d.When)
+}
+
+// left is the time until a date of today or this night.
+func (u *ui) left(d *model.Date) string {
+	if d.When == 0 || !d.Timed {
+		return ""
+	}
+	switch s := d.When - u.now().Unix(); {
+	case s < 0:
+		return u.words.T("passed")
+	case s < 86400:
+		return u.words.T("inTime", "t", u.words.Span(s))
+	}
+	return ""
+}
+
+func (u *ui) near(d *model.Date) bool {
+	s := d.When - u.now().Unix()
+	return d.Timed && s >= 0 && s < 3600
+}
+
+// markOf says whose date it is.
+func (u *ui) markOf(d *model.Date) (string, color) {
+	switch {
+	case d.Tentative:
+		return "◌", u.p.Faint
+	case d.From == "quota":
+		return u.sign.full, u.p.You
+	case d.Yours:
+		return "●", u.p.Vio
+	}
+	return "●", u.p.Run
+}
+
+// strip is the next seven days in one look: which of them are busy.
+func (u *ui) strip(g *grid, x, y, w int, list []model.Date) {
+	p, now := u.p, u.now()
+	cw := min(11, w/7)
+	for k := range 7 {
+		day := now.AddDate(0, 0, k)
+		var mine []int
+		for i, d := range list {
+			if d.When != 0 && say.DayOf(d.When, now.Unix()) == k {
+				mine = append(mine, i)
+			}
+		}
+		z := u.zone("day:"+num(k), func() {
+			if len(mine) > 0 {
+				u.sel = mine[0]
+			}
+		})
+		bg := color(0)
+		on := false
+		for _, i := range mine {
+			on = on || i == u.sel
+		}
+		if k == 0 {
+			bg = p.Sel
+		} else if on || u.hot(z) && len(mine) > 0 {
+			bg = p.Raise
+		}
+		cx := x + k*cw
+		g.Fill(cx, y, cw-1, 2, bg, z)
+		word, ink, at := u.words.Weekday(day.Unix()), p.Faint, paint.Attr(0)
+		if len(mine) > 0 {
+			ink = p.Mut
+		}
+		if k == 0 {
+			ink, at = p.Vio, bold
+			if cw >= 9 {
+				word = u.words.T("today")
+			}
+		}
+		g.Text(cx+1, y, word, ink, look{At: at})
+		ink, at = p.Faint, 0
+		if k == 0 || len(mine) > 0 {
+			ink = p.Ink
+		}
+		if len(mine) > 0 {
+			at = bold
+		}
+		g.Text(cx+1, y+1, day.Format("02"), ink, look{At: at})
+		for j, i := range mine[:min(len(mine), max(0, cw-5))] {
+			mark, c := u.markOf(&list[i])
+			g.Set(cx+4+j, y+1, mark, c, look{})
+		}
+	}
+}
+
+func (u *ui) datesPage(g *grid, x, y, w, h int) {
+	p, t, now := u.p, u.words.T, u.now()
+	typing, list := u.typing == "date", u.dates()
+	fh := 1
+	if u.narrow && !u.short {
+		fh = 3
+	}
+	fy := y + h - fh
+	// Wide: the day is a column. Narrow: it is a row of its own, so the title
+	// keeps the width.
+	col := w >= 60
+	dw, clock := 0, 9
+	if col {
+		dw = 11
+	}
+	tx := x + dw + clock
+	yy, bottom := y, fy-2
+	switch {
+	case len(list) == 0:
+		g.Text(x, yy, t("noDates"), p.Ink, look{At: bold})
+		for i, s := range fold(t("noDatesHint"), w, 2) {
+			g.Text(x, yy+1+i, s, p.Mut, look{})
+		}
+	case h >= 20:
+		u.strip(g, x, yy, w, list)
+		yy += 3
+	}
+	u.sel = min(u.sel, len(list)-1)
+	// The list starts so that the chosen row is in it.
+	from := 0
+	if rows := (bottom - yy) / 2; u.sel > rows {
+		from = u.sel - rows
+	}
+	last, hidden := "", 0
+	for i := from; i < len(list); i++ {
+		d := &list[i]
+		day, on := u.dayWord(d), u.sel == i && !typing
+		today := d.When != 0 && say.DayOf(d.When, now.Unix()) == 0
+		rows := 1
+		if on {
+			rows = u.footRows(d, col)
+		}
+		if last != "" && day != last {
+			yy++
+		}
+		need := rows
+		if !col && day != last {
+			need++
+		}
+		if yy+need > bottom || hidden > 0 {
+			hidden++
+			continue
+		}
+		di, da := p.Mut, paint.Attr(0)
+		if today {
+			di, da = p.Vio, bold
+		}
+		if !col && day != last {
+			s := day
+			if d.When != 0 && say.DayOf(d.When, now.Unix()) == 1 {
+				s = u.words.DayWord(d.When, now.Unix())
+			}
+			g.Text(x, yy, s, di, look{At: da})
+			yy++
+		}
+		z := u.zone("date:"+num(i), func() {
+			if u.sel == i {
+				u.sel = -1
+			} else {
+				u.sel = i
+			}
+		})
+		mark, mi := u.markOf(d)
+		bg := color(0)
+		if on {
+			bg = p.Sel
+		} else if u.hot(z) {
+			bg = p.Raise
+		}
+		g.Fill(x-1, yy, w+2, rows, bg, z)
+		if on {
+			edge := mi
+			if d.Tentative {
+				edge = p.Mut
+			}
+			for j := range rows {
+				g.Set(x-1, yy+j, "▎", edge, look{})
+			}
+		}
+		if col && day != last {
+			g.Text(x, yy, day, di, look{At: da})
+		}
+		mx := x + dw + 1
+		if col {
+			mx--
+		}
+		g.Text(mx, yy, mark, mi, look{})
+		hm, hi := "  ·", p.Faint
+		if d.Timed {
+			hm, hi = say.HM(d.When), p.Mut
+			if today {
+				hi = p.Ink
+			}
+		}
+		g.Text(mx+2, yy, hm, hi, look{})
+		left := u.left(d)
+		note, ni, na := left, p.Vio, paint.Attr(0)
+		switch {
+		case d.Tentative:
+			note, ni = t("tentative"), p.Faint
+		case d.From == "quota":
+			note, ni = t("byQuota"), p.Faint
+		case u.near(d):
+			ni, na = p.You, bold
+		}
+		nw := 0
+		if note != "" && (col || today) {
+			nw = wd(note) + 2
+			g.Right(x+w, yy, note, ni, look{At: na})
+		}
+		ti, ta := p.Ink, paint.Attr(0)
+		if d.Tentative || d.From == "quota" {
+			ti = p.Mut
+		} else if today {
+			ta = bold
+		}
+		g.Text(tx, yy, cut(d.Title, w-dw-clock-nw), ti, look{At: ta})
+		if on {
+			u.dateFoot(g, tx, yy, x+w, d, nw > 0, note, col)
+		}
+		if u.on(arriving, d.ID) {
+			g.Fade(x-1, yy, w+2, rows, (1-u.part(arriving))*.9)
+		}
+		last = day
+		yy += rows
+	}
+	if hidden > 0 {
+		g.Text(tx, min(yy, bottom), cut(t("moreDates", "n", num(hidden)), w-dw-clock), p.Faint, look{})
+	}
+	switch text := u.field.String(); {
+	case typing && text != "": // what the line becomes, before Enter
+		l := plan.Parse(text, now, u.words.Lang)
+		xx := g.Text(x, fy-1, u.sign.arrow+" ", p.Faint, look{})
+		if l.When.IsZero() {
+			g.Text(xx, fy-1, cut(t("noDayYet"), w-2), p.Mut, look{})
+			break
+		}
+		d := model.Date{When: l.When.Unix(), Timed: l.Timed}
+		s := u.dayWord(&d)
+		if l.Timed {
+			s += " " + say.HM(d.When)
+		}
+		title := l.Title
+		if title == "" {
+			title = "…"
+		}
+		xx = g.Text(xx, fy-1, s, p.Run, look{At: bold})
+		g.Text(xx, fy-1, cut(" · "+title, x+w-xx), p.Mut, look{})
+	case len(list) > 0 && h >= 20 && hidden == 0: // what the marks mean
+		lx := x
+		for _, m := range []struct {
+			d    model.Date
+			word string
+		}{{model.Date{Yours: true}, "byYou"}, {model.Date{}, "byAgent"}, {model.Date{From: "quota"}, "byQuota"}, {model.Date{Tentative: true}, "tentative"}} {
+			mark, ink := u.markOf(&m.d)
+			if lx+wd(t(m.word))+2 > x+w {
+				break
+			}
+			g.Text(lx, fy-1, mark, ink, look{})
+			lx = g.Text(lx+2, fy-1, t(m.word), p.Faint, look{}) + 2
+			if col {
+				lx++
+			}
+		}
+	}
+	bg, base := p.Panel, p.Bg
+	u.input(g, x, fy, w, input{zone: "dfield", start: func() { u.writeDate(nil) }, hint: t("dateHint"), key: "+", enter: "⏎ " + t("toSave"),
+		on: typing, bg: bg, base: base, pad: fh == 3})
+}
+
+// footRows is the height of the chosen date.
+func (u *ui) footRows(d *model.Date, col bool) int {
+	switch {
+	case d.From == "quota" || col && !u.narrow:
+		return 2
+	case u.narrow:
+		return 4
+	}
+	return 3
+}
+
+// dateFoot is the second row of the chosen date: who, what to prepare, and the
+// two things to do with it.
+func (u *ui) dateFoot(g *grid, x, y, end int, d *model.Date, noted bool, note string, col bool) {
+	p, t := u.p, u.words.T
+	prep := d.Prep
+	if prep != "" {
+		prep = t("prep") + ": " + prep
+	}
+	var bits []string
+	for _, s := range []string{d.Who, prep, d.Act} {
+		if s != "" {
+			bits = append(bits, s)
+		}
+	}
+	if !noted && note != "" {
+		bits = append(bits, note)
+	}
+	if bits == nil {
+		switch {
+		case d.From == "quota":
+			bits = []string{t("ownDate")}
+		case d.Yours:
+			bits = []string{t("byYou")}
+		default:
+			bits = []string{t("byAgent")}
+		}
+	}
+	text := strings.Join(bits, " · ")
+	if d.From == "quota" { // it goes away by itself
+		g.Text(x, y+1, cut(text, end-x), p.Mut, look{})
+		return
+	}
+	id := d.ID
+	done := u.zone("ddone", func() { u.endDate(id) })
+	edit := u.zone("dedit", func() { u.writeDate(d) })
+	if u.narrow { // two targets, two cells high
+		g.Text(x, y+1, cut(text, end-x), p.Mut, look{})
+		for _, b := range []struct {
+			word string
+			z    paint.Zone
+			at   paint.Attr
+		}{{capital(t("done")), done, bold}, {t("edit"), edit, 0}} {
+			n := wd(b.word) + 2
+			for k := range n {
+				if !p.Flat {
+					g.Set(x+k, y+2, "▄", p.Clip, look{Zn: b.z})
+				}
+			}
+			g.Text(x, y+3, " "+b.word+" ", p.Ink, look{Bg: p.Clip, At: b.at, Zn: b.z})
+			g.Zone(x, y+2, n, 2, b.z)
+			x += n + 2
+		}
+		return
+	}
+	ink := func(z paint.Zone, c color) color {
+		if u.hot(z) {
+			return p.Ink
+		}
+		return c
+	}
+	if !col { // the words keep a row of their own
+		g.Text(x, y+1, cut(text, end-x), p.Mut, look{})
+		text, y = "", y+1
+	}
+	ax := end - wd("⏎ "+t("done")+"   / "+strings.ToLower(t("edit")))
+	g.Text(x, y+1, cut(text, ax-x-1), p.Mut, look{})
+	ax = g.Text(ax, y+1, "⏎", ink(done, p.Key), look{At: bold, Zn: done})
+	ax = g.Text(ax, y+1, " "+t("done"), ink(done, p.Mut), look{Zn: done}) + 3
+	ax = g.Text(ax, y+1, "/", ink(edit, p.Key), look{At: bold, Zn: edit})
+	g.Text(ax, y+1, " "+strings.ToLower(t("edit")), ink(edit, p.Mut), look{Zn: edit})
+}
+
+// ---- the ledger
+
+const oldCheck = 30 * 60 // seconds after which a check of the work counts as old
+
+// row is one line of the ledger.
+type row struct {
+	state, title, right, under string
+	stale                      int64 // when it was looked at last, if that is long ago
+	bad                        bool
+	ask                        *model.Ask
+	link                       string
+	fold                       bool // it opens the decisions that are not shown
+}
+
+var ledger = []struct{ state, title string }{{"you", "gYou"}, {"stuck", "gStuck"}, {"running", "gRun"}, {"others", "gOthers"}, {"planned", "gPlan"}, {"done", "gDone"}}
+
+func (u *ui) groupMark(state string) (string, color) {
+	p := u.p
+	switch state {
+	case "you":
+		return "◆", p.You
+	case "stuck":
+		return "✕", p.Bad
+	case "running":
+		return "●", p.Run
+	case "others":
+		return "○", p.Vio
+	case "planned":
+		return "·", p.Faint
+	}
+	return "✓", p.Done
+}
+
+// rows are the whole ledger. What waits for the person is not a second list:
+// it is the open decisions themselves, so the two can never disagree.
+func (u *ui) rows() (out []row) {
+	t, w, now := u.words.T, u.words, u.now().Unix()
+	said := map[string]bool{}
+	for _, a := range u.open() {
+		for _, o := range a.Options {
+			said[strings.TrimSpace(o.Reply)] = true
+		}
+		said[a.Question] = true
+		if u.dueOf(a) != nil {
+			continue
+		}
+		r := row{state: "you", title: a.Question, under: t("asks", "a", a.Agent), bad: u.isStuck(a), ask: a}
+		if s := u.age(a); s != "" {
+			r.right = t("waitsAge", "t", s)
+		}
+		out = append(out, r)
+	}
+	var work []model.Job
+	file := false
+	if u.snap.Plan != nil {
+		work, file = u.snap.Plan.Work, u.snap.Plan.File
+	}
+	checked := int64(0)
+	if file {
+		checked = u.snap.Plan.Checked
+	}
+	for _, g := range ledger {
+		if g.state == "stuck" {
+			for _, k := range u.stuck() {
+				r := row{state: "stuck", title: k.Name, right: k.Agent, under: k.Now}
+				if k.Label != "" {
+					r.right += " · " + k.Label
+				}
+				if len(k.Links) > 0 {
+					r.link = k.Links[0].URL
+				}
+				out = append(out, r)
+			}
+			continue
+		}
+		if g.state == "running" && !file { // without a work file: what the agents say
+			for _, k := range u.snap.Tasks {
+				if k.State != model.Run {
+					continue
+				}
+				r := row{state: "running", title: k.Name, right: k.Agent, under: k.Now}
+				if k.Step >= 0 && k.Step < len(w.Steps) {
+					r.right += " · " + w.Steps[k.Step]
+				}
+				if k.Why != "" {
+					r.under = t("forWhat") + " " + k.Why
+				}
+				out = append(out, r)
+			}
+		}
+		for i := range work {
+			j := &work[i]
+			if j.State != g.state || g.state == "you" && (said[strings.TrimSpace(j.Act)] && j.Act != "" || said[j.Title]) {
+				continue
+			}
+			r := row{state: g.state, title: j.Title}
+			at := j.Checked
+			if at == 0 {
+				at = checked
+			}
+			if at > 0 && now-at > oldCheck && g.state != "done" {
+				r.stale = at
+			}
+			parts := []string{}
+			for _, s := range []string{j.Group, j.Waits, j.Act} {
+				if s != "" {
+					parts = append(parts, s)
+				}
+			}
+			r.under = strings.Join(parts, " · ")
+			switch g.state {
+			case "you", "running":
+				r.right = j.Group
+			case "others":
+				r.right = j.Group
+				if j.Waits != "" {
+					r.right = j.Waits
+				}
+				if j.At > 0 {
+					r.right = cut(r.right, 18) + " · " + t("since", "t", w.DayMonth(j.At))
+				}
+			case "planned":
+				r.right = strings.ToLower(t("noDay"))
+				if j.When > 0 {
+					r.right = u.words.DayMonth(j.When)
+				}
+			case "done":
+				if j.At > 0 {
+					r.right = w.DateWord(j.At, now, false)
+					if say.DayOf(j.At, now) == 0 {
+						r.right = u.inSentence(t("today")) + " " + say.HM(j.At)
+					} else if say.DayOf(j.At, now) < 0 {
+						r.right = w.DayMonth(j.At)
+					}
+				}
+				if j.Proof != nil {
+					r.right, r.link = strings.TrimSpace(r.right+" ↗"), j.Proof.URL
+				}
+			}
+			out = append(out, r)
+		}
+		if g.state == "you" {
+			if n := u.folded(); n > 0 || u.all {
+				r := row{state: "you", title: u.foldedWords(n), fold: true}
+				if u.all {
+					r.title = t("foldAgain")
+				}
+				out = append(out, r)
+			}
+		}
+	}
+	return out
+}
+
+// stuck are the tasks that cannot go on.
+func (u *ui) stuck() (out []*model.Task) {
+	for i := range u.snap.Tasks {
+		if k := &u.snap.Tasks[i]; k.State == model.Bad {
+			out = append(out, k)
+		}
+	}
+	return out
+}
+
+// tally counts the rows of each state, and those nobody looked at for long.
+func (u *ui) tally() (n map[string]int, stale int) {
+	n = map[string]int{}
+	for _, r := range u.rows() {
+		if r.fold { // its own row says how many
+			continue
+		}
+		n[r.state]++
+		if r.stale > 0 {
+			stale++
+		}
+	}
+	return n, stale
+}
+
+func (u *ui) evening() bool {
+	if u.now().Hour() < 18 || len(u.open()) > 0 || len(u.stuck()) > 0 {
+		return false
+	}
+	for _, a := range u.snap.Agents {
+		if a.State == model.Run {
+			return false
+		}
+	}
+	return u.doneToday() > 0
+}
+
+func (u *ui) doneToday() (n int) {
+	if u.snap.Plan == nil {
+		return 0
+	}
+	for _, j := range u.snap.Plan.Work {
+		if j.State == "done" && j.At > 0 && say.DayOf(j.At, u.now().Unix()) == 0 {
+			n++
+		}
+	}
+	return n
+}
+
+func (u *ui) eveningWords() []string {
+	n, _ := u.tally()
+	t, now := u.words.T, u.now().Unix()
+	out := []string{t("doneToday", "n", num(u.doneToday()), "m", num(n["others"]))}
+	for _, d := range u.dates() {
+		if d.When != 0 && say.DayOf(d.When, now) == 1 {
+			s := d.Title
+			if d.Timed {
+				s += ", " + say.HM(d.When)
+			}
+			return append(out, t("startsWith", "n", s))
+		}
+	}
+	return append(out, t("freeDay"))
+}
+
+// openRow is Enter on a row of the ledger.
+func (u *ui) openRow(r *row) {
+	switch {
+	case r.fold:
+		u.all, u.down = !u.all, 0
+		u.dated = nil
+	case r.ask != nil:
+		u.view, u.sel = "", -1
+		u.turnTo(r.ask.ID)
+	case r.link != "":
+		u.browse(r.link)
+	}
+}
+
+func (u *ui) workPage(g *grid, x, y, w, h int) {
+	p, t, now := u.p, u.words.T, u.now().Unix()
+	list := u.rows()
+	n, _ := u.tally()
+	d := paint.New(w+2, len(list)*2+30, p.Bg)
+	yy := 0
+	if u.evening() {
+		d.Text(1, yy, t("inHand"), p.Ink, look{At: bold})
+		for _, s := range u.eveningWords() {
+			yy++
+			d.Text(1, yy, cut(s, w), p.Mut, look{})
+		}
+		yy += 2
+	}
+	switch pl := u.snap.Plan; {
+	case pl == nil || !pl.File:
+		d.Text(1, yy, cut(t("noLedger"), w), p.Mut, look{})
+	default:
+		mark, ink, s := "●", p.Done, t("checkedAt", "t", u.words.When(pl.Checked, now, false), "ago", t("ago", "t", u.words.Span(now-pl.Checked)))
+		if now-pl.Checked > oldCheck || pl.Checked == 0 {
+			mark, ink = "◌", p.Mut
+		}
+		if pl.Checked == 0 {
+			s = t("neverChecked")
+		}
+		d.Text(1, yy, mark, ink, look{})
+		d.Text(3, yy, cut(s, w-2), p.Mut, look{})
+	}
+	yy += 2
+	if h >= 16 { // the whole ledger in one row; the rows below are the proof
+		cx := 1
+		for _, gr := range ledger {
+			label := ""
+			if w >= 60 {
+				label = " " + strings.ToLower(t(gr.title))
+			}
+			long := 4 + len(num(n[gr.state])) + wd(label)
+			if n[gr.state] == 0 || cx+long > w+1 {
+				continue
+			}
+			mark, ink := u.groupMark(gr.state)
+			d.Fill(cx, yy, long, 1, p.Raise, 0)
+			d.Text(cx+1, yy, mark, ink, look{})
+			e := d.Text(cx+3, yy, num(n[gr.state]), p.Ink, look{At: bold})
+			d.Text(e, yy, label+" ", p.Mut, look{})
+			cx += long + 1
+		}
+		yy += 2
+	}
+	selTop, selEnd := -1, -1
+	u.sel = min(u.sel, len(list)-1)
+	at := 0
+	for _, gr := range ledger {
+		mark, ink := u.groupMark(gr.state)
+		first := at
+		for at < len(list) && list[at].state == gr.state {
+			at++
+		}
+		if first == at && gr.state != "you" {
+			continue
+		}
+		hi := ink
+		if gr.state == "planned" {
+			hi = p.Mut
+		}
+		c := num(n[gr.state])
+		e := d.Text(1, yy, t(gr.title), hi, look{At: bold})
+		for k := e + 1; k < w-wd(c); k++ {
+			d.Set(k, yy, "─", p.Line, look{})
+		}
+		d.Right(w+1, yy, c, hi, look{At: bold})
+		yy++
+		if first == at {
+			d.Text(3, yy, t("nothingHere"), p.Faint, look{})
+			yy++
+		}
+		for i := first; i < at; i++ {
+			r, on := &list[i], u.sel == i
+			rows := 1
+			if on && !r.fold {
+				rows = 2
+			}
+			z := u.zone("work:"+num(i), func() {
+				switch {
+				case r.fold:
+					u.openRow(r)
+				case u.sel == i:
+					u.sel = -1
+				default:
+					u.sel = i
+				}
+			})
+			bg := color(0)
+			if on {
+				bg = p.Sel
+				selTop, selEnd = yy, yy+rows
+			} else if u.hot(z) {
+				bg = p.Raise
+			}
+			d.Fill(0, yy, w+2, rows, bg, z)
+			if on {
+				for j := range rows {
+					d.Set(0, yy+j, "▎", hi, look{})
+				}
+			}
+			if r.fold {
+				d.Text(3, yy, cut(r.title, w-3), p.Faint, look{})
+				yy++
+				continue
+			}
+			// An old check is drawn as old: no sign of its state, no colour, and
+			// the time somebody looked last.
+			m, mi, ti, ri, right := mark, ink, p.Ink, p.Mut, r.right
+			switch {
+			case r.stale > 0:
+				m, mi, ti, ri, right = "◌", p.Mut, p.Mut, p.Ink, t("checked", "t", u.words.When(r.stale, now, false))
+			case r.bad:
+				m, mi = "✕", p.Bad
+			case r.state == "done":
+				ti = p.Mut
+			case r.state == "planned":
+				ri = p.Faint
+			}
+			right = cut(right, w*2/5)
+			d.Text(1, yy, m, mi, look{})
+			d.Text(3, yy, cut(r.title, w-4-wd(right)-1), ti, look{})
+			d.Right(w+1, yy, right, ri, look{})
+			if on {
+				u.rowFoot(d, 3, yy+1, w-3, r)
+			}
+			yy += rows
+		}
+		yy++
+	}
+	all := yy - 1
+	if selTop >= 0 {
+		u.down = max(min(u.down, selTop), selEnd-h)
+		if selTop < h && u.sel == 0 {
+			u.down = 0
+		}
+	}
+	u.down = max(0, min(u.down, all-h))
+	g.Blit(d, x-1, y, u.down, min(h, all))
+	u.thumb(g, x+w, y, h, all, u.down)
+}
+
+func (u *ui) rowFoot(d *grid, x, y, w int, r *row) {
+	p, t := u.p, u.words.T
+	switch {
+	case r.link != "":
+		z := u.zone("wlink", func() { u.openRow(r) })
+		ink := p.Run
+		if u.hot(z) {
+			ink = p.Ink
+		}
+		d.Text(x, y, "↗ ", p.Run, look{Zn: z})
+		d.Text(x+2, y, cut(shortURL(r.link), w-2), ink, look{At: under, Zn: z})
+	case r.ask != nil:
+		z := u.zone("wopen", func() { u.openRow(r) })
+		word := "⏎ " + t("openCard")
+		if u.narrow {
+			word = capital(t("openCard")) + " ›"
+		}
+		ink := p.Key
+		if u.hot(z) {
+			ink = p.Ink
+		}
+		e := d.Text(x, y, cut(r.under+" · ", w-wd(word)), p.Mut, look{})
+		d.Text(e, y, word, ink, look{At: bold, Zn: z})
+	default:
+		d.Text(x, y, cut(r.under, w), p.Mut, look{})
+	}
+}
+
+// ---- the whole screen for one thing
+
+// whole shows the picture alone, or without one the whole record.
+func (u *ui) whole(g *grid) {
+	a, p, t := u.current(), u.p, u.words.T
+	if a == nil {
+		u.view = ""
+		u.phone(g)
+		return
+	}
+	w := min(g.W-4, 88)
+	x := (g.W - w) / 2
+	z := u.zone("picx", func() { u.show("") })
+	b := u.frame(a)
+	b.bg, b.rightInk, b.short, b.rightZone = p.Bg, p.Mut, "", z
+	b.title, b.right = t("pic"), "v "+strings.ToLower(t("close"))
+	if u.view == "read" {
+		b.title = t("record")
+	}
+	b.title = capital(b.title)
+	if u.narrow {
+		b.right = "✕ " + strings.ToLower(t("close"))
+	}
+	u.box(g, x-2, 0, w+4, g.H, b)
+	g.Zone(x+w-10, 0, 12, 2, z)
+	y := 2
+	for _, s := range fold(a.Question, w, 2) {
+		g.Text(x, y, s, p.Ink, look{At: bold})
+		y++
+	}
+	y++
+	if u.view == "read" {
+		var all []string
+		for _, s := range u.story(a) {
+			all = append(append(all, fold(s, w, 0)...), "")
+		}
+		for i, o := range a.Options {
+			all = append(all, fold(num(i+1)+" "+o.Label, w, 0)...)
+			for _, s := range []string{o.Detail, o.Why} {
+				if s != "" {
+					all = append(all, fold(s, w, 0)...)
+				}
+			}
+			all = append(all, "")
+		}
+		for _, l := range a.Links {
+			all = append(all, cut("↗ "+shortURL(l.URL), w))
+		}
+		all = append(all, fold(a.Raw, w, 0)...)
+		h := g.H - y - 2
+		u.down = max(0, min(u.down, len(all)-h))
+		for i, s := range all[u.down:min(len(all), u.down+max(h, 0))] {
+			g.Text(x, y+i, s, p.Mut, look{})
+		}
+		u.thumb(g, x+w+1, y, h, len(all), u.down)
+		return
+	}
+	seen := u.seenIn(a)
+	if sz := u.fit(a, w, g.H-y-5, false); sz.form != "short" {
+		u.picture(g, a, seen, p.Bg).draw(x, y, w, a, sz)
+	} else {
+		pc := u.picture(g, a, seen, p.Bg)
+		if n := pc.rows(w, "tall"); n > 0 && n <= g.H-y-4 {
+			pc.draw(x, y, w, a, size{"tall", n + 1, true})
+		}
+	}
+	u.optionChips(g, x, g.H-3, w, a.Options, seen)
+}
+
+func (u *ui) keysPage(g *grid) {
+	p, t := u.p, u.words.T
+	letter := func(r rune) tty.Key { return tty.Key{Rune: r} }
+	list := []struct {
+		keys, word string
+		do         tty.Key // what a tap on the row does
+	}{{"1-9", "kPick", tty.Key{}}, {"Tab", "kTry", tty.Key{Name: "tab"}}, {"⏎", "kTake", tty.Key{}}, {"v", "kPic", letter('v')},
+		{"0", "kLater", letter('0')}, {"← →  j k", "kCards", letter('j')}, {"/", "kField", letter('/')}, {"z  ⌫", "kUndo", letter('z')},
+		{"+", "kAdd", letter('+')}, {"d", "dates", letter('d')}, {"l", "kLedger", letter('l')}, {"a", "fleet", letter('a')},
+		{"q", "quotaName", letter('q')}, {"n", "week", letter('n')}, {"o", "kLink", letter('o')}, {"m", "kNew", letter('m')},
+		{"t", "kTheme2", letter('t')}, {"Esc", "kLeave", tty.Key{}}, {"Ctrl-C", "kQuit", tty.Key{Name: "ctrl-c"}}}
+	w, h := min(g.W-2, 54), min(g.H, len(list)+4)
+	x, y := (g.W-w)/2, max(0, (g.H-h)/2)
+	z := u.zone("shut", func() { u.help = false })
+	g.Fade(0, 0, g.W, g.H, .6)
+	g.Zone(0, 0, g.W, g.H, z)
+	g.Zone(x, y, w, h, z)
+	b := box{bg: p.Panel, line: p.BVio, title: capital(t("kKeys")), right: t("kMouse"), short: t("kTouch"), rightInk: p.Faint}
+	u.box(g, x, y, w, h, b)
+	for i, k := range list {
+		if i+3 >= h {
+			break
+		}
+		ink := p.Mut
+		if k.do != (tty.Key{}) {
+			z := u.zone("key:"+num(i), func() {
+				u.help = false
+				u.key(k.do)
+			})
+			g.Zone(x+1, y+2+i, w-2, 1, z)
+			if u.hot(z) {
+				ink = p.Ink
+			}
+		}
+		g.Text(x+3, y+2+i, k.keys, p.Key, look{At: bold})
+		g.Text(x+14, y+2+i, cut(t(k.word), w-17), ink, look{})
+	}
+	g.Row = -1
+}

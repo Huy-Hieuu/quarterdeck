@@ -64,7 +64,7 @@ func (c Client) Events(ctx context.Context, got func(*model.Snapshot)) error {
 }
 
 // Post sends one request that changes something. A JSON answer goes to out.
-func (c Client) Post(ctx context.Context, path string, body map[string]string, out any) (status int, err error) {
+func (c Client) Post(ctx context.Context, path string, body map[string]any, out any) (status int, err error) {
 	b, err := json.Marshal(body)
 	if err != nil {
 		return 0, err

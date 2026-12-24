@@ -5,6 +5,7 @@ package tty
 import "syscall"
 
 const (
-	getAttr = syscall.TIOCGETA
-	setAttr = syscall.TIOCSETA
+	getAttr      = syscall.TIOCGETA
+	setAttr      = syscall.TIOCSETA
+	setAttrFlush = syscall.TIOCSETAF
 )

@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/card"
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/source"
@@ -37,6 +38,8 @@ type Input struct {
 	Boards    []source.Board
 	Accounts  []model.Account
 	Frictions []model.Repeat
+	Cards     map[string]card.Card // by the id of the decision; nil: no folder is configured
+	Plan      *model.Plan
 	Rewrite   func(raw, plain string) string // optional, returns "" when not ready
 	Memo      *Memo                          // optional, from the build before
 }
@@ -78,7 +81,7 @@ func Build(in Input) *model.Snapshot {
 		blocks: map[string]source.Block{}, byName: map[string]source.Block{}, used: map[string]bool{}}
 	b.snap = &model.Snapshot{Lang: in.Config.Lang, Now: in.Now, From: b.from,
 		Sources: []model.Source{}, Asks: []model.Ask{}, Tasks: []model.Task{}, Agents: []model.Agent{},
-		Done: []model.Finished{}, Accounts: in.Accounts}
+		Done: []model.Finished{}, Accounts: in.Accounts, Cards: in.Cards != nil, Plan: in.Plan}
 	if b.snap.Accounts == nil {
 		b.snap.Accounts = []model.Account{}
 	}

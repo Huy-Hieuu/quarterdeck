@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/card"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/source"
 	"github.com/Huy-Hieuu/quarterdeck/internal/words"
@@ -32,17 +33,47 @@ var (
 // shown with its name and its raw text.
 func (b *builder) ask(h *source.Home, a model.Ask) {
 	a.Agent, a.Home = h.Name, h.Path
-	card := a
-	if !try("decision "+a.ID, func() { card = b.card(a) }) {
-		if card.Name == "" {
-			card.Name = h.Name
+	out := a
+	if !try("decision "+a.ID, func() { out = b.card(a) }) {
+		if out.Name == "" {
+			out.Name = h.Name
 		}
-		card.Question = card.Name
+		out.Question = out.Name
 	}
-	content, _ := json.Marshal([]any{card.Raw, card.Question, card.Options})
+	out.Base = revision(&out)
+	if c, ok := b.Cards[a.ID]; ok && out.Fold != "closed" {
+		written(&out, c)
+	}
+	out.Rev = revision(&out)
+	b.snap.Asks = append(b.snap.Asks, out)
+}
+
+func revision(a *model.Ask) string {
+	content, _ := json.Marshal([]any{a.Raw, a.Question, a.Options})
 	sum := sha256.Sum256(content)
-	card.Rev = hex.EncodeToString(sum[:])
-	b.snap.Asks = append(b.snap.Asks, card)
+	return hex.EncodeToString(sum[:])
+}
+
+// written puts the words of a card in the place of the record. A part the card
+// does not have keeps what the record says.
+func written(a *model.Ask, c card.Card) {
+	a.Carded, a.Pic, a.Fold = true, c.Pic, ""
+	if c.Question != "" {
+		a.Question, a.Cut = c.Question, false
+	}
+	if c.Why != "" {
+		a.What, a.Waits = c.Why, ""
+	}
+	if c.Link.URL != "" {
+		a.Links = []words.Link{c.Link}
+	}
+	if len(c.Options) == 0 {
+		return
+	}
+	a.Options, a.Recommend = nil, ""
+	for _, o := range c.Options {
+		a.Options = append(a.Options, model.Option{Label: o.Label, Detail: o.Why, Reply: o.Reply, Rec: o.Recommended})
+	}
 }
 
 // try runs f and reports false when it panics: one bad record must not stop
@@ -124,7 +155,16 @@ func (b *builder) card(a model.Ask) model.Ask {
 func (b *builder) asks() {
 	seen := map[string]bool{}
 	// Records come before loose reports, so a duplicate keeps its record.
-	sort.SliceStable(b.snap.Asks, func(i, j int) bool { return b.snap.Asks[i].Fold == "" && b.snap.Asks[j].Fold != "" })
+	first := func(a *model.Ask) int {
+		switch {
+		case a.Carded:
+			return 0
+		case a.Fold == "":
+			return 1
+		}
+		return 2
+	}
+	sort.SliceStable(b.snap.Asks, func(i, j int) bool { return first(&b.snap.Asks[i]) < first(&b.snap.Asks[j]) })
 	list := slices.DeleteFunc(b.snap.Asks, func(a model.Ask) bool {
 		k := strings.ToLower(a.Question)
 		dup := seen[a.ID] || seen["q:"+k]
@@ -132,11 +172,12 @@ func (b *builder) asks() {
 		return dup
 	})
 	Rank(list, b.Now)
-	b.snap.Asks = Fold(list, b.Now)
+	b.snap.Asks = Fold(list, b.Now, b.Cards != nil)
 }
 
-// Rank orders decisions: due today first, then those that can be answered with
-// one pick, then PROD or client, then what blocks other work, then the newest.
+// Rank orders decisions: those with a card first, then due today, then those
+// that can be answered with one pick, then PROD or client, then what blocks
+// other work, then the newest.
 func Rank(list []model.Ask, now int64) {
 	due := func(a model.Ask) int64 {
 		if a.Due > 0 && a.Due < now+day {
@@ -146,6 +187,9 @@ func Rank(list []model.Ask, now int64) {
 	}
 	sort.SliceStable(list, func(i, j int) bool {
 		x, y := list[i], list[j]
+		if x.Carded != y.Carded {
+			return x.Carded
+		}
 		if dx, dy := due(x), due(y); dx != dy {
 			return dx < dy
 		}
@@ -167,7 +211,24 @@ func Rank(list []model.Ask, now int64) {
 
 // Fold keeps the first decisions on screen. One old decision a day takes the
 // last place, so old ones are not forgotten; the others stay in counted folds.
-func Fold(list []model.Ask, now int64) []model.Ask {
+// With a card folder the first mate says what matters: every card is on screen,
+// and of the others only what arrived during the last day. All that is left is
+// one fold.
+func Fold(list []model.Ask, now int64, cards bool) []model.Ask {
+	if cards {
+		for i := range list {
+			switch a := &list[i]; a.Fold {
+			case "old", "loose":
+				a.Fold = "rest"
+			case "":
+				if !a.Carded && a.Answer == nil && now-a.Since > day {
+					a.Fold = "rest"
+				}
+			}
+		}
+		sort.SliceStable(list, func(i, j int) bool { return list[i].Fold == "" && list[j].Fold != "" })
+		return list
+	}
 	var top, old, closed []model.Ask
 	for _, a := range list {
 		switch a.Fold {

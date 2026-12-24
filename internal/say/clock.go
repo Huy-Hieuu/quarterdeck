@@ -69,3 +69,53 @@ func (w *Words) dayName(s, now int64, long bool) string {
 func (w *Words) When(s, now int64, long bool) string {
 	return strings.TrimSpace(HM(s) + " " + w.dayName(s, now, long))
 }
+
+// DayWord names a day: today, tomorrow with its date, else the weekday and
+// the date.
+func (w *Words) DayWord(s, now int64) string {
+	d := date(s)
+	n := dayOf(s, now)
+	if n == 0 {
+		return w.text["today"]
+	}
+	out := w.weekday[d.Weekday()] + " " + w.DayMonth(s)
+	if n == 1 {
+		return w.text["tomorrow"] + " · " + out
+	}
+	return out
+}
+
+// DayMonth is a date, the day first.
+func (w *Words) DayMonth(s int64) string {
+	if len(w.mon) < 12 {
+		return date(s).Format("02/01")
+	}
+	return w.Day(s)
+}
+
+// Weekday is the short name of the day.
+func (w *Words) Weekday(s int64) string { return w.weekday[date(s).Weekday()] }
+
+// DateWord is a day with its time, in as few words as it needs.
+func (w *Words) DateWord(s, now int64, timed bool) string {
+	if s == 0 {
+		return w.text["noDay"]
+	}
+	day := w.Weekday(s) + " " + w.DayMonth(s)
+	switch dayOf(s, now) {
+	case 0:
+		if timed {
+			return HM(s)
+		}
+		return w.text["today"]
+	case 1:
+		day = w.text["tomorrow"]
+	}
+	if timed {
+		day += " " + HM(s)
+	}
+	return day
+}
+
+// DayOf counts days: 0 is today, 1 is tomorrow.
+func DayOf(s, now int64) int { return dayOf(s, now) }

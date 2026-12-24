@@ -13,6 +13,7 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
 	"github.com/Huy-Hieuu/quarterdeck/internal/deck"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/plan"
 	"github.com/Huy-Hieuu/quarterdeck/internal/say"
 	"github.com/Huy-Hieuu/quarterdeck/internal/state"
 )
@@ -57,6 +58,7 @@ type Hub struct {
 	token string
 	run   string
 	key   string // of the config
+	dates plan.Book
 	now   func() time.Time
 
 	mu      sync.Mutex
@@ -90,7 +92,7 @@ func NewHub(cfg *config.Config, feed Feed, ask Asker, send Deliverer, file state
 		}
 	}
 	h := &Hub{cfg: cfg, feed: feed, ask: ask, send: send, file: file, token: token, run: NewToken()[:8], key: cfg.Key(), now: time.Now,
-		state: st, clients: map[chan []byte]struct{}{}, pending: map[string]*pendingReply{}, kick: make(chan struct{}, 1), ctx: context.Background()}
+		state: st, clients: map[chan []byte]struct{}{}, pending: map[string]*pendingReply{}, kick: make(chan struct{}, 1), ctx: context.Background(), dates: plan.Book{Path: file.Dates()}}
 	if f, ok := feed.(interface{ SetRewrites(map[string]string) }); ok {
 		f.SetRewrites(st.Rewrites)
 	}
@@ -146,6 +148,7 @@ func (h *Hub) Publish() {
 	}()
 	s := h.feed.Snapshot(h.now())
 	h.overlay(s)
+	h.quota(s, true)
 	b, err := json.Marshal(s)
 	if err != nil {
 		log.Print("snapshot: ", err)
@@ -180,11 +183,12 @@ func (h *Hub) overlay(s *model.Snapshot) {
 		if !ok {
 			continue
 		}
-		if x.Rev != a.Rev { // the record is a new question now
+		if !holds(x, a) { // the record is a new question now
 			h.stop(a.ID)
 			delete(h.state.Answers, a.ID)
 			continue
 		}
+		x.Rev, x.Base = a.Rev, ""
 		a.Answer = &x
 		if s.Now-x.At > keepAnswered {
 			a.Fold = "answered"
@@ -202,10 +206,16 @@ func (h *Hub) overlay(s *model.Snapshot) {
 			}
 		}
 	}
+	for i := range s.Asks {
+		if a := &s.Asks[i]; a.Fold != "closed" && h.away(LaterKey(a.Rev), s.Now) {
+			a.Fold = "putOff"
+		}
+	}
 	deck.Rank(s.Asks, s.Now)
-	s.Asks = deck.Fold(s.Asks, s.Now)
-	for k, until := range h.state.Marks {
-		if until < 0 || until > s.Now {
+	s.Asks = deck.Fold(s.Asks, s.Now, s.Cards)
+	h.plan(s)
+	for k := range h.state.Marks {
+		if h.away(k, s.Now) {
 			s.Marks = append(s.Marks, k)
 		} else {
 			delete(h.state.Marks, k)
@@ -218,6 +228,21 @@ func (h *Hub) overlay(s *model.Snapshot) {
 	say.Fill(s)
 }
 
+// LaterKey is the mark of a decision that was put off. It belongs to one
+// version of the question: when that changes, the question is back.
+func LaterKey(rev string) string { return "later/" + rev[:min(len(rev), 32)] }
+
+func (h *Hub) away(key string, now int64) bool {
+	until, ok := h.state.Marks[key]
+	return ok && (until < 0 || until > now)
+}
+
+// holds reports an answer that still belongs to its question. The first mate may
+// take the card away once it was answered; the record under it is the same then.
+func holds(x model.Answer, a *model.Ask) bool {
+	return x.Rev == a.Rev || x.Base != "" && x.Base == a.Base && !a.Carded
+}
+
 // Once builds one snapshot with the answers of the person in it and publishes
 // nothing: for a program that prints and ends.
 func (h *Hub) Once() *model.Snapshot {
@@ -225,6 +250,7 @@ func (h *Hub) Once() *model.Snapshot {
 	defer h.mu.Unlock()
 	s := h.feed.Snapshot(h.now())
 	h.overlay(s)
+	h.quota(s, false)
 	s.Run = ""
 	return s
 }
@@ -335,11 +361,11 @@ func (h *Hub) answer(id, rev, text string) error {
 	if !ok {
 		return errStaleDecision
 	}
-	if x, ok := h.state.Answers[id]; ok && x.Rev == rev && (x.State == "sending" || x.State == "sent") {
+	if x, ok := h.state.Answers[id]; ok && holds(x, &a) && (x.State == "sending" || x.State == "sent") {
 		return errAlreadySent
 	}
 	h.stop(id)
-	x := model.Answer{Text: text, At: h.now().Unix(), State: "copied", Rev: a.Rev}
+	x := model.Answer{Text: text, At: h.now().Unix(), State: "copied", Rev: a.Rev, Base: a.Base}
 	if h.send != nil {
 		x.State = "pending"
 		p := &pendingReply{}

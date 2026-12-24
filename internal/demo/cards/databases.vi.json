@@ -1,0 +1,47 @@
+{
+  "id": "data/old-databases",
+  "question": "Xoá ba database thử đã cũ?",
+  "why": "Từ mùa xuân không ai mở chúng, và ổ đĩa sắp đầy.",
+  "options": [
+    {
+      "label": "Xoá",
+      "why": "Trống thêm 40 GB, bản sao cuối giữ một tháng.",
+      "recommended": true,
+      "reply": "delete"
+    },
+    {
+      "label": "Cho xem trước",
+      "why": "Mở danh sách kèm lần dùng cuối.",
+      "reply": "show me first"
+    }
+  ],
+  "pic": {
+    "kind": "bars",
+    "rows": [
+      [
+        "disk",
+        "Ổ đĩa",
+        92
+      ],
+      [
+        "copies",
+        "Bản sao",
+        35
+      ]
+    ],
+    "unit": "%",
+    "focus": "disk",
+    "choices": [
+      {
+        "set": {
+          "disk": 58,
+          "copies": 41
+        },
+        "say": "Tối nay trống thêm 40 GB"
+      },
+      {
+        "say": "Chưa xoá gì cả"
+      }
+    ]
+  }
+}

@@ -1,0 +1,125 @@
+package demo
+
+import (
+	"embed"
+	"io/fs"
+	"path"
+	"strings"
+	"time"
+
+	"github.com/Huy-Hieuu/quarterdeck/internal/card"
+	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/plan"
+	"github.com/Huy-Hieuu/quarterdeck/internal/words"
+)
+
+// The cards of the demo are files as a first mate writes them.
+//
+//go:embed cards
+var files embed.FS
+
+func cards(lang string) map[string]card.Card {
+	out := map[string]card.Card{}
+	list, err := fs.Glob(files, "cards/*."+lang+".json")
+	if err != nil {
+		panic(err)
+	}
+	for _, name := range list {
+		b, err := files.ReadFile(name)
+		if err != nil {
+			panic(err)
+		}
+		c, picture, err := card.Parse(b)
+		if err != nil || picture != nil {
+			panic("demo: bad card " + path.Base(name))
+		}
+		out[c.ID] = c
+	}
+	return out
+}
+
+// past makes twelve hours of an account from what each half hour took.
+func past(left int, scale float64, use string) []int {
+	out := make([]int, 72)
+	v := float64(left)
+	for i := len(out) - 1; i >= 0; i-- {
+		out[i] = min(int(v+.5), 100)
+		v += float64(use[i/3]-'0') / 3 * scale
+	}
+	return out
+}
+
+// upcoming are the invented dates and the work file, in the language of the
+// view like the cards.
+func upcoming(now time.Time, lang string, asking bool) *model.Plan {
+	in := func(en, vi string) string {
+		if lang == "vi" {
+			return vi
+		}
+		return en
+	}
+	at := func(days, h, m int) int64 {
+		return time.Date(now.Year(), now.Month(), now.Day()+days, h, m, 0, 0, now.Location()).Unix()
+	}
+	// The call is always a few hours away, so that no hour of the day hides it.
+	call := now.Add(5*time.Hour + 20*time.Minute).Truncate(30 * time.Minute)
+	raw := in("call Lan ", "gọi Lan ") + call.Format("15:04")
+	p := &model.Plan{File: true, Checked: now.Add(-2 * time.Minute).Unix(), Dates: []model.Date{
+		{ID: "w-call", When: call.Unix(), Timed: true, Title: in("Call Lan about the contract", "Gọi Lan về hợp đồng"), Who: "Lan", Prep: in("read the draft again", "đọc lại bản nháp"), From: "you", Yours: true, Raw: raw},
+		{ID: "w-price", When: at(1, 21, 0), Timed: true, Title: in("Agree on the winter prices", "Chốt bảng giá mùa đông"), Who: "Dana", From: "you", Yours: true},
+		{ID: "w-beta", When: at(4, 0, 0), Title: in("Last day for the beta in the store", "Hạn nộp bản beta lên store"), From: "agent", Tentative: true},
+		{ID: "w-launch", When: at(4, 9, 30), Timed: true, Title: in("Launch meeting for the beta", "Họp ra mắt bản beta"), Who: in("mobile team", "nhóm mobile"), From: "agent"},
+		{ID: "w-domain", When: at(6, 0, 0), Title: in("Renew the domain of the shop", "Gia hạn tên miền của shop"), From: "you", Yours: true},
+	}}
+	proof := func(s string) *words.Link {
+		l, _ := words.SafeLink("https://git.example.com/" + s)
+		return &l
+	}
+	beta, shop, copies := in("Store beta", "Bản beta"), in("Shop", "Cửa hàng"), in("Backups", "Sao lưu")
+	ago := func(d time.Duration) int64 { return now.Add(-d).Unix() }
+	p.Work = []model.Job{
+		{Title: in("Release notes", "Ghi chú phát hành"), Group: beta, State: "running", Act: in("testers read what is new", "người thử biết bản này có gì mới")},
+		{Title: in("Order search", "Tìm kiếm đơn"), Group: shop, State: "running", Act: in("find an old order in one second", "tìm ra một đơn cũ trong một giây")},
+		{Title: in("Check the screenshots", "Duyệt ảnh chụp màn hình"), Group: beta, State: "others", Waits: "Lan", At: at(-2, 9, 0)},
+		{Title: in("New product photos", "Ảnh sản phẩm mới"), Group: shop, State: "others", Waits: in("the client", "khách"), At: at(-3, 9, 0)},
+		{Title: in("Switch off the old backup storage", "Tắt kho sao lưu cũ"), Group: copies, State: "planned", When: at(12, 0, 0), Waits: in("a full week on the new one", "kho mới chạy đủ một tuần")},
+		{Title: in("Invite 20 beta testers", "Mời 20 người thử bản beta"), Group: beta, State: "planned"},
+		{Title: in("New checkout page", "Trang thanh toán mới"), Group: shop, State: "done", At: ago(90 * time.Minute), Proof: proof("shop/pull/204")},
+		{Title: in("Trial restore from the new storage", "Khôi phục thử từ kho mới"), Group: copies, State: "done", At: at(-1, 15, 0), Proof: proof("data/pull/88")},
+		{Title: in("Fix the sign-in", "Sửa lỗi đăng nhập"), Group: beta, State: "done", At: at(-2, 11, 0), Proof: proof("mobile/pull/412")},
+	}
+	if !asking { // the calm day: what was decided is done
+		p.Work = append(p.Work, model.Job{Title: in("Move the backups", "Chuyển bản sao lưu"), Group: copies, State: "done", At: ago(50 * time.Minute), Proof: proof("data/pull/91")})
+	}
+	plan.Sort(p.Dates)
+	return p
+}
+
+// said are the prepared answers in the language of the cards.
+func (f *Fleet) said(id string) []qa {
+	if strings.HasPrefix(f.cfg.Lang, "vi") {
+		return cannedVi[short(id)]
+	}
+	return canned[short(id)]
+}
+
+var cannedVi = map[string][]qa{
+	"offer-dana": {
+		{"Giá đã gồm gì?", "Thiết kế, trang đặt bánh và một tháng sửa lỗi. Chưa gồm tiền tên miền.", "bản báo giá"},
+		{"Dana cần trước ngày nào?", "Trước cuối tuần. Cô ấy họp với hai tiệm còn lại vào Chủ nhật.", "thư của Dana"},
+	},
+	"move-backups": {
+		{"Có rủi ro gì?", "Ít. Kho cũ vẫn chạy cho đến khi kho mới có đủ một tuần bản sao.", "kế hoạch chuyển kho"},
+		{"Quay lại thế nào?", "Tắt một công tắc là xong. Kho cũ còn giữ mọi bản sao của 30 ngày gần nhất.", "kế hoạch chuyển kho"},
+	},
+	"order-search": {
+		{"Lỡ có lỗi thì sao?", "Bật lại tìm kiếm cũ bằng một công tắc. Không đơn nào bị đổi.", "ghi chú của shop-api"},
+	},
+	"store-beta": {
+		{"Mất bao lâu?", "Khoảng mười phút của bạn, rồi store duyệt trong một ngày.", "hướng dẫn phát hành"},
+	},
+	"old-databases": {
+		{"Trong đó có gì?", "Đơn hàng thử của ba dự án đã xong từ mùa xuân. Không có dữ liệu khách.", "danh sách"},
+		{"Lấy lại được không?", "Được, trong một tháng. Bản sao cuối nằm trong kho sao lưu.", "danh sách"},
+	},
+}

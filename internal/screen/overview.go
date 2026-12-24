@@ -171,7 +171,7 @@ func (v *View) Down() cell.Line {
 // Folded counts the decisions that are not on screen.
 func (v *View) Folded(n map[string]int) cell.Line {
 	var parts []string
-	for _, f := range []string{"more", "old", "loose"} {
+	for _, f := range []string{"more", "old", "loose", "rest", "putOff"} {
 		if n[f] > 0 {
 			parts = append(parts, strconv.Itoa(n[f])+" "+v.W.T(f))
 		}

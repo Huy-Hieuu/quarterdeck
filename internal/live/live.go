@@ -6,14 +6,18 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
+	"os"
 	"slices"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/card"
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
 	"github.com/Huy-Hieuu/quarterdeck/internal/deck"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/plan"
 	"github.com/Huy-Hieuu/quarterdeck/internal/source"
 )
 
@@ -23,7 +27,10 @@ const homesEvery = 3 * time.Second
 type Feed struct {
 	cfg  *config.Config
 	mate *source.Firstmate
-	scan sync.Mutex // held while mate reads
+	scan sync.Mutex // held while mate, folder and work are read
+
+	folder *card.Folder
+	work   time.Time // change time of the work file that was read
 
 	mu       sync.Mutex
 	homes    []*source.Home
@@ -31,6 +38,8 @@ type Feed struct {
 	boards   []source.Board
 	accounts []model.Account
 	friction []model.Repeat
+	cards    map[string]card.Card
+	plan     *model.Plan
 	health   map[string]model.Source
 	memo     deck.Memo
 	rewrites *rewriter
@@ -38,7 +47,7 @@ type Feed struct {
 
 // New prepares the adapters of cfg. Rewrites are kept in store.
 func New(cfg *config.Config) *Feed {
-	f := &Feed{cfg: cfg, mate: source.NewFirstmate(cfg.Homes), health: map[string]model.Source{}}
+	f := &Feed{cfg: cfg, mate: source.NewFirstmate(cfg.Homes), health: map[string]model.Source{}, folder: &card.Folder{Path: cfg.Cards}}
 	if cfg.Rewrite.On() {
 		f.rewrites = &rewriter{cmd: cfg.Rewrite, known: map[string]string{}, queue: make(chan [2]string, 64)}
 	}
@@ -191,12 +200,13 @@ func (f *Feed) read(ctx context.Context, a adapter) bool {
 // an older text. It reports whether they could be read.
 func (f *Feed) RefreshDecisions() bool {
 	_, err := f.scanHomes()
+	f.readNotes()
 	return err == nil
 }
 
 func (f *Feed) readHomes() bool {
 	changed, _ := f.scanHomes()
-	return changed
+	return f.readNotes() || changed
 }
 
 // mates reads the homes. A record that breaks the reader makes the source
@@ -271,15 +281,88 @@ func (f *Feed) Snapshot(now time.Time) *model.Snapshot {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	in := deck.Input{Now: now.Unix(), Config: f.cfg, Homes: f.homes, Blocks: f.blocks, Boards: f.boards,
-		Accounts: append([]model.Account(nil), f.accounts...), Frictions: f.friction, Memo: &f.memo}
+		Accounts: append([]model.Account(nil), f.accounts...), Frictions: f.friction, Cards: f.cards, Memo: &f.memo}
 	if f.rewrites != nil {
 		in.Rewrite = f.rewrites.get
 	}
+	if f.plan != nil { // the caller adds the dates of the person to it
+		p := *f.plan
+		in.Plan = &p
+	}
 	s := deck.Build(in)
-	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish", "friction log"} {
+	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish", "friction log", "cards", "work file"} {
 		if h, ok := f.health[name]; ok {
 			s.Sources = append(s.Sources, h)
 		}
 	}
 	return s
+}
+
+// readNotes reads what the first mate writes for the person: the cards and the
+// work file. It reports whether something changed.
+func (f *Feed) readNotes() bool {
+	f.scan.Lock()
+	defer f.scan.Unlock()
+	changed := false
+	note := func(name, problem string) {
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		before := f.health[name]
+		h := model.Source{Name: name, State: "ok", At: time.Now().Unix(), Note: problem}
+		if problem != "" {
+			h.State, h.At = "down", before.At
+		}
+		f.health[name] = h
+		changed = changed || h.State != before.State || h.Note != before.Note
+	}
+	if f.cfg.Cards != "" {
+		cards, bad, new, err := f.folder.Read()
+		if cards == nil {
+			cards = map[string]card.Card{} // configured, so what has no card stays folded
+		}
+		f.mu.Lock()
+		f.cards = cards
+		f.mu.Unlock()
+		changed = changed || new
+		switch {
+		case err != nil:
+			note("cards", "cannot read the folder")
+		case bad > 0:
+			note("cards", fmt.Sprintf("cannot use %d of the files, see quarterdeck card check", bad))
+		default:
+			note("cards", "")
+		}
+	}
+	if f.cfg.Work != "" {
+		fi, err := os.Stat(f.cfg.Work)
+		if errors.Is(err, fs.ErrNotExist) { // not written yet
+			f.mu.Lock()
+			changed = changed || f.plan != nil
+			f.plan, f.work = nil, time.Time{}
+			delete(f.health, "work file")
+			f.mu.Unlock()
+			return changed
+		}
+		if err == nil && fi.ModTime().Equal(f.work) {
+			return changed
+		}
+		var p *model.Plan
+		var b []byte
+		if err == nil {
+			f.work = fi.ModTime()
+			if b, err = source.ReadLocalFile(f.cfg.Work); err == nil {
+				p, err = plan.Read(b, time.Local)
+			}
+		}
+		if err != nil {
+			note("work file", "cannot read the file")
+			return changed
+		}
+		f.mu.Lock()
+		f.plan = p
+		f.mu.Unlock()
+		changed = true
+		note("work file", "")
+	}
+	return changed
 }

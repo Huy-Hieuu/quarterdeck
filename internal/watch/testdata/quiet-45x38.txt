@@ -1,0 +1,38 @@
+ ✕ 1 kẹt                               14:19▐
+                                            ▐
+╭─ ✓ Quyết định ────── Không còn việc nào ─╮▐
+│                                          │▐
+│ Tiếp theo  Gọi Lan về hợp đồng, 19:30    │▐
+│                                          │▐
+│                                          │▐
+│                                          │▐
+╰──────────────────────────────────────────╯▐
+╭─ Đội ─────────────────────── 2 đang làm ─╮▐
+│ ● first mate  Release notes     đang làm │▐
+│   └─ Writing the last section of the re… │▐
+│ ● shop-api    Order search      đang làm │▐
+│   └─ Fixing one result in the wrong ord… │▐
+│ ○ data        Invoice export    đang chờ │▐
+│   └─ The tax office opens its test syst… │▐
+│ ○ mobile      Store beta        đang chờ │▐
+│   └─ The upload on the store is planned  │▐
+│ ○ laptop-2    Photos            đang chờ │▐
+│   └─ Nine photos have no product, the l… │▐
+│                                          │▐
+│    ⡀⢀⣤⣄     ⣤⣄⡀     6 giờ qua            │▐
+│ ⢠⣶⣴⣷⣾⣿⣿⣦⣤⣴⣦⣶⣿⣿⣷⣶⣶⣶  đông nhất 4 agent    │▐
+╰──────────────────────────────────────────╯▐
+╭─ Quota ───────────────────────── lab 8% ─╮▐
+│ studio  ■■■■■■■■■■■■■■■  71%  □■ 26/12   │▐
+│ work    ■■■■■■■■■■■■■■■  36%  □□■ 27/12  │▐
+│ lab     ■■■■■■■■■■■■■■■   8%  □ 25/12    │▐
+│ codex   ■■■■■■■■■■■■■■■  62%             │▐
+│ lab cạn trong 1 giờ · 1 reset mất 25/12  │▐
+╰──────────────────────────────────────────╯▐
+╭─ Lịch ─────────────────────────── 6 hẹn ─╮
+│ Hôm nay  19:30 Gọi Lan về hợp… còn 5 giờ │
+│ Mai      21:00 Chốt bảng giá mùa đông    │
+│            ·   Dùng reset để dành của l… │
+
+  Để sau      Lịch       Việc       Quota
+

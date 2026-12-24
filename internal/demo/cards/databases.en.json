@@ -1,0 +1,47 @@
+{
+  "id": "data/old-databases",
+  "question": "Delete three old test databases?",
+  "why": "Nobody has opened them since spring, and the disk is almost full.",
+  "options": [
+    {
+      "label": "Delete",
+      "why": "Frees 40 GB. A last copy stays for a month.",
+      "recommended": true,
+      "reply": "delete"
+    },
+    {
+      "label": "Show me first",
+      "why": "Opens the list with the last use of each.",
+      "reply": "show me first"
+    }
+  ],
+  "pic": {
+    "kind": "bars",
+    "rows": [
+      [
+        "disk",
+        "Disk",
+        92
+      ],
+      [
+        "copies",
+        "Copies",
+        35
+      ]
+    ],
+    "unit": "%",
+    "focus": "disk",
+    "choices": [
+      {
+        "set": {
+          "disk": 58,
+          "copies": 41
+        },
+        "say": "40 GB are free tonight"
+      },
+      {
+        "say": "Nothing is deleted yet"
+      }
+    ]
+  }
+}
