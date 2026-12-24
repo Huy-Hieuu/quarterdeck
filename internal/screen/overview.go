@@ -1,0 +1,407 @@
+// Package screen draws a snapshot in terminal cells: the overview that is
+// printed, one decision in full, and the parts the live view is made of.
+package screen
+
+import (
+	"strconv"
+	"strings"
+
+	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
+	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/say"
+)
+
+// How many rows a list has before it ends with "+N more".
+const (
+	maxStuck    = 3
+	maxAgents   = 7
+	maxAccounts = 5
+)
+
+// Widest is the longest row that is easy to follow with the eye.
+const Widest = 110
+
+const narrow = 60 // below this the column with the agent is left out
+
+type lines = []cell.Line
+
+var glyphs = map[string]cell.Span{
+	model.Run: cell.T(cell.Run, "●"), model.You: cell.T(cell.You, "◆"), model.Bad: cell.T(cell.Bad, "✕"),
+	model.Wait: cell.T(cell.Dim, "○"), model.Done: cell.T(cell.Done, "✓"), model.Idle: cell.T(cell.Dim, "·"),
+}
+
+// View is a snapshot with its words and the room it has.
+type View struct {
+	*model.Snapshot
+	W     *say.Words
+	Width int
+	Read  int64 // the clock on the wall, for the age of the snapshot
+
+	agents, ages, labels int // widths of the columns at the right edge
+}
+
+// New prepares a view.
+func New(s *model.Snapshot, width int, now int64) *View {
+	v := &View{Snapshot: s, W: say.In(s.Lang), Width: width, Read: now}
+	room := func(agent string, fact cell.Span, col *int) {
+		v.agents = min(max(v.agents, cell.T(cell.Plain, agent).Width()), 14)
+		*col = max(*col, fact.Width())
+	}
+	for i := range s.Asks {
+		if a := &s.Asks[i]; a.Fold == "" {
+			room(a.Agent, v.age(a), &v.ages)
+		}
+	}
+	for _, t := range s.Tasks {
+		if t.State == model.Bad {
+			room(t.Agent, cell.T(cell.Plain, t.Label), &v.labels)
+		}
+	}
+	return v
+}
+
+// At is the same view with other room.
+func (v *View) At(width int) *View {
+	w := *v
+	w.Width = width
+	return &w
+}
+
+// Waiting lists the decisions `show` counts: the ones on screen first, then
+// the folded ones in the same order.
+func (v *View) Waiting() []*model.Ask {
+	var out []*model.Ask
+	for i := range v.Asks {
+		if a := &v.Asks[i]; a.Open() && a.Fold != "closed" {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// Overview is the whole picture. all shows every row of every list.
+func (v *View) Overview(all bool) []cell.Line {
+	limit := func(n int) int {
+		if all {
+			return 1 << 30
+		}
+		return n
+	}
+	out := lines{v.Header()}
+	if down := v.Down(); down != nil {
+		out = append(out, down)
+	}
+	folded := map[string]int{}
+	for i, a := range v.Waiting() {
+		if a.Fold != "" && !all {
+			folded[a.Fold]++
+			continue
+		}
+		out = append(out, v.Row(number(i+1), a))
+	}
+	if more := v.Folded(folded); more != nil {
+		out = append(out, append(cell.Line{cell.Gap(3)}, more...).Cut(v.Width))
+	}
+	part := func(rows lines) {
+		if len(rows) > 0 {
+			out = append(append(out, nil), rows...)
+		}
+	}
+	part(v.Stuck(limit(maxStuck)))
+	part(v.Fleet(limit(maxAgents)))
+	part(v.Quota(limit(maxAccounts)))
+	return out
+}
+
+// Header says how it stands in one row.
+func (v *View) Header() cell.Line {
+	n, stuck := 0, 0
+	for i := range v.Asks {
+		if a := &v.Asks[i]; a.Open() && (a.Fold == "" || a.Fold == "more") {
+			n++
+		}
+	}
+	for _, t := range v.Tasks {
+		if t.State == model.Bad {
+			stuck++
+		}
+	}
+	var l cell.Line
+	add := func(s ...cell.Span) {
+		if len(l) > 0 {
+			l = append(l, cell.Gap(2))
+		}
+		l = append(l, s...)
+	}
+	if n > 0 {
+		add(glyphs[model.You], cell.Gap(1), cell.T(cell.Bold|cell.You, strconv.Itoa(n)), cell.Gap(1), cell.T(cell.Bold, v.W.T("waitYou")))
+	} else {
+		add(glyphs[model.Done], cell.Gap(1), cell.T(cell.Bold, v.W.T("calm")))
+	}
+	if stuck > 0 {
+		add(glyphs[model.Bad], cell.Gap(1), cell.T(cell.Bold|cell.Bad, strconv.Itoa(stuck)), cell.Gap(1), cell.T(cell.Bold, v.W.T("stuck")))
+	}
+	if v.Rest != "" {
+		add(cell.T(cell.Dim, v.W.T(v.Rest)))
+	}
+	at := cell.Line{cell.T(cell.Dim, say.HM(v.Now))}
+	if old := v.Read - v.Now; old >= 60 {
+		ago := cell.T(cell.You, v.W.T("ago", "t", v.W.Span(old)))
+		if at = append(at, cell.Gap(1), ago); v.Width < narrow {
+			at = cell.Line{ago}
+		}
+	}
+	return spread(l, at, v.Width)
+}
+
+// Down names the sources that gave no answer, nil when all did.
+func (v *View) Down() cell.Line {
+	var names []string
+	for _, s := range v.Sources {
+		if s.State == "down" {
+			names = append(names, s.Name)
+		}
+	}
+	if names == nil {
+		return nil
+	}
+	return cell.Line{glyphs[model.Bad], cell.Gap(1), cell.T(cell.Dim, strings.Join(names, ", ")+":", v.W.T("down"))}.Cut(v.Width)
+}
+
+// Folded counts the decisions that are not on screen.
+func (v *View) Folded(n map[string]int) cell.Line {
+	var parts []string
+	for _, f := range []string{"more", "old", "loose"} {
+		if n[f] > 0 {
+			parts = append(parts, strconv.Itoa(n[f])+" "+v.W.T(f))
+		}
+	}
+	if parts == nil {
+		return nil
+	}
+	return cell.Line{cell.T(cell.Dim, "+"+strings.Join(parts, ", "))}
+}
+
+// Row is one decision in short.
+func (v *View) Row(lead cell.Line, a *model.Ask) cell.Line {
+	if a.Open() {
+		return v.row(lead, v.title(a), a.Agent, v.age(a), v.ages)
+	}
+	body := cell.Line{cell.T(cell.Dim, v.W.T(State(a.Answer))+":"), cell.Gap(1), cell.T(cell.Plain, a.Answer.Text), cell.Gap(2), cell.T(cell.Dim, a.Question)}
+	return v.columns(append(cell.Line{glyphs[model.Done]}, cell.Gap(lead.Width()-1)), body, cell.Span{})
+}
+
+// title is the question, with a warning when the last answer did not arrive.
+func (v *View) title(a *model.Ask) cell.Line {
+	if a.Answer != nil {
+		return cell.Line{cell.T(cell.Bad, v.W.T("failed")+":"), cell.Gap(1), cell.T(cell.Plain, a.Question)}
+	}
+	return cell.Line{cell.T(cell.Plain, a.Question)}
+}
+
+// age is the deadline of a decision, or how long it waits.
+func (v *View) age(a *model.Ask) cell.Span {
+	if a.Due > v.Now {
+		return cell.T(cell.You, v.W.T("by", "t", v.W.When(a.Due, v.Now, false)))
+	}
+	return cell.T(cell.Dim, v.W.Span(v.Now-a.Since))
+}
+
+// Stuck lists the tasks that cannot go on.
+func (v *View) Stuck(most int) []cell.Line {
+	var out lines
+	n := 0
+	for i := range v.Tasks {
+		t := &v.Tasks[i]
+		if t.State != model.Bad {
+			continue
+		}
+		if n++; n <= most {
+			out = append(out, v.row(cell.Line{glyphs[model.Bad], cell.Gap(2)}, v.about(t.Name, cell.Bold, t.Now, true), t.Agent, cell.T(cell.Bad, t.Label), v.labels))
+		}
+	}
+	return v.more(out, n)
+}
+
+// Fleet has one row per agent.
+func (v *View) Fleet(most int) []cell.Line {
+	if len(v.Agents) == 0 {
+		return lines{{cell.T(cell.Bold, v.W.T("noFleet"))}, cell.Line{cell.T(cell.Dim, v.W.T("noFleetHint"))}.Cut(v.Width)}
+	}
+	names := 0
+	for _, a := range v.Agents {
+		names = max(names, cell.T(cell.Plain, a.Name).Width())
+	}
+	names = min(names, v.Width/4)
+	keep := v.busiest(most)
+	var out lines
+	for i, a := range v.Agents {
+		if !keep[i] {
+			continue
+		}
+		lead := append(cell.Line{glyph(a.State), cell.Gap(2)}, append(cell.Line{cell.T(cell.Bold, a.Name)}.Pad(names), cell.Gap(2))...)
+		body, right := cell.Line{cell.T(cell.Dim, v.W.T("noAgents"))}, cell.Span{}
+		for j := range v.Tasks {
+			if t := &v.Tasks[j]; t.ID == a.Task {
+				still := t.State == model.Wait || t.State == model.Bad
+				if still {
+					right = cell.T(cell.Dim, t.Label)
+				}
+				body = v.about(t.Name, cell.Plain, t.Now, still)
+				break
+			}
+		}
+		out = append(out, v.columns(lead, body, right))
+	}
+	return v.more(out, len(v.Agents))
+}
+
+// busiest picks the agents to show when there is no room for all: the ones
+// that do nothing go first. The order on screen does not change.
+func (v *View) busiest(most int) map[int]bool {
+	keep := map[int]bool{}
+	for _, quiet := range []bool{false, true} {
+		for i, a := range v.Agents {
+			if len(keep) < most && quiet == (a.State == model.Idle || a.State == model.Wait) {
+				keep[i] = true
+			}
+		}
+	}
+	return keep
+}
+
+// Quota has one row per account: what is left, saved resets and their end.
+func (v *View) Quota(most int) []cell.Line {
+	head := cell.T(cell.Bold, "Quota")
+	if len(v.Accounts) == 0 {
+		word := "notRead"
+		for _, s := range v.Sources {
+			if s.Name == "quota" {
+				word = "noQuota"
+			}
+		}
+		if word == "noQuota" {
+			return lines{{cell.T(cell.Dim, v.W.T(word))}}
+		}
+		return lines{{head, cell.Gap(1), cell.T(cell.Dim, v.W.T(word))}}
+	}
+	names, ends := 0, 0
+	resets := make([]cell.Line, len(v.Accounts))
+	for i, a := range v.Accounts {
+		resets[i] = v.resets(a)
+		names, ends = max(names, cell.T(cell.Plain, a.Name).Width()), max(ends, resets[i].Width())
+	}
+	indent, percent, gap := 3, 6, 2
+	if v.Width < narrow {
+		indent, percent, gap = 1, 5, 1
+	}
+	// The end of a reset is worth more than a long name.
+	names = min(names, v.Width/4, max(6, v.Width-indent-percent-gap-ends))
+	out := lines{{head}}
+	for i, a := range v.Accounts {
+		if i == most {
+			break
+		}
+		left, style := "?", cell.Dim
+		if a.Known {
+			left, style = strconv.Itoa(a.Left)+"%", cell.Plain
+			if a.Low {
+				style = cell.You
+			}
+		}
+		lead := append(cell.Line{cell.Gap(indent)}, cell.Line{cell.T(cell.Bold, a.Name)}.Pad(names)...)
+		lead = append(lead, cell.Gap(percent-cell.Width(left)), cell.T(style, left), cell.Gap(gap))
+		right := cell.Span{}
+		if a.Refill > v.Now && v.Width >= narrow {
+			right = cell.T(cell.Dim, v.W.T("fullAgain"), v.W.When(a.Refill, v.Now, false))
+		}
+		out = append(out, v.columns(lead, resets[i], right))
+	}
+	return v.more(out, len(v.Accounts)+1)
+}
+
+// resets says how many saved resets an account has, and when they end.
+func (v *View) resets(a model.Account) cell.Line {
+	if a.Resets == 0 {
+		return cell.Line{cell.T(cell.Dim, v.W.T("noReset"))}
+	}
+	n := cell.T(cell.Plain, strconv.Itoa(a.Resets), v.W.T(plural(a.Resets, "reset", "resets")))
+	if a.Expiring == 0 {
+		return cell.Line{n}
+	}
+	end, look := v.W.T("expire", "n", strconv.Itoa(a.Expiring), "e", v.W.T(plural(a.Expiring, "ends", "end")), "d", v.W.Day(a.Expires-1)), cell.Dim
+	if a.Use {
+		end, look = v.W.T("useBefore")+" "+v.W.Day(a.Expires-1), cell.You
+	}
+	return cell.Line{n, cell.T(cell.Plain, ","), cell.Gap(1), cell.T(look, end)}
+}
+
+func plural(n int, one, many string) string {
+	if n == 1 {
+		return one
+	}
+	return many
+}
+
+func glyph(state string) cell.Span {
+	if g, ok := glyphs[state]; ok {
+		return g
+	}
+	return glyphs[model.Idle]
+}
+
+// about is a name and what is going on with it. In a narrow row the name
+// stands alone when a word at the right edge already says why nothing moves.
+func (v *View) about(name string, style cell.Style, now string, label bool) cell.Line {
+	if now == "" || label && v.Width < narrow {
+		return cell.Line{cell.T(style, name)}
+	}
+	return cell.Line{cell.T(style, name+":"), cell.Gap(1), cell.T(cell.Dim, now)}
+}
+
+func number(n int) cell.Line {
+	s := cell.T(cell.You, strconv.Itoa(n))
+	return cell.Line{cell.Gap(2 - s.Width()), s, cell.Gap(1)}
+}
+
+// more adds the count of the rows that have no room.
+func (v *View) more(rows lines, all int) lines {
+	if n := all - len(rows); n > 0 {
+		return append(rows, cell.Line{cell.Gap(3), cell.T(cell.Dim, "+"+strconv.Itoa(n), v.W.T("more"))})
+	}
+	return rows
+}
+
+// row has a fixed start, a text that takes the free room, the agent, and a
+// short fact at the right edge, in a column of col cells.
+func (v *View) row(lead, body cell.Line, agent string, right cell.Span, col int) cell.Line {
+	if v.Width >= narrow {
+		body = append(body.Pad(v.Width-lead.Width()-v.agents-min(col, v.edge())-4), cell.Gap(2))
+		body = append(body, cell.Line{cell.T(cell.Dim, agent)}.Pad(v.agents)...)
+	}
+	return v.columns(lead, body, right)
+}
+
+// edge is the most room for the fact at the right edge.
+func (v *View) edge() int {
+	if v.Width < narrow {
+		return v.Width / 2
+	}
+	return v.Width / 3
+}
+
+// columns puts right at the right edge.
+func (v *View) columns(lead, body cell.Line, right cell.Span) cell.Line {
+	r := cell.Line{right}.Cut(v.edge())
+	room := v.Width - lead.Width()
+	if n := r.Width(); n > 0 {
+		room -= n + 2
+		return append(append(append(lead[:len(lead):len(lead)], body.Pad(room)...), cell.Gap(2)), r...)
+	}
+	return append(lead[:len(lead):len(lead)], body.Cut(room)...)
+}
+
+// spread puts one part at each edge. The left one gives way.
+func spread(left, right cell.Line, w int) cell.Line {
+	return append(append(left.Pad(w-right.Width()-1), cell.Gap(1)), right...)
+}

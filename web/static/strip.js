@@ -1,4 +1,4 @@
-import {$, esc, brk, cut, cap, t, hm, span, midnight, day, when, isOpen, waitWord, lowAccount, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
+import {$, esc, brk, cut, cap, t, hm, span, midnight, day, when, isOpen, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
 
 const touch = matchMedia('(max-width:640px) and (pointer:coarse)'), narrow = matchMedia('(max-width:640px)');
 const LEVELS = t('levels'), SAY = 0, MARK = 1, QUIET = 2, NEW = 1800;
@@ -35,9 +35,9 @@ function derive() {
     const a = askOf(k);
     if (a && isOpen(a) || !a && k.state === 'you') return null;
     if (a && a.answer) return {...k, ask: a, state: 'wait', label: t(a.answer.state === 'copied' ? 'copied' : 'sent').toLowerCase()};
-    return {...k, label: k.state === 'done' ? '' : waitWord(k, N.now)};
+    return {...k, label: k.state === 'done' ? '' : k.label};
   }).filter(Boolean).sort((a, b) => ORDER[a.state] - ORDER[b.state]);
-  const low = lowAccount(N.accounts, N.now), lowKey = low && `due:${low.name}:${low.expires}`;
+  const low = N.accounts.find(a => a.use), lowKey = low && `due:${low.name}:${low.expires}`;
   const alerts = [], add = (key, level, x) => level === SAY && !marked(key) && alerts.push({key, ...x});
   const down = {}; // one outage may stop several agents
   N.agents.forEach(a => { const s = a.segs.at(-1); if (s?.s === 'bad' && s.cause && s.t >= N.now - 60) (down[s.cause] ||= {names: [], f: s.f}).names.push(a.name); });
@@ -79,7 +79,7 @@ function strip() {
   const tot = N.accounts.reduce((s, a) => s + a.resets, 0) - (D.used ? 1 : 0), exAcc = N.accounts.filter(a => a.expiring - (D.used && a === D.low ? 1 : 0) > 0).sort((a, b) => a.expires - b.expires), ex = exAcc.filter(a => day(a.expires) === day(exAcc[0].expires)).reduce((s, a) => s + a.expiring - (D.used && a === D.low ? 1 : 0), 0);
   const head = n ? t('tasksWait')[n > 1 ? 1 : 0].replace('{n}', n) : t('calm');
   const sub = !online ? `${t('offline')} ${t('since', {t: hm(N.now)})}` : D.news.length ? t('awayDone', {t: span(N.away.to - N.away.from), n: D.news.length}) + (bad ? `, ${bad} ${t('stuck')}` : '') : D.outage.length ? `${D.outage[0]}, ${bad} ${t('stuck')}` : bad ? t('stuckRest', {n: bad}) : n || !next ? N.agents.some(a => a.state === 'run') ? cap(t('allOk')) : cap(t('quietDay')) : t('next', {n: next.name, t: when(next.until, N.now)});
-  const lowBar = a => a.known && a.left <= 15 && !(a === D.low && D.used), shown = S.all ? R : R.slice(0, 9);
+  const lowBar = a => a.low && !(a === D.low && D.used), shown = S.all ? R : R.slice(0, 9);
   return `<aside id="strip" aria-label="quarterdeck">
   <div class="top"><span>${hm(N.now)}</span>${btn('sheet', 'rules', I.bell, 'ic', `aria-label="${t('rules')}" title="${t('rules')}" aria-expanded="${S.sheet === 'rules'}"`)}${deckLink('', I.deck, 'ic').replace('<a', `<a aria-label="${t('openDeck')}" title="${t('openDeck')}"`)}${btn('rail', '', I.fold, 'ic nophone', `aria-label="${t('collapse')}" title="${t('collapse')}"`)}</div>
   <header class="head"><h1>${head}${mins ? `<small>${t('min', {n: mins})}</small>` : ''}</h1><p>${esc(sub)}</p></header>

@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -81,8 +82,43 @@ func NewFirstmate(homes []config.Home) *Firstmate {
 	return &Firstmate{homes: homes, status: map[string]*statusFile{}, small: map[string]*smallFile{}, now: time.Now}
 }
 
+// maxLines is how many status lines are kept in memory, over all homes.
+const maxLines = 20000
+
 // Read returns all homes and whether anything changed since the last call.
 func (f *Firstmate) Read() (homes []*Home, changed bool, err error) {
+	homes, changed, err = f.read()
+	if f.trim(maxLines) {
+		homes, _, err = f.read() // from memory: no file changed
+	}
+	return homes, changed, err
+}
+
+// trim forgets the oldest lines when there are more than most. The ones that
+// say how a task stands now stay, however old they are.
+func (f *Firstmate) trim(most int) bool {
+	all := 0
+	for _, s := range f.status {
+		all += len(s.lines)
+	}
+	if all <= most {
+		return false
+	}
+	at := make([]int64, 0, all)
+	for _, s := range f.status {
+		for _, l := range s.lines {
+			at = append(at, l.At)
+		}
+	}
+	slices.Sort(at)
+	cutoff := at[all-most*9/10] // some room, so that not every new line trims again
+	for _, s := range f.status {
+		s.lines = retainLines(s.lines, cutoff)
+	}
+	return true
+}
+
+func (f *Firstmate) read() (homes []*Home, changed bool, err error) {
 	f.round++
 	for _, c := range f.homes {
 		group, updated, e := f.group(c)

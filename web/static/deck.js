@@ -1,4 +1,4 @@
-import {$, $$, esc, brk, cut, cap, t, hm, dur, span, midnight, dayOf, day, dayName, when, wday, lang, SHAPE, isOpen, waitWord, lowAccount, effectNote, known, linkName, isQuestion, copy, post, listen, store, theme} from './common.js';
+import {$, $$, esc, brk, cut, cap, t, hm, dur, span, midnight, dayOf, day, dayName, when, wday, lang, SHAPE, isOpen, effectNote, known, linkName, isQuestion, copy, post, listen, store, theme} from './common.js';
 
 const phone = () => matchMedia('(max-width:960px)').matches;
 const ic = s => `<svg class="ic s-${esc(s)}" viewBox="0 0 14 14" aria-hidden="true">${SHAPE[s] || ''}</svg>`;
@@ -11,7 +11,6 @@ const FOLDS = ['more', 'old', 'loose', 'closed', 'answered'];
 let N; // the last snapshot
 const S = {view: 'live', ask: null, insp: null, sheet: false, need: null, draft: {}, talk: {}, raw: {}, folds: {}, awayOpen: false, just: null, past: [], fresh: true};
 
-const low = a => a.known && a.left <= 15;
 const dec = id => N.asks.find(a => a.id === id);
 const listed = () => N.asks.filter(a => !a.fold || S.folds[a.fold]);
 const pending = () => listed().filter(isOpen);
@@ -37,14 +36,14 @@ function resolve(ref) {
   }
   const ag = N.agents.find(g => g.name === (k === 'lane' ? a : a2)); if (!ag) return;
   if (k === 'lane') {
-    const mine = N.tasks.filter(x => x.agent === ag.name), tk = mine.find(x => x.state === laneState(ag)) || mine[0];
-    return {...(tk ? fromTask(tk) : {now: t('others', {n: ag.name})}), title: ag.name, agent: '', state: laneState(ag), links: null, others: mine};
+    const mine = N.tasks.filter(x => x.agent === ag.name), tk = task(ag.task);
+    return {...(tk ? fromTask(tk) : {now: t('others', {n: ag.name})}), title: ag.name, agent: '', state: ag.state, links: null, others: mine};
   }
   const s = ag.segs.find(s => s.f === +a1); return s && fromSeg(ag, s);
 }
 function fromTask(k) {
   const q = N.asks.find(q => q.task === k.id);
-  return {title: k.name, agent: k.agent, state: k.state === 'you' && q && !isOpen(q) ? 'done' : k.state, why: k.why, now: k.now || (k.wait ? cap(waitWord(k, N.now)) : ''), note: k.note, step: k.step, links: k.links, at: k.at, from: k.from, raw: k.raw};
+  return {title: k.name, agent: k.agent, state: k.state === 'you' && q && !isOpen(q) ? 'done' : k.state, why: k.why, now: k.now || (k.wait ? cap(k.label) : ''), note: k.note, step: k.step, links: k.links, at: k.at, from: k.from, raw: k.raw};
 }
 function fromSeg(ag, s) {
   const range = hm(s.f) + '–' + (s.t >= N.now ? hm(N.now) : hm(s.t));
@@ -53,7 +52,6 @@ function fromSeg(ag, s) {
   if (tk) return {...fromTask(tk), span: ag.name + ', ' + range, state: s.s};
   return {title: s.n || ag.name, agent: '', state: s.s, span: range, now: s.n ? '' : t('noName')};
 }
-const laneState = ag => ag.state === 'you' && !N.asks.some(q => q.agent === ag.name && !q.fold && isOpen(q)) && N.asks.some(q => q.agent === ag.name && !isOpen(q)) ? 'done' : ag.state;
 
 /* live */
 function live() {
@@ -66,7 +64,7 @@ function live() {
   <div class="status">
     ${n ? `<span class="m">${ic('you')}<span><b class="s-you">${n}</b> ${t('waitYou')}</span></span>` : ''}
     ${stuck.length ? `<button data-stuck>${ic('bad')}<span><b class="s-bad">${stuck.length}</b> ${t('stuck')}</span></button>` : ''}
-    ${N.agents.length ? running || stuck.length ? `<span class="ok">${ic('done')}${stuck.length ? t('restOk') : t('allOk')}</span>` : `<span class="ok">${ic('wait')}${t('quietDay')}</span>` : ''}
+    ${N.agents.length ? running || stuck.length ? `<span class="ok">${ic('done')}${t(N.rest)}</span>` : `<span class="ok">${ic('wait')}${t(N.rest)}</span>` : ''}
   </div>
   ${away()}
   <aside class="side" aria-label="${t('decisions')}">${queue(n)}</aside>
@@ -75,7 +73,7 @@ function live() {
     <div class="axis mono"><div></div><div class="ax">${hours(2).map(h => `<span class="t" style="left:${x(h)}%">${hm(h)}</span>`).join('')}<span class="nowt">${hm(N.now)}</span></div><div class="f"></div><div class="f">${cap(t('tomorrow'))}</div><div class="f">${esc(third)}</div></div>
     <div class="rows">${N.agents.map(lane).join('') || `<div class="none"><b>${t('noFleet')}</b><p>${t('noFleetHint')}</p></div>`}${N.agents.length ? '<i class="nowline"></i>' : ''}</div>
   </section>
-  ${quota ? `<button class="qbar" data-v="quota" aria-label="${t('openQuota')}" style="--n:${Math.min(N.accounts.length, 5)}">${N.accounts.slice(0, 5).map(a => `<span class="qa${low(a) ? ' low' : ''}"><span class="n">${esc(a.name)}</span><span class="mono">${a.known ? a.left + '%' : '?'}</span><span class="bar"><i style="width:${a.known ? a.left : 0}%"></i></span><span class="ex">${a.resets ? pips(a) : t('noReset')}${a.expiring ? `<span>${t(low(a) ? 'useBefore' : 'ends')} ${day(a.expires - 1)}</span>` : ''}</span></span>`).join('')}</button>` : `<div class="qbar none">${t('noQuota')}</div>`}
+  ${quota ? `<button class="qbar" data-v="quota" aria-label="${t('openQuota')}" style="--n:${Math.min(N.accounts.length, 5)}">${N.accounts.slice(0, 5).map(a => `<span class="qa${a.low ? ' low' : ''}"><span class="n">${esc(a.name)}</span><span class="mono">${a.known ? a.left + '%' : '?'}</span><span class="bar"><i style="width:${a.known ? a.left : 0}%"></i></span><span class="ex">${a.resets ? pips(a) : t('noReset')}${a.expiring ? `<span>${t(a.low ? 'useBefore' : 'ends')} ${day(a.expires - 1)}</span>` : ''}</span></span>`).join('')}</button>` : `<div class="qbar none">${t('noQuota')}</div>`}
   <section class="insp off" id="insp" aria-live="polite"></section>
   <svg id="wires" aria-hidden="true"></svg></div>`;
 }
@@ -95,7 +93,7 @@ function away() {
 }
 
 function lane(ag, i) {
-  const ls = laneState(ag), c0 = cur(), waits = N.tasks.filter(k => k.agent === ag.name && (k.state === 'bad' || k.state === 'wait') && !N.asks.some(q => q.task === k.id && !q.fold)); // its decision already stands there
+  const ls = ag.state, c0 = cur(), waits = N.tasks.filter(k => k.agent === ag.name && (k.state === 'bad' || k.state === 'wait') && !N.asks.some(q => q.task === k.id && !q.fold)); // its decision already stands there
   // a neighbour lane hit by the same outage already names it
   const named = c => i > 0 && N.agents[i - 1].segs.some(s => s.s === 'bad' && s.cause === c && x(s.t) - x(s.f) > 16);
   const col = k => { const d = k.until > N.now ? dayOf(k.until, N.now) : 0; return d > 1 ? 2 : d; }, cols = ['', '', ''], by = [[], [], []];
@@ -109,7 +107,7 @@ function lane(ag, i) {
   by.forEach((list, c) => {
     const k = list[0], rest = list.length > 1 ? ` <span class="plus">+${list.length - 1}</span>` : ''; if (!k) return;
     cols[c] += c ? `<button class="fi plan" data-ref="task|${esc(k.id)}" title="${esc(list.map(k => k.name).join(', '))}"><span class="mono">${hm(k.until)}<span class="day"> ${esc(dayName(k.until, N.now, true))}</span>${rest}</span><b>${esc(k.name)}</b></button>`
-      : `<button class="fi s-${esc(k.state)}" data-ref="${list.length > 1 ? 'lane|' + esc(ag.name) : 'task|' + esc(k.id)}" title="${esc(list.map(k => k.name).join(', '))}">${ic(k.state)}<b>${esc(k.name)}</b><small>${esc(waitWord(k, N.now, true))}${rest}</small></button>`;
+      : `<button class="fi s-${esc(k.state)}" data-ref="${list.length > 1 ? 'lane|' + esc(ag.name) : 'task|' + esc(k.id)}" title="${esc(list.map(k => k.name).join(', '))}">${ic(k.state)}<b>${esc(k.name)}</b><small>${esc(k.short)}${rest}</small></button>`;
   });
   const last = ag.segs.at(-1), until = last && last.s === 'wait' && last.t >= N.now - 60 ? Math.max(0, ...waits.map(col)) : -1;
   const ticks = doneIn(ag.name);
@@ -273,7 +271,7 @@ function wires(preview) {
 
 /* quota: same time language, days instead of minutes */
 function quota() {
-  const known = N.accounts.filter(a => a.known), tip = lowAccount(N.accounts, N.now), least = [...known].sort((a, b) => a.left - b.left)[0];
+  const known = N.accounts.filter(a => a.known), tip = N.accounts.find(a => a.use), least = [...known].sort((a, b) => a.left - b.left)[0];
   const head = tip ? [t('useReset', {d: day(tip.expires - 1)}), t('hasLeft', {n: tip.name, p: tip.left})] : least ? [t('quotaOk'), t('lowest', {n: least.name, p: least.left})] : [t('noQuota'), ''];
   if (least && !tip && least.left <= 15) head[0] = t('hasLeft', {n: least.name, p: least.left}), head[1] = '';
   const far = Math.max(...N.accounts.map(a => Math.max(a.refill || 0, a.expiring ? a.expires : 0)), 0), days = Math.min(8, Math.max(4, dayOf(far, N.now))), END = midnight(N.now, days + 1), px = s => Math.min(100, Math.max(0, (s - N.now) / (END - N.now) * 100));
@@ -282,7 +280,7 @@ function quota() {
   ${N.accounts.length ? `<div class="ql"><div class="r h"><span>${cap(t('left'))}</span><span>${t('saved')}</span><div class="days">${grid(1)}</div></div>
   ${N.accounts.map(a => {
     const ex = a.expiring ? px(a.expires) : 0, re = a.refill ? px(a.refill) : 0, l = re > 70 || ex && re < ex;
-    return `<div class="r${low(a) ? ' low' : ''}"><div><div class="nm">${esc(a.name)}${a.active ? `<small>${t('inUse')}</small>` : ''}</div><div class="big mono">${a.known ? a.left + '%' : '?'}</div><span class="bar"><i style="width:${a.known ? a.left : 0}%"></i></span></div>
+    return `<div class="r${a.low ? ' low' : ''}"><div><div class="nm">${esc(a.name)}${a.active ? `<small>${t('inUse')}</small>` : ''}</div><div class="big mono">${a.known ? a.left + '%' : '?'}</div><span class="bar"><i style="width:${a.known ? a.left : 0}%"></i></span></div>
   <div class="rs">${a.resets ? `${pips(a)}<br>${a.resets} ${t(a.resets === 1 ? 'reset' : 'resets')}${a.expiring ? `<em>${t('expire', {n: a.expiring, e: t(a.expiring === 1 ? 'ends' : 'end'), d: day(a.expires - 1)})}</em>` : ''}` : `<span class="mut">${t('none')}</span>`}</div>
   <div class="days">${grid(0)}<i class="ln" style="width:${Math.max(re, ex)}%"></i>${ex ? `<span class="mk x${ex > 80 ? ' l' : ''}" style="left:${ex}%">${ic('you')}<span>${t('resetEnds')}</span></span>` : ''}${a.refill ? `<span class="mk${l ? ' l' : ''}" style="left:${re}%">${ic('done')}<span>${t('fullAgain')} <b class="mono">${esc(when(a.refill, N.now, false))}</b></span></span>` : ''}</div></div>`;
   }).join('')}</div>` : ''}</div>`;

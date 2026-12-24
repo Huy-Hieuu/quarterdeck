@@ -17,6 +17,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/say"
 	"github.com/Huy-Hieuu/quarterdeck/internal/source"
 )
 
@@ -50,6 +51,10 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", page("deck.html"))
 	mux.HandleFunc("GET /strip", page("strip.html"))
+	mux.HandleFunc("GET /static/words.js", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		w.Write(say.In(h.cfg.Lang).Script())
+	})
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServerFS(static)))
 	mux.HandleFunc("GET /api/snapshot", func(w http.ResponseWriter, r *http.Request) {
 		h.mu.Lock()
@@ -75,6 +80,10 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 			if !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") ||
 				json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&b) != nil {
 				http.Error(w, "bad request", http.StatusBadRequest)
+				return
+			}
+			if h.ending() {
+				http.Error(w, errClosed.Error(), http.StatusServiceUnavailable)
 				return
 			}
 			b.Text = strings.TrimSpace(b.Text)

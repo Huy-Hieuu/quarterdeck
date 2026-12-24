@@ -1,0 +1,71 @@
+package say
+
+import (
+	"fmt"
+	"math"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// The clock of web/static/common.js in Go. A test runs both and compares.
+
+func date(s int64) time.Time { return time.Unix(s, 0) }
+
+// HM is the time of day.
+func HM(s int64) string { return date(s).Format("15:04") }
+
+// Span is a length of time in one unit.
+func (w *Words) Span(seconds int64) string {
+	round := func(x float64) int { return int(math.Floor(x + .5)) }
+	m := max(1, round(float64(seconds)/60))
+	h, d := round(float64(m)/60), round(float64(m)/1440)
+	switch {
+	case m < 60:
+		return strconv.Itoa(m) + w.units.Min
+	case h < 24:
+		return strconv.Itoa(h) + w.units.H
+	case d == 1:
+		return "1" + w.units.Day
+	}
+	return strconv.Itoa(d) + w.units.Days
+}
+
+// Day is a date without a year.
+func (w *Words) Day(s int64) string {
+	d := date(s)
+	if len(w.mon) < 12 {
+		return fmt.Sprintf("%d/%d", d.Day(), d.Month())
+	}
+	return fmt.Sprintf("%d %s", d.Day(), w.mon[d.Month()-1])
+}
+
+// dayOf counts days: 0 is today, 1 is tomorrow.
+func dayOf(s, now int64) int {
+	midnight := func(s int64) int64 {
+		y, m, d := date(s).Date()
+		return time.Date(y, m, d, 0, 0, 0, 0, time.Local).Unix()
+	}
+	return int(math.Round(float64(midnight(s)-midnight(now)) / 86400))
+}
+
+func (w *Words) dayName(s, now int64, long bool) string {
+	switch n := dayOf(s, now); {
+	case n == 0:
+		return ""
+	case n == 1 && long:
+		return w.text["tmrLong"]
+	case n == 1:
+		return w.text["tmr"]
+	case n > 1 && n < 7 && long:
+		return w.weekdayLong[date(s).Weekday()]
+	case n > 1 && n < 7:
+		return w.weekday[date(s).Weekday()]
+	}
+	return w.Day(s)
+}
+
+// When is a time of day, with its day when that is not today.
+func (w *Words) When(s, now int64, long bool) string {
+	return strings.TrimSpace(HM(s) + " " + w.dayName(s, now, long))
+}

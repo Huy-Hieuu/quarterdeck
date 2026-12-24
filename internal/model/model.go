@@ -1,5 +1,6 @@
-// Package model holds the snapshot the screens draw. It carries facts and
-// codes, never translated text: the page translates.
+// Package model holds the snapshot the screens draw: the web page and the
+// terminal. It carries facts and codes, and the screens translate them. Only the
+// label of a task is text already, because the rule behind it has many cases.
 package model
 
 import (
@@ -37,6 +38,8 @@ type Snapshot struct {
 	Away     *Away      `json:"away,omitempty"`
 	Marks    []string   `json:"marks,omitempty"` // alerts put off or handled
 	Can      Can        `json:"can"`
+	Rest     string     `json:"rest,omitempty"`   // word for the fleet as a whole: restOk, allOk, quietDay
+	Config   string     `json:"config,omitempty"` // which config it was read with, see config.Key
 }
 
 // MarshalJSON writes an empty list as [], never as null: the pages loop over
@@ -110,6 +113,9 @@ type Ask struct {
 	Home   string `json:"-"` // folder local links are read from
 }
 
+// Open reports whether the decision still waits for the person.
+func (a *Ask) Open() bool { return a.Answer == nil || a.Answer.State == "failed" }
+
 // Option is one answer on a card.
 type Option struct {
 	Label  string `json:"l"`
@@ -124,7 +130,7 @@ type Option struct {
 type Answer struct {
 	Text  string `json:"text"`
 	At    int64  `json:"at"`
-	State string `json:"state"` // copied, pending, sent, failed
+	State string `json:"state"` // copied, pending, sending, sent, failed
 	Rev   string `json:"rev,omitempty"`
 }
 
@@ -146,6 +152,8 @@ type Task struct {
 	State  string       `json:"state"`
 	Silent bool         `json:"silent,omitempty"` // says working, but its terminal is idle
 	Step   int          `json:"step"`             // -1: the agent did not say
+	Label  string       `json:"label,omitempty"`  // why it does not move, in two or three words
+	Short  string       `json:"short,omitempty"`  // the same for a narrow place
 	Why    string       `json:"why,omitempty"`
 	Now    string       `json:"now,omitempty"`
 	Note   string       `json:"note,omitempty"`
@@ -162,6 +170,7 @@ type Task struct {
 type Agent struct {
 	Name  string `json:"name"`
 	State string `json:"state"`
+	Task  string `json:"task,omitempty"` // the task that stands for it now
 	Segs  []Seg  `json:"segs"`
 }
 
@@ -195,6 +204,8 @@ type Account struct {
 	Expires  int64  `json:"expires,omitempty"`
 	Refill   int64  `json:"refill,omitempty"`
 	Active   bool   `json:"active,omitempty"`
+	Low      bool   `json:"low,omitempty"` // it runs dry
+	Use      bool   `json:"use,omitempty"` // runs dry while it still has a reset that ends soon: use that first
 }
 
 // Week is the seven-day page.
