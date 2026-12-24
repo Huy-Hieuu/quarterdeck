@@ -30,6 +30,7 @@ type Fleet struct {
 // New makes a demo and fills in the parts of cfg it shows.
 func New(cfg *config.Config) *Fleet {
 	cfg.Names = map[string]string{"move-backups": "Backups", "store-beta": "Store beta", "photo-import": "Photos", "old-databases": "Old test databases", "norling-start": "Norling kickoff", "refunds": "Refunds"}
+	cfg.Projects = map[string]string{"dana-cakes": "Dana Cakes", "shop": "Corner Shop", "shop-app": "Shop App", "storage": "Storage", "notes": "Newsletter"}
 	cfg.Repeats = []config.Repeat{
 		{Name: "Registry down", Words: []string{"registry"}, Why: "every build uses the same mirror", Fix: "pay for a second mirror", State: model.You},
 		{Name: "Flaky login test", Words: []string{"login test"}, Why: "the clock of the test is wrong", Fix: "rewrite the test", State: model.Run},
@@ -89,7 +90,7 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 			line(251, "working", "", "Checking every link on the price page."),
 			line(214, "done", "", "The price page is checked and online."),
 		}},
-		{ID: "offer-dana", Title: "Offer for Dana", Purpose: "Dana can say yes or no before the weekend", Section: "flight", Busy: idle, Lines: []words.Line{
+		{ID: "offer-dana", Title: "Offer for Dana", Repo: "dana-cakes", Purpose: "Dana can say yes or no before the weekend", Section: "flight", Busy: idle, Lines: []words.Line{
 			line(171, "working", "", "Reading the call notes for the offer."),
 			line(133, "working", "", "Writing the offer, two pages."),
 			line(98, "working", "", "Checking the dates in the offer."),
@@ -110,7 +111,7 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 			line(311, "working", "", "Reading the slow request log."),
 			line(287, "done", "", "The slow requests are listed.")),
 		Tasks: []*source.Task{
-			{ID: "order-search", Title: "Order search", Purpose: "Find an old order in one second", Section: "flight", Busy: busy, Lines: []words.Line{
+			{ID: "order-search", Title: "Order search", Repo: "shop", Purpose: "Find an old order in one second", Section: "flight", Busy: busy, Lines: []words.Line{
 				line(274, "working", "", "Building the search index."),
 				line(207, "blocked", "", "The package registry is down, no build starts."),
 				line(122, "working", "", "Builds run again. Testing the search with one million orders."),
@@ -134,14 +135,14 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 				line(121, "working", "", "Comparing the export with the invoices of May."),
 				line(72, "paused", "[wait=test-window]", "The tax office opens its test system from 07:30 to 08:30 https://git.example.com/data/pull/88 until "+iso(clock(1, 7, 30))),
 			}},
-			{ID: "move-backups", Title: "Move the backups", Purpose: "Half the cost, and a restore that is tested", Section: "flight", Lines: []words.Line{
+			{ID: "move-backups", Title: "Move the backups", Repo: "storage", Purpose: "Half the cost, and a restore that is tested", Section: "flight", Lines: []words.Line{
 				line(130, "done", "", "The first full copy is in the new storage and a restore works."),
 			}},
 		}}
 	mobile := &source.Home{Name: "mobile", Mate: true, Path: "", Busy: idle,
 		Report: week(now, 64, 52, 4, 1, 2, 0),
 		Tasks: []*source.Task{
-			{ID: "store-beta", Title: "Send the beta to the app store", Purpose: "Fifty testers use the app before the launch", Section: "flight", Busy: idle, Lines: []words.Line{
+			{ID: "store-beta", Title: "Send the beta to the app store", Repo: "shop-app", Purpose: "Fifty testers use the app before the launch", Section: "flight", Busy: idle, Lines: []words.Line{
 				line(338, "working", "", "Testing the beta on six phones."),
 				line(292, "working", "", "Fixing the dark icons."),
 				line(243, "working", "", "Taking the store screenshots."),
@@ -162,32 +163,32 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 	if mode == "calm" {
 		mobile.Tasks[0].Lines[3] = line(141, "paused", "[wait=time]", "The upload on the store is planned until "+iso(clock(1, 9, 30)))
 	} else {
-		hold := func(h *source.Home, id, title string, ago int, record string) {
+		hold := func(h *source.Home, id, title, repo string, ago int, record string) {
 			for _, t := range h.Tasks {
 				if t.ID == id {
 					t.Hold, t.HoldKind, t.HoldSet = record, "captain", n-int64(ago)*60
 					return
 				}
 			}
-			h.Tasks = append(h.Tasks, &source.Task{ID: id, Title: title, Section: "queued", Hold: record, HoldKind: "captain", HoldSet: n - int64(ago)*60})
+			h.Tasks = append(h.Tasks, &source.Task{ID: id, Title: title, Repo: repo, Section: "queued", Hold: record, HoldKind: "captain", HoldSet: n - int64(ago)*60})
 		}
-		hold(first, "offer-dana", "", 35, "QUESTION: Send the offer to Dana? ABOUT: Dana runs three bakeries and wants an order page for her cakes. She decides before the weekend. "+
+		hold(first, "offer-dana", "", "", 35, "QUESTION: Send the offer to Dana? ABOUT: Dana runs three bakeries and wants an order page for her cakes. She decides before the weekend. "+
 			"RECOMMEND: Send, the dates still fit. ANSWER: 'send' ($1,900, four weeks, a two-page PDF), 'move the start to' and a date (the PDF is updated first, then you see it again) or 'read it first' (opens the PDF, nothing is sent). "+
 			"MINUTES: 1 LINK: https://example.com/offer-dana")
-		hold(data, "move-backups", "", 19*60, "QUESTION: Switch the backups to the new storage on PROD? ABOUT: Every night a copy of all data is saved. The new storage costs half, and a full restore from it worked. "+
+		hold(data, "move-backups", "", "", 19*60, "QUESTION: Switch the backups to the new storage on PROD? ABOUT: Every night a copy of all data is saved. The new storage costs half, and a full restore from it worked. "+
 			"RECOMMEND: Switch, the restore took 12 minutes. ANSWER: 'switch' (starts tonight, the old copies stay for 30 days) or 'not now' (both run side by side, asked again in a week). "+
 			"MINUTES: 1 LINK: https://git.example.com/data/pull/91")
-		hold(shop, "order-search", "", 95, "QUESTION: Who gets the new order search first? ABOUT: The search is ready behind a switch. The old one stays for everybody else. "+
+		hold(shop, "order-search", "", "", 95, "QUESTION: Who gets the new order search first? ABOUT: The search is ready behind a switch. The old one stays for everybody else. "+
 			"RECOMMEND: Staff, they search all day. ANSWER: 'staff' (eleven people, from today), 'a share of customers' and a number (in percent, picked at random) or 'everyone' (the old search is switched off). "+
 			"MINUTES: 2 LINK: https://example.com/order-search")
-		hold(mobile, "store-beta", "", 3*24*60, "QUESTION: When will you upload the beta to the store? ABOUT: The app is tested and the store page is written. The upload needs a sign-in with your account. "+
+		hold(mobile, "store-beta", "", "", 3*24*60, "QUESTION: When will you upload the beta to the store? ABOUT: The app is tested and the store page is written. The upload needs a sign-in with your account. "+
 			"RECOMMEND: Tomorrow morning, the review takes a day. ANSWER: 'now' (opens the guide, the first step is the sign-in), 'tomorrow morning' (asked again after 09:00) or 'later' (the mobile agent stays idle). "+
 			"MINUTES: 10 LINK: https://example.com/store-guide")
-		hold(data, "old-databases", "Delete old test databases", 44*60, "QUESTION: Delete three old test databases? ABOUT: Nobody has opened them since spring, and they fill a third of the disk. "+
+		hold(data, "old-databases", "Delete old test databases", "storage", 44*60, "QUESTION: Delete three old test databases? ABOUT: Nobody has opened them since spring, and they fill a third of the disk. "+
 			"RECOMMEND: Delete, a last copy is saved. ANSWER: 'delete' (frees 40 GB, the copy stays for a month) or 'show me first' (opens the list with the last use of each). MINUTES: 1")
 	}
 	if question {
-		first.Tasks = append(first.Tasks, &source.Task{ID: "publish-notes", Title: "Publish the notes", Section: "queued", HoldKind: "captain", HoldSet: extra["question"].Unix(),
+		first.Tasks = append(first.Tasks, &source.Task{ID: "publish-notes", Title: "Publish the notes", Repo: "notes", Section: "queued", HoldKind: "captain", HoldSet: extra["question"].Unix(),
 			Hold: "QUESTION: Publish the release notes today? ABOUT: The notes for this week are written and list six changes. RECOMMEND: Today, two clients asked for them. " +
 				"ANSWER: 'today' (they go out at 09:00) or 'monday' (together with the next release). MINUTES: 1"})
 	}
@@ -265,28 +266,28 @@ func week(now time.Time, done, working, blocked, registry, login, disk int) []wo
 	return out
 }
 
-type qa struct{ q, a, src string }
+type qa struct{ q, a, src, offer string }
 
 var canned = map[string][]qa{
 	"offer-dana": {
-		{"What is in it?", "An order page for cakes, a calendar for the pick-up, and one month of support.", "the offer"},
-		{"Why four weeks?", "Her photos arrive in week two, and the calendar is built after that.", "call notes"},
-		{"Can I change it after sending?", "Yes. The offer is open for 14 days and says that both sides may change it.", "the offer"},
+		{"What is in it?", "An order page for cakes, a calendar for the pick-up, and one month of support.", "the offer", ""},
+		{"Why four weeks?", "Her photos arrive in week two, and the calendar is built after that.", "call notes", "Send it, and write that the photos must arrive in week two."},
+		{"Can I change it after sending?", "Yes. The offer is open for 14 days and says that both sides may change it.", "the offer", ""},
 	},
 	"move-backups": {
-		{"What is the risk?", "Little. The old backups run until the new storage has a full week of copies.", "the plan"},
-		{"How do we go back?", "Turn the switch off. The old storage still has every copy of the last 30 days.", "the plan"},
+		{"What is the risk?", "Little. The old backups run until the new storage has a full week of copies.", "the plan", "Move the backups on Friday night and keep the old ones for one more week."},
+		{"How do we go back?", "Turn the switch off. The old storage still has every copy of the last 30 days.", "the plan", ""},
 	},
 	"order-search": {
-		{"What changes for them?", "They can search by name, street or cake, and the result comes in one second.", "the task"},
-		{"Can I stop it?", "Yes. One switch brings back the old search at once.", "the task"},
+		{"What changes for them?", "They can search by name, street or cake, and the result comes in one second.", "the task", ""},
+		{"Can I stop it?", "Yes. One switch brings back the old search at once.", "the task", ""},
 	},
 	"store-beta": {
-		{"Why can the agent not do it?", "The store asks for a sign-in with your own account and your phone.", "the store guide"},
+		{"Why can the agent not do it?", "The store asks for a sign-in with your own account and your phone.", "the store guide", ""},
 	},
 	"old-databases": {
-		{"What is in them?", "Test orders from three projects that ended in spring. No customer data.", "the list"},
-		{"Can I get them back?", "Yes, for a month. A last copy of each is in the backup storage.", "the list"},
+		{"What is in them?", "Test orders from three projects that ended in spring. No customer data.", "the list", ""},
+		{"Can I get them back?", "Yes, for a month. A last copy of each is in the backup storage.", "the list", ""},
 	},
 }
 
@@ -297,17 +298,17 @@ var wordRe = regexp.MustCompile(`[\p{L}\p{N}$]+`)
 var common = strings.Fields("what is the a an it to do does can i me my of in on for and or are was be if this that how why when with not no so will would")
 
 // Ask finds the prepared answer that shares the most words with the question.
-func (f *Fleet) Ask(ctx context.Context, a model.Ask, q, _ string) (answer, src string, err error) {
+func (f *Fleet) Ask(ctx context.Context, a model.Ask, q, _ string) (model.Turn, error) {
 	select {
 	case <-ctx.Done():
-		return "", "", ctx.Err()
+		return model.Turn{}, ctx.Err()
 	case <-time.After(700 * time.Millisecond):
 	}
-	best := 0
+	best, found := 0, model.Turn{}
 	all := wordRe.FindAllString(strings.ToLower(q), -1)
 	for _, x := range f.said(a.ID) {
 		if strings.EqualFold(x.q, q) {
-			return x.a, x.src, nil
+			return model.Turn{A: x.a, Src: x.src, Offer: x.offer}, nil
 		}
 		score := 0
 		in, out := wordRe.FindAllString(strings.ToLower(x.q), -1), wordRe.FindAllString(strings.ToLower(x.a), -1)
@@ -321,11 +322,11 @@ func (f *Fleet) Ask(ctx context.Context, a model.Ask, q, _ string) (answer, src 
 			}
 		}
 		if score > best {
-			best, answer, src = score, x.a, x.src
+			best, found = score, model.Turn{A: x.a, Src: x.src, Offer: x.offer}
 		}
 	}
 	if best >= 2 {
-		return answer, src, nil
+		return found, nil
 	}
-	return "The demo knows only a few answers. With your own ask command, the record goes to your model and the answer comes back here.", "demo", nil
+	return model.Turn{A: "The demo knows only a few answers. With your own ask command, the record goes to your model and the answer comes back here.", Src: "demo"}, nil
 }

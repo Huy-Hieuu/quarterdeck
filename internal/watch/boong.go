@@ -19,6 +19,7 @@ const (
 // paint draws the whole screen.
 func (u *ui) paint(w, h int) *grid {
 	u.zones, u.breathing, u.breathRows = u.zones[:0], false, u.breathRows[:0]
+	u.wideW = 0 // only the wide screen has borders to move
 	u.narrow = w < wideFrom || h < tallFrom
 	u.short = u.narrow && h < tallFrom-2
 	g := paint.New(w, h, u.p.Bg)
@@ -52,40 +53,60 @@ func (u *ui) paint(w, h int) *grid {
 
 func (u *ui) wide(g *grid) {
 	W, H := g.W, g.H
-	lw := min(max(W*58/100, 64), 96)
+	u.wideW, u.wideH = W, H
+	usual := u.usual(W, H).left
+	u.at = u.split(W, H)
+	lw := u.at.left
 	rx, rw := lw+1, W-lw-1
 	u.status(g, 1, 0, W-2)
 	u.decision(g, 0, 1, lw, H-2)
-	if u.view != "" {
+	switch fh, qh := u.at.team, u.at.quota; {
+	case u.at.shut:
+	case u.view != "":
 		u.page(g, rx, 1, rw, H-2)
-	} else {
-		fh := max(6, min(15, len(u.snap.Agents)*2+5))
-		qh := max(5, min(7, len(u.snap.Accounts)+3))
-		if len(u.snap.Agents) > 5 {
-			fh = max(fh, min(len(u.snap.Agents)*2+5, H-2-qh-9))
-		}
+	default:
 		u.fleetPanel(g, rx, 1, rw, fh)
 		u.quotaPanel(g, rx, 1+fh, rw, qh)
 		u.nextPanel(g, rx, 1+fh+qh, rw, H-2-fh-qh)
 	}
+	u.borders(g)
 	if u.toast != "" {
 		u.drawToast(g, 1, H-1, W-2)
 		return
 	}
 	t := u.words.T
-	end := u.keyRow(g, 1, H-1, lw-2, []hint{
-		{"1-9", t("kPick"), "", nil},
-		{"Tab", t("tryIt"), "pv", func() { u.look(u.seen + 1) }},
-		{"← →", t("kCard"), "turn", func() { u.move(1) }},
-		{"/", t("toAsk"), "ask", func() { u.start() }},
-		{"0", t("kLater"), "later", u.toggleLater},
-		{"z", t("kUndo"), "undo", u.undo}})
-	from := max(end, rx+1)
-	u.keyRow(g, from, H-1, W-from-1, []hint{
+	end := u.keyRow(g, 1, H-1, usual-2, u.cardKeys()) // this row stays when a border moves
+	from, all := max(end, usual+2), []hint{
 		{"l", strings.ToLower(t("ledger")), "work", func() { u.toggle("work") }},
+		{"r", t("reload"), "reload", u.reload},
+		{"?", t("kKeys"), "help", func() { u.help = !u.help }},
 		{"n", t("week"), "week", func() { u.toggle("week") }},
-		{"t", t("kTheme"), "theme", u.nextTheme},
-		{"?", t("kKeys"), "help", func() { u.help = !u.help }}})
+		{"t", t("kTheme"), "theme", u.nextTheme}}
+	u.keyRow(g, from, H-1, W-from-1, all)
+}
+
+// cardKeys says what the keys do now: while a message is written, in the final
+// step, and else.
+func (u *ui) cardKeys() []hint {
+	t := u.words.T
+	switch {
+	case u.typing == "talk" && u.dueOf(u.find(u.target)) != nil:
+		return []hint{{"⏎", t("move"), "", nil}, {"Esc", t("goBack"), "", nil}}
+	case u.typing == "talk":
+		return []hint{{"⏎", t("toSend"), "", nil}, {"Tab", t("kFinal"), "", nil}, {"Esc", t("kPick"), "", nil}}
+	case u.typing == "final":
+		return []hint{{"⏎", t("finish"), "", nil}}
+	case u.final != "":
+		return []hint{{"c", t("takeIt"), "", nil}, {"/", t("editIt"), "", nil}, {"Esc", t("goBack"), "", nil}}
+	}
+	return []hint{
+		{"1-9", t("kPick"), "", nil},
+		{"/", t("kTalk"), "ask", u.start},
+		{"c", t("kFinal"), "final", func() { u.openFinal("", "") }},
+		{"0", t("kLater"), "later", u.toggleLater},
+		{"← →", t("kCard"), "turn", func() { u.move(1) }},
+		{"Tab", t("tryIt"), "pv", func() { u.look(u.seen + 1) }},
+		{"z", t("kUndo"), "undo", u.undo}}
 }
 
 type hint struct {
@@ -155,10 +176,15 @@ func (u *ui) status(g *grid, x, y, w int) {
 	right := end - wd(clock)
 	g.Right(end, y, clock, p.Mut, look{})
 	g.Zone(right-1, y, wd(clock)+1, 2, u.zone("help", func() { u.help = true })) // a finger has no "?" key
-	if w >= 60 && s.Plan != nil && s.Plan.File && s.Plan.Checked > 0 {
-		c := t("checked", "t", u.words.When(s.Plan.Checked, now, false))
+	if c, ink, do := u.checkedText(now); c != "" && (w >= 60 || (u.reloading || u.newer) && right-wd(c)-2 > x) {
+		l := look{}
+		if do != nil {
+			if l.Zn = u.zone("reload", do); u.hot(l.Zn) {
+				ink = p.Ink
+			}
+		}
 		right -= wd(c) + 2
-		g.Text(right, y, c, p.Faint, look{})
+		g.Text(right, y, c, ink, l)
 	}
 	down, hurt := "", true
 	if u.offline {
@@ -175,6 +201,9 @@ func (u *ui) status(g *grid, x, y, w int) {
 				down = src.Name + " " + t("down")
 			}
 		}
+	}
+	if down == "" && u.opt.Config.Odd != "" {
+		down, hurt = t("oddKey", "k", cell.Clean(u.opt.Config.Odd)), false
 	}
 	switch room := right - 2 - x; {
 	case down != "" && hurt && room > 12:
@@ -223,23 +252,34 @@ func (u *ui) queue(g *grid, x, y, w, h int, o opening) {
 	if o.phase == 1 {
 		skip = nil
 	}
-	// The window follows the open card, so the next one is always in sight.
-	at := 0
+	// The window follows the open card: what opens next is on top, then what
+	// stands above it, the nearest first.
+	open := u.cur
 	if skip != nil {
-		at = max(place(list, skip.ID), 0)
+		open = skip.ID
 	}
+	at := max(place(list, open), 0)
 	rows := h
 	if rest > 0 {
 		rows--
 	}
 	var after []*model.Ask
 	for i := range list {
-		if a := list[(at+i)%len(list)]; a != skip && (skip == nil || a.ID != skip.ID) {
+		if at+i >= len(list) {
+			i = len(list) - 1 - i // the ones above, from the nearest up
+		} else {
+			i += at
+		}
+		if a := list[i]; skip == nil || a.ID != skip.ID {
 			after = append(after, a)
 		}
 	}
-	// A new one is what opens after this one, so it stands on top.
-	slices.SortStableFunc(after, func(a, b *model.Ask) int { return btoi(u.fresh[b.ID]) - btoi(u.fresh[a.ID]) })
+	if rows > 0 && len(after) > rows { // an answer of the agents is never below the edge
+		news := func(a *model.Ask) bool { return a.News() }
+		if i := slices.IndexFunc(after[rows:], news); i >= 0 && !slices.ContainsFunc(after[:rows], news) {
+			after[rows-1] = after[rows+i]
+		}
+	}
 	for i, a := range after {
 		if i >= rows {
 			break
@@ -265,7 +305,19 @@ func (u *ui) queue(g *grid, x, y, w, h int, o opening) {
 			g.Right(end-1, yy, u.words.T("newOne"), p.You, look{At: bold})
 			end -= wd(u.words.T("newOne")) + 2
 		}
-		g.Text(x+3, yy, cut(a.Question, end-x-4), ink, look{})
+		if a.News() { // the agents answered a question of the person
+			s := u.words.T("replied")
+			g.Right(end-1, yy, s, p.Done, look{At: bold})
+			end -= wd(s) + 2
+		} else if n := len(a.Thread); n > 0 { // there is a talk about it
+			s := "›" + num(n)
+			g.Right(end-1, yy, s, p.Run, look{})
+			end -= wd(s) + 2
+		}
+		name, ni := u.project(a)
+		xx := g.Text(x+3, yy, cut(name, min(20, (end-x)/2)), ni, look{At: bold})
+		xx = g.Text(xx, yy, " · ", p.Faint, look{})
+		g.Text(xx, yy, cut(a.Question, end-xx-1), ink, look{})
 		if u.on(arriving, a.ID) {
 			g.Fade(x, yy, w, 1, (1-u.part(arriving))*.9)
 		}
@@ -278,13 +330,6 @@ func (u *ui) queue(g *grid, x, y, w, h int, o opening) {
 		}
 		g.Text(x+3, y+min(len(after), rows), cut(u.foldedWords(rest), w-5), ink, look{Zn: z})
 	}
-}
-
-func btoi(b bool) int {
-	if b {
-		return 1
-	}
-	return 0
 }
 
 func (u *ui) queueLen(o opening) int {
@@ -368,11 +413,7 @@ func (u *ui) decision(g *grid, x, y, w, h int) {
 		}
 		return
 	}
-	qn := u.queueLen(o)
-	qh := 0
-	if qn > 0 {
-		qh = min(qn, max(4, h-26)) + 1 // a tall screen shows more of them
-	}
+	qh := u.at.queue
 	c, rows := u.card(o.ask, iw, y+h-1-yy-qh, o, p.Panel, p.Bg, false)
 	full := rows
 	switch o.phase { // the card closes row by row, then the next one opens
@@ -462,7 +503,7 @@ func (u *ui) fleet(g *grid, x, y, w, h int) {
 	yy, end := y, y+h-gh
 	from := 0
 	if fits := (end - y) / 2; u.agent >= fits {
-		from = u.agent - fits + 2 // the open one takes more rows
+		from = min(u.agent, u.agent-fits+2) // the open one takes more rows
 	}
 	for i := from; i < len(u.snap.Agents); i++ {
 		a := &u.snap.Agents[i]
@@ -635,7 +676,7 @@ func (u *ui) quotaPanel(g *grid, x, y, w, h int) {
 	ix, iw := x+2, w-4
 	nw := u.accountNames(iw / 5)
 	bw := max(8, iw-nw-18)
-	for i, a := range u.accounts() {
+	for i, a := range u.accounts(h - 3) {
 		if i >= h-3 {
 			break
 		}
@@ -651,7 +692,7 @@ func (u *ui) quotaPanel(g *grid, x, y, w, h int) {
 			value, vi = "?", p.Mut
 		}
 		g.Right(ix+nw+bw+6, yy, value, vi, look{At: bold})
-		px := u.pips(g, ix+nw+bw+8, yy, &a, 1, 5, p.Faint)
+		px := u.pips(g, ix+nw+bw+8, yy, &a, 1, max(0, min(5, ix+iw-(ix+nw+bw+8))), p.Faint)
 		if d := u.words.DayMonth(a.Expires - 1); a.Expiring > 0 && a.Expires > 0 && px+1+wd(d) <= ix+iw {
 			di := p.Faint
 			if a.Low {
@@ -660,7 +701,7 @@ func (u *ui) quotaPanel(g *grid, x, y, w, h int) {
 			g.Text(px+1, yy, d, di, look{})
 		}
 	}
-	ly := y + h - 2
+	ly := min(y+h-2, y+1+max(1, len(u.snap.Accounts))) // right below them, also in a tall panel
 	switch {
 	case down:
 		g.Text(ix, ly, "✕", p.Bad, look{})
@@ -701,8 +742,8 @@ func (u *ui) accountNames(most int) int {
 	return n
 }
 
-// accounts are sorted: the one that runs dry is in sight.
-func (u *ui) accounts() []model.Account {
+// accounts are sorted when not all of them fit: the one that runs dry is in sight.
+func (u *ui) accounts(fits int) []model.Account {
 	var out []model.Account
 	for _, a := range u.snap.Accounts {
 		if a.Low {
@@ -714,7 +755,7 @@ func (u *ui) accounts() []model.Account {
 			out = append(out, a)
 		}
 	}
-	if len(u.snap.Accounts) <= 4 {
+	if len(u.snap.Accounts) <= min(4, fits) {
 		return u.snap.Accounts // all of them are, so none has to move
 	}
 	return out
@@ -1017,7 +1058,7 @@ func (u *ui) thumb(g *grid, x, y, h, all, at int) {
 	if all <= h {
 		return
 	}
-	n := max(2, h*h/all)
+	n := min(h, max(2, h*h/all))
 	top := y + int(math.Round(float64(at)/float64(all-h)*float64(h-n)))
 	for j := range n {
 		g.Set(x, top+j, "▐", u.p.Line2, look{})

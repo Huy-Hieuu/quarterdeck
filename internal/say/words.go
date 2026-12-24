@@ -6,7 +6,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -22,11 +22,11 @@ type Words struct {
 	Lang                      string
 	raw                       json.RawMessage
 	text                      map[string]string // the plain entries of the file
-	Waits, Err                map[string]string
+	Waits, Err, Passing       map[string]string
 	Steps, Chips              []string
 	units                     Units
 	weekday, weekdayLong, mon []string
-	question                  []*regexp.Regexp
+	messages                  []string
 }
 
 var languages = sync.OnceValue(func() map[string]*Words {
@@ -38,8 +38,8 @@ var languages = sync.OnceValue(func() map[string]*Words {
 	for lang, b := range raw {
 		var all map[string]json.RawMessage
 		var x struct {
-			Waits, Err                           map[string]string
-			Steps, Chips, Wd, Wdl, Mon, Question []string
+			Waits, Err, Passing                  map[string]string
+			Steps, Chips, Wd, Wdl, Mon, Messages []string
 			Units                                Units
 		}
 		if err := json.Unmarshal(b, &all); err != nil {
@@ -48,16 +48,13 @@ var languages = sync.OnceValue(func() map[string]*Words {
 		if err := json.Unmarshal(b, &x); err != nil {
 			panic(err)
 		}
-		w := &Words{Lang: lang, raw: b, text: map[string]string{}, Waits: x.Waits, Err: x.Err, Steps: x.Steps, Chips: x.Chips,
-			units: x.Units, weekday: x.Wd, weekdayLong: x.Wdl, mon: x.Mon}
+		w := &Words{Lang: lang, raw: b, text: map[string]string{}, Waits: x.Waits, Err: x.Err, Passing: x.Passing, Steps: x.Steps, Chips: x.Chips,
+			units: x.Units, weekday: x.Wd, weekdayLong: x.Wdl, mon: x.Mon, messages: x.Messages}
 		for k, v := range all {
 			var s string
 			if json.Unmarshal(v, &s) == nil {
 				w.text[k] = s
 			}
-		}
-		for _, p := range x.Question {
-			w.question = append(w.question, regexp.MustCompile(p))
 		}
 		out[lang] = w
 	}
@@ -87,20 +84,9 @@ func (w *Words) T(key string, pairs ...string) string {
 	return s
 }
 
-var wordRe = regexp.MustCompile(`[\p{L}\p{N}]+`)
-
-// IsQuestion tells a question from a reply, with and without accents.
-func (w *Words) IsQuestion(s string) bool {
-	if strings.HasSuffix(strings.TrimSpace(s), "?") {
-		return true
-	}
-	plain := strings.Join(wordRe.FindAllString(strings.ToLower(Bare(s)), -1), " ")
-	for _, p := range w.question {
-		if p.MatchString(plain) {
-			return true
-		}
-	}
-	return false
+// Messages is a number of messages in words.
+func (w *Words) Messages(n int) string {
+	return strings.ReplaceAll(w.messages[min(n, 2)-1], "{n}", strconv.Itoa(n))
 }
 
 var accents = func() map[rune]rune {

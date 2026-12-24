@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"syscall"
@@ -61,9 +62,12 @@ const usage = `quarterdeck - the state of your AI agents, and what waits for you
   --state-dir dir  another folder for your answers
 
 Keys in watch: 1-9 answer, Tab look at what a choice changes, Enter take it,
-v large picture, 0 later, z undo, / ask or reply, arrows or j k other decision,
-+ add a date, d dates, l what is done, q quota, n week, a agents, t colors,
-? all keys, Esc back and then out, Ctrl-C out. The mouse does all of it too.
+v large picture, 0 later, z undo, / talk it over, c decide in your own words,
+h ask the team your last question, arrows or j k other decision, + add a date,
+d dates, l what is done, q quota, n week, a agents, t colors, r read again and
+start a new version, < and > move a border, s another border, ? all keys,
+Esc back and then out, Ctrl-C out.
+The mouse does all of it too, and drags the borders.
 `
 
 func main() {
@@ -83,6 +87,7 @@ type app struct {
 	port          int
 	theme, motion string
 	file          state.File
+	program       watch.Program
 }
 
 func run(args []string) error {
@@ -93,6 +98,7 @@ func run(args []string) error {
 	fl.BoolVar(&a.all, "all", false, "")
 	fl.BoolVar(&a.json, "json", false, "")
 	fl.IntVar(&a.port, "port", 0, "")
+	check := fl.Bool(watch.CheckFlag, false, "") // a running watch asks before it starts this program in its place
 	fl.StringVar(&a.theme, "theme", "", "")
 	fl.StringVar(&a.motion, "motion", "", "")
 	path, lang, dir := fl.String("config", "", ""), fl.String("lang", "", ""), fl.String("state-dir", "", "")
@@ -166,6 +172,20 @@ func run(args []string) error {
 	if err := a.cfg.Check(); err != nil {
 		return err
 	}
+	if *check {
+		fmt.Println("ready", a.cfg.Key())
+		return nil
+	}
+	a.program = watch.Launched("")
+	if !a.demo {
+		a.program.Config = config.Path(*path)
+		if full, err := filepath.Abs(a.program.Config); err == nil {
+			a.program.Config = full
+		}
+		if a.cfg.Odd != "" && cmd != "watch" { // watch says it on the screen
+			fmt.Fprintf(os.Stderr, "quarterdeck: %s: the key %q is not known and left out\n", a.program.Config, a.cfg.Odd)
+		}
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	switch cmd {
@@ -197,6 +217,9 @@ func (a *app) fleet() server.Fleet {
 	}
 	if a.cfg.Deliver.On() {
 		f.Send = live.Deliverer{Cmd: a.cfg.Deliver.Command}
+	}
+	if a.cfg.Forward.On() {
+		f.Forward = live.Forwarder{Cmd: a.cfg.Forward}
 	}
 	return f
 }
@@ -286,7 +309,7 @@ func (a *app) read(ctx context.Context) (*model.Snapshot, error) {
 	if ctx.Err() != nil {
 		return nil, errors.New("interrupted")
 	}
-	hub, err := server.NewHub(a.cfg, f.Feed, f.Ask, f.Send, f.File, "")
+	hub, err := server.NewHub(a.cfg, f, "")
 	if err != nil {
 		return nil, err
 	}
@@ -328,7 +351,7 @@ func (a *app) serve(ctx context.Context, stop func()) error {
 		return err
 	}
 	if lock != nil {
-		if err := lock.Announce(state.Owner{Kind: state.Serve, URL: l.URL, Token: l.Token, Config: a.cfg.Key()}); err != nil {
+		if err := lock.Announce(state.Owner{Kind: state.Serve, URL: l.URL, Token: l.Token, Config: a.cfg.Key(), File: a.program.Config}); err != nil {
 			return err
 		}
 	}
@@ -349,7 +372,7 @@ func (a *app) watch(ctx context.Context, stop func()) error {
 	}
 	stop() // the view handles the signals itself
 	return watch.Run(context.WithoutCancel(ctx), watch.Options{Config: a.cfg, Fleet: a.fleet, File: a.file, Web: pages(),
-		Colour: colourful(), Theme: a.theme, Less: still(a.motion)})
+		Colour: colourful(), Theme: a.theme, Less: still(a.motion), Program: a.program})
 }
 
 // checkCards says one line about each file.
@@ -384,7 +407,7 @@ func (a *app) date(ctx context.Context, line string) error {
 		}
 		if lock != nil {
 			defer lock.Release()
-			hub, err := server.NewHub(a.cfg, live.New(a.cfg), nil, nil, a.file, "")
+			hub, err := server.NewHub(a.cfg, server.Fleet{Feed: live.New(a.cfg), File: a.file}, "")
 			if err != nil {
 				return err
 			}

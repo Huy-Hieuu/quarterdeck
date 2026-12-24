@@ -24,6 +24,8 @@ import (
 // Card is one decision in plain words. Every part but the id may be missing.
 type Card struct {
 	ID       string
+	Project  string // what the decision is about
+	Topic    string // two or three words that name it
 	Question string
 	Why      string
 	Options  []Option
@@ -48,6 +50,8 @@ const (
 func Parse(b []byte) (c Card, picture, err error) {
 	var r struct {
 		ID       string `json:"id"`
+		Project  string `json:"project"`
+		Topic    string `json:"topic"`
 		Question string `json:"question"`
 		Why      string `json:"why"`
 		Options  []struct {
@@ -68,6 +72,7 @@ func Parse(b []byte) (c Card, picture, err error) {
 	if c.ID = r.ID; c.ID == "" {
 		return c, nil, errors.New("id is missing: use asks[].id of quarterdeck --json")
 	}
+	c.Project, c.Topic = short(r.Project, 40), short(r.Topic, 60)
 	c.Question, c.Why = short(r.Question, 400), short(r.Why, 1200)
 	if len(r.Options) > most {
 		return c, nil, fmt.Errorf("%d options, the keys go to %d", len(r.Options), most)
@@ -101,6 +106,8 @@ func short(s string, n int) string { return cell.Cut(cell.Clean(s), n) }
 const (
 	guideQuestion = 60
 	guideWhy      = 160
+	guideProject  = 20
+	guideTopic    = 28
 	guideLabel    = 18
 	guideDetail   = 48
 	guideSmall    = 12
@@ -125,6 +132,11 @@ func Check(b []byte) string {
 	if c.Question == "" {
 		out = append(out, "question is missing")
 	}
+	if c.Project == "" {
+		out = append(out, "project is missing: the person sees first what a decision is about")
+	}
+	long("project", c.Project, guideProject)
+	long("topic", c.Topic, guideTopic)
 	long("question", c.Question, guideQuestion)
 	long("why", c.Why, guideWhy)
 	if n := len(c.Options); n < 2 || n > 3 {

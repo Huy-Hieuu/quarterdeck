@@ -155,8 +155,8 @@ func TestOverview(t *testing.T) {
 					t.Errorf("%s %d: a row of %d cells: %q", lang, cols, n, r)
 				}
 			}
-			for _, want := range map[string][]string{"en": {"5 waiting for you", "1 stuck", " 1 Switch the backups", "first mate", "8%", "use before"},
-				"vi": {"5 đợi bạn", "1 kẹt", " 1 Chuyển bản sao lưu", "first mate", "8%", "dùng trước"}}[lang] {
+			for _, want := range map[string][]string{"en": {"5 waiting for you", "1 stuck", " 1 Storage · Switch the", "first mate", "8%", "use before"},
+				"vi": {"5 đợi bạn", "1 kẹt", " 1 Storage · Chuyển bản", "first mate", "8%", "dùng trước"}}[lang] {
 				if !strings.Contains(out, want) {
 					t.Errorf("%s %d: no %q in\n%s", lang, cols, want, out)
 				}
@@ -171,7 +171,7 @@ func TestOverview(t *testing.T) {
 func TestShow(t *testing.T) {
 	p := newPlace(t, nil)
 	out, _, ok := p.run("show", "1", "--demo")
-	if !ok || !strings.HasPrefix(out, "Switch the backups to the new storage on PROD?\n") || !strings.Contains(out, "\n    Recommended\n") || !strings.Contains(out, "\nhttps://git.example.com/data/pull/91\n") {
+	if !ok || !strings.HasPrefix(out, "Storage · Backups\nSwitch the backups to the new storage on PROD?\n") || !strings.Contains(out, "\n    Recommended\n") || !strings.Contains(out, "\nhttps://git.example.com/data/pull/91\n") {
 		t.Errorf("ok %v\n%s", ok, out)
 	}
 	for args, want := range map[string]string{"show 99 --demo": "There is no decision 99. 5 wait for you.", "show": "needs the number", "show x": `"x" is not a number`,

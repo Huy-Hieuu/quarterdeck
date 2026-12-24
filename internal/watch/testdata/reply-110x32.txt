@@ -1,0 +1,32 @@
+ quarterdeck   ◆ 5 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
+╭─ ◆ Dana Cakes · Offer for Dana ──────── 2 / 5 · đợi 35 phút ─╮ ╭─ a Đội ────────────────────── 2 đang làm ─╮
+│                                                              │ │ ● first mate  Release notes      đang làm │
+│ Gửi báo giá cho Dana?                                        │ │   └─ Writing the last section of the rel… │
+│                                                              │ │ ● shop-api    Order search       đang làm │
+│ ◆ Gửi báo giá                                         v hình │ │   └─ Fixing one result in the wrong order │
+│                                                              │ │ ○ data        Invoice export     đang chờ │
+│ Dana có ba tiệm bánh và muốn một trang đặt bánh. Cô ấy quyết │ │   └─ The tax office opens its test syste… │
+│ trước cuối tuần.                                             │ │ ◆ mobile      Store beta          đợi bạn │
+│                                                              │ │   └─ The upload on the store needs your…  │
+│ ↗ example.com/offer-dana                                     │ │ ○ laptop-2    Photos             đang chờ │
+│                                                              │ │   └─ Nine photos have no product, the li… │
+│ ▎ 1   Gửi                                         nên chọn   │ │                                           │
+│ ▎     1.900 USD, bốn tuần, PDF hai trang.                    │ │    ⢀⢀⣤⣤⡀    ⢠⣤⣀      6 giờ qua            │
+│                                                              │ │ ⢠⣶⣴⣾⣾⣿⣿⣷⣤⣤⣶⣴⣾⣿⣿⣦⣶⣶⣶  đông nhất 4 agent    │
+│   2   Lùi ngày bắt đầu                                       │ ╰───────────────────────────────────────────╯
+│       Sửa PDF trước, rồi bạn xem lại.                        │ ╭─ q Quota ──────────────────────── lab 8% ─╮
+│                                                              │ │ studio  ■■■■■■■■■■■■■■■■  71%  □■ 26/12   │
+│   3   Đọc trước                                              │ │ work    ■■■■■■■■■■■■■■■■  36%  □□■ 27/12  │
+│       Mở PDF, chưa gửi gì.                                   │ │ lab     ■■■■■■■■■■■■■■■■   8%  □ 25/12    │
+│                                                              │ │ codex   ■■■■■■■■■■■■■■■■  62%             │
+│   c   Chốt bằng lời của bạn                                  │ │ lab cạn trong 1 giờ · 1 reset mất 25/12   │
+│ ╭─ Trao đổi ───────────────────────────────────────────────╮ │ ╰───────────────────────────────────────────╯
+│ │ Viết để trao đổi. Chưa chốt gì cả.                       │ │ ╭─ d Lịch ────────────────────────── 6 hẹn ─╮
+│ ╰───────────────────────────────────────────── / trao đổi ─╯ │ │ Hôm nay  19:30 Gọi Lan về hợp…  còn 5 giờ │
+├─ Kế tiếp ────────────────────────────────────────────────────┤ │ Mai      21:00 Chốt bảng giá mùa đông     │
+│ ◆ Shop App · Khi nào bạn tải bản beta lên store?      3 ngày │ │            ·   Dùng reset để dành của lab │
+│ ◆ Corner Shop · Ai được dùng tìm kiếm đơn hàng mới t…  2 giờ │ │ T2 28/12   ·   Hạn nộp bản beta lên store │
+│ ◆ Storage · Xoá ba database thử đã cũ?                2 ngày │ │                                           │
+│ ◆ Storage · Chuyển bản sao lưu sang kho…  có trả lời  19 giờ │ │ l Sổ việc  ✓ 3 xong  ● 2 chạy             │
+╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
+ 1-9 chọn   / trao đổi   c chốt   0 để sau   ← → thẻ              l sổ việc   r tải lại   ? phím   n 7 ngày

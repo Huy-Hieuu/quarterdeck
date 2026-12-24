@@ -21,17 +21,27 @@ func TestLoad(t *testing.T) {
 		t.Errorf("%+v", c)
 	}
 	for text, want := range map[string]string{
-		`{"langg":"vi"}`:                            "langg",
 		`{"lang":"fr"}`:                             "lang",
 		`{"ask":{"command":"model -p"}}`:            "command",
 		`{"firstmate_homes":[{"path":"fleet"}]}`:    "absolute",
 		`{"hours":99}`:                              "hours",
-		`{"allowed_hosts":["me.example.com"]}`:      "allowed_hosts",
+		`{"projects":["a"]}`:                        "projects",
+		`{"new_one":1,"port":"80"}`:                 "port",
 		`{"trusted_link_hosts":["https://x.com/"]}`: "trusted_link_hosts",
 		`{"repeats":[{"name":"x","state":"half"}]}`: "state",
 	} {
 		if _, err := load(text); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: %v", text, err)
+		}
+	}
+	for text, odd := range map[string]string{
+		`{"lang":"vi","langg":"en"}`:                "langg",
+		`{"lang":"vi","new_one":{"a":[1]}}`:         "new_one",
+		`{"lang":"vi","ask":{"command":[],"xx":1}}`: "xx",
+		`{"lang":"vi"}`:                             "",
+	} {
+		if c, err := load(text); err != nil || c.Lang != "vi" || c.Odd != odd {
+			t.Errorf("%s: %+v %v", text, c, err)
 		}
 	}
 	if _, err := Load(filepath.Join(t.TempDir(), "none.json")); err == nil {

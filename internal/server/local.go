@@ -15,10 +15,11 @@ import (
 
 // Fleet is what a hub works with.
 type Fleet struct {
-	Feed Feed
-	Ask  Asker     // nil: questions are off
-	Send Deliverer // nil: a reply is copied
-	File state.File
+	Feed    Feed
+	Ask     Asker     // nil: questions are off
+	Send    Deliverer // nil: a reply is copied
+	Forward Forwarder // nil: a question stays with the helper
+	File    state.File
 }
 
 // Local is a running server on 127.0.0.1.
@@ -39,7 +40,7 @@ func Listen(ctx context.Context, cfg *config.Config, port int, fleet Fleet, web 
 	own := *cfg
 	own.Port = ln.Addr().(*net.TCPAddr).Port
 	l := &Local{URL: "http://" + ln.Addr().String(), Token: NewToken()}
-	if l.Hub, err = NewHub(&own, fleet.Feed, fleet.Ask, fleet.Send, fleet.File, l.Token); err != nil {
+	if l.Hub, err = NewHub(&own, fleet, l.Token); err != nil {
 		ln.Close()
 		return nil, err
 	}

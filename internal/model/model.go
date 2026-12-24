@@ -39,10 +39,11 @@ type Snapshot struct {
 	Away     *Away      `json:"away,omitempty"`
 	Marks    []string   `json:"marks,omitempty"` // alerts put off or handled
 	Can      Can        `json:"can"`
-	Rest     string     `json:"rest,omitempty"`   // word for the fleet as a whole: restOk, allOk, quietDay
-	Config   string     `json:"config,omitempty"` // which config it was read with, see config.Key
-	Cards    bool       `json:"cards,omitempty"`  // a card folder is read: what has no card and is not new stays folded
-	Plan     *Plan      `json:"plan,omitempty"`   // dates to come and the work file
+	Rest     string     `json:"rest,omitempty"`    // word for the fleet as a whole: restOk, allOk, quietDay
+	Config   string     `json:"config,omitempty"`  // which config it was read with, see config.Key
+	Reading  bool       `json:"reading,omitempty"` // a source has not answered for the first time yet
+	Cards    bool       `json:"cards,omitempty"`   // a card folder is read: what has no card and is not new stays folded
+	Plan     *Plan      `json:"plan,omitempty"`    // dates to come and the work file
 }
 
 // MarshalJSON writes an empty list as [], never as null: the pages loop over
@@ -69,7 +70,8 @@ func list[T any](v []T) []T {
 type Can struct {
 	Ask     bool `json:"ask"`
 	Deliver bool `json:"deliver"`
-	Undo    int  `json:"undo"` // seconds before a reply is delivered
+	Undo    int  `json:"undo"`    // seconds before a reply is delivered
+	Forward bool `json:"forward"` // a question can go on to the agents
 }
 
 // Away is the last long absence that was not acknowledged.
@@ -92,6 +94,7 @@ type Ask struct {
 	Agent     string       `json:"agent"`
 	Task      string       `json:"task,omitempty"`
 	Name      string       `json:"name"`
+	Project   string       `json:"project,omitempty"` // "" when no record names it
 	Question  string       `json:"q"`
 	What      string       `json:"what,omitempty"`
 	Waits     string       `json:"waits,omitempty"`
@@ -110,13 +113,15 @@ type Ask struct {
 	Chips     []string     `json:"chips,omitempty"`
 	Answer    *Answer      `json:"answer,omitempty"`
 	Thread    []Turn       `json:"thread,omitempty"`
-	Carded    bool         `json:"card,omitempty"` // the words and the picture are from a card file
+	Context   string       `json:"context,omitempty"` // the talk in one line, it goes along with the reply
+	Carded    bool         `json:"card,omitempty"`    // the words and the picture are from a card file
 	Pic       *card.Pic    `json:"pic,omitempty"`
 
 	Rev    string `json:"rev"` // changes when the record, question or options change
 	Base   string `json:"-"`   // changes when the record under the card changes
 	Blocks int    `json:"-"`
 	Home   string `json:"-"` // folder local links are read from
+	Title  string `json:"-"` // of its task, in full
 }
 
 // Open reports whether the decision still waits for the person.
@@ -141,13 +146,33 @@ type Answer struct {
 	Base  string `json:"base,omitempty"`
 }
 
-// Turn is one question about a decision and its answer.
+// Turn is one message about a decision and what the helper said to it. It
+// never decides anything.
 type Turn struct {
-	Q   string `json:"q"`
-	A   string `json:"a,omitempty"`
-	Src string `json:"src,omitempty"`
-	Err string `json:"err,omitempty"` // off, busy, timeout, failed
-	At  int64  `json:"at"`
+	ID    string `json:"id,omitempty"`
+	Q     string `json:"q"`
+	A     string `json:"a,omitempty"`
+	Src   string `json:"src,omitempty"`
+	Offer string `json:"offer,omitempty"` // a sentence the person may take as the decision
+	Wait  bool   `json:"wait,omitempty"`  // the helper still works on it
+	Err   string `json:"err,omitempty"`   // off, busy, timeout, failed
+	At    int64  `json:"at"`
+
+	// What the helper does not know goes on to the agents.
+	Unknown bool   `json:"unknown,omitempty"` // the record does not hold the answer
+	On      string `json:"on,omitempty"`      // sending, sent, failed
+	Team    string `json:"team,omitempty"`    // their answer
+	TeamSrc string `json:"teamSrc,omitempty"`
+	TeamAt  int64  `json:"teamAt,omitempty"`
+	Seen    bool   `json:"seen,omitempty"` // the person had it on the screen
+}
+
+// Passed reports a question that the agents have now.
+func (t *Turn) Passed() bool { return t.On == "sending" || t.On == "sent" || t.Team != "" }
+
+// News reports an answer of the agents that the person has not seen.
+func (a *Ask) News() bool {
+	return slices.ContainsFunc(a.Thread, func(t Turn) bool { return t.Team != "" && !t.Seen })
 }
 
 // Task is one piece of work.

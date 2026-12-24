@@ -2,6 +2,7 @@ package watch
 
 import (
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
@@ -156,7 +157,7 @@ func (u *ui) quotaPage(g *grid, x, y, w, h int) {
 	}
 	bw = max(bw, 8)
 	gx := x + nw + 1 + bw + 10
-	list := append([]model.Account(nil), u.accounts()...)
+	list := append([]model.Account(nil), u.accounts(4)...)
 	for i, a := range list { // the one that needs a hand is first
 		if a.Low {
 			copy(list[1:i+1], list[:i])
@@ -708,7 +709,8 @@ func (u *ui) rows() (out []row) {
 		if u.dueOf(a) != nil {
 			continue
 		}
-		r := row{state: "you", title: a.Question, under: t("asks", "a", a.Agent), bad: u.isStuck(a), ask: a}
+		name, _ := u.project(a)
+		r := row{state: "you", title: name + " · " + a.Question, under: t("asks", "a", a.Agent), bad: u.isStuck(a), ask: a}
 		if s := u.age(a); s != "" {
 			r.right = t("waitsAge", "t", s)
 		}
@@ -1083,7 +1085,7 @@ func (u *ui) whole(g *grid) {
 	x := (g.W - w) / 2
 	z := u.zone("picx", func() { u.show("") })
 	b := u.frame(a)
-	b.bg, b.rightInk, b.short, b.rightZone = p.Bg, p.Mut, "", z
+	b.bg, b.rightInk, b.short, b.rightZone, b.lead, b.who = p.Bg, p.Mut, "", z, "", ""
 	b.title, b.right = t("pic"), "v "+strings.ToLower(t("close"))
 	if u.view == "read" {
 		b.title = t("record")
@@ -1135,21 +1137,35 @@ func (u *ui) whole(g *grid) {
 			pc.draw(x, y, w, a, size{"tall", n + 1, true})
 		}
 	}
-	u.optionChips(g, x, g.H-3, w, a.Options, seen)
+	u.optionChips(g, x, g.H-3, w, a.Options, seen, false)
 }
 
 func (u *ui) keysPage(g *grid) {
 	p, t := u.p, u.words.T
 	letter := func(r rune) tty.Key { return tty.Key{Rune: r} }
-	list := []struct {
+	type row struct {
 		keys, word string
 		do         tty.Key // what a tap on the row does
-	}{{"1-9", "kPick", tty.Key{}}, {"Tab", "kTry", tty.Key{Name: "tab"}}, {"⏎", "kTake", tty.Key{}}, {"v", "kPic", letter('v')},
-		{"0", "kLater", letter('0')}, {"← →  j k", "kCards", letter('j')}, {"/", "kField", letter('/')}, {"z  ⌫", "kUndo", letter('z')},
+	}
+	list := []row{{"1-9", "kPick", tty.Key{}}, {"Tab", "kTry", tty.Key{Name: "tab"}}, {"⏎", "kTake", tty.Key{}}, {"v", "kPic", letter('v')},
+		{"0", "kLater", letter('0')}, {"← →  j k", "kCards", letter('j')}, {"/", "kTalkKey", letter('/')}, {"c", "kFinalKey", letter('c')}, {"z  ⌫", "kUndo", letter('z')},
 		{"+", "kAdd", letter('+')}, {"d", "dates", letter('d')}, {"l", "kLedger", letter('l')}, {"a", "fleet", letter('a')},
 		{"q", "quotaName", letter('q')}, {"n", "week", letter('n')}, {"o", "kLink", letter('o')}, {"m", "kNew", letter('m')},
-		{"t", "kTheme2", letter('t')}, {"Esc", "kLeave", tty.Key{}}, {"Ctrl-C", "kQuit", tty.Key{Name: "ctrl-c"}}}
-	w, h := min(g.W-2, 54), min(g.H, len(list)+4)
+		{"t", "kTheme2", letter('t')}, {"r", "kReload", letter('r')}, {"Esc", "kLeave", tty.Key{}}, {"Ctrl-C", "kQuit", tty.Key{Name: "ctrl-c"}}}
+	if u.snap.Can.Forward {
+		i := slices.IndexFunc(list, func(k row) bool { return k.word == "kFinalKey" })
+		list = slices.Insert(list, i, row{"h", "kTeam", letter('h')})
+	}
+	if !u.narrow { // one column has no borders to move
+		i := len(list) - 2
+		list = slices.Insert(list, i, list[i])
+		list[i].keys, list[i].word, list[i].do = "< >  s", "kEdge", letter('s')
+	}
+	w, h, high := min(g.W-2, 54), min(g.H, len(list)+4), len(list)
+	if h < len(list)+4 && !u.narrow { // side by side
+		high = (len(list) + 1) / 2
+		w, h = 94, high+4
+	}
 	x, y := (g.W-w)/2, max(0, (g.H-h)/2)
 	z := u.zone("shut", func() { u.help = false })
 	g.Fade(0, 0, g.W, g.H, .6)
@@ -1158,12 +1174,16 @@ func (u *ui) keysPage(g *grid) {
 	b := box{bg: p.Panel, line: p.BVio, title: capital(t("kKeys")), right: t("kMouse"), short: t("kTouch"), rightInk: p.Faint}
 	u.box(g, x, y, w, h, b)
 	for i, k := range list {
+		x, i, w := x+i/high*(w/2), i%high, w
+		if high < len(list) {
+			w /= 2
+		}
 		if i+3 >= h {
 			break
 		}
 		ink := p.Mut
 		if k.do != (tty.Key{}) {
-			z := u.zone("key:"+num(i), func() {
+			z := u.zone("key:"+k.word, func() {
 				u.help = false
 				u.key(k.do)
 			})

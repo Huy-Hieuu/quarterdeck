@@ -52,7 +52,7 @@ func clipboard(ctx context.Context, term io.Writer, text string) copied {
 }
 
 func copyWith(ctx context.Context, tool []string, text string) bool {
-	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second) // long, for a machine under load
 	defer cancel()
 	c := exec.CommandContext(ctx, tool[0], tool[1:]...)
 	c.Stdin = strings.NewReader(text)

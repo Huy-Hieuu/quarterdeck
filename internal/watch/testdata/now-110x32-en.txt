@@ -1,5 +1,5 @@
  quarterdeck   ◆ 5 waiting for you   ✕ 1 stuck   rest ok                                    seen 14:17  14:19
-╭─ ◆ data · Backups ────────────────────── 1 / 5 · waits 19 h ─╮ ╭─ a Team ────────────────────── 2 working ─╮
+╭─ ◆ Storage · Backups ──────────── data · 1 / 5 · waits 19 h ─╮ ╭─ a Team ────────────────────── 2 working ─╮
 │                                                              │ │ ● first mate  Release notes       working │
 │ Switch the backups to the new storage on PROD?               │ │   └─ Writing the last section of the rel… │
 │                                                              │ │ ● shop-api    Order search        working │
@@ -13,20 +13,20 @@
 │ Every night a copy of all data is saved. The new storage     │ │                                           │
 │ costs half, and a full restore from it worked.               │ │    ⢀⢀⣤⣤⡀    ⢠⣤⣀      last 6 hours         │
 │                                                              │ │ ⢠⣶⣴⣾⣾⣿⣿⣷⣤⣤⣶⣴⣾⣿⣿⣦⣶⣶⣶  peak 4 at once       │
-│ ↗ git.example.com/data/pull/91                               │ ╰───────────────────────────────────────────╯
-│                                                              │ ╭─ q Quota ──────────────────────── lab 8% ─╮
-│ ▎[1]  Switch                                   recommended   │ │ studio  ■■■■■■■■■■■·····  71%  □■ 26 Dec  │
-│ ▎     Starts tonight. The old copies stay for 30 days.       │ │ work    ■■■■■■··········  36%  □□■ 27 Dec │
-│                                                              │ │ lab     ■···············   8%  □ 25 Dec   │
-│  [2]  Not now                                                │ │ codex   ■■■■■■■■■■······  62%             │
-│       Both run side by side, asked again in a week.          │ │ lab empty in 1 h · 1 saved until 25 Dec   │
-│                                                              │ ╰───────────────────────────────────────────╯
-│ ▎ Ask, or answer in your own words                        /  │ ╭─ d Dates ─────────────────────── 6 dates ─╮
-│                                                              │ │ Today    19:30 Call Lan about the… in 5 h │
+│ ▎[1]  Switch                                   recommended   │ ╰───────────────────────────────────────────╯
+│ ▎     Starts tonight. The old copies stay for 30 days.       │ ╭─ q Quota ──────────────────────── lab 8% ─╮
+│                                                              │ │ studio  ■■■■■■■■■■■·····  71%  □■ 26 Dec  │
+│  [2]  Not now                                                │ │ work    ■■■■■■··········  36%  □□■ 27 Dec │
+│       Both run side by side, asked again in a week.          │ │ lab     ■···············   8%  □ 25 Dec   │
+│                                                              │ │ codex   ■■■■■■■■■■······  62%             │
+│  [c]  Decide in your own words                               │ │ lab empty in 1 h · 1 saved until 25 Dec   │
+│ ╭─ Talk ───────────────────────────────────────────────────╮ │ ╰───────────────────────────────────────────╯
+│ │ Talk it over here. Nothing is decided yet.               │ │ ╭─ d Dates ─────────────────────── 6 dates ─╮
+│ ╰───────────────────────────────────────────────── / talk ─╯ │ │ Today    19:30 Call Lan about the… in 5 h │
 ├─ Up next ────────────────────────────────────────────────────┤ │ Tomorrow 21:00 Agree on the winter prices │
-│ ◆ Send the offer to Dana?                             35 min │ │            ·   Use a saved reset of lab   │
-│ ◆ When will you upload the beta to the store?         3 days │ │ 28 Dec     ·   Last day for the beta in…  │
-│ ◆ Who gets the new order search first?                   2 h │ │                                           │
-│ ◆ Delete three old test databases?                    2 days │ │ l Work ledger  ✓ 3 done  ● 2 running      │
+│ ◆ Dana Cakes · Send the offer to Dana?                35 min │ │            ·   Use a saved reset of lab   │
+│ ◆ Shop App · When will you upload the beta to the s…  3 days │ │ 28 Dec     ·   Last day for the beta in…  │
+│ ◆ Corner Shop · Who gets the new order search first?     2 h │ │                                           │
+│ ◆ Storage · Delete three old test databases?          2 days │ │ l Work ledger  ✓ 3 done  ● 2 running      │
 ╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
- 1-9 pick   Tab preview   ← → cards   / ask   0 later   z undo    l work ledger   n 7 days   t colors
+ 1-9 pick   / talk   c decide   0 later   ← → cards               l work ledger   r reload   ? keys

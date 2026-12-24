@@ -96,7 +96,7 @@ func (u *ui) dueOf(a *model.Ask) *model.Date {
 
 func (u *ui) chooseDue(a *model.Ask, i int) {
 	d := *u.dueOf(a)
-	u.held, u.chosen, u.picked = a.ID, i, u.now()
+	u.hold(a.ID, i)
 	switch i {
 	case 0:
 		u.changeDate(a, d, map[string]any{"event": "done"}, u.words.T("dateDone"))
@@ -120,7 +120,7 @@ func (u *ui) moveDue(a *model.Ask, text string) {
 	}
 	d := *u.dueOf(a)
 	u.stopTyping()
-	u.held, u.chosen = a.ID, -1
+	u.hold(a.ID, -1)
 	u.changeDate(a, d, map[string]any{"event": "move", "until": l.When.Unix()}, u.words.T("dateMoved"))
 }
 
@@ -131,8 +131,8 @@ func (u *ui) changeDate(a *model.Ask, d model.Date, body map[string]any, what st
 	}
 	body["id"] = d.ID
 	u.send("dates", body, nil, func(status int) {
-		u.held = ""
 		if status != 200 {
+			u.held = ""
 			u.problem("net")
 			return
 		}
@@ -155,7 +155,7 @@ func (u *ui) restoreDate(d model.Date) {
 			u.warn(u.words.T("tooLate"), toastFor)
 			return
 		}
-		u.undone("")
+		u.backTo("")
 	})
 }
 
@@ -226,7 +226,7 @@ func (u *ui) saveDate(text string) {
 		r := &receipt{what: what, text: title}
 		if old == nil {
 			r.back = func() {
-				u.send("dates", map[string]any{"id": got.ID, "event": "gone"}, nil, func(int) { u.undone("") })
+				u.send("dates", map[string]any{"id": got.ID, "event": "gone"}, nil, func(int) { u.backTo("") })
 			}
 		} else {
 			r.back = func() { u.restoreDate(*old) }
@@ -251,11 +251,11 @@ func (u *ui) away(a *model.Ask, i int) {
 	}
 	until := []int64{morning.Unix(), now.AddDate(0, 0, 7).Unix(), -1}[i]
 	key, id := server.LaterKey(a.Rev), a.ID
-	u.held, u.chosen, u.picked = id, i, now
+	u.hold(id, i)
 	label := u.putOffs()[i].Label
 	u.send("mark", map[string]any{"key": key, "until": until}, nil, func(status int) {
-		u.held = ""
 		if status != 204 {
+			u.held = ""
 			u.problem("net")
 			return
 		}
@@ -266,9 +266,9 @@ func (u *ui) away(a *model.Ask, i int) {
 		u.close(now, &receipt{what: u.words.T("dismiss"), text: u.inSmall(label), back: func() {
 			u.send("mark", map[string]any{"key": key, "until": 0}, nil, func(int) {
 				delete(u.answered, id)
-				u.undone(id)
+				u.backTo(id)
 			})
 		}})
-		u.answered[id] = true
+		u.answered[id] = u.now().Unix()
 	})
 }

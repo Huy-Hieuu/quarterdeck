@@ -127,7 +127,13 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 		h.active()
 		reply(w, true)
 	})
-	post("/api/ask", func(w http.ResponseWriter, r *http.Request, b body) { h.question(w, r, b.ID, b.Text) })
+	post("/api/reload", func(w http.ResponseWriter, r *http.Request, b body) {
+		h.reload()
+		reply(w, true)
+	})
+	post("/api/ask", func(w http.ResponseWriter, r *http.Request, b body) { h.question(w, b.ID, b.Text) })
+	post("/api/forward", func(w http.ResponseWriter, r *http.Request, b body) { reply(w, h.forwardAgain(b.ID, b.Key)) })
+	post("/api/seen", func(w http.ResponseWriter, r *http.Request, b body) { reply(w, h.seen(b.ID)) })
 	post("/api/dates", func(w http.ResponseWriter, r *http.Request, b body) { h.postDate(w, b.Event, b.ID, b.Raw, b.Until) })
 	if d, ok := h.feed.(DemoSwitch); ok {
 		post("/api/demo", func(w http.ResponseWriter, r *http.Request, b body) {
@@ -228,42 +234,52 @@ func (h *Hub) events(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// question runs the ask command. Only one runs at a time.
-func (h *Hub) question(w http.ResponseWriter, r *http.Request, id, q string) {
-	h.mu.Lock()
-	a, ok := h.find(id)
-	h.mu.Unlock()
-	if !ok || !goodText(q) {
+// question takes a message about a decision. Whatever it says, the decision
+// stays open. The answer of the helper comes with a later snapshot.
+func (h *Hub) question(w http.ResponseWriter, id, q string) {
+	if !goodText(q) {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
-	t := model.Turn{Q: q, At: h.now().Unix()}
-	switch {
-	case h.ask == nil:
-		t.Err = "off"
-	case !h.asking.TryLock():
-		t.Err = "busy"
-	default:
-		var err error
-		// The answer is kept with the card, so it finishes even when the page is closed.
-		t.A, t.Src, err = h.ask.Ask(h.ctx, a, q, h.cfg.Lang)
-		h.asking.Unlock()
-		if err != nil {
-			log.Print("ask: ", err)
-		}
-		switch {
-		case errors.Is(err, source.ErrTimeout):
-			t.Err = "timeout"
-		case err != nil || t.A == "":
-			t.Err = "failed"
-		}
+	a, t, ok := h.message(id, q)
+	if !ok {
+		http.Error(w, "bad request", http.StatusBadRequest)
+		return
 	}
-	if t.Err != "off" && t.Err != "busy" {
-		h.turn(id, t)
+	if t.Err != "busy" {
 		h.Publish()
+	}
+	switch {
+	case t.Wait:
+		go h.help(a, t)
+	case t.On == "sending":
+		go h.forward(a, t)
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(t)
+}
+
+// help runs the ask command on a message, one at a time.
+func (h *Hub) help(a model.Ask, t model.Turn) {
+	h.asking.Lock()
+	got, err := h.ask.Ask(h.ctx, a, t.Q, h.cfg.Lang)
+	h.asking.Unlock()
+	if err != nil {
+		log.Print("ask: ", err)
+	}
+	t.A, t.Src, t.Offer, t.Wait = got.A, got.Src, got.Offer, false
+	switch {
+	case errors.Is(err, source.ErrTimeout):
+		t.Err = "timeout"
+	case err != nil || t.A == "" && !got.Unknown:
+		t.Err = "failed"
+	}
+	t.Unknown = got.Unknown
+	t, goes := h.answered(a.ID, t)
+	h.Publish()
+	if goes {
+		h.forward(a, t)
+	}
 }
 
 // health reports the processor time used so far, by the server and by the

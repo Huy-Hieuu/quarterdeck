@@ -60,6 +60,9 @@ type box struct {
 	mark                 string
 	markInk              color
 	key, title           string
+	lead                 string // stands before the title, stronger
+	leadInk              color
+	who                  string // stands before right when there is room
 	titleZone, rightZone paint.Zone
 	right, short         string // short is for when right has no room
 	rightInk             color
@@ -89,7 +92,7 @@ func (u *ui) box(g *grid, x, y, w, h int, b box) {
 	g.Set(x, y+h-1, "╰", b.line, l)
 	g.Set(x+w-1, y+h-1, "╯", b.line, l)
 	tx, right := x+2, b.right
-	if b.title != "" {
+	if b.lead+b.title != "" {
 		tl := look{Bg: p.Bg, At: bold, Zn: b.titleZone}
 		tx = g.Text(tx, y, " ", b.line, tl)
 		if b.mark != "" {
@@ -100,8 +103,12 @@ func (u *ui) box(g *grid, x, y, w, h int, b box) {
 		}
 		// The name is never cut to make room for the number: that gets shorter, then goes.
 		room := x + w - 3 - tx
-		for _, right = range []string{b.right, b.short, ""} {
-			if right == "" || wd(b.title)+wd(right)+5 <= room {
+		need := wd(b.title)
+		if b.lead != "" {
+			need += wd(b.lead) + 3
+		}
+		for _, right = range []string{strings.TrimSuffix(b.who+b.right, " · "), b.right, b.short, ""} {
+			if right == "" || need+wd(right)+5 <= room {
 				break
 			}
 		}
@@ -112,7 +119,16 @@ func (u *ui) box(g *grid, x, y, w, h int, b box) {
 		if b.titleZone != 0 && u.hot(b.titleZone) {
 			tl.At |= under
 		}
-		tx = g.Text(tx, y, cut(b.title, room-more), p.Ink, tl)
+		end := tx + room - more
+		if b.lead != "" {
+			tx = g.Text(tx, y, cut(b.lead, end-tx), b.leadInk, tl)
+			if b.title != "" {
+				tx = g.Text(tx, y, " · ", p.Mut, look{Bg: p.Bg})
+				tx = g.Text(tx, y, cut(b.title, end-tx), p.Ink, look{Bg: p.Bg})
+			}
+		} else {
+			tx = g.Text(tx, y, cut(b.title, end-tx), p.Ink, tl)
+		}
 		tx = g.Text(tx, y, " ", b.line, look{Bg: p.Bg, Zn: b.titleZone})
 	}
 	if right != "" && wd(right)+6 < w-(tx-x) {
@@ -327,7 +343,12 @@ func optionsHeight(w int, list []model.Option, pad bool, most int) (h int) {
 
 // optionChips draws the choices in one row, for a short screen. All of them
 // stay: the labels get shorter together, and in the end only numbers are left.
-func (u *ui) optionChips(g *grid, x, y, w int, list []model.Option, seen int) {
+func (u *ui) optionChips(g *grid, x, y, w int, list []model.Option, seen int, own bool) {
+	last := ""
+	if own { // the way to answer in own words stands with them
+		last = " c " + u.words.T("finalName") + " "
+		w -= wd(last) + 1
+	}
 	label := func(i, n int) string {
 		s := " " + num(i+1) + " "
 		if n > 0 {
@@ -367,18 +388,25 @@ func (u *ui) optionChips(g *grid, x, y, w int, list []model.Option, seen int) {
 		}
 		x = g.Text(x, y, label(i, n), p.Ink, l) + 1
 	}
+	if own {
+		z := u.zone("take", func() { u.openFinal("", "") })
+		l := look{Bg: p.Raise, Zn: z}
+		if u.hot(z) {
+			l.Bg = p.Clip
+		}
+		g.Text(x, y, last, p.You, l)
+	}
 }
 
 // input is a one-line text field.
 type input struct {
-	zone        string
-	start       func()
-	hint, key   string
-	enter       string // what Enter does with the text
-	on          bool   // the person types in it
-	bg, base    color
-	pad         bool
-	before, tag string // words in front of the text; a small word at the right end
+	zone      string
+	start     func()
+	hint, key string
+	enter     string // what Enter does with the text
+	on        bool   // the person types in it
+	bg, base  color
+	pad       bool
 }
 
 func (u *ui) input(g *grid, x, y, w int, in input) int {
@@ -409,9 +437,6 @@ func (u *ui) input(g *grid, x, y, w int, in input) int {
 	g.Set(x, yy, "▎", edge, l)
 	if in.on {
 		tx := x + 2
-		if in.before != "" {
-			tx = g.Text(tx, yy, cut(in.before, w/2)+" ", p.Mut, l)
-		}
 		enter := in.enter
 		if u.field.String() == "" {
 			enter = "esc"

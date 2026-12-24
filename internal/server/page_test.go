@@ -22,7 +22,6 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/card"
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
-	"github.com/Huy-Hieuu/quarterdeck/internal/state"
 	"github.com/Huy-Hieuu/quarterdeck/internal/words"
 )
 
@@ -31,10 +30,11 @@ const payload = `~' zz-a='1' " zz-b="1"><zz-evil zz-c></zz-evil><script>zz()</sc
 
 // The codes below are written by quarterdeck itself and never come from a
 // record. Source.State and Repeat.State are not in the list: the pages must
-// hold even when one of them is a surprise.
-var codes = map[string]bool{"Snapshot.Run": true, "Snapshot.Demo": true, "Snapshot.Lang": true, "Ask.Fold": true, "Ask.Rev": true, "Ask.Home": true,
-	"Turn.Err": true, "Answer.State": true, "Answer.Rev": true, "Task.State": true, "Agent.State": true, "Seg.State": true, "Task.Wait": true, "Task.From": true,
-	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Base": true, "Answer.Base": true, "Pic.ID": true, "Date.From": true, "Job.State": true}
+// hold even when one of them is a surprise. Ask.Context is on no page: it goes
+// to the clipboard.
+var codes = map[string]bool{"Snapshot.Run": true, "Snapshot.Demo": true, "Snapshot.Lang": true, "Ask.Fold": true, "Ask.Rev": true, "Ask.Home": true, "Ask.Title": true,
+	"Turn.Err": true, "Turn.On": true, "Answer.State": true, "Answer.Rev": true, "Task.State": true, "Agent.State": true, "Seg.State": true, "Task.Wait": true, "Task.From": true,
+	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Base": true, "Answer.Base": true, "Pic.ID": true, "Ask.Context": true, "Date.From": true, "Job.State": true}
 
 // poison adds the payload to every text of a snapshot and notes which fields
 // had one. Equal texts stay equal, so names still match.
@@ -106,7 +106,7 @@ func (f *hostile) Snapshot(time.Time) *model.Snapshot {
 	s := &model.Snapshot{Lang: "en", Now: now, From: now - 6*3600,
 		Sources: []model.Source{{Name: "src-ok", State: "ok", At: now, Note: "src-note"}, {Name: "src-bad", State: "down", Note: "src-down"}, {Name: "src-odd", State: "src-state"}},
 		Asks: []model.Ask{
-			ask("full", "", model.Ask{Task: "t-you", What: "what", Waits: "waits", Due: now + 7200, Minutes: 5, Links: links("a-link"), Path: "path", Tags: []string{"tag"}, Raw: "raw", Cut: true, Chips: []string{"chip"},
+			ask("full", "", model.Ask{Project: "project", Task: "t-you", What: "what", Waits: "waits", Due: now + 7200, Minutes: 5, Links: links("a-link"), Path: "path", Tags: []string{"tag"}, Raw: "raw", Cut: true, Chips: []string{"chip"},
 				Pic: &card.Pic{Kind: "flow", Nodes: []card.Node{{ID: "n1", Label: "p-one", Sub: "p-sub"}, {ID: "n2", Label: "p-two"}}, Links: [][2]int{{0, 1}}, Focus: "n2",
 					Choices: []card.Choice{{Say: "p-say", Add: []card.Added{{Node: card.Node{ID: "n3", Label: "p-new", Sub: "p-newsub"}, From: "n1", To: "n2"}}}, {Set: map[string]string{"n1": "p-set"}, Drop: []string{"n2"}}}},
 				Options: []model.Option{{Label: "opt", Detail: "det", Reply: "reply", Rec: true, Why: "why"}, {Label: "opt2", Detail: "det2", Reply: "reply2", Input: true}}}),
@@ -147,12 +147,15 @@ func (f *hostile) Snapshot(time.Time) *model.Snapshot {
 }
 
 // driven is the real web folder with one more script on each page.
-type driven struct{ fs.FS }
+type driven struct {
+	fs.FS
+	script string
+}
 
 func (d driven) Open(name string) (fs.File, error) {
 	b, err := fs.ReadFile(d.FS, name)
 	if name == "static/zz.js" {
-		b, err = []byte(driver), nil
+		b, err = []byte(d.script), nil
 	}
 	if err != nil {
 		return d.FS.Open(name) // a folder
@@ -234,6 +237,26 @@ func chrome() string {
 	return ""
 }
 
+// browse shows a page in Chrome until done returns.
+func browse(t *testing.T, bin, address string, done func() bool) bool {
+	t.Helper()
+	dir, err := os.MkdirTemp("", "quarterdeck-chrome")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command(bin, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--use-mock-keychain", "--disable-background-networking",
+		"--window-size=1440,900", "--remote-debugging-port=0", "--user-data-dir="+dir, address)
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	ok := done()
+	syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+	cmd.Wait()
+	os.RemoveAll(dir) // Chrome may still write to it for a moment
+	return ok
+}
+
 // No text of a record may become an element or an attribute, on no screen.
 func TestRecordTextNeverBecomesHTML(t *testing.T) {
 	bin := chrome()
@@ -255,16 +278,18 @@ func TestRecordTextNeverBecomesHTML(t *testing.T) {
 		cfg, f := config.Default(), &hostile{now: time.Now().Unix(), filled: filled}
 		cfg.Port, _ = strconv.Atoi(u.Port())
 		cfg.TrustedLinkHosts = []string{"git.example.com"}
-		hub, err := NewHub(cfg, f, asker(func(context.Context) (string, string, error) { return "~asked" + payload, "~by" + payload, nil }), nil, state.File{}, "token")
+		hub, err := NewHub(cfg, Fleet{Feed: f, Ask: asker(func(model.Ask, string) (model.Turn, error) {
+			return model.Turn{A: "~asked" + payload, Src: "~by" + payload, Offer: "~offer" + payload}, nil
+		})}, "token")
 		if err != nil {
 			t.Fatal(err)
 		}
 		text := func(s string) string { return "~" + s + payload }
 		at := time.Now().Unix()
 		hub.state.Answers = map[string]model.Answer{text("failed"): {Text: text("ans-f"), State: "failed", At: at, Rev: "1"}, text("copied"): {Text: text("ans-c"), State: "copied", At: at, Rev: "1"}}
-		hub.state.Threads = map[string][]model.Turn{text("full"): {{Q: text("turn-q"), A: text("turn-a"), Src: text("turn-src"), At: at}, {Q: text("turn-q2"), Err: "failed", At: at}},
+		hub.state.Threads = map[string][]model.Turn{text("full"): {{Q: text("turn-q"), A: text("turn-a"), Src: text("turn-src"), Offer: text("turn-offer"), On: "sent", Team: text("turn-team"), TeamSrc: text("turn-from"), At: at}, {Q: text("turn-q2"), Err: "failed", On: "failed", At: at}},
 			text("plain"): {{Q: text("turn-q"), A: text("turn-a"), Src: text("turn-src"), At: at}}}
-		h, err := hub.Handler(driven{os.DirFS("../../web")})
+		h, err := hub.Handler(driven{os.DirFS("../../web"), driver})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -277,25 +302,17 @@ func TestRecordTextNeverBecomesHTML(t *testing.T) {
 		})
 		hub.Publish()
 
-		dir, err := os.MkdirTemp("", "quarterdeck-chrome")
-		if err != nil {
-			t.Fatal(err)
-		}
-		cmd := exec.Command(bin, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--use-mock-keychain", "--disable-background-networking",
-			"--window-size=1440,900", "--remote-debugging-port=0", "--user-data-dir="+dir, srv.URL+page)
-		cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
-		if err := cmd.Start(); err != nil {
-			t.Fatal(err)
-		}
 		var got report
-		select {
-		case got = <-reports:
-		case <-time.After(60 * time.Second):
+		if !browse(t, bin, srv.URL+page, func() bool {
+			select {
+			case got = <-reports:
+				return true
+			case <-time.After(60 * time.Second):
+				return false
+			}
+		}) {
 			t.Errorf("%s: the browser gave no report", page)
 		}
-		syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
-		cmd.Wait()
-		os.RemoveAll(dir) // Chrome may still write to it for a moment
 		srv.CloseClientConnections()
 
 		for _, x := range got.Bad {
@@ -320,7 +337,7 @@ func TestRecordTextNeverBecomesHTML(t *testing.T) {
 			t.Errorf("no hostile text in %s: add one to the snapshot", f)
 		}
 	}
-	for _, s := range strings.Fields("full full-name full-q shop data what waits raw chip opt det reply why opt2 det2 reply2 recommend failed ans-f ans-c turn-q turn-a turn-src turn-q2 asked by " +
+	for _, s := range strings.Fields("full full-name full-q shop data what waits raw chip opt det reply why opt2 det2 reply2 recommend failed ans-f ans-c turn-q turn-a turn-src turn-offer turn-q2 asked by offer " +
 		"plain-q loose-q old-q closed-q t-you t-copied t-bad t-bad-name t-why t-note t-link t-raw t-run-name t-now2 t-wait-name seg-run seg-bad seg-odd seg-now cause " +
 		"waiton f-name f-text src-ok src-note src-bad src-down src-odd src-state quiet acc eff daily weekly r-why r-fix r-odd fric fr-why fr-fix fresh-q " +
 		"p-one p-sub p-two p-say p-new p-newsub p-set p-point p-when p-late p-later p-bar p-unit d-title d-who d-prep d-some") {

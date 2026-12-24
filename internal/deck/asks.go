@@ -45,6 +45,7 @@ func (b *builder) ask(h *source.Home, a model.Ask) {
 		written(&out, c)
 	}
 	out.Rev = revision(&out)
+	try("project of "+a.ID, func() { b.belongs(h, &out, b.Cards[a.ID]) })
 	b.snap.Asks = append(b.snap.Asks, out)
 }
 

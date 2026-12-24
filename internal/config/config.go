@@ -40,6 +40,8 @@ type Repeat struct {
 
 // Config is the whole file.
 type Config struct {
+	Odd string `json:"-"` // a key of the file that this version does not know
+
 	Lang  string `json:"lang"`
 	Port  int    `json:"port"`
 	Hours int    `json:"hours"`
@@ -48,7 +50,8 @@ type Config struct {
 	TrustedLinkHosts []string `json:"trusted_link_hosts"`
 
 	AwayAfter int               `json:"away_after_minutes"`
-	Names     map[string]string `json:"names"` // task id to a short name
+	Names     map[string]string `json:"names"`              // task id to a short name
+	Projects  map[string]string `json:"projects,omitempty"` // repo, or start of a task id, to the name shown
 	Homes     []Home            `json:"firstmate_homes"`
 
 	Rex struct {
@@ -80,6 +83,8 @@ type Config struct {
 		Command
 		Undo int `json:"undo_seconds"`
 	} `json:"deliver"` // sends a chosen reply
+	Forward Command `json:"forward"`           // sends a question the record does not answer
+	Replies string  `json:"replies,omitempty"` // folder with the answers to those questions
 
 	Repeats     []Repeat `json:"repeats"`
 	FrictionLog string   `json:"friction_log"`
@@ -107,27 +112,39 @@ func xdg(env, fallback string) string {
 // Env is the variable that may name the file.
 const Env = "QUARTERDECK_CONFIG"
 
+// Path is the file Load reads: path, else the one named by the environment,
+// else the default one.
+func Path(path string) string {
+	if path == "" {
+		path = os.Getenv(Env)
+	}
+	if path == "" {
+		return DefaultPath()
+	}
+	return Expand(path)
+}
+
 // Load reads path, else the file named by the environment, else the default
 // one. A missing file is fine when it was not asked for by name.
 func Load(path string) (*Config, error) {
 	c := &Config{}
-	if path == "" {
-		path = os.Getenv(Env)
-	}
-	named := path != ""
-	if !named {
-		path = DefaultPath()
-	}
-	b, err := os.ReadFile(Expand(path))
+	named := path != "" || os.Getenv(Env) != ""
+	path = Path(path)
+	b, err := os.ReadFile(path)
 	switch {
 	case errors.Is(err, fs.ErrNotExist) && !named:
 	case err != nil:
 		return nil, err
 	default:
-		d := json.NewDecoder(bytes.NewReader(b))
-		d.DisallowUnknownFields() // a typo should be loud
-		if err := d.Decode(c); err != nil {
+		if err := json.Unmarshal(b, c); err != nil {
 			return nil, fmt.Errorf("%s: %w", path, err)
+		}
+		// A key of a newer version must not stop this one. It may be a typo too,
+		// so somebody has to say it.
+		d := json.NewDecoder(bytes.NewReader(b))
+		d.DisallowUnknownFields()
+		if err := d.Decode(&Config{}); err != nil {
+			c.Odd = strings.Trim(strings.TrimPrefix(err.Error(), "json: unknown field "), `"`)
 		}
 	}
 	c.fill()
@@ -154,7 +171,7 @@ func (c *Config) fill() {
 			c.Homes[i].Name = "first mate"
 		}
 	}
-	c.FrictionLog, c.Cards, c.Work = Expand(c.FrictionLog), Expand(c.Cards), Expand(c.Work)
+	c.FrictionLog, c.Cards, c.Work, c.Replies = Expand(c.FrictionLog), Expand(c.Cards), Expand(c.Work), Expand(c.Replies)
 	def(&c.Rex.Every, 180)
 	def(&c.Rex.Timeout, 20)
 	def(&c.Quota.Every, 300)
@@ -173,6 +190,7 @@ func (c *Config) fill() {
 	def(&c.Ask.Timeout, 90)
 	def(&c.Rewrite.Timeout, 30)
 	def(&c.Deliver.Timeout, 30)
+	def(&c.Forward.Timeout, 30)
 	def(&c.Deliver.Undo, 8)
 	if c.Repeats == nil {
 		c.Repeats = []Repeat{

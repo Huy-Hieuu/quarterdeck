@@ -1,4 +1,4 @@
-import {$, $$, esc, brk, cut, cap, t, hm, dur, span, midnight, dayOf, day, dayName, when, wday, lang, SHAPE, isOpen, effectNote, known, linkName, isQuestion, copy, post, listen, store, theme} from './common.js';
+import {$, $$, esc, project, brk, cut, cap, t, hm, dur, span, midnight, dayOf, day, dayName, when, wday, lang, SHAPE, isOpen, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
 import {draw} from './pic.js';
 import {dates, line as dateLine} from './dates.js';
 
@@ -11,12 +11,22 @@ const CHEV = '<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="
 const FOLDS = ['more', 'old', 'loose', 'rest', 'putOff', 'closed', 'answered'];
 
 let N; // the last snapshot
-const S = {view: 'live', ask: null, insp: null, sheet: false, need: null, draft: {}, talk: {}, raw: {}, folds: {}, awayOpen: false, just: null, past: [], fresh: true, pv: -1, date: '', says: '', back: null};
+const S = {view: 'live', ask: null, insp: null, sheet: false, raw: {}, folds: {}, awayOpen: false, just: null, past: [], fresh: true, pv: -1, date: '', says: '', back: null,
+  draft: {}, sent: {}, // what is typed, and a message on its way, by decision
+  final: null, base: '', words: {}, // the decision whose last sentence is on the screen, and the sentences
+  all: [], // the sentences to choose from there
+  mine: {}, order: []}; // answers and undos of this page that a snapshot may not know yet; the decisions as they stood
 
 const dec = id => N.asks.find(a => a.id === id);
-const listed = () => N.asks.filter(a => !a.fold || S.folds[a.fold]);
+const listed = () => [...N.asks.filter(a => !a.fold), ...FOLDS.flatMap(f => S.folds[f] ? N.asks.filter(a => a.fold === f) : [])]; // as they stand on the page
 const pending = () => listed().filter(isOpen);
 const cur = () => pending().find(a => a.id === S.ask) || pending().find(a => !a.fold);
+// What opens when this decision is gone: the one after it, and after the last
+// one the nearest before it. It goes by id, so new ones above change nothing.
+function beside(order, id) {
+  const i = order.indexOf(id), open = x => { const a = x !== id && dec(x); return a && isOpen(a) && !['closed', 'putOff', 'answered'].includes(a.fold); };
+  return i < 0 ? null : order.slice(i + 1).find(open) ?? order.slice(0, i).findLast(open) ?? null;
+}
 const task = id => N.tasks.find(x => x.id === id);
 const x = s => (s - N.from) / (N.now - N.from) * 100;
 const doneIn = agent => N.done.filter(d => d.agent === agent && d.at >= N.from);
@@ -104,7 +114,7 @@ function lane(ag, i) {
   let asks = all.slice(0, room); if (c0?.agent === ag.name && !asks.includes(c0)) asks[asks.length - 1] = c0;
   asks.forEach((q, n) => {
     const o = isOpen(q), rest = n === asks.length - 1 ? all.length - asks.length : 0;
-    cols[0] += `<button class="fi gatey${q === c0 ? ' cur' : ''} s-${o ? 'you' : 'done'}" data-n="${asks.length > 1 ? 41 - (29 - n * 24) + 1 : 0}" style="bottom:${asks.length > 1 ? 29 - n * 24 : 18}px" aria-label="${esc(q.q)}" data-ref="ask|${esc(q.id)}">${ic(o ? 'you' : 'done')}<em>${esc(o ? span(N.now - q.since) : q.answer.text)}${rest ? ` <span class="plus">+${rest}</span>` : ''}</em></button>`;
+    cols[0] += `<button class="fi gatey${q === c0 ? ' cur' : ''} s-${o ? 'you' : 'done'}" data-n="${asks.length > 1 ? 41 - (29 - n * 24) + 1 : 0}" style="bottom:${asks.length > 1 ? 29 - n * 24 : 18}px" aria-label="${esc((q.project || t('noProject')) + ': ' + q.q)}" data-ref="ask|${esc(q.id)}">${ic(o ? 'you' : 'done')}<em>${esc(o ? span(N.now - q.since) : q.answer.text)}${rest ? ` <span class="plus">+${rest}</span>` : ''}</em></button>`;
   });
   by.forEach((list, c) => {
     const k = list[0], rest = list.length > 1 ? ` <span class="plus">+${list.length - 1}</span>` : ''; if (!k) return;
@@ -126,10 +136,11 @@ function lane(ag, i) {
 
 const twice = () => { const m = {}; N.asks.forEach(a => m[a.name] = (m[a.name] || 0) + 1); return a => m[a.name] > 1 ? a.q.replace(/\?$/, '') : a.name; };
 function row(a, short) {
-  const v = a.answer, talked = (a.thread || []).length ? TALK : '';
-  if (v && v.state !== 'failed') return `<button class="ask row done" data-redo="${esc(a.id)}" title="${v.state === 'sent' || v.state === 'sending' ? t('sent') : t('change')}">${ic('done')}<span>${t({sent: 'sent', sending: 'sending', pending: 'sending'}[v.state] || 'chosen')}: <b>${esc(v.text)}</b></span>${talked}<small>${esc(cut(short(a), 26))}</small>${v.state === 'copied' || v.state === 'pending' ? REDO : ''}</button>`;
-  return `<button class="ask row" data-ask="${esc(a.id)}" data-ref="ask|${esc(a.id)}" title="${esc(a.q)}">${v ? ic('bad') : ''}<span>${v ? t('failed') + ': ' : ''}${esc(short(a))}</span>${talked}${a.mins >= 5 ? `<span class="mono">${t('min', {n: a.mins})}</span>` : ''}</button>`;
+  const v = a.answer, n = (a.thread || []).length, talked = n ? `<i class="said mono" title="${messages(n)}">${TALK}${n}</i>` : '';
+  if (v && v.state !== 'failed') return `<button class="ask row done" data-redo="${esc(a.id)}" title="${v.state === 'sent' || v.state === 'sending' ? t('sent') : t('change')}">${ic('done')}<span>${t({sent: 'sent', sending: 'sending', pending: 'sending'}[v.state] || 'chosen')}: <b>${esc(v.text)}</b></span>${talked}<small>${project(a)} · ${esc(cut(short(a), 26))}</small>${v.state === 'copied' || v.state === 'pending' ? REDO : ''}</button>`;
+  return `<button class="ask row" data-ask="${esc(a.id)}" data-ref="ask|${esc(a.id)}" title="${esc(a.q)}">${v ? ic('bad') : ''}<span>${v ? t('failed') + ': ' : ''}${project(a)} · ${esc(short(a))}</span>${talked}${a.mins >= 5 ? `<span class="mono">${t('min', {n: a.mins})}</span>` : ''}</button>`;
 }
+const messages = n => t('messages')[n === 1 ? 0 : 1].replace('{n}', n);
 function queue(n) {
   const c = cur(), short = twice(), list = N.asks.filter(a => !a.fold);
   let h = n ? `<div class="sh">${ic('you')}<span><b>${n}</b> ${t('waitYou')}</span>${n > 1 ? '<kbd>↑ ↓</kbd>' : ''}</div>` : '';
@@ -148,21 +159,29 @@ function queue(n) {
 }
 
 function card(a) {
-  const off = !N.can.ask, links = (a.links || []).slice(0, 2);
-  return `<article class="ask open${S.fresh ? ' in' : ''}" data-ask="${esc(a.id)}" tabindex="-1" aria-label="${esc(a.q)}"><h2>${brk(a.q)}</h2>
+  const off = !N.can.ask, final = S.final === a.id, links = (a.links || []).slice(0, 2);
+  return `<article class="ask open${S.fresh ? ' in' : ''}" data-ask="${esc(a.id)}" tabindex="-1" aria-label="${esc(a.q)}"><p class="about">${project(a)}${a.name && a.name !== a.project ? `<span>${esc(a.name)}</span>` : ''}<small>${esc(a.agent)}</small></p><h2>${brk(a.q)}</h2>
   ${a.pic ? `<div class="pic">${picture(a, S.pv)}</div>` : ''}
   ${a.what ? `<p class="what">${brk(a.what)}</p>` : ''}${a.waits ? `<p class="what"><b>${t('onHold')}:</b> ${esc(a.waits)}</p>` : ''}
   ${a.due > N.now ? `<p class="what due">${t('answerBy')} ${esc(when(a.due, N.now))}</p>` : ''}
   ${a.answer?.state === 'failed' ? `<p class="what fail">${t('failed')}: ${esc(a.answer.text)}</p>` : ''}
-  ${a.opts ? `<div class="opts">${a.opts.map((o, i) => `<button class="opt${o.rec ? ' rec' : ''}" data-opt="${i}">${i < 9 ? `<kbd>${i + 1}</kbd>` : '<kbd></kbd>'}<b>${esc(o.l)}</b>${o.d ? `<span>${esc(cap(o.d))}</span>` : ''}${o.rec ? `<span class="why">${t('recommended')}${o.why ? ': ' + esc(o.why) : ''}</span>` : ''}</button>`).join('')}</div>` : ''}
+  ${final ? '' : choices(a)}
   ${a.recommend ? `<p class="what say"><b>${t('suggests')}:</b> ${esc(a.recommend)}</p>` : ''}
   <div class="goes">${links.map(l => `<a class="go" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${linkName({url: l.url, label: /^[#\w.-]{1,40}$/.test(l.label) || l.label.length < 30 ? l.label : t('open')})}${OUT}</a>`).join('')}${a.raw ? `<button class="go" data-raw>${S.raw[a.id] ? t('hideRecord') : t('record')}</button>` : ''}</div>
   ${S.raw[a.id] ? `<pre class="raw">${esc(a.raw)}${a.cut ? `\n[${t('cutText')}]` : ''}</pre>` : ''}
   <div class="thread" aria-live="polite">${turns(a)}</div>
-  <div class="need" hidden></div>
-  <form class="field"><textarea name="q" rows="1" maxlength="2000" aria-label="${off ? t('replyHint') : t('askHint')}" placeholder="${off ? t('replyHint') : t('askHint')}">${esc(S.draft[a.id] || '')}</textarea><kbd>/</kbd><button aria-label="${off ? t('reply') : t('ask')}">${SEND}</button></form>
-  ${off ? `<p class="offnote">${t('askOff')}</p>` : `<div class="chips">${chips(a)}</div>`}</article>`;
+  ${final ? finalStep(a) : `<form class="field"><label for="talk"></label>
+  <textarea id="talk" class="words" name="q" rows="2" maxlength="2000" aria-describedby="talk-does" placeholder="${t('talkHint')}">${esc(S.draft[a.id] || '')}</textarea>
+  <div class="foot"><span id="talk-does"><kbd>/</kbd> ${t('kTalk')}, <kbd>⏎</kbd> ${t('toSend')}</span><button aria-label="${cap(t('toSend'))}">${SEND}</button></div></form>
+  ${off ? `<p class="offnote">${t('askOff')}</p>` : `<div class="chips">${chips(a)}</div>`}`}</article>`;
 }
+// The numbers and the way to a sentence of his own decide. The box below talks.
+const choices = a => `<div class="opts">${(a.opts || []).map((o, i) => `<button class="opt${o.rec ? ' rec' : ''}" data-opt="${i}">${i < 9 ? `<kbd>${i + 1}</kbd>` : '<kbd></kbd>'}<b>${esc(o.l)}</b>${o.d ? `<span>${esc(cap(o.d))}</span>` : ''}${o.rec ? `<span class="why">${t('recommended')}${o.why ? ': ' + esc(o.why) : ''}</span>` : ''}</button>`).join('')}<button class="opt own" data-final>${own(a)}</button></div>`;
+const own = a => `<kbd>C</kbd><span>${lastWords(a)[0] ? `<b>${t('finalName')}:</b> ${esc(lastWords(a)[0])}` : t('finalRow')}</span>`;
+// the last step: the exact sentence, and only its own button or key takes it
+const finalStep = a => `<form class="take"><label for="final">${t('finalName')}</label>
+  <textarea id="final" class="words" name="final" rows="2" maxlength="2000" placeholder="${t('finalHint')}">${esc(S.words[a.id] || '')}</textarea>
+  <div class="does"><button type="button" class="takeit" data-take><kbd>C</kbd>${cap(t('takeIt'))}</button>${lastWords(a).length > 1 ? `<button type="button" data-other>${cap(t('otherOne'))}</button>` : ''}<button type="button" data-back>${cap(t('goBack'))}</button></div></form>`;
 // what a choice changes stands next to how it is now
 function picture(a, pv) {
   if (!a.opts?.[pv] || !a.pic.choices[pv]) pv = -1;
@@ -172,59 +191,86 @@ function preview(pv) {
   const el = $('.pic'), a = cur(); if (!el || !a?.pic || preview.on === pv) return;
   preview.on = pv; el.innerHTML = picture(a, pv);
 }
-// The answers live on the server. What is typed or on its way lives here.
-const talkOf = a => [...(a.thread || []).map(x => ({...x, kind: x.err ? 'err' : 'qa'})), ...(S.talk[a.id] || [])];
+// The talk lives on the server. What is typed or on its way lives here.
+const talkOf = a => [...(a.thread || []), ...(S.sent[a.id] && !(a.thread || []).some(x => x.wait) ? [S.sent[a.id]] : [])];
+// his last words, or what the helper suggested
+function lastWords(a) {
+  const x = talkOf(a).at(-1) || {};
+  return [...new Set([S.words[a.id], S.draft[a.id], x.offer, x.q].map(s => (s || '').trim().replace(/\s+/g, ' ')).filter(Boolean))];
+}
 // two at a time: the next suggestion takes the place of the one just used
 const chips = a => (a.chips || t('chips')).filter(q => !talkOf(a).some(x => x.q === q)).slice(0, 2).map(q => `<button data-chip="${esc(q)}">${esc(q)}</button>`).join('');
 function turns(a) {
-  const T = talkOf(a);
-  return T.map((x, i) => {
-    const old = i < T.length - 1 && !(S.turn === a.id + i) && x.kind !== 'wait';
-    const body = old ? '' : {
-      wait: () => `<p class="think">${t('thinking')}<i></i><i></i><i></i></p>`,
-      qa: () => `<p>${esc(x.a)}</p>${x.src ? `<small>${t('per')} ${esc(x.src)}</small>` : ''}`,
-      err: () => `<p class="mut">${t('err')[x.err] || t('err').failed}</p><button class="use quiet" data-use="${i}">${t('useIt')}</button>`,
-      cmd: () => `<button class="use" data-use="${i}">${t('useIt')}</button><button class="asq" data-asq="${i}">${t('asking')}</button>`
-    }[x.kind]();
-    return `<div class="turn${old ? ' old' : ''}"><button class="me" data-turn="${i}">${esc(x.q)}</button>${body}</div>`;
+  const all = talkOf(a);
+  return all.map((x, i) => {
+    const last = i === all.length - 1;
+    const body = x.wait ? `<p class="think">${t('thinking')}<i></i><i></i><i></i></p>`
+      : x.err && (x.team || x.on === 'sending' || x.on === 'sent') ? ''
+      : x.err === 'off' ? last ? `<p class="mut">${t('err').off}</p>` : ''
+      : x.err ? `<p class="s-bad">${t('err')[x.err] || t('err').failed}</p>${last ? `<button class="use quiet" data-again>${cap(t('sendAgain'))}</button>` : ''}`
+      : `<p>${esc(x.a) || (x.unknown ? t('notKnown') : '')}</p>${x.offer ? `<button class="use" data-offer="${i}">${t('offer')}: ${esc(x.offer)}</button>` : ''}${x.src ? `<small>${t('per')} ${esc(x.src)}</small>` : ''}`;
+    const team = x.team ? `<p>${t('fleet')}: ${esc(x.team)}</p>${x.teamSrc ? `<small>${t('per')} ${esc(x.teamSrc)}</small>` : ''}` : x.on ? `<p class="mut">${t('passing')[x.on] || ''}</p>` : '';
+    return `<div class="turn"><p class="me">${esc(x.q)}</p>${body}${team}</div>`;
   }).join('');
 }
 
-/* the ask field */
+/* the talk: words in the box are a message, never an answer */
 function talk(a, jump) {
   if (S.view !== 'live' || cur()?.id !== a.id) return;
-  const el = $('.thread'); el.innerHTML = turns(a); if ($('.chips')) $('.chips').innerHTML = chips(a);
+  const el = $('.thread'); el.innerHTML = turns(a); if ($('.chips')) $('.chips').innerHTML = chips(a); named(a);
   const sd = $('.side'), over = $('.ask.open').getBoundingClientRect().bottom - sd.getBoundingClientRect().bottom;
   if (!phone() && over > 0) sd.scrollTop += over;
   if (jump !== false) tail(el);
   wires();
 }
 const tail = el => { if (el?.lastElementChild) el.scrollTop = el.lastElementChild.offsetTop - el.offsetTop - 5; };
-async function ask(a, q) {
-  const mine = {q, kind: 'wait'}, id = a.id;
-  S.talk[id] = [...(S.talk[id] || []).filter(x => x.kind === 'wait'), mine]; S.turn = null; talk(a);
-  const r = await post('ask', {id, text: q}), now = dec(id);
-  if (r && r.err !== 'off' && r.err !== 'busy') { // the server kept it
-    S.talk[id] = S.talk[id].filter(x => x !== mine);
-    if (now && !(now.thread || []).some(x => x.at === r.at && x.q === r.q)) (now.thread ||= []).push(r);
-  } else Object.assign(mine, {kind: 'err', err: r?.err || 'net'});
-  if (now) talk(now);
+// the parts of a card that follow what is typed and said
+function named(a) {
+  const n = talkOf(a).length, l = $('.field label'), o = $('.opt.own');
+  if (l) l.innerHTML = t('talkName') + (n ? ` <span class="mono">${messages(n)}</span>` : '');
+  if (o) o.innerHTML = own(a);
+}
+async function tell(a, q) {
+  const id = a.id; if (!q || S.sent[id]) return;
+  if (S.draft[id]?.trim() === q) { S.draft[id] = ''; const el = $('.field textarea'); if (el && cur()?.id === id) { el.value = ''; size(el); } }
+  S.sent[id] = {q, wait: true}; talk(a);
+  const r = await post('ask', {id, text: q}), now = dec(id), back = !r || r.err === 'busy';
+  delete S.sent[id];
+  if (back) { S.draft[id] ||= q; toast(t('err')[r?.err] || t('err').net); } // it was not kept, so he gets it back
+  else if (now && !(now.thread || []).some(x => x.id === r.id)) (now.thread ||= []).push(r);
+  if (!now) return;
+  const el = cur()?.id === id && $('.field textarea'); if (back && el && !el.value) { el.value = S.draft[id]; size(el); }
+  talk(now);
 }
 function submit() {
-  const a = cur(), el = $('.field textarea'), q = el?.value.trim(); if (!a || !q) return;
-  if (S.need && !isQuestion(q)) return decide(a, S.need + ' ' + q);
-  if (!N.can.ask) return decide(a, q);
-  el.value = S.draft[a.id] = ''; size(el);
-  if (isQuestion(q)) return ask(a, q);
-  (S.talk[a.id] ||= []).push({q, kind: 'cmd'}); S.turn = null; talk(a);
+  const a = cur(), el = $('.field textarea'), q = el?.value.trim(); if (a && q) tell(a, q);
 }
-function size(el) { el.style.height = ''; if (el.scrollHeight > el.clientHeight) el.style.height = Math.min(el.scrollHeight, 92) + 'px'; }
-function need(reply, focus) {
-  S.need = reply; const n = $('.need'); if (!n) return;
-  n.hidden = !reply; n.innerHTML = reply ? `<span>${t('yourReply')}: <b>${esc(reply)}</b></span><button data-unneed>${t('drop')}</button>` : '';
-  const f = $('.field textarea'); f.placeholder = reply ? t('thenEnter') : N.can.ask ? t('askHint') : t('replyHint');
-  const a = cur(); $$('.opt').forEach((b, i) => b.classList.toggle('on', !!reply && a.opts[i].reply === reply));
-  if (reply && focus) f.focus();
+// as high as its text, up to eight rows; lower only when the card needs the room
+function size(el) {
+  const sd = $('.side'), box = el.closest('.ask'), want = () => { el.style.height = ''; if (el.scrollHeight > el.clientHeight) el.style.height = Math.min(el.scrollHeight, 208) + 'px'; };
+  el.style.minHeight = ''; want();
+  if (phone() || !box || !sd) return;
+  const over = box.offsetHeight + 8 + ($('.sh')?.offsetHeight || 0) - sd.clientHeight; // more than the whole column
+  if (over > 0) { el.style.minHeight = Math.max(44, el.offsetHeight - over) + 'px'; el.style.height = el.style.minHeight; }
+}
+
+/* the last step: he sees the exact sentence, then takes it */
+function openFinal(text, base) {
+  const a = cur(); if (!a) return;
+  S.words[a.id] = text || lastWords(a)[0] || ''; S.final = a.id; S.base = base || ''; S.all = []; last = Date.now();
+  render(); show();
+  const el = $('.take textarea'); if (base || !S.words[a.id]) { el.focus({preventScroll: true}); el.setSelectionRange(el.value.length, el.value.length); } else ready();
+}
+function endFinal() { if (!S.final) return; if (S.base) delete S.words[S.final]; S.final = null; S.base = ''; render(); ready(); }
+function otherWords() { // goes round his words, the suggestion and what he wrote here
+  const a = cur(), now = S.words[a.id].trim();
+  for (const w of lastWords(a)) if (!S.all.includes(w)) S.all.push(w);
+  S.words[a.id] = S.all[(S.all.indexOf(now) + 1) % S.all.length]; render(); ready();
+}
+function take() {
+  const a = cur(), text = (S.words[a?.id] || '').trim().replace(/\s+/g, ' '); if (!a || S.final !== a.id || Date.now() - last < 450) return;
+  if (!text || S.base && text.length <= S.base.trim().length) { toast(t('needValue')); return $('.take textarea').focus(); }
+  decide(a, text);
 }
 
 function inspect(ref) {
@@ -326,36 +372,47 @@ function chrome() {
 }
 function render() {
   if (!N) return;
-  const v = $('#view'), c = cur(); S.ask = c ? c.id : null;
+  const v = $('#view'), c = cur(); S.ask = c ? c.id : null; S.order = pending().map(a => a.id);
+  if (S.final !== S.ask) S.final = null, S.base = '';
   preview.on = S.pv;
   v.innerHTML = {live, quota, week, dates: () => dates(N.plan?.dates || [], N.now, S.date, S.says)}[S.view](); chrome();
   over.ref = over.ask = undefined; S.just = null; S.fresh = false;
   if (S.view === 'live') {
-    const el = $('.field textarea'); if (el) size(el);
+    if (c) named(c);
+    const el = $('.words'); if (el) size(el);
     tail($('.thread'));
     const o = $('.ask.open'), sd = $('.side');
     if (o && !phone() && o.getBoundingClientRect().bottom > sd.getBoundingClientRect().bottom) sd.scrollTop = Math.min(o.offsetTop - sd.offsetTop - 45, o.offsetTop + o.offsetHeight - sd.offsetTop - sd.clientHeight + 45);
-    wires(); inspect(S.insp); need(S.need);
+    wires(); inspect(S.insp);
   }
 }
 /* a new snapshot must not disturb what the person is doing */
 function update(s) {
-  const first = !N, before = N; N = s; if (first) return render(), hash();
+  const first = !N, before = N; N = s;
+  // What was done here a moment ago wins over a snapshot from before it.
+  for (const [id, m] of Object.entries(S.mine)) {
+    const a = dec(id); if (!a || s.now > m.at || a.rev !== m.rev) delete S.mine[id];
+    else if (m.answer) a.answer ||= m.answer; else delete a.answer;
+  }
+  if (first) return render(), hash();
+  const open = S.ask && dec(S.ask);
+  if (!open || !isOpen(open)) S.ask = beside(S.order, S.ask); // answered somewhere else, or gone
+  const now = S.ask && dec(S.ask);
+  if (now?.fold && !['closed', 'putOff', 'answered'].includes(now.fold)) S.folds[now.fold] = true; // a refresh never takes the card away
   // What was typed or picked for the old text must not answer the new one.
   const moved = before.asks.filter(a => dec(a.id) && dec(a.id).rev !== a.rev);
   if (moved.some(a => a.id === S.ask)) last = Date.now();
-  if (moved.some(a => a.answer?.state === 'pending' || a.id === S.ask && (S.need || S.draft[a.id]))) toast(t('err').stale);
-  if (moved.some(a => a.id === S.ask)) S.need = null;
-  const f = document.activeElement, dated = f?.matches?.('.add input'), typing = f?.matches?.('.field textarea'), sel = (typing || dated) && [f.selectionStart, f.selectionEnd], ref = f?.dataset?.ref, card = f?.classList.contains('open');
-  const side = $('.side')?.scrollTop, th = $('.thread')?.scrollTop, page = $('.page')?.scrollTop, raw = $('.raw')?.scrollTop, id = S.ask, hover = over.ref;
+  if (moved.some(a => a.answer?.state === 'pending' || a.id === S.final)) toast(t('err').stale);
+  if (moved.some(a => a.id === S.final)) S.final = null;
+  const f = document.activeElement, dated = f?.matches?.('.add input'), typing = f?.matches?.('.words') && f.id, sel = (typing || dated) && [f.selectionStart, f.selectionEnd], ref = f?.dataset?.ref, card = f?.classList.contains('open');
+  const side = $('.side')?.scrollTop, th = $('.thread')?.scrollTop, page = $('.page')?.scrollTop, raw = $('.raw')?.scrollTop, low = $('.words')?.scrollTop, id = open && isOpen(open) ? S.ask : null, hover = over.ref;
   render();
   const same = S.ask === id;
-  if (!same) S.need = null, need(null);
   if ($('.side') && side != null) $('.side').scrollTop = side;
   if (same && $('.thread') && th != null) $('.thread').scrollTop = th;
   if ($('.raw') && raw) $('.raw').scrollTop = raw;
   if ($('.page') && page) $('.page').scrollTop = page;
-  if (typing && same) { const e = $('.field textarea'); e.focus({preventScroll: true}); e.setSelectionRange(...sel); }
+  if (typing && same && $('#' + typing)) { const e = $('#' + typing); e.focus({preventScroll: true}); e.setSelectionRange(...sel); e.scrollTop = low; }
   else if (dated) { const e = $('.add input'); e.focus({preventScroll: true}); e.setSelectionRange(...sel); }
   else if (card || typing) ready();
   else if (ref) $$('[data-ref]').find(e => e.dataset.ref === ref)?.focus({preventScroll: true});
@@ -374,31 +431,49 @@ function choose(i) {
   const a = cur(), o = a?.opts?.[i]; if (!o) return;
   // the next card opens under the pointer: the second half of a double click must not answer it
   if (Date.now() - last < 450) return;
-  if (o.input) return need(o.reply, true); // only an answer once the value is typed
+  if (o.input) return openFinal(o.reply + ' ', o.reply); // only an answer once the value is typed
   decide(a, o.reply);
 }
+// An undo must not reach the server before the answer it takes back.
+let turn = Promise.resolve();
+const inTurn = (what, body) => turn = turn.then(() => post(what, body));
 async function decide(a, text) {
   last = Date.now(); S.back = null;
-  const p = pending(), next = p[p.indexOf(a) + 1] || p[0], send = N.can.deliver;
-  const ok = send || await copy(text);
-  a.answer = {text, at: N.now, state: send ? 'pending' : 'copied'}; S.past.push(a.id);
-  S.draft[a.id] = ''; delete S.talk[a.id]; S.just = a.agent; S.need = null;
-  S.ask = next === a ? null : next.id; S.pv = -1; S.insp = null; S.sheet = false; S.fresh = true;
+  const id = a.id, order = pending().map(a => a.id), send = N.can.deliver, before = {id, draft: S.draft[id], words: S.final === id && S.words[id]};
+  // The copy starts here, while the press still allows it. The page does not
+  // wait for it: a refresh in between would change what "next" means.
+  const copied = send || copy(text + (a.context ? ` (${a.context.replace(/\s+/g, ' ')})` : ''));
+  a.answer = {text, at: N.now, state: send ? 'pending' : 'copied'}; S.mine[id] = {rev: a.rev, answer: a.answer, at: Infinity};
+  S.past.push(before); S.draft[id] = ''; delete S.words[id]; S.just = a.agent; S.final = null; S.base = '';
+  const next = S.ask = beside(order, id); S.pv = -1; S.insp = null; S.sheet = false; S.fresh = true;
   render(); ready(); show();
-  toast(ok ? (send ? t('sending') : t('copied')) + ': ' + cut(text, 28) : t('copyFail') + ': ' + cut(text, 60), true, send ? N.can.undo : 6);
-  const r = await post('answer', {id: a.id, rev: a.rev, text});
-  if (!r || r.err) { delete a.answer; S.past = S.past.filter(x => x !== a.id); if (r?.err) S.ask = a.id; render(); toast(t('err')[r?.err] || t('err').net); }
+  inTurn('answer', {id, rev: a.rev, text}).then(r => {
+    if (r && !r.err) { if (S.mine[id]?.answer) S.mine[id].at = Math.floor(Date.now() / 1000); return; }
+    delete S.mine[id]; delete dec(id)?.answer; restore(before);
+    if (r?.err && S.ask === next) S.ask = id;
+    render(); toast(t('err')[r?.err] || t('err').net);
+  });
+  if (!await copied) toast(t('copyFail') + ': ' + cut(text, 60), true);
+  else if (S.mine[id]?.answer || dec(id)?.answer) toast((send ? t('sending') : t('copied')) + ': ' + cut(text, 28), true, send ? N.can.undo : 6);
+}
+// a card comes back as it was left
+function restore(b) {
+  S.past = S.past.filter(x => x !== b);
+  if (b.draft) S.draft[b.id] ||= b.draft;
+  if (b.words) S.words[b.id] = b.words;
 }
 async function undo(id) {
   $('#toast').hidden = true; last = 0;
   if (!id && S.back) { const f = S.back; S.back = null; return f(); }
-  id ||= S.past.at(-1);
-  const a = id && dec(id); if (!a?.answer || a.answer.state === 'sent' || a.answer.state === 'sending') return;
-  S.past = S.past.filter(x => x !== id); delete a.answer; if (a.fold) S.folds[a.fold] = true;
-  S.ask = id; S.insp = null; S.need = null; S.view = 'live'; S.fresh = true; render(); ready(); show();
-  if (!await post('undo', {id})) toast(t('err').net);
+  id ||= S.past.at(-1)?.id;
+  const a = id && dec(id), was = S.past.findLast(x => x.id === id); if (!a?.answer || a.answer.state === 'sent' || a.answer.state === 'sending') return;
+  if (was) restore(was);
+  const mine = S.mine[id] = {rev: a.rev, answer: null, at: Infinity}; delete a.answer; if (a.fold) S.folds[a.fold] = true;
+  S.ask = id; S.final = was?.words ? id : null; S.base = ''; S.insp = null; S.view = 'live'; S.fresh = true; render(); ready(); show();
+  if (await inTurn('undo', {id})) mine.at = Math.floor(Date.now() / 1000);
+  else { if (S.mine[id] === mine) delete S.mine[id]; toast(t('err').net); }
 }
-function pick(id) { S.ask = id; S.pv = -1; S.insp = null; S.need = null; S.sheet = false; S.fresh = true; render(); ready(); show(); }
+function pick(id) { S.ask = id; S.pv = -1; S.insp = null; S.final = null; S.sheet = false; S.fresh = true; render(); ready(); show(); }
 function show() {
   const o = $('.ask.open'); if (!o) return;
   if (phone()) o.scrollIntoView({block: 'start'});
@@ -432,18 +507,20 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || !N) return;
   const d = b.dataset;
   if (d.v) go(d.v);
-  else if (d.mode) { Object.assign(S, {ask: null, insp: null, sheet: false, need: null, draft: {}, talk: {}, past: [], awayOpen: false, folds: {}}); $('#toast').hidden = true; await post('demo', {event: d.mode}); go('live'); }
+  else if (d.mode) { Object.assign(S, {ask: null, insp: null, sheet: false, final: null, draft: {}, words: {}, sent: {}, mine: {}, past: [], awayOpen: false, folds: {}}); $('#toast').hidden = true; await post('demo', {event: d.mode}); go('live'); }
   else if (b.id === 'theme') theme();
   else if (b.id === 'down') go('week');
   else if (d.opt) choose(+d.opt);
   else if (d.pv) { S.pv = +d.pv; preview(S.pv); $(`[data-pv="${S.pv}"]`)?.focus({preventScroll: true}); }
   else if ('ends' in d) endDate(d.ends);
-  else if (d.chip) ask(cur(), d.chip);
-  else if (d.use) decide(cur(), talkOf(cur())[d.use].q);
-  else if (d.asq) { const a = cur(), q = talkOf(a)[d.asq].q; S.talk[a.id] = S.talk[a.id].filter(x => x.q !== q); ask(a, q); }
-  else if (d.turn) { const k = cur().id + d.turn; S.turn = S.turn === k ? null : k; talk(cur(), false); }
+  else if (d.chip) tell(cur(), d.chip);
+  else if ('again' in d) tell(cur(), talkOf(cur()).at(-1).q);
+  else if (d.offer) openFinal(talkOf(cur())[d.offer].offer);
+  else if ('final' in d) openFinal();
+  else if ('take' in d) take();
+  else if ('other' in d) otherWords();
+  else if ('back' in d) endFinal();
   else if ('raw' in d) { const a = cur(); S.raw[a.id] = !S.raw[a.id]; const y = $('.side').scrollTop; render(); if (!phone()) $('.side').scrollTop = y; wires(); }
-  else if ('unneed' in d) need(null);
   else if (d.redo) undo(d.redo);
   else if (d.fold) { S.folds[d.fold] = !S.folds[d.fold]; const y = $('.side').scrollTop; render(); $('.side').scrollTop = y; wires(); }
   else if ('undo' in d) undo();
@@ -478,15 +555,15 @@ const over = e => {
 };
 document.addEventListener('mouseover', over);
 document.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) over(e); });
-document.addEventListener('submit', e => { e.preventDefault(); if (e.target.matches('.add')) addDate(); else submit(); });
-document.addEventListener('input', e => { if (e.target.matches('.add input')) { S.date = e.target.value; look(); } else if (e.target.matches('.field textarea')) { S.draft[cur().id] = e.target.value; size(e.target); wires(); } });
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.matches('.add')) addDate(); else if (e.target.matches('.field')) submit(); });
+document.addEventListener('input', e => { if (e.target.matches('.add input')) { S.date = e.target.value; look(); } else if (e.target.matches('.words')) { S[e.target.id === 'final' ? 'words' : 'draft'][cur().id] = e.target.value; size(e.target); named(cur()); wires(); } });
 document.addEventListener('keydown', e => {
   if (!N) return;
   if (e.target.matches?.('.add input')) { if (e.key === 'Escape') e.target.blur(); return; }
   if (e.target.matches?.('textarea')) {
-    if (e.key === 'Escape') { need(null); ready(); }
+    if (e.key === 'Escape') ready();
     // Enter also ends an input method composition; only a finished word may send
-    else if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }
+    else if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (e.target.id === 'final') ready(); else submit(); } // Enter never takes the sentence
     return;
   }
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat && !/^Arrow/.test(e.key)) return;
@@ -496,13 +573,14 @@ document.addEventListener('keydown', e => {
   if (k === 'z') return undo();
   if (k === '+' || k === '=') { e.preventDefault(); go('dates'); return $('.add input').focus(); }
   if (S.view !== 'live') return;
-  if (k === 'escape') { S.insp = null; sheet(); }
+  if (k === 'escape') { if (S.final) return endFinal(); S.insp = null; sheet(); }
   const p = pending(); if (!p.length) return;
   const mv = {arrowdown: 1, j: 1, arrowup: -1, k: -1}[k];
   if (mv) { e.preventDefault(); const i = p.indexOf(cur()); pick(p[(i + mv + p.length) % p.length].id); }
   // choosing can move focus into the field; the digit must not land there
-  else if (/^[1-9]$/.test(k)) { e.preventDefault(); choose(k - 1); }
-  else if (k === '/') { e.preventDefault(); $('.field textarea')?.focus(); }
+  else if (/^[1-9]$/.test(k)) { e.preventDefault(); if (!S.final) choose(k - 1); }
+  else if (k === 'c') { e.preventDefault(); if (S.final) take(); else openFinal(); }
+  else if (k === '/') { e.preventDefault(); $('.words')?.focus(); }
 });
 addEventListener('resize', () => N && S.view === 'live' && wires());
 document.addEventListener('scroll', e => { if (e.target.classList?.contains('side')) wires(); }, true);

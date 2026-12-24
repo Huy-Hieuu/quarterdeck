@@ -5,12 +5,12 @@
 │  ◆ 5   ✕ 1   ● 2   ○ 2   · 2   ✓ 3        │
 │                                           │
 │ Đợi bạn ─────────────────────────────── 5 │
-│▎◆ Chuyển bản sao lưu sang k…   đợi 19 giờ │
+│▎◆ Storage · Chuyển bản sao…    đợi 19 giờ │
 │▎  data hỏi · Mở thẻ ›                     │
-│ ◆ Gửi báo giá cho Dana?       đợi 35 phút │
-│ ◆ Khi nào bạn tải bản beta…    đợi 3 ngày │
-│ ◆ Ai được dùng tìm kiếm đơn…    đợi 2 giờ │
-│ ◆ Xoá ba database thử đã cũ?   đợi 2 ngày │
+│ ◆ Dana Cakes · Gửi báo giá…   đợi 35 phút │
+│ ◆ Shop App · Khi nào bạn tả…   đợi 3 ngày │
+│ ◆ Corner Shop · Ai được dùng…   đợi 2 giờ │
+│ ◆ Storage · Xoá ba database…   đợi 2 ngày │
 │                                           │
 │ Kẹt ─────────────────────────────────── 1 │
 │ ✕ Refunds                 shop-api · chờ… │

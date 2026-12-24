@@ -64,15 +64,9 @@ export function effectNote(rows) {
   return out.join(', ') || t('evenOk');
 }
 // long identifiers break after an underscore, not before the question mark
+// the project of a decision, or in a warning colour that no record names it
+export const project = a => `<b class="proj${a.project ? '' : ' no'}">${esc(a.project || t('noProject'))}</b>`;
 export const brk = s => esc(s).replace(/_/g, '_<wbr>');
-
-// The question or the reply? Works for English and Vietnamese, with and without accents.
-const bare = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
-const asks = T.question.map(p => new RegExp(p));
-export function isQuestion(s) {
-  const w = (bare(s).toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).join(' ');
-  return /\?\s*$/.test(s) || asks.some(p => p.test(w));
-}
 
 export function copy(text) {
   const old = () => { const a = document.createElement('textarea'); a.value = text; a.style.position = 'fixed'; a.style.opacity = 0; document.body.append(a); const f = document.activeElement; a.select(); const ok = document.execCommand('copy'); a.remove(); f?.focus?.({preventScroll: true}); return ok; };

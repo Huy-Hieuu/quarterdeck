@@ -24,9 +24,10 @@ type Feed interface {
 	Snapshot(now time.Time) *model.Snapshot
 }
 
-// Asker answers a question about a decision.
+// Asker answers a message about a decision. It fills the A, Src and Offer of
+// the turn. a.Thread holds what was said before.
 type Asker interface {
-	Ask(ctx context.Context, a model.Ask, q, lang string) (answer, src string, err error)
+	Ask(ctx context.Context, a model.Ask, q, lang string) (model.Turn, error)
 }
 
 // Deliverer sends a chosen reply to an agent.
@@ -34,9 +35,16 @@ type Deliverer interface {
 	Deliver(ctx context.Context, a model.Ask, reply string) error
 }
 
+// Forwarder gives a question to the agents. talk is what was said up to it.
+type Forwarder interface {
+	Forward(ctx context.Context, a model.Ask, t model.Turn, talk string) error
+}
+
 const (
 	keepAnswered = 12 * 3600 // an answered row stays in place this long
 	maxStreams   = 16        // open pages at one time
+	maxTurns     = 60        // kept for each decision
+	maxWaiting   = 4         // messages that wait for the helper at one time
 )
 
 var (
@@ -54,6 +62,7 @@ type Hub struct {
 	feed  Feed
 	ask   Asker
 	send  Deliverer
+	fwd   Forwarder
 	file  state.File
 	token string
 	run   string
@@ -69,17 +78,18 @@ type Hub struct {
 	pending map[string]*pendingReply
 	kick    chan struct{}
 	asking  sync.Mutex
+	reading sync.Mutex
 	ctx     context.Context
 
 	closing bool           // takes no more replies
 	closed  bool           // writes nothing any more: the folder may have a new owner
-	sending int            // replies the command is sending now
+	sending int            // replies and questions that a command is sending now
 	sent    sync.WaitGroup // the same, to wait for
 }
 
 // NewHub loads the state and prepares the first snapshot.
-func NewHub(cfg *config.Config, feed Feed, ask Asker, send Deliverer, file state.File, token string) (*Hub, error) {
-	st, err := file.Load()
+func NewHub(cfg *config.Config, f Fleet, token string) (*Hub, error) {
+	st, err := f.File.Load()
 	if err != nil {
 		return nil, err
 	}
@@ -91,9 +101,20 @@ func NewHub(cfg *config.Config, feed Feed, ask Asker, send Deliverer, file state
 			st.Answers[id] = a
 		}
 	}
-	h := &Hub{cfg: cfg, feed: feed, ask: ask, send: send, file: file, token: token, run: NewToken()[:8], key: cfg.Key(), now: time.Now,
-		state: st, clients: map[chan []byte]struct{}{}, pending: map[string]*pendingReply{}, kick: make(chan struct{}, 1), ctx: context.Background(), dates: plan.Book{Path: file.Dates()}}
-	if f, ok := feed.(interface{ SetRewrites(map[string]string) }); ok {
+	// Nobody works on a message of the last run any more.
+	for _, list := range st.Threads {
+		for i := range list {
+			if list[i].Wait {
+				list[i].Wait, list[i].Err = false, "failed"
+			}
+			if list[i].On == "sending" { // nobody knows whether it arrived
+				list[i].On = "failed"
+			}
+		}
+	}
+	h := &Hub{cfg: cfg, feed: f.Feed, ask: f.Ask, send: f.Send, fwd: f.Forward, file: f.File, token: token, run: NewToken()[:8], key: cfg.Key(), now: time.Now,
+		state: st, clients: map[chan []byte]struct{}{}, pending: map[string]*pendingReply{}, kick: make(chan struct{}, 1), ctx: context.Background(), dates: plan.Book{Path: f.File.Dates()}}
+	if f, ok := f.Feed.(interface{ SetRewrites(map[string]string) }); ok {
 		f.SetRewrites(st.Rewrites)
 	}
 	return h, nil
@@ -104,6 +125,7 @@ func (h *Hub) Start(ctx context.Context) {
 	h.ctx = ctx
 	h.feed.Start(ctx, h.Changed)
 	h.Publish()
+	go h.waitForTeam(ctx)
 	go func() {
 		for {
 			now := h.now()
@@ -126,6 +148,18 @@ func (h *Hub) Start(ctx context.Context) {
 	}()
 }
 
+// reload reads every source now and returns when all have answered. What comes
+// early is shown early.
+func (h *Hub) reload() {
+	h.reading.Lock() // one at a time
+	defer h.reading.Unlock()
+	if f, ok := h.feed.(interface {
+		Refresh(context.Context, func([]string))
+	}); ok {
+		f.Refresh(h.ctx, func([]string) { h.Changed() })
+	}
+}
+
 // Changed asks for a new snapshot soon.
 func (h *Hub) Changed() {
 	select {
@@ -146,6 +180,7 @@ func (h *Hub) Publish() {
 			log.Print("snapshot: ", r)
 		}
 	}()
+	h.collect()
 	s := h.feed.Snapshot(h.now())
 	h.overlay(s)
 	h.quota(s, true)
@@ -170,7 +205,7 @@ func (h *Hub) Publish() {
 // overlay adds what the person did to what the agents said.
 func (h *Hub) overlay(s *model.Snapshot) {
 	s.Run, s.Config = h.run, h.key
-	s.Can = model.Can{Ask: h.ask != nil, Deliver: h.send != nil}
+	s.Can = model.Can{Ask: h.ask != nil, Deliver: h.send != nil, Forward: h.fwd != nil}
 	if h.send != nil {
 		s.Can.Undo = h.cfg.Deliver.Undo
 	}
@@ -178,7 +213,7 @@ func (h *Hub) overlay(s *model.Snapshot) {
 	for i := range s.Asks {
 		a := &s.Asks[i]
 		open[a.ID] = true
-		a.Thread = h.state.Threads[a.ID]
+		h.talk(a)
 		x, ok := h.state.Answers[a.ID]
 		if !ok {
 			continue
@@ -226,6 +261,12 @@ func (h *Hub) overlay(s *model.Snapshot) {
 		s.Away = h.state.Away
 	}
 	say.Fill(s)
+}
+
+// talk puts what was said about a decision on it.
+func (h *Hub) talk(a *model.Ask) {
+	a.Thread = h.state.Threads[a.ID]
+	a.Context = say.In(h.cfg.Lang).Context(a.Thread)
 }
 
 // LaterKey is the mark of a decision that was put off. It belongs to one
@@ -402,6 +443,7 @@ func (h *Hub) deliver(id, rev string, p *pendingReply) {
 		h.Changed()
 		return
 	}
+	h.talk(&a)
 	x.State = "sending"
 	h.state.Answers[id] = x
 	h.sending++
@@ -448,13 +490,65 @@ func (h *Hub) persist() {
 	}
 }
 
-// turn keeps a question and its answer with the decision.
-func (h *Hub) turn(id string, t model.Turn) {
+// message keeps what the person says about a decision, before the helper sees
+// it. The decision it returns holds the talk up to this message.
+func (h *Hub) message(id, q string) (model.Ask, model.Turn, bool) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	list := append(slices.Clone(h.state.Threads[id]), t)
-	h.state.Threads[id] = list[max(0, len(list)-20):]
+	t := model.Turn{ID: NewToken()[:12], Q: q, At: h.now().Unix(), Wait: h.ask != nil}
+	a, ok := h.find(id)
+	if !ok {
+		return a, t, false
+	}
+	waiting := 0
+	for _, list := range h.state.Threads {
+		for _, x := range list {
+			if x.Wait {
+				waiting++
+			}
+		}
+	}
+	// A new list each time: the helper still reads the old one.
+	list := slices.Clone(h.state.Threads[id])
+	n := len(list)
+	if n > 0 && list[n-1].Wait || t.Wait && waiting >= maxWaiting {
+		t.Wait, t.Err = false, "busy"
+		return a, t, true
+	}
+	if n > 0 && list[n-1].Q == q && list[n-1].A == "" && list[n-1].Err != "off" && list[n-1].On == "" { // the same once more
+		list = list[:n-1]
+	}
+	if !t.Wait && !h.handOn(&t) {
+		t.Err = "off"
+	}
+	a.Thread = list
+	list = append(slices.Clone(list), t)
+	h.state.Threads[id] = list[max(0, len(list)-maxTurns):]
 	h.persist()
+	return a, t, true
+}
+
+// answered puts what the helper said to its message. It returns the message as
+// it is kept, and whether it has to go on to the agents.
+func (h *Hub) answered(id string, t model.Turn) (model.Turn, bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	goes := t.Unknown && h.handOn(&t)
+	h.turn(id, t.ID, func(x *model.Turn) { *x = t })
+	h.persist()
+	return t, goes
+}
+
+// turn changes one message. A new list each time: a snapshot has the old one.
+func (h *Hub) turn(id, turn string, change func(*model.Turn)) {
+	list := slices.Clone(h.state.Threads[id])
+	for i := range list {
+		if list[i].ID == turn {
+			change(&list[i])
+			h.state.Threads[id] = list
+			return
+		}
+	}
 }
 
 // mark puts an alert away: until -1 means for good, 0 brings it back.

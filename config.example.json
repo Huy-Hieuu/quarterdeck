@@ -2,6 +2,7 @@
   "lang": "en",
   "port": 4180,
   "firstmate_homes": [{ "name": "first mate", "path": "~/firstmate" }],
+  "projects": { "webshop": "Web Shop", "ws-": "Web Shop" },
   "names": { "order-search": "Order search" },
   "ask": {
     "command": ["claude", "-p", "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence"],

@@ -7,6 +7,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -51,11 +52,23 @@ func newStage(t *testing.T, lang, theme string) *stage {
 // feed gives the view a new snapshot of the demo.
 func (s *stage) feed(change func(*model.Snapshot)) {
 	snap := s.fleet.Snapshot(s.clock)
-	snap.Can.Ask = true
+	snap.Can.Ask, snap.Can.Forward = true, true
 	if change != nil {
 		change(snap)
 	}
 	s.update(snap)
+}
+
+// talked is a snapshot in which the first decision was talked about.
+func (s *stage) talked(messages ...string) {
+	s.feed(func(n *model.Snapshot) {
+		for i, q := range messages {
+			t, _ := s.fleet.Ask(context.Background(), n.Asks[0], q, "")
+			t.Q, t.At = q, s.clock.Unix()+int64(i)
+			n.Asks[0].Thread = append(n.Asks[0].Thread, t)
+		}
+	})
+	s.wait(time.Second)
 }
 
 func (s *stage) press(keys ...string) {
@@ -82,6 +95,15 @@ func (s *stage) wait(d time.Duration) {
 	s.settle()
 }
 
+// team is what came of question i of the first decision.
+func (s *stage) team(i int, is model.Turn) {
+	talk := slices.Clone(s.snap.Asks[slices.IndexFunc(s.snap.Asks, func(a model.Ask) bool { return len(a.Thread) > 0 })].Thread)
+	is.ID, is.Q, is.At, is.TeamAt = "q", talk[i].Q, talk[i].At, s.clock.Unix()+60
+	talk[i] = is
+	s.feed(func(n *model.Snapshot) { n.Asks[0].Thread = talk })
+	s.wait(time.Second)
+}
+
 var scenes = map[string]func(*stage){
 	"now":     func(*stage) {},
 	"look":    func(s *stage) { s.press("tab") },
@@ -90,17 +112,37 @@ var scenes = map[string]func(*stage){
 	"picture": func(s *stage) { s.press("j", "j", "j", "tab", "v") },
 	"later":   func(s *stage) { s.press("0") },
 	"type":    func(s *stage) { s.press("/"); s.write("Có rủi ro gì không?") },
-	"quota":   func(s *stage) { s.press("q") },
-	"week":    func(s *stage) { s.press("n") },
-	"dates":   func(s *stage) { s.press("d", "j") },
-	"add":     func(s *stage) { s.press("+"); s.write("họp với Lan thứ 6 21h") },
-	"work":    func(s *stage) { s.press("l", "j") },
-	"team":    func(s *stage) { s.press("a") },
-	"keys":    func(s *stage) { s.press("?") },
+	"talk": func(s *stage) {
+		s.talked("Dana cần trước ngày nào?", "Còn thiếu gì trong bản báo giá không?")
+		s.press("/")
+	},
+	"passed": func(s *stage) {
+		s.talked("Dana cần trước ngày nào?", "Dana trả bằng gì?")
+		s.team(1, model.Turn{Unknown: true, On: "sent"})
+	},
+	"reply": func(s *stage) { // it comes while he reads another card
+		s.talked("Dana trả bằng gì?", "Dana cần trước ngày nào?")
+		s.press("j")
+		s.team(0, model.Turn{Unknown: true, On: "sent", Team: "Dana chuyển khoản, trong 7 ngày sau khi nhận trang.", TeamSrc: "thư của Dana"})
+		s.press("k", "j")
+		s.team(0, model.Turn{Unknown: true, On: "sent", Team: "Dana chuyển khoản, trong 7 ngày sau khi nhận trang.", TeamSrc: "thư của Dana"})
+	},
+	"final": func(s *stage) { s.talked("Dana cần trước ngày nào?"); s.press("c") },
+	"edit": func(s *stage) {
+		s.press("c")
+		s.write("Gửi ngay hôm nay, nhưng ghi rõ là giá chưa gồm tiền tên miền và tiền ảnh, và Dana có thể đổi ý trong vòng 14 ngày.")
+	},
+	"quota": func(s *stage) { s.press("q") },
+	"week":  func(s *stage) { s.press("n") },
+	"dates": func(s *stage) { s.press("d", "j") },
+	"add":   func(s *stage) { s.press("+"); s.write("họp với Lan thứ 6 21h") },
+	"work":  func(s *stage) { s.press("l", "j") },
+	"team":  func(s *stage) { s.press("a") },
+	"keys":  func(s *stage) { s.press("?") },
 	"answer": func(s *stage) {
 		a := s.current()
 		s.close(a, &receipt{what: s.words.T("chosen"), text: a.Options[0].Label, about: a.ID, name: a.Name, back: s.takeBack})
-		s.answered[a.ID] = true
+		s.answered[a.ID] = s.clock.Unix()
 		s.wait(2 * time.Second)
 	},
 	"due": func(s *stage) {
@@ -257,10 +299,29 @@ func TestEverySizeHasAScreen(t *testing.T) {
 	}
 }
 
+// The snapshot without a put-off decision may come before the word that it was
+// put off. The one after it opens all the same.
+func TestTheNextOneOpensWhateverComesFirst(t *testing.T) {
+	s := newStage(t, "en", "dem")
+	a, next := s.current(), s.snap.Asks[1].ID
+	s.hold(a.ID, 0)
+	for range 3 {
+		s.feed(func(n *model.Snapshot) {
+			off := n.Asks[0]
+			off.Fold = "putOff"
+			n.Asks = append(n.Asks[1:], off)
+		})
+	}
+	s.close(s.find(a.ID), &receipt{})
+	if s.cur != next {
+		t.Errorf("%s is open, not %s", s.cur, next)
+	}
+}
+
 // Any key and any touch at any time leaves a screen, and only motions that end.
 func TestAnyKeyAnyTime(t *testing.T) {
 	names := []string{"tab", "back-tab", "enter", "esc", "up", "down", "left", "right", "pgup", "pgdn", "home", "end", "backspace", "delete", "ctrl-u", "ctrl-w", "focus", "blur"}
-	runes := []rune("123456790/+=dlaqnzvmt?jko eđ")
+	runes := []rune("123456790/+=dlaqnzvmt?jkho eđcc/r<>,.ssss")
 	for seed := range uint64(12) {
 		r := rand.New(rand.NewPCG(seed, 1))
 		s := newStage(t, []string{"en", "vi"}[seed%2], "dem")
@@ -282,7 +343,10 @@ func TestAnyKeyAnyTime(t *testing.T) {
 				s.key(tty.Key{Name: "move", X: x, Y: y})
 				s.whole(what, w, h)
 				s.key(tty.Key{Name: "press", X: x, Y: y})
-				s.key(tty.Key{Name: "drag", X: x, Y: y + r.IntN(3)})
+				for range r.IntN(4) {
+					s.key(tty.Key{Name: "drag", X: r.IntN(w + 3), Y: y + r.IntN(9)})
+					s.whole("drag from "+what, w, h)
+				}
 				s.key(tty.Key{Name: "release", X: x, Y: y})
 				s.key(tty.Key{Name: "wheel-down", X: x, Y: y})
 			default:

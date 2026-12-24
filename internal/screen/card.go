@@ -33,13 +33,13 @@ func (c *card) blank() { c.out = append(c.out, nil) }
 func (v *View) Card(a *model.Ask) []cell.Line {
 	c := &card{View: v}
 	w := v.W
-	c.text(cell.Bold, nil, 0, a.Question)
-	where := []string{a.Agent}
-	if a.Name != "" && !strings.EqualFold(a.Name, strings.TrimSuffix(a.Question, "?")) {
-		where = append(where, a.Name)
+	head := cell.Line{v.project(a)}
+	if a.Name != "" && !strings.EqualFold(a.Name, a.Project) {
+		head = append(append(head, dot...), cell.T(cell.Dim, a.Name))
 	}
-	where = append(where, w.T("waited")+" "+w.Span(v.Now-a.Since))
-	c.text(cell.Dim, nil, 0, strings.Join(where, ", "))
+	c.out = append(c.out, head.Cut(c.Width))
+	c.text(cell.Bold, nil, 0, a.Question)
+	c.text(cell.Dim, nil, 0, a.Agent+", "+w.T("waited")+" "+w.Span(v.Now-a.Since))
 	if a.What != "" {
 		c.text(cell.Plain, nil, 0, a.What)
 	}
@@ -100,6 +100,10 @@ func (v *View) Card(a *model.Ask) []cell.Line {
 func (c *card) turn(t model.Turn) {
 	c.blank()
 	c.text(cell.Bold, cell.Line{cell.T(cell.Dim, "?")}, 2, t.Q)
+	defer c.team(t)
+	if t.Err != "" && t.Passed() {
+		return
+	}
 	if t.Err != "" {
 		word := c.W.Err[t.Err]
 		if word == "" {
@@ -108,11 +112,27 @@ func (c *card) turn(t model.Turn) {
 		c.text(cell.Bad, nil, 2, word)
 		return
 	}
+	if t.A == "" && t.Unknown {
+		t.A = c.W.T("notKnown")
+	}
 	for row := range strings.SplitSeq(t.A, "\n") {
 		c.text(cell.Plain, nil, 2, row)
 	}
 	if t.Src != "" {
 		c.text(cell.Dim, nil, 2, c.W.T("per")+" "+t.Src)
+	}
+}
+
+// team is what came of a question that went on to the agents.
+func (c *card) team(t model.Turn) {
+	switch {
+	case t.Team != "":
+		c.text(cell.Plain, nil, 2, c.W.T("fleet")+": "+t.Team)
+		if t.TeamSrc != "" {
+			c.text(cell.Dim, nil, 2, c.W.T("per")+" "+t.TeamSrc)
+		}
+	case t.On != "":
+		c.text(cell.Dim, nil, 2, c.W.Passing[t.On])
 	}
 }
 

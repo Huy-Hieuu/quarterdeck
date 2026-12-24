@@ -81,24 +81,38 @@ Mouse and touch do everything the keys do.
 | `z` | undo |
 | `0` | later: tomorrow, next week, or until it changes |
 | `j` `k` or the arrows | next, previous |
-| `/` | ask, or reply in your own words |
+| `/` | talk the decision over, nothing is decided |
+| `c` | decide in your own words |
+| `h` | ask the team your last question, with a [`forward` command](#questions-for-the-team) |
 | `v` | the picture in full, or the record |
 | `+` | add a date |
 | `d` `l` `q` `n` `a` | dates, work ledger, quota, 7 days, team |
 | `o` | open the link |
 | `m` | go to the new decision |
 | `t` | other colors |
+| `r` | read everything again, and start a new version if there is one |
+| `<` `>` | move the lit border between two panels |
+| `s` | light the next border |
 | `?` | all keys |
 | `Esc` | close what is open, then quit |
 | `Ctrl-C` | quit |
 
 A pick puts the short reply on your clipboard, or sends it with your own [`deliver` command](#your-own-commands).
+A reply that does not arrive is copied, and the view says so.
 Over SSH the reply goes to the clipboard of your own computer if your terminal allows it.
 
 `t` goes through six looks and the last one is kept; `--theme` sets one: `dem`, `tokyo`, `am`, `giay`, `ro`, or `ansi`, which uses the 16 colors of your terminal.
+After an update there is no need to quit: the first line says "new version · r", and `r` starts it in the same place.
+The open decision and what you typed stay, a reply in its undo time goes out first, and a version that does not start changes nothing.
+`r` also takes over a changed config.
 Things move only when something changed, and the mark of a working agent breathes slowly.
 `--motion less` or `REDUCE_MOTION=1` keeps everything still, and over SSH that is the default.
 To select text with the mouse, hold `Shift` (`Option` in some terminals).
+
+Drag a border to give a panel more room: between the card and the panels beside it, between those panels, and above "Up next".
+It lights up under the pointer, and a double click brings the usual size back.
+Pull the middle border to the right edge and only the card is left; pull it back from there.
+The sizes are kept as shares of the window, so they fit after a restart and in any window.
 
 You can have the web page and any number of live views open at the same time.
 One process keeps the answers and the others talk to it, so all of them agree and a reply is sent at most once.
@@ -148,7 +162,9 @@ Open <http://127.0.0.1:4180/>.
 
 The terminal and the web page use the same file: `~/.config/quarterdeck/config.json`.
 To use another one, set `QUARTERDECK_CONFIG` to its path or pass `--config`.
-Every key is optional, and an unknown key is an error, so a typo does not stay hidden.
+Every key is optional.
+A key this version does not know is left out and named in a quiet note, so a newer config still works and a typo does not stay hidden.
+A running view reads a changed config when you press `r`.
 
 ```json
 {
@@ -171,9 +187,12 @@ Every key is optional, and an unknown key is an error, so a typo does not stay h
 | `port` | port on 127.0.0.1 | `4180` |
 | `hours` | past hours on the time line, 2 to 24 | `6` |
 | `names` | short names for tasks, by task id | |
+| `projects` | the name to show for a project, by repo, by the start of a task id such as `ws-`, or by agent | |
 | `away_after_minutes` | after this long without you, the page sums up what finished | `120` |
 | `ask` | command that answers a question about a decision | off |
 | `deliver` | command that sends the reply you picked | off, the reply is copied |
+| `forward` | command that takes a question to your agents when the record does not answer it | off |
+| `replies` | folder with [the answers to those questions](#questions-for-the-team) | |
 | `rewrite` | command that shortens a status sentence | off |
 | `repeats` | word groups that count as the same error | network, login, CI, rate limit |
 | `friction_log` | Markdown table with the causes of repeated problems | |
@@ -183,19 +202,63 @@ Every key is optional, and an unknown key is an error, so a typo does not stay h
 
 ### Your own commands
 
-`ask`, `deliver` and `rewrite` take a `command` as a list of arguments and a `timeout_seconds`.
+`ask`, `deliver`, `forward` and `rewrite` take a `command` as a list of arguments and a `timeout_seconds`.
 quarterdeck starts the command directly, without a shell, and kills it with all its children when the time is up.
 
 - `ask` gets the decision and your question as text on its input.
-  It prints `{"answer": "...", "source": "..."}` or plain text.
+  It prints `{"known": true, "answer": "...", "source": "..."}` or plain text.
+  `known` is `false` when the record does not hold the answer.
   One question runs at a time.
   The command runs with your own rights, and quarterdeck does not lock it in.
   The text it gets comes from agents, so it must be a command without tools, one that can only answer.
-- `deliver` gets `{"id", "agent", "task", "question", "reply"}` as JSON on its input.
+- `deliver` gets `{"id", "agent", "project", "task", "question", "reply"}` as JSON on its input, and `context` when you talked it over first.
   It runs after `undo_seconds` (8 by default), so you can still take the reply back.
   A reply is sent at most once, and a restart never sends an old one.
 - `rewrite` gets one status report and prints one sentence.
   A sentence with a number or a name that the report does not have is thrown away.
+
+### Questions for the team
+
+The helper behind `ask` knows only the record of a decision.
+When it says `"known": false`, the question goes on to your agents through `forward`, and the card says that it waits for the answer.
+`h` sends the last question on yourself, also when the helper did answer.
+Without an `ask` command every question goes straight to the agents.
+
+`forward` gets this as JSON on its input:
+
+```json
+{
+  "id": "data/move-backups",
+  "agent": "data",
+  "project": "Storage",
+  "task": "data/move-backups",
+  "question_id": "3f9a1c20b7de",
+  "question": "How long does a restore take?",
+  "record_question": "Switch the backups to the new storage?",
+  "talk": "me: How long does a restore take? / helper: The record does not say."
+}
+```
+
+`question` is yours, `record_question` is the decision it is about, and `talk` is the end of the conversation in one line.
+Exit code 0 means that the question arrived, and then it is never sent again.
+After any other exit code the card says so and `h` tries again with the same `question_id`, so your command can drop one it already has.
+
+The answer is a file in the `replies` folder, named `<question_id>.json`:
+
+```json
+{
+  "question_id": "3f9a1c20b7de",
+  "answer": "About 40 minutes, measured last week.",
+  "source": "the restore test",
+  "at": 1735689600
+}
+```
+
+`source` and `at` may be left out; `at` is in Unix seconds or like `2025-01-01T00:00:00Z`.
+Write it under another name first and rename it, so it is never read half written.
+The answer shows in the talk within a few seconds, and the decision is marked `answered` in the list until you open it.
+It decides nothing: the choices stay as they are.
+The first answer to a question stays, and a file for any other id is left alone.
 
 ## Decision cards
 
@@ -206,6 +269,8 @@ Your first mate, or any script, writes one JSON file for each decision into the 
 ```json
 {
   "id": "data/move-backups",
+  "project": "Storage",
+  "topic": "Backups",
   "question": "Switch the backups to the new storage?",
   "why": "The new storage costs half, and a full restore from it worked.",
   "options": [
@@ -227,6 +292,10 @@ Your first mate, or any script, writes one JSON file for each decision into the 
 ```
 
 Only `id` is required: it is `asks[].id` of `quarterdeck --json`.
+`project` says what the decision is about and stands first on the card, `topic` names it in two or three words.
+Without `project` the names under `projects` in the config come next: for the start of the task id, for the repo, then for the agent.
+After them it is the plain `repo` of the backlog row or the `project` of the task's meta file.
+When none of them names it, the card says "project unknown", never a guess.
 The name of the file does not matter, as long as it ends with `.json`.
 The words of the card replace those of the record, and the full record stays one key away.
 
@@ -302,7 +371,7 @@ quarterdeck never makes up options.
 - It never sends a reply or calls a model unless you configured the command for it.
 - It never loads anything from another server: no fonts, no scripts, no tracking.
 
-It keeps a few small files in `~/.local/state/quarterdeck`: the last snapshot, what you answered and saw, your own dates, and which process keeps the answers.
+It keeps a few small files in `~/.local/state/quarterdeck`: the last snapshot, what you answered and saw, your own dates, the sizes of the panels, and which process keeps the answers.
 The folder is yours alone, and quarterdeck does not start when other users can write to it.
 
 ## Memory and CPU

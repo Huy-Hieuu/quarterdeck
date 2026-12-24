@@ -3,7 +3,7 @@
  ✓ Đã chọn: Chuyển            ↶ hoàn tác 6s ▐
  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸────────── ▐
                                             ▐
-╭─ ◆ first mate · Offer for Dana ──────────╮▐
+╭─ ◆ Dana Cakes · Offer for Dana ──────────╮▐
 │ Gửi báo giá cho Dana?                    │▐
 │                                          │▐
 │  Hiện tại  1  2  3                       │▐
@@ -14,7 +14,7 @@
 │                                          │▐
 │                                          │▐
 │                                          │▐
-│ Dana có ba tiệm bánh và muốn một trang   │▐
+│ Dana có ba tiệm bánh và muốn một trang   │
 │ đặt bánh. Cô ấy quyết trước cuối tuần.   │
 │                                          │
 │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
@@ -31,8 +31,8 @@
 │       Mở PDF, chưa gửi gì.               │
 │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
 │                                          │
-│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
-│ ▎ Hỏi, hoặc trả lời theo ý bạn           │
+│   c   Chốt bằng lời của bạn              │
+│ ╭─ Trao đổi ───────────────────────────╮ │
 
   Để sau      Lịch       Việc       Quota
 
