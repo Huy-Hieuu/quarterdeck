@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-const good = `{"id":"shop/ovens","question":"Buy the second oven?","why":"The queue on Saturday is an hour long.",
+const good = `{"id":"shop/ovens","project":"Old Bakery","question":"Buy the second oven?","why":"The queue on Saturday is an hour long.",
 "options":[{"label":"Buy it","why":"It arrives on Tuesday.","recommended":true,"reply":"buy it"},{"label":"Not yet"}],
 "link":"https://example.com/ovens","pic":%s}`
 
@@ -105,15 +105,18 @@ func TestBrokenCards(t *testing.T) {
 }
 
 func TestCheckNamesWhatIsTooLong(t *testing.T) {
-	in := `{"id":"a","question":"` + strings.Repeat("q", 61) + `","why":"` + strings.Repeat("w", 161) + `","options":[{"label":"` + strings.Repeat("l", 19) + `","why":"` + strings.Repeat("d", 49) + `"}]}`
+	in := `{"id":"a","project":"` + strings.Repeat("p", 21) + `","topic":"` + strings.Repeat("t", 29) + `","question":"` + strings.Repeat("q", 61) + `","why":"` + strings.Repeat("w", 161) + `","options":[{"label":"` + strings.Repeat("l", 19) + `","why":"` + strings.Repeat("d", 49) + `"}]}`
 	says := Check([]byte(in))
-	for _, want := range []string{"question has 61 characters, at most 60", "why has 161", "1 options, 2 or 3 are best", "label of option 1 has 19", "why of option 1 has 49"} {
+	for _, want := range []string{"project has 21", "topic has 29", "question has 61 characters, at most 60", "why has 161", "1 options, 2 or 3 are best", "label of option 1 has 19", "why of option 1 has 49"} {
 		if !strings.Contains(says, want) {
 			t.Errorf("no %q in %q", want, says)
 		}
 	}
+	if says := Check([]byte(`{"id":"a","question":"Buy it?","options":[{"label":"Yes"},{"label":"No"}]}`)); !strings.Contains(says, "project is missing") {
+		t.Error(says)
+	}
 	// Vietnamese letters count as one, however they are written.
-	if says := Check([]byte(`{"id":"a","question":"` + strings.Repeat("ế", 59) + `?","options":[{"label":"Có"},{"label":"Không"}]}`)); says != "" {
+	if says := Check([]byte(`{"id":"a","project":"Tiệm bánh","question":"` + strings.Repeat("ế", 59) + `?","options":[{"label":"Có"},{"label":"Không"}]}`)); says != "" {
 		t.Error(says)
 	}
 }

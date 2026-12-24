@@ -1,6 +1,7 @@
 package live
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -41,7 +42,7 @@ func fence() (open, end string) {
 }
 
 func askPrompt(a model.Ask, q, lang string) string {
-	record := map[string]any{"task": a.Name, "question": a.Question, "about": a.What, "waits": a.Waits,
+	record := map[string]any{"project": cmp.Or(a.Project, "nobody said it"), "task": cmp.Or(a.Title, a.Name), "agent": a.Agent, "question": a.Question, "about": a.What, "waits": a.Waits,
 		"options": a.Options, "recommendation": a.Recommend, "links": a.Links, "text": a.Raw,
 		"since": time.Unix(a.Since, 0).Format("2006-01-02 15:04")}
 	if name, text := report(a.Home, a.Path); text != "" {
@@ -139,7 +140,7 @@ type Deliverer struct{ Cmd config.Command }
 
 // Deliver runs the command with the reply and its decision as JSON on stdin.
 func (d Deliverer) Deliver(ctx context.Context, a model.Ask, reply string) error {
-	in := map[string]any{"id": a.ID, "agent": a.Agent, "task": a.Task, "question": a.Question, "reply": reply}
+	in := map[string]any{"id": a.ID, "agent": a.Agent, "project": a.Project, "task": a.Task, "question": a.Question, "reply": reply}
 	if a.Context != "" { // what was said before the decision
 		in["context"] = a.Context
 	}

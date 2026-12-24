@@ -58,6 +58,7 @@ h1,h2,h3{font:inherit}
 button.lab:hover{color:var(--text)}
 .row{display:flex;align-items:center;gap:9px;width:100%;min-height:var(--row);padding:0 var(--pad)}
 .row:hover{background:var(--hover)}
+.proj{font-weight:650;color:var(--text)}.proj.no{color:var(--you)}
 .row .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .m{color:var(--faint);font-size:var(--sm);white-space:nowrap}
 .row.quiet .n{color:var(--dim)}

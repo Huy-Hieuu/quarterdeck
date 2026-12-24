@@ -92,6 +92,7 @@ type Ask struct {
 	Agent     string       `json:"agent"`
 	Task      string       `json:"task,omitempty"`
 	Name      string       `json:"name"`
+	Project   string       `json:"project,omitempty"` // "" when no record names it
 	Question  string       `json:"q"`
 	What      string       `json:"what,omitempty"`
 	Waits     string       `json:"waits,omitempty"`
@@ -118,6 +119,7 @@ type Ask struct {
 	Base   string `json:"-"`   // changes when the record under the card changes
 	Blocks int    `json:"-"`
 	Home   string `json:"-"` // folder local links are read from
+	Title  string `json:"-"` // of its task, in full
 }
 
 // Open reports whether the decision still waits for the person.

@@ -1,5 +1,5 @@
  quarterdeck   ◆ 5 waiting for you   ✕ 1 stuck   rest ok                                    seen 14:17  14:19
-╭─ ◆ data · Backups ────────────────────── 1 / 5 · waits 19 h ─╮ ╭─ a Team ────────────────────── 2 working ─╮
+╭─ ◆ Storage · Backups ──────────── data · 1 / 5 · waits 19 h ─╮ ╭─ a Team ────────────────────── 2 working ─╮
 │                                                              │ │ ● first mate  Release notes       working │
 │ Switch the backups to the new storage on PROD?               │ │   └─ Writing the last section of the rel… │
 │                                                              │ │ ● shop-api    Order search        working │
@@ -24,9 +24,9 @@
 │ │ Talk it over here. Nothing is decided yet.               │ │ ╭─ d Dates ─────────────────────── 6 dates ─╮
 │ ╰───────────────────────────────────────────────── / talk ─╯ │ │ Today    19:30 Call Lan about the… in 5 h │
 ├─ Up next ────────────────────────────────────────────────────┤ │ Tomorrow 21:00 Agree on the winter prices │
-│ ◆ Send the offer to Dana?                             35 min │ │            ·   Use a saved reset of lab   │
-│ ◆ When will you upload the beta to the store?         3 days │ │ 28 Dec     ·   Last day for the beta in…  │
-│ ◆ Who gets the new order search first?                   2 h │ │                                           │
-│ ◆ Delete three old test databases?                    2 days │ │ l Work ledger  ✓ 3 done  ● 2 running      │
+│ ◆ Dana Cakes · Send the offer to Dana?                35 min │ │            ·   Use a saved reset of lab   │
+│ ◆ Shop App · When will you upload the beta to the s…  3 days │ │ 28 Dec     ·   Last day for the beta in…  │
+│ ◆ Corner Shop · Who gets the new order search first?     2 h │ │                                           │
+│ ◆ Storage · Delete three old test databases?          2 days │ │ l Work ledger  ✓ 3 done  ● 2 running      │
 ╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
  1-9 pick   / talk   c decide   0 later   ← → cards               l work ledger   n 7 days   t colors

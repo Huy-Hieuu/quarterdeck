@@ -187,16 +187,27 @@ func (v *View) Row(lead cell.Line, a *model.Ask) cell.Line {
 	if a.Open() {
 		return v.row(lead, v.title(a), a.Agent, v.age(a), v.ages)
 	}
-	body := cell.Line{cell.T(cell.Dim, v.W.T(State(a.Answer))+":"), cell.Gap(1), cell.T(cell.Plain, a.Answer.Text), cell.Gap(2), cell.T(cell.Dim, a.Question)}
+	body := cell.Line{cell.T(cell.Dim, v.W.T(State(a.Answer))+":"), cell.Gap(1), cell.T(cell.Plain, a.Answer.Text), cell.Gap(2), v.project(a), dot[0], dot[1], dot[2], cell.T(cell.Dim, a.Question)}
 	return v.columns(append(cell.Line{glyphs[model.Done]}, cell.Gap(lead.Width()-1)), body, cell.Span{})
 }
 
-// title is the question, with a warning when the last answer did not arrive.
+// title is the project and the question, with a warning when the last answer did not arrive.
 func (v *View) title(a *model.Ask) cell.Line {
+	l := cell.Line{v.project(a), dot[0], dot[1], dot[2], cell.T(cell.Plain, a.Question)}
 	if a.Answer != nil {
-		return cell.Line{cell.T(cell.Bad, v.W.T("failed")+":"), cell.Gap(1), cell.T(cell.Plain, a.Question)}
+		return append(cell.Line{cell.T(cell.Bad, v.W.T("failed")+":"), cell.Gap(1)}, l...)
 	}
-	return cell.Line{cell.T(cell.Plain, a.Question)}
+	return l
+}
+
+var dot = cell.Line{cell.Gap(1), cell.T(cell.Dim, "·"), cell.Gap(1)}
+
+// project is what a decision is about, or in a warning colour that nobody said it.
+func (v *View) project(a *model.Ask) cell.Span {
+	if a.Project == "" {
+		return cell.T(cell.You, v.W.T("noProject"))
+	}
+	return cell.T(cell.Bold, a.Project)
 }
 
 // age is the deadline of a decision, or how long it waits.

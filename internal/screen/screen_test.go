@@ -29,7 +29,11 @@ func busy() *model.Snapshot {
 		case i > 4:
 			fold = "more"
 		}
-		s.Asks = append(s.Asks, model.Ask{ID: fmt.Sprint(i), Agent: "shop", Question: fmt.Sprintf("Question %d?", i+1), Since: now - 3600, Fold: fold})
+		project := "Bakery"
+		if i == 7 {
+			project = ""
+		}
+		s.Asks = append(s.Asks, model.Ask{ID: fmt.Sprint(i), Agent: "shop", Project: project, Question: fmt.Sprintf("Question %d?", i+1), Since: now - 3600, Fold: fold})
 		s.Tasks = append(s.Tasks, model.Task{ID: fmt.Sprint("t", i), Agent: "shop", Name: fmt.Sprint("Broken ", i), State: model.Bad})
 	}
 	s.Asks = append(s.Asks, model.Ask{ID: "c", Question: "Closed?", Fold: "closed"}, model.Ask{ID: "d", Question: "Answered?", Answer: &model.Answer{State: "sent"}})
@@ -48,7 +52,7 @@ func busy() *model.Snapshot {
 func TestLongListsEndWithTheirCount(t *testing.T) {
 	v := New(busy(), 100, 1_777_777_000)
 	got := text(v.Overview(false))
-	for _, want := range []string{"7 waiting for you", "8 stuck", "Rex: no answer", " 5 Question 5?", "   +2 more, 1 older than 30 days\n", "   +5 more\n", "   +7 more\n", "agent-9", "agent-11"} {
+	for _, want := range []string{"7 waiting for you", "8 stuck", "Rex: no answer", " 5 Bakery · Question 5?", "   +2 more, 1 older than 30 days\n", "   +5 more\n", "   +7 more\n", "agent-9", "agent-11"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("no %q in\n%s", want, got)
 		}
@@ -59,7 +63,7 @@ func TestLongListsEndWithTheirCount(t *testing.T) {
 		}
 	}
 	got = text(v.Overview(true))
-	if strings.Contains(got, "+") || !strings.Contains(got, " 8 Question 8?") || !strings.Contains(got, "account-11") {
+	if strings.Contains(got, "+") || !strings.Contains(got, " 8 project unknown · Question 8?") || !strings.Contains(got, "account-11") {
 		t.Errorf("--all leaves something out:\n%s", got)
 	}
 	// The number on screen is the number `show` takes.

@@ -70,7 +70,9 @@ func Parse(text string) Record {
 	r.About = words.Capital(clean(fields["about"]))
 	r.Waits = words.Capital(clean(fields["waits"]))
 	r.Recommend = words.Capital(clean(fields["recommend"]))
-	r.Path = localPath(fields["link"])
+	if r.Path = localPath(fields["link"]); r.Path == "" {
+		r.Path = reportRe.FindString(text)
+	}
 	r.Due = strings.TrimSpace(fields["due"])
 	for _, c := range fields["minutes"] {
 		if c < '0' || c > '9' {
@@ -325,6 +327,9 @@ func slashed(text, rec string) []Option {
 	}
 	return finish(out, rec)
 }
+
+// reportRe finds a report named inside a sentence.
+var reportRe = regexp.MustCompile(`(?:/[\w.-]+)*\bdata/[\w./-]+\.(?:md|txt)\b`)
 
 // localPath returns the first token of a LINK field when it is a file path.
 func localPath(s string) string {

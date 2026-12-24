@@ -48,7 +48,8 @@ type Config struct {
 	TrustedLinkHosts []string `json:"trusted_link_hosts"`
 
 	AwayAfter int               `json:"away_after_minutes"`
-	Names     map[string]string `json:"names"` // task id to a short name
+	Names     map[string]string `json:"names"`              // task id to a short name
+	Projects  map[string]string `json:"projects,omitempty"` // repo, or start of a task id, to the name shown
 	Homes     []Home            `json:"firstmate_homes"`
 
 	Rex struct {

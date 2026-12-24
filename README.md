@@ -171,6 +171,7 @@ Every key is optional, and an unknown key is an error, so a typo does not stay h
 | `port` | port on 127.0.0.1 | `4180` |
 | `hours` | past hours on the time line, 2 to 24 | `6` |
 | `names` | short names for tasks, by task id | |
+| `projects` | the name to show for a project, by repo, by the start of a task id such as `ws-`, or by agent | |
 | `away_after_minutes` | after this long without you, the page sums up what finished | `120` |
 | `ask` | command that answers a question about a decision | off |
 | `deliver` | command that sends the reply you picked | off, the reply is copied |
@@ -206,6 +207,8 @@ Your first mate, or any script, writes one JSON file for each decision into the 
 ```json
 {
   "id": "data/move-backups",
+  "project": "Storage",
+  "topic": "Backups",
   "question": "Switch the backups to the new storage?",
   "why": "The new storage costs half, and a full restore from it worked.",
   "options": [
@@ -227,6 +230,9 @@ Your first mate, or any script, writes one JSON file for each decision into the 
 ```
 
 Only `id` is required: it is `asks[].id` of `quarterdeck --json`.
+`project` says what the decision is about and stands first on the card, `topic` names it in two or three words.
+Without `project` it comes from the `repo` of the backlog row, then from the `project` of the task's meta file, then from `projects` in the config.
+When none of them names it, the card says "project unknown", never a guess.
 The name of the file does not matter, as long as it ends with `.json`.
 The words of the card replace those of the record, and the full record stays one key away.
 

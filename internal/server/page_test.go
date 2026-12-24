@@ -33,7 +33,7 @@ const payload = `~' zz-a='1' " zz-b="1"><zz-evil zz-c></zz-evil><script>zz()</sc
 // record. Source.State and Repeat.State are not in the list: the pages must
 // hold even when one of them is a surprise. Ask.Context is on no page: it goes
 // to the clipboard.
-var codes = map[string]bool{"Snapshot.Run": true, "Snapshot.Demo": true, "Snapshot.Lang": true, "Ask.Fold": true, "Ask.Rev": true, "Ask.Home": true,
+var codes = map[string]bool{"Snapshot.Run": true, "Snapshot.Demo": true, "Snapshot.Lang": true, "Ask.Fold": true, "Ask.Rev": true, "Ask.Home": true, "Ask.Title": true,
 	"Turn.Err": true, "Answer.State": true, "Answer.Rev": true, "Task.State": true, "Agent.State": true, "Seg.State": true, "Task.Wait": true, "Task.From": true,
 	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Base": true, "Answer.Base": true, "Pic.ID": true, "Ask.Context": true, "Date.From": true, "Job.State": true}
 
@@ -107,7 +107,7 @@ func (f *hostile) Snapshot(time.Time) *model.Snapshot {
 	s := &model.Snapshot{Lang: "en", Now: now, From: now - 6*3600,
 		Sources: []model.Source{{Name: "src-ok", State: "ok", At: now, Note: "src-note"}, {Name: "src-bad", State: "down", Note: "src-down"}, {Name: "src-odd", State: "src-state"}},
 		Asks: []model.Ask{
-			ask("full", "", model.Ask{Task: "t-you", What: "what", Waits: "waits", Due: now + 7200, Minutes: 5, Links: links("a-link"), Path: "path", Tags: []string{"tag"}, Raw: "raw", Cut: true, Chips: []string{"chip"},
+			ask("full", "", model.Ask{Project: "project", Task: "t-you", What: "what", Waits: "waits", Due: now + 7200, Minutes: 5, Links: links("a-link"), Path: "path", Tags: []string{"tag"}, Raw: "raw", Cut: true, Chips: []string{"chip"},
 				Pic: &card.Pic{Kind: "flow", Nodes: []card.Node{{ID: "n1", Label: "p-one", Sub: "p-sub"}, {ID: "n2", Label: "p-two"}}, Links: [][2]int{{0, 1}}, Focus: "n2",
 					Choices: []card.Choice{{Say: "p-say", Add: []card.Added{{Node: card.Node{ID: "n3", Label: "p-new", Sub: "p-newsub"}, From: "n1", To: "n2"}}}, {Set: map[string]string{"n1": "p-set"}, Drop: []string{"n2"}}}},
 				Options: []model.Option{{Label: "opt", Detail: "det", Reply: "reply", Rec: true, Why: "why"}, {Label: "opt2", Detail: "det2", Reply: "reply2", Input: true}}}),

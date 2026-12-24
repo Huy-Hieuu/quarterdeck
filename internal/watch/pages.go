@@ -708,7 +708,8 @@ func (u *ui) rows() (out []row) {
 		if u.dueOf(a) != nil {
 			continue
 		}
-		r := row{state: "you", title: a.Question, under: t("asks", "a", a.Agent), bad: u.isStuck(a), ask: a}
+		name, _ := u.project(a)
+		r := row{state: "you", title: name + " · " + a.Question, under: t("asks", "a", a.Agent), bad: u.isStuck(a), ask: a}
 		if s := u.age(a); s != "" {
 			r.right = t("waitsAge", "t", s)
 		}
@@ -1083,7 +1084,7 @@ func (u *ui) whole(g *grid) {
 	x := (g.W - w) / 2
 	z := u.zone("picx", func() { u.show("") })
 	b := u.frame(a)
-	b.bg, b.rightInk, b.short, b.rightZone = p.Bg, p.Mut, "", z
+	b.bg, b.rightInk, b.short, b.rightZone, b.lead, b.who = p.Bg, p.Mut, "", z, "", ""
 	b.title, b.right = t("pic"), "v "+strings.ToLower(t("close"))
 	if u.view == "read" {
 		b.title = t("record")

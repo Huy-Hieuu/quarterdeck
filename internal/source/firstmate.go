@@ -50,6 +50,8 @@ type Task struct {
 	HoldUntil int64
 	BlockedBy []string
 	Kind      string
+	Repo      string // from the backlog row
+	Project   string // from the meta file: a folder
 	Block     string // Rex block
 	Lines     []words.Line
 	Busy      Busy
@@ -244,6 +246,8 @@ func (f *Firstmate) home(h *Home, root *os.Root) (changed bool, err error) {
 				switch k {
 				case "kind":
 					t.Kind = v
+				case "project":
+					t.Project = v
 				case "rex_block_id":
 					t.Block = v
 				}
@@ -551,7 +555,9 @@ func (t *Task) field(body string) bool {
 		return at.Unix()
 	}
 	switch k {
-	case "repo:", "priority:":
+	case "priority:":
+	case "repo:":
+		t.Repo = v
 	case "kind:":
 		t.Kind = v
 	case "since":

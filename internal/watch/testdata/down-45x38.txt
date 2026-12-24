@@ -1,6 +1,6 @@
  ◆ 5 đợi bạn   ✕ 1 kẹt                 14:19▐
                                             ▐
-╭─ ◆ data · Backups ────────── đợi 19 giờ ─╮▐
+╭─ ◆ Storage · Backups ─────── đợi 19 giờ ─╮▐
 │ Chuyển bản sao lưu sang kho mới trên     │▐
 │ PROD?                                    │▐
 │                                          │▐

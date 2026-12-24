@@ -64,6 +64,8 @@ export function effectNote(rows) {
   return out.join(', ') || t('evenOk');
 }
 // long identifiers break after an underscore, not before the question mark
+// the project of a decision, or in a warning colour that no record names it
+export const project = a => `<b class="proj${a.project ? '' : ' no'}">${esc(a.project || t('noProject'))}</b>`;
 export const brk = s => esc(s).replace(/_/g, '_<wbr>');
 
 export function copy(text) {

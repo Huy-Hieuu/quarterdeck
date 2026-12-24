@@ -1,4 +1,4 @@
-import {$, esc, brk, cut, cap, t, hm, span, midnight, day, when, isOpen, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
+import {$, esc, project, brk, cut, cap, t, hm, span, midnight, day, when, isOpen, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
 
 const touch = matchMedia('(max-width:640px) and (pointer:coarse)'), narrow = matchMedia('(max-width:640px)');
 const LEVELS = t('levels'), SAY = 0, MARK = 1, QUIET = 2, NEW = 1800;
@@ -56,16 +56,16 @@ const btn = (act, arg, body, cls = '', more = '') => `<button class="${cls}" dat
 const steps = (n, extra = '') => n >= 0 ? `<div class="step">${t('steps').map((_, i) => `<i class="${i < n ? 'on' : i === n ? 'at' : ''}"></i>`).join('')}<span>${t('steps')[n]}</span>${extra ? `<span>${extra}</span>` : ''}</div>` : `<div class="step">${extra ? `<span>${extra}</span>` : ''}</div>`;
 const deckLink = (id, body, cls) => `<a class="${cls}" href="/${id ? '#ask=' + encodeURIComponent(id) : ''}" target="quarterdeck">${body}</a>`;
 
-function item(id, g, name, meta, body, quiet) {
+function item(id, g, name, meta, body, quiet, lead = '') {
   const o = S.open === id;
-  return `<div class="${o ? 'open' : ''}">${btn('open', id, `<span class="gl">${g()}</span><span class="n">${o ? brk(name) : esc(name)}</span><span class="m">${esc(meta)}</span>`, 'row' + (quiet ? ' quiet' : ''), `aria-expanded="${o}" title="${o ? '' : esc(name)}"`)}${o ? `<div class="det${S.anim === id ? ' anim' : ''}"><div>${body()}</div></div>` : ''}</div>`;
+  return `<div class="${o ? 'open' : ''}">${btn('open', id, `<span class="gl">${g()}</span><span class="n">${lead}${o ? brk(name) : esc(name)}</span><span class="m">${esc(meta)}</span>`, 'row' + (quiet ? ' quiet' : ''), `aria-expanded="${o}" title="${o ? '' : esc(name)}"`)}${o ? `<div class="det${S.anim === id ? ' anim' : ''}"><div>${body()}</div></div>` : ''}</div>`;
 }
 const direct = a => (a.opts || []).filter(o => !o.input).slice(0, 3); // an option that needs typing is answered in the deck
 function askRow(a) {
   const k = N.tasks.find(k => k.id === a.task);
   return item(a.id, G.you, a.q, N.now - a.since >= 2 * 86400 && S.open !== a.id ? span(N.now - a.since) : '', () =>
     `${a.what || a.waits ? `<p class="clamp">${brk(a.what || a.waits)}</p>` : ''}${steps(k ? k.step : -1, a.mins ? t('min', {n: a.mins}) : '')}
-    <div class="acts">${direct(a).map((o, i) => btn('ans', a.id + '\n' + i, `${esc(cut(o.l, 34))}<kbd>${i + 1}</kbd>`, 'btn' + (o.rec ? ' pri' : ''), `title="${esc(o.d)}"`)).join('')}${deckLink(a.id, direct(a).length ? t('more1') : t('inDeck'), 'btn')}</div>`);
+    <div class="acts">${direct(a).map((o, i) => btn('ans', a.id + '\n' + i, `${esc(cut(o.l, 34))}<kbd>${i + 1}</kbd>`, 'btn' + (o.rec ? ' pri' : ''), `title="${esc(o.d)}"`)).join('')}${deckLink(a.id, direct(a).length ? t('more1') : t('inDeck'), 'btn')}</div>`, false, project(a) + ' · ');
 }
 function taskRow(k) {
   const a = k.ask, link = (k.links || [])[0];

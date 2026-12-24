@@ -1,4 +1,4 @@
-import {$, $$, esc, brk, cut, cap, t, hm, dur, span, midnight, dayOf, day, dayName, when, wday, lang, SHAPE, isOpen, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
+import {$, $$, esc, project, brk, cut, cap, t, hm, dur, span, midnight, dayOf, day, dayName, when, wday, lang, SHAPE, isOpen, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
 import {draw} from './pic.js';
 import {dates, line as dateLine} from './dates.js';
 
@@ -114,7 +114,7 @@ function lane(ag, i) {
   let asks = all.slice(0, room); if (c0?.agent === ag.name && !asks.includes(c0)) asks[asks.length - 1] = c0;
   asks.forEach((q, n) => {
     const o = isOpen(q), rest = n === asks.length - 1 ? all.length - asks.length : 0;
-    cols[0] += `<button class="fi gatey${q === c0 ? ' cur' : ''} s-${o ? 'you' : 'done'}" data-n="${asks.length > 1 ? 41 - (29 - n * 24) + 1 : 0}" style="bottom:${asks.length > 1 ? 29 - n * 24 : 18}px" aria-label="${esc(q.q)}" data-ref="ask|${esc(q.id)}">${ic(o ? 'you' : 'done')}<em>${esc(o ? span(N.now - q.since) : q.answer.text)}${rest ? ` <span class="plus">+${rest}</span>` : ''}</em></button>`;
+    cols[0] += `<button class="fi gatey${q === c0 ? ' cur' : ''} s-${o ? 'you' : 'done'}" data-n="${asks.length > 1 ? 41 - (29 - n * 24) + 1 : 0}" style="bottom:${asks.length > 1 ? 29 - n * 24 : 18}px" aria-label="${esc((q.project || t('noProject')) + ': ' + q.q)}" data-ref="ask|${esc(q.id)}">${ic(o ? 'you' : 'done')}<em>${esc(o ? span(N.now - q.since) : q.answer.text)}${rest ? ` <span class="plus">+${rest}</span>` : ''}</em></button>`;
   });
   by.forEach((list, c) => {
     const k = list[0], rest = list.length > 1 ? ` <span class="plus">+${list.length - 1}</span>` : ''; if (!k) return;
@@ -137,8 +137,8 @@ function lane(ag, i) {
 const twice = () => { const m = {}; N.asks.forEach(a => m[a.name] = (m[a.name] || 0) + 1); return a => m[a.name] > 1 ? a.q.replace(/\?$/, '') : a.name; };
 function row(a, short) {
   const v = a.answer, n = (a.thread || []).length, talked = n ? `<i class="said mono" title="${messages(n)}">${TALK}${n}</i>` : '';
-  if (v && v.state !== 'failed') return `<button class="ask row done" data-redo="${esc(a.id)}" title="${v.state === 'sent' || v.state === 'sending' ? t('sent') : t('change')}">${ic('done')}<span>${t({sent: 'sent', sending: 'sending', pending: 'sending'}[v.state] || 'chosen')}: <b>${esc(v.text)}</b></span>${talked}<small>${esc(cut(short(a), 26))}</small>${v.state === 'copied' || v.state === 'pending' ? REDO : ''}</button>`;
-  return `<button class="ask row" data-ask="${esc(a.id)}" data-ref="ask|${esc(a.id)}" title="${esc(a.q)}">${v ? ic('bad') : ''}<span>${v ? t('failed') + ': ' : ''}${esc(short(a))}</span>${talked}${a.mins >= 5 ? `<span class="mono">${t('min', {n: a.mins})}</span>` : ''}</button>`;
+  if (v && v.state !== 'failed') return `<button class="ask row done" data-redo="${esc(a.id)}" title="${v.state === 'sent' || v.state === 'sending' ? t('sent') : t('change')}">${ic('done')}<span>${t({sent: 'sent', sending: 'sending', pending: 'sending'}[v.state] || 'chosen')}: <b>${esc(v.text)}</b></span>${talked}<small>${project(a)} · ${esc(cut(short(a), 26))}</small>${v.state === 'copied' || v.state === 'pending' ? REDO : ''}</button>`;
+  return `<button class="ask row" data-ask="${esc(a.id)}" data-ref="ask|${esc(a.id)}" title="${esc(a.q)}">${v ? ic('bad') : ''}<span>${v ? t('failed') + ': ' : ''}${project(a)} · ${esc(short(a))}</span>${talked}${a.mins >= 5 ? `<span class="mono">${t('min', {n: a.mins})}</span>` : ''}</button>`;
 }
 const messages = n => t('messages')[n === 1 ? 0 : 1].replace('{n}', n);
 function queue(n) {
@@ -160,7 +160,7 @@ function queue(n) {
 
 function card(a) {
   const off = !N.can.ask, final = S.final === a.id, links = (a.links || []).slice(0, 2);
-  return `<article class="ask open${S.fresh ? ' in' : ''}" data-ask="${esc(a.id)}" tabindex="-1" aria-label="${esc(a.q)}"><h2>${brk(a.q)}</h2>
+  return `<article class="ask open${S.fresh ? ' in' : ''}" data-ask="${esc(a.id)}" tabindex="-1" aria-label="${esc(a.q)}"><p class="about">${project(a)}${a.name && a.name !== a.project ? `<span>${esc(a.name)}</span>` : ''}<small>${esc(a.agent)}</small></p><h2>${brk(a.q)}</h2>
   ${a.pic ? `<div class="pic">${picture(a, S.pv)}</div>` : ''}
   ${a.what ? `<p class="what">${brk(a.what)}</p>` : ''}${a.waits ? `<p class="what"><b>${t('onHold')}:</b> ${esc(a.waits)}</p>` : ''}
   ${a.due > N.now ? `<p class="what due">${t('answerBy')} ${esc(when(a.due, N.now))}</p>` : ''}

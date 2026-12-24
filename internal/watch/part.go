@@ -60,6 +60,9 @@ type box struct {
 	mark                 string
 	markInk              color
 	key, title           string
+	lead                 string // stands before the title, stronger
+	leadInk              color
+	who                  string // stands before right when there is room
 	titleZone, rightZone paint.Zone
 	right, short         string // short is for when right has no room
 	rightInk             color
@@ -89,7 +92,7 @@ func (u *ui) box(g *grid, x, y, w, h int, b box) {
 	g.Set(x, y+h-1, "╰", b.line, l)
 	g.Set(x+w-1, y+h-1, "╯", b.line, l)
 	tx, right := x+2, b.right
-	if b.title != "" {
+	if b.lead+b.title != "" {
 		tl := look{Bg: p.Bg, At: bold, Zn: b.titleZone}
 		tx = g.Text(tx, y, " ", b.line, tl)
 		if b.mark != "" {
@@ -100,8 +103,12 @@ func (u *ui) box(g *grid, x, y, w, h int, b box) {
 		}
 		// The name is never cut to make room for the number: that gets shorter, then goes.
 		room := x + w - 3 - tx
-		for _, right = range []string{b.right, b.short, ""} {
-			if right == "" || wd(b.title)+wd(right)+5 <= room {
+		need := wd(b.title)
+		if b.lead != "" {
+			need += wd(b.lead) + 3
+		}
+		for _, right = range []string{strings.TrimSuffix(b.who+b.right, " · "), b.right, b.short, ""} {
+			if right == "" || need+wd(right)+5 <= room {
 				break
 			}
 		}
@@ -112,7 +119,16 @@ func (u *ui) box(g *grid, x, y, w, h int, b box) {
 		if b.titleZone != 0 && u.hot(b.titleZone) {
 			tl.At |= under
 		}
-		tx = g.Text(tx, y, cut(b.title, room-more), p.Ink, tl)
+		end := tx + room - more
+		if b.lead != "" {
+			tx = g.Text(tx, y, cut(b.lead, end-tx), b.leadInk, tl)
+			if b.title != "" {
+				tx = g.Text(tx, y, " · ", p.Mut, look{Bg: p.Bg})
+				tx = g.Text(tx, y, cut(b.title, end-tx), p.Ink, look{Bg: p.Bg})
+			}
+		} else {
+			tx = g.Text(tx, y, cut(b.title, end-tx), p.Ink, tl)
+		}
 		tx = g.Text(tx, y, " ", b.line, look{Bg: p.Bg, Zn: b.titleZone})
 	}
 	if right != "" && wd(right)+6 < w-(tx-x) {

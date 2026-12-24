@@ -1022,7 +1022,7 @@ func (u *ui) decide(a *model.Ask, i int, text, label string) {
 			if now == nil {
 				now = a
 			}
-			r := &receipt{what: u.words.T("chosen"), text: label, about: id, name: now.Name, back: u.takeBack}
+			r := &receipt{what: u.words.T("chosen"), text: label, about: id, name: u.about(now), back: u.takeBack}
 			if !send {
 				r.what = u.words.T("copied")
 				r.text = cell.Clean(text) + " · " + u.inSmall(u.words.T("pasteTo", "a", agent))

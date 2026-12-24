@@ -506,14 +506,20 @@ func shortURL(s string) string {
 	return strings.TrimSuffix(s, "/")
 }
 
-// frame is the border of a decision: who asks on the left, how long it has
-// waited on the right.
+// project is what a decision is about, or in a warning colour that no record
+// says it.
+func (u *ui) project(a *model.Ask) (string, color) {
+	if a.Project == "" {
+		return u.words.T("noProject"), u.p.You
+	}
+	return a.Project, u.p.Ink
+}
+
+// frame is the border of a decision: the project and the topic on the left, who
+// asks and how long it has waited on the right.
 func (u *ui) frame(a *model.Ask) box {
 	p, w, now := u.p, u.words, u.now().Unix()
-	b := box{bg: p.Panel, line: p.BYou, mark: "◆", markInk: p.You, title: a.Agent}
-	if a.Name != "" && a.Name != a.Agent && a.Name != a.Question {
-		b.title += " · " + a.Name
-	}
+	b := box{bg: p.Panel, line: p.BYou, mark: "◆", markInk: p.You}
 	if d := u.dueOf(a); d != nil {
 		b.line, b.markInk, b.title = p.BVio, p.Vio, w.T("dates")
 		b.right = w.DateWord(d.When, now, d.Timed)
@@ -526,6 +532,11 @@ func (u *ui) frame(a *model.Ask) box {
 		}
 		return b
 	}
+	b.lead, b.leadInk = u.project(a)
+	if !strings.EqualFold(a.Name, a.Project) {
+		b.title = a.Name
+	}
+	b.who = a.Agent + " · "
 	if a.Since > 0 {
 		b.short = w.Span(now - a.Since)
 		b.right = w.T("waitsAge", "t", b.short)
@@ -616,4 +627,13 @@ func (u *ui) drawReceipt(g *grid, x, y, w int) int {
 	g.Text(x+1, y, "✓", p.Faint, look{})
 	g.Text(x+3, y, cut(text, w-4), p.Faint, look{})
 	return 2
+}
+
+// about names a decision in a few words, for a line outside its card.
+func (u *ui) about(a *model.Ask) string {
+	name, _ := u.project(a)
+	if a.Name != "" && a.Name != name {
+		name += " · " + a.Name
+	}
+	return name
 }

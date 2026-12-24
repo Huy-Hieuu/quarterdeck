@@ -292,7 +292,10 @@ func (u *ui) queue(g *grid, x, y, w, h int, o opening) {
 			g.Right(end-1, yy, s, p.Run, look{})
 			end -= wd(s) + 2
 		}
-		g.Text(x+3, yy, cut(a.Question, end-x-4), ink, look{})
+		name, ni := u.project(a)
+		xx := g.Text(x+3, yy, cut(name, min(20, (end-x)/2)), ni, look{At: bold})
+		xx = g.Text(xx, yy, " · ", p.Faint, look{})
+		g.Text(xx, yy, cut(a.Question, end-xx-1), ink, look{})
 		if u.on(arriving, a.ID) {
 			g.Fade(x, yy, w, 1, (1-u.part(arriving))*.9)
 		}

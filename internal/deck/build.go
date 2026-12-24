@@ -178,11 +178,11 @@ func (b *builder) task(h *source.Home, l *lane, t *source.Task, blocks int) {
 		if since == 0 {
 			since = t.Since
 		}
-		b.ask(h, model.Ask{ID: id, Task: id, Name: name, What: t.Title, Since: since, Raw: t.Hold,
+		b.ask(h, model.Ask{ID: id, Task: id, Name: name, Title: t.Title, What: t.Title, Since: since, Raw: t.Hold,
 			Blocks: blocks, Holds: inFlight && last.State() != model.Run && last.State() != model.Done && b.Now-last.At < day})
 	} else if t.Section != "done" {
 		for _, o := range openLines(t.Lines) {
-			b.ask(h, model.Ask{ID: id + "#" + o.Key, Task: id, Name: name, What: t.Title, Since: o.At, Due: o.Until, Raw: o.Text, Fold: loose(b.Now, o.At),
+			b.ask(h, model.Ask{ID: id + "#" + o.Key, Task: id, Name: name, Title: t.Title, What: t.Title, Since: o.At, Due: o.Until, Raw: o.Text, Fold: loose(b.Now, o.At),
 				Blocks: blocks, Holds: inFlight && last.State() == model.You && b.Now-last.At < day})
 		}
 	}
@@ -257,7 +257,7 @@ func (b *builder) report(h *source.Home, l *lane) {
 	have := map[string]bool{}
 	for _, r := range h.Remote {
 		have[r.ID] = true
-		b.ask(h, model.Ask{ID: h.Name + "/" + r.ID, Name: b.name(r.ID, r.Title), What: r.Title, Since: r.Since, Raw: r.Text})
+		b.ask(h, model.Ask{ID: h.Name + "/" + r.ID, Name: b.name(r.ID, r.Title), Title: r.Title, What: r.Title, Since: r.Since, Raw: r.Text})
 	}
 	for _, o := range openLines(h.Report) {
 		if m := holdKey.FindStringSubmatch(o.Key); m != nil {

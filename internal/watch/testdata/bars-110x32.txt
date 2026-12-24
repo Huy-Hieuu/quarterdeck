@@ -1,5 +1,5 @@
  quarterdeck   ◆ 5 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
-╭─ ◆ data · Old test databases ─────────── 5 / 5 · đợi 2 ngày ─╮ ╭─ a Đội ────────────────────── 2 đang làm ─╮
+╭─ ◆ Storage · Old test databases ──────── 5 / 5 · đợi 2 ngày ─╮ ╭─ a Đội ────────────────────── 2 đang làm ─╮
 │                                                              │ │ ● first mate  Release notes      đang làm │
 │ Xoá ba database thử đã cũ?                                   │ │   └─ Writing the last section of the rel… │
 │                                                              │ │ ● shop-api    Order search       đang làm │
@@ -24,9 +24,9 @@
 │ ╰───────────────────────────────────────────── / trao đổi ─╯ │ ╭─ d Lịch ────────────────────────── 6 hẹn ─╮
 │                                                              │ │ Hôm nay  19:30 Gọi Lan về hợp…  còn 5 giờ │
 ├─ Kế tiếp ────────────────────────────────────────────────────┤ │ Mai      21:00 Chốt bảng giá mùa đông     │
-│ ◆ Ai được dùng tìm kiếm đơn hàng mới trước?            2 giờ │ │            ·   Dùng reset để dành của lab │
-│ ◆ Khi nào bạn tải bản beta lên store?                 3 ngày │ │ T2 28/12   ·   Hạn nộp bản beta lên store │
-│ ◆ Gửi báo giá cho Dana?                              35 phút │ │                                           │
-│ ◆ Chuyển bản sao lưu sang kho mới trên PROD?          19 giờ │ │ l Sổ việc  ✓ 3 xong  ● 2 chạy             │
+│ ◆ Corner Shop · Ai được dùng tìm kiếm đơn hàng mới t…  2 giờ │ │            ·   Dùng reset để dành của lab │
+│ ◆ Shop App · Khi nào bạn tải bản beta lên store?      3 ngày │ │ T2 28/12   ·   Hạn nộp bản beta lên store │
+│ ◆ Dana Cakes · Gửi báo giá cho Dana?                 35 phút │ │                                           │
+│ ◆ Storage · Chuyển bản sao lưu sang kho mới trên PR…  19 giờ │ │ l Sổ việc  ✓ 3 xong  ● 2 chạy             │
 ╰──────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────╯
  1-9 chọn   / trao đổi   c chốt   0 để sau   ← → thẻ              l sổ việc   n 7 ngày   t màu   ? phím

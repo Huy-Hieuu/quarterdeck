@@ -33,13 +33,13 @@ func (c *card) blank() { c.out = append(c.out, nil) }
 func (v *View) Card(a *model.Ask) []cell.Line {
 	c := &card{View: v}
 	w := v.W
-	c.text(cell.Bold, nil, 0, a.Question)
-	where := []string{a.Agent}
-	if a.Name != "" && !strings.EqualFold(a.Name, strings.TrimSuffix(a.Question, "?")) {
-		where = append(where, a.Name)
+	head := cell.Line{v.project(a)}
+	if a.Name != "" && !strings.EqualFold(a.Name, a.Project) {
+		head = append(append(head, dot...), cell.T(cell.Dim, a.Name))
 	}
-	where = append(where, w.T("waited")+" "+w.Span(v.Now-a.Since))
-	c.text(cell.Dim, nil, 0, strings.Join(where, ", "))
+	c.out = append(c.out, head.Cut(c.Width))
+	c.text(cell.Bold, nil, 0, a.Question)
+	c.text(cell.Dim, nil, 0, a.Agent+", "+w.T("waited")+" "+w.Span(v.Now-a.Since))
 	if a.What != "" {
 		c.text(cell.Plain, nil, 0, a.What)
 	}
