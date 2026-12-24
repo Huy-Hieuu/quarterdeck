@@ -362,3 +362,32 @@ func TestFrictions(t *testing.T) {
 		t.Fatalf("%+v", got)
 	}
 }
+
+// A status file that grows without end must not fill the memory, and an old
+// question must survive that.
+func TestStatusLinesAreCapped(t *testing.T) {
+	root := t.TempDir()
+	now := int64(1777778000)
+	var noisy strings.Builder
+	for i := range maxLines + 500 {
+		noisy.WriteString("working [at=" + strconv.FormatInt(now-90000+int64(i), 10) + "]: Step.\n")
+	}
+	write(t, root, "state/noisy.status", noisy.String())
+	write(t, root, "state/old.status", "needs-decision [at="+strconv.FormatInt(now-99000, 10)+"]: Keep the old page?\n")
+	f := NewFirstmate([]config.Home{{Name: "main", Path: root}})
+	f.now = func() time.Time { return time.Unix(now, 0) }
+	homes, changed, err := f.Read()
+	if err != nil || !changed {
+		t.Fatal(changed, err)
+	}
+	n := find(homes, "main", "noisy").Lines
+	if len(n) > maxLines*9/10+1 || len(n) < maxLines*8/10 || n[len(n)-1].At != now-90000+maxLines+499 {
+		t.Errorf("%d lines", len(n))
+	}
+	if l := find(homes, "main", "old").Lines; len(l) != 1 {
+		t.Errorf("the open question is gone: %v", l)
+	}
+	if _, changed, _ = f.Read(); changed {
+		t.Error("nothing changed, but Read says so")
+	}
+}
