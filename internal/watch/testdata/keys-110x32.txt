@@ -1,15 +1,15 @@
  quarterdeck   ◆ 5 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
 ╭─ ◆ Storage · Backups ──────────── data · 1 / 5 · đợi 19 giờ ─╮ ╭─ a Đội ────────────────────── 2 đang làm ─╮
-│                                                              │ │ ● first mate  Release notes      đang làm │
-│ Chuyển bản sao lưu sang kh╭─ Phím ──────────────── chuột và chạm làm được hết ─╮e last section of the rel… │
-│                           │                                                    │rder search       đang làm │
-│  Hiện tại   1 Chuyển   2 C│  1-9        chọn                                   │ result in the wrong order │
-│ ╭─────╮      ╭────────────│  Tab        xem trước từng lựa chọn trên hình      │nvoice export     đang chờ │
-│ │ App │─────▸│ Sao lưu đêm│  ⏎          chọn cái đang xem                      │fice opens its test syste… │
-│ ╰─────╯      ╰────────────│  v          phóng to hình, hoặc bản ghi            │tore beta          đợi bạn │
-│                           │  0          để sau                                 │ on the store needs your…  │
-│                           │  ← →  j k   thẻ trước, thẻ sau                     │hotos             đang chờ │
-│                           │  /          trao đổi, chưa chốt gì                 │s have no product, the li… │
+│                           ╭─ Phím ──────────────── chuột và chạm làm được hết ─╮elease notes      đang làm │
+│ Chuyển bản sao lưu sang kh│                                                    │e last section of the rel… │
+│                           │  1-9        chọn                                   │rder search       đang làm │
+│  Hiện tại   1 Chuyển   2 C│  Tab        xem trước từng lựa chọn trên hình      │ result in the wrong order │
+│ ╭─────╮      ╭────────────│  ⏎          chọn cái đang xem                      │nvoice export     đang chờ │
+│ │ App │─────▸│ Sao lưu đêm│  v          phóng to hình, hoặc bản ghi            │fice opens its test syste… │
+│ ╰─────╯      ╰────────────│  0          để sau                                 │tore beta          đợi bạn │
+│                           │  ← →  j k   thẻ trước, thẻ sau                     │ on the store needs your…  │
+│                           │  /          trao đổi, chưa chốt gì                 │hotos             đang chờ │
+│                           │  h          hỏi đội câu vừa hỏi                    │s have no product, the li… │
 │ Mỗi đêm một bản sao toàn b│  c          chốt bằng lời của bạn                  │                           │
 │ bằng nửa, và một lần khôi │  z  ⌫       hoàn tác                               │      6 giờ qua            │
 │                           │  +          thêm một hẹn                           │⣦⣶⣶⣶  đông nhất 4 agent    │

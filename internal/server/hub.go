@@ -35,6 +35,11 @@ type Deliverer interface {
 	Deliver(ctx context.Context, a model.Ask, reply string) error
 }
 
+// Forwarder gives a question to the agents. talk is what was said up to it.
+type Forwarder interface {
+	Forward(ctx context.Context, a model.Ask, t model.Turn, talk string) error
+}
+
 const (
 	keepAnswered = 12 * 3600 // an answered row stays in place this long
 	maxStreams   = 16        // open pages at one time
@@ -57,6 +62,7 @@ type Hub struct {
 	feed  Feed
 	ask   Asker
 	send  Deliverer
+	fwd   Forwarder
 	file  state.File
 	token string
 	run   string
@@ -77,13 +83,13 @@ type Hub struct {
 
 	closing bool           // takes no more replies
 	closed  bool           // writes nothing any more: the folder may have a new owner
-	sending int            // replies the command is sending now
+	sending int            // replies and questions that a command is sending now
 	sent    sync.WaitGroup // the same, to wait for
 }
 
 // NewHub loads the state and prepares the first snapshot.
-func NewHub(cfg *config.Config, feed Feed, ask Asker, send Deliverer, file state.File, token string) (*Hub, error) {
-	st, err := file.Load()
+func NewHub(cfg *config.Config, f Fleet, token string) (*Hub, error) {
+	st, err := f.File.Load()
 	if err != nil {
 		return nil, err
 	}
@@ -101,11 +107,14 @@ func NewHub(cfg *config.Config, feed Feed, ask Asker, send Deliverer, file state
 			if list[i].Wait {
 				list[i].Wait, list[i].Err = false, "failed"
 			}
+			if list[i].On == "sending" { // nobody knows whether it arrived
+				list[i].On = "failed"
+			}
 		}
 	}
-	h := &Hub{cfg: cfg, feed: feed, ask: ask, send: send, file: file, token: token, run: NewToken()[:8], key: cfg.Key(), now: time.Now,
-		state: st, clients: map[chan []byte]struct{}{}, pending: map[string]*pendingReply{}, kick: make(chan struct{}, 1), ctx: context.Background(), dates: plan.Book{Path: file.Dates()}}
-	if f, ok := feed.(interface{ SetRewrites(map[string]string) }); ok {
+	h := &Hub{cfg: cfg, feed: f.Feed, ask: f.Ask, send: f.Send, fwd: f.Forward, file: f.File, token: token, run: NewToken()[:8], key: cfg.Key(), now: time.Now,
+		state: st, clients: map[chan []byte]struct{}{}, pending: map[string]*pendingReply{}, kick: make(chan struct{}, 1), ctx: context.Background(), dates: plan.Book{Path: f.File.Dates()}}
+	if f, ok := f.Feed.(interface{ SetRewrites(map[string]string) }); ok {
 		f.SetRewrites(st.Rewrites)
 	}
 	return h, nil
@@ -116,6 +125,7 @@ func (h *Hub) Start(ctx context.Context) {
 	h.ctx = ctx
 	h.feed.Start(ctx, h.Changed)
 	h.Publish()
+	go h.waitForTeam(ctx)
 	go func() {
 		for {
 			now := h.now()
@@ -170,6 +180,7 @@ func (h *Hub) Publish() {
 			log.Print("snapshot: ", r)
 		}
 	}()
+	h.collect()
 	s := h.feed.Snapshot(h.now())
 	h.overlay(s)
 	h.quota(s, true)
@@ -194,7 +205,7 @@ func (h *Hub) Publish() {
 // overlay adds what the person did to what the agents said.
 func (h *Hub) overlay(s *model.Snapshot) {
 	s.Run, s.Config = h.run, h.key
-	s.Can = model.Can{Ask: h.ask != nil, Deliver: h.send != nil}
+	s.Can = model.Can{Ask: h.ask != nil, Deliver: h.send != nil, Forward: h.fwd != nil}
 	if h.send != nil {
 		s.Can.Undo = h.cfg.Deliver.Undo
 	}
@@ -504,10 +515,10 @@ func (h *Hub) message(id, q string) (model.Ask, model.Turn, bool) {
 		t.Wait, t.Err = false, "busy"
 		return a, t, true
 	}
-	if n > 0 && list[n-1].Q == q && list[n-1].A == "" && list[n-1].Err != "off" { // the same once more
+	if n > 0 && list[n-1].Q == q && list[n-1].A == "" && list[n-1].Err != "off" && list[n-1].On == "" { // the same once more
 		list = list[:n-1]
 	}
-	if !t.Wait {
+	if !t.Wait && !h.handOn(&t) {
 		t.Err = "off"
 	}
 	a.Thread = list
@@ -517,16 +528,25 @@ func (h *Hub) message(id, q string) (model.Ask, model.Turn, bool) {
 	return a, t, true
 }
 
-// answered puts what the helper said to its message.
-func (h *Hub) answered(id string, t model.Turn) {
+// answered puts what the helper said to its message. It returns the message as
+// it is kept, and whether it has to go on to the agents.
+func (h *Hub) answered(id string, t model.Turn) (model.Turn, bool) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	goes := t.Unknown && h.handOn(&t)
+	h.turn(id, t.ID, func(x *model.Turn) { *x = t })
+	h.persist()
+	return t, goes
+}
+
+// turn changes one message. A new list each time: a snapshot has the old one.
+func (h *Hub) turn(id, turn string, change func(*model.Turn)) {
 	list := slices.Clone(h.state.Threads[id])
 	for i := range list {
-		if list[i].ID == t.ID {
-			list[i] = t
+		if list[i].ID == turn {
+			change(&list[i])
 			h.state.Threads[id] = list
-			h.persist()
+			return
 		}
 	}
 }

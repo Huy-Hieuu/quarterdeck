@@ -132,6 +132,8 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 		reply(w, true)
 	})
 	post("/api/ask", func(w http.ResponseWriter, r *http.Request, b body) { h.question(w, b.ID, b.Text) })
+	post("/api/forward", func(w http.ResponseWriter, r *http.Request, b body) { reply(w, h.forwardAgain(b.ID, b.Key)) })
+	post("/api/seen", func(w http.ResponseWriter, r *http.Request, b body) { reply(w, h.seen(b.ID)) })
 	post("/api/dates", func(w http.ResponseWriter, r *http.Request, b body) { h.postDate(w, b.Event, b.ID, b.Raw, b.Until) })
 	if d, ok := h.feed.(DemoSwitch); ok {
 		post("/api/demo", func(w http.ResponseWriter, r *http.Request, b body) {
@@ -247,8 +249,11 @@ func (h *Hub) question(w http.ResponseWriter, id, q string) {
 	if t.Err != "busy" {
 		h.Publish()
 	}
-	if t.Wait {
+	switch {
+	case t.Wait:
 		go h.help(a, t)
+	case t.On == "sending":
+		go h.forward(a, t)
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(t)
@@ -266,11 +271,15 @@ func (h *Hub) help(a model.Ask, t model.Turn) {
 	switch {
 	case errors.Is(err, source.ErrTimeout):
 		t.Err = "timeout"
-	case err != nil || t.A == "":
+	case err != nil || t.A == "" && !got.Unknown:
 		t.Err = "failed"
 	}
-	h.answered(a.ID, t)
+	t.Unknown = got.Unknown
+	t, goes := h.answered(a.ID, t)
 	h.Publish()
+	if goes {
+		h.forward(a, t)
+	}
 }
 
 // health reports the processor time used so far, by the server and by the

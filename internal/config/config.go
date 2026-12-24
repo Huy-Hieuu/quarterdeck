@@ -83,6 +83,8 @@ type Config struct {
 		Command
 		Undo int `json:"undo_seconds"`
 	} `json:"deliver"` // sends a chosen reply
+	Forward Command `json:"forward"`           // sends a question the record does not answer
+	Replies string  `json:"replies,omitempty"` // folder with the answers to those questions
 
 	Repeats     []Repeat `json:"repeats"`
 	FrictionLog string   `json:"friction_log"`
@@ -169,7 +171,7 @@ func (c *Config) fill() {
 			c.Homes[i].Name = "first mate"
 		}
 	}
-	c.FrictionLog, c.Cards, c.Work = Expand(c.FrictionLog), Expand(c.Cards), Expand(c.Work)
+	c.FrictionLog, c.Cards, c.Work, c.Replies = Expand(c.FrictionLog), Expand(c.Cards), Expand(c.Work), Expand(c.Replies)
 	def(&c.Rex.Every, 180)
 	def(&c.Rex.Timeout, 20)
 	def(&c.Quota.Every, 300)
@@ -188,6 +190,7 @@ func (c *Config) fill() {
 	def(&c.Ask.Timeout, 90)
 	def(&c.Rewrite.Timeout, 30)
 	def(&c.Deliver.Timeout, 30)
+	def(&c.Forward.Timeout, 30)
 	def(&c.Deliver.Undo, 8)
 	if c.Repeats == nil {
 		c.Repeats = []Repeat{

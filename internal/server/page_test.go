@@ -22,7 +22,6 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/card"
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
-	"github.com/Huy-Hieuu/quarterdeck/internal/state"
 	"github.com/Huy-Hieuu/quarterdeck/internal/words"
 )
 
@@ -34,7 +33,7 @@ const payload = `~' zz-a='1' " zz-b="1"><zz-evil zz-c></zz-evil><script>zz()</sc
 // hold even when one of them is a surprise. Ask.Context is on no page: it goes
 // to the clipboard.
 var codes = map[string]bool{"Snapshot.Run": true, "Snapshot.Demo": true, "Snapshot.Lang": true, "Ask.Fold": true, "Ask.Rev": true, "Ask.Home": true, "Ask.Title": true,
-	"Turn.Err": true, "Answer.State": true, "Answer.Rev": true, "Task.State": true, "Agent.State": true, "Seg.State": true, "Task.Wait": true, "Task.From": true,
+	"Turn.Err": true, "Turn.On": true, "Answer.State": true, "Answer.Rev": true, "Task.State": true, "Agent.State": true, "Seg.State": true, "Task.Wait": true, "Task.From": true,
 	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Base": true, "Answer.Base": true, "Pic.ID": true, "Ask.Context": true, "Date.From": true, "Job.State": true}
 
 // poison adds the payload to every text of a snapshot and notes which fields
@@ -279,16 +278,16 @@ func TestRecordTextNeverBecomesHTML(t *testing.T) {
 		cfg, f := config.Default(), &hostile{now: time.Now().Unix(), filled: filled}
 		cfg.Port, _ = strconv.Atoi(u.Port())
 		cfg.TrustedLinkHosts = []string{"git.example.com"}
-		hub, err := NewHub(cfg, f, asker(func(model.Ask, string) (model.Turn, error) {
+		hub, err := NewHub(cfg, Fleet{Feed: f, Ask: asker(func(model.Ask, string) (model.Turn, error) {
 			return model.Turn{A: "~asked" + payload, Src: "~by" + payload, Offer: "~offer" + payload}, nil
-		}), nil, state.File{}, "token")
+		})}, "token")
 		if err != nil {
 			t.Fatal(err)
 		}
 		text := func(s string) string { return "~" + s + payload }
 		at := time.Now().Unix()
 		hub.state.Answers = map[string]model.Answer{text("failed"): {Text: text("ans-f"), State: "failed", At: at, Rev: "1"}, text("copied"): {Text: text("ans-c"), State: "copied", At: at, Rev: "1"}}
-		hub.state.Threads = map[string][]model.Turn{text("full"): {{Q: text("turn-q"), A: text("turn-a"), Src: text("turn-src"), Offer: text("turn-offer"), At: at}, {Q: text("turn-q2"), Err: "failed", At: at}},
+		hub.state.Threads = map[string][]model.Turn{text("full"): {{Q: text("turn-q"), A: text("turn-a"), Src: text("turn-src"), Offer: text("turn-offer"), On: "sent", Team: text("turn-team"), TeamSrc: text("turn-from"), At: at}, {Q: text("turn-q2"), Err: "failed", On: "failed", At: at}},
 			text("plain"): {{Q: text("turn-q"), A: text("turn-a"), Src: text("turn-src"), At: at}}}
 		h, err := hub.Handler(driven{os.DirFS("../../web"), driver})
 		if err != nil {

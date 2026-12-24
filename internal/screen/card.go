@@ -100,6 +100,10 @@ func (v *View) Card(a *model.Ask) []cell.Line {
 func (c *card) turn(t model.Turn) {
 	c.blank()
 	c.text(cell.Bold, cell.Line{cell.T(cell.Dim, "?")}, 2, t.Q)
+	defer c.team(t)
+	if t.Err != "" && t.Passed() {
+		return
+	}
 	if t.Err != "" {
 		word := c.W.Err[t.Err]
 		if word == "" {
@@ -108,11 +112,27 @@ func (c *card) turn(t model.Turn) {
 		c.text(cell.Bad, nil, 2, word)
 		return
 	}
+	if t.A == "" && t.Unknown {
+		t.A = c.W.T("notKnown")
+	}
 	for row := range strings.SplitSeq(t.A, "\n") {
 		c.text(cell.Plain, nil, 2, row)
 	}
 	if t.Src != "" {
 		c.text(cell.Dim, nil, 2, c.W.T("per")+" "+t.Src)
+	}
+}
+
+// team is what came of a question that went on to the agents.
+func (c *card) team(t model.Turn) {
+	switch {
+	case t.Team != "":
+		c.text(cell.Plain, nil, 2, c.W.T("fleet")+": "+t.Team)
+		if t.TeamSrc != "" {
+			c.text(cell.Dim, nil, 2, c.W.T("per")+" "+t.TeamSrc)
+		}
+	case t.On != "":
+		c.text(cell.Dim, nil, 2, c.W.Passing[t.On])
 	}
 }
 

@@ -205,10 +205,12 @@ function turns(a) {
   return all.map((x, i) => {
     const last = i === all.length - 1;
     const body = x.wait ? `<p class="think">${t('thinking')}<i></i><i></i><i></i></p>`
+      : x.err && (x.team || x.on === 'sending' || x.on === 'sent') ? ''
       : x.err === 'off' ? last ? `<p class="mut">${t('err').off}</p>` : ''
       : x.err ? `<p class="s-bad">${t('err')[x.err] || t('err').failed}</p>${last ? `<button class="use quiet" data-again>${cap(t('sendAgain'))}</button>` : ''}`
-      : `<p>${esc(x.a)}</p>${x.offer ? `<button class="use" data-offer="${i}">${t('offer')}: ${esc(x.offer)}</button>` : ''}${x.src ? `<small>${t('per')} ${esc(x.src)}</small>` : ''}`;
-    return `<div class="turn"><p class="me">${esc(x.q)}</p>${body}</div>`;
+      : `<p>${esc(x.a) || (x.unknown ? t('notKnown') : '')}</p>${x.offer ? `<button class="use" data-offer="${i}">${t('offer')}: ${esc(x.offer)}</button>` : ''}${x.src ? `<small>${t('per')} ${esc(x.src)}</small>` : ''}`;
+    const team = x.team ? `<p>${t('fleet')}: ${esc(x.team)}</p>${x.teamSrc ? `<small>${t('per')} ${esc(x.teamSrc)}</small>` : ''}` : x.on ? `<p class="mut">${t('passing')[x.on] || ''}</p>` : '';
+    return `<div class="turn"><p class="me">${esc(x.q)}</p>${body}${team}</div>`;
   }).join('');
 }
 

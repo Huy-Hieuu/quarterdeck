@@ -70,7 +70,8 @@ func list[T any](v []T) []T {
 type Can struct {
 	Ask     bool `json:"ask"`
 	Deliver bool `json:"deliver"`
-	Undo    int  `json:"undo"` // seconds before a reply is delivered
+	Undo    int  `json:"undo"`    // seconds before a reply is delivered
+	Forward bool `json:"forward"` // a question can go on to the agents
 }
 
 // Away is the last long absence that was not acknowledged.
@@ -156,6 +157,22 @@ type Turn struct {
 	Wait  bool   `json:"wait,omitempty"`  // the helper still works on it
 	Err   string `json:"err,omitempty"`   // off, busy, timeout, failed
 	At    int64  `json:"at"`
+
+	// What the helper does not know goes on to the agents.
+	Unknown bool   `json:"unknown,omitempty"` // the record does not hold the answer
+	On      string `json:"on,omitempty"`      // sending, sent, failed
+	Team    string `json:"team,omitempty"`    // their answer
+	TeamSrc string `json:"teamSrc,omitempty"`
+	TeamAt  int64  `json:"teamAt,omitempty"`
+	Seen    bool   `json:"seen,omitempty"` // the person had it on the screen
+}
+
+// Passed reports a question that the agents have now.
+func (t *Turn) Passed() bool { return t.On == "sending" || t.On == "sent" || t.Team != "" }
+
+// News reports an answer of the agents that the person has not seen.
+func (a *Ask) News() bool {
+	return slices.ContainsFunc(a.Thread, func(t Turn) bool { return t.Team != "" && !t.Seen })
 }
 
 // Task is one piece of work.

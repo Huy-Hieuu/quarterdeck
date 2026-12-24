@@ -515,6 +515,7 @@ func (u *ui) update(s *model.Snapshot) {
 	u.remind()
 	if !first {
 		u.notice(was, s)
+		u.bounced(was, s)
 	}
 	u.arrived(first)
 	lost := u.final
@@ -554,7 +555,56 @@ func said(a *model.Ask) int {
 	if n > 0 && a.Thread[n-1].Wait {
 		n--
 	}
+	for _, t := range a.Thread {
+		if t.Team != "" {
+			n++
+		}
+	}
 	return n
+}
+
+// bounced copies a reply of this window that did not arrive, and says so.
+func (u *ui) bounced(was, is *model.Snapshot) {
+	for i := range was.Asks {
+		x := was.Asks[i].Answer
+		id := was.Asks[i].ID
+		if x == nil || x.State != "pending" && x.State != "sending" || !slices.ContainsFunc(u.past, func(c choice) bool { return c.id == id }) {
+			continue
+		}
+		at := slices.IndexFunc(is.Asks, func(a model.Ask) bool { return a.ID == id })
+		if at < 0 {
+			continue
+		}
+		// The question may have changed before the reply left. Then the answer is gone.
+		if a := &is.Asks[at]; a.Answer != nil && a.Answer.State != "failed" || a.Answer == nil && a.Rev == was.Asks[i].Rev {
+			continue
+		}
+		copied := withTalk(x.Text, was.Asks[i].Context)
+		if u.done != nil && u.done.about == id {
+			u.done = nil
+			u.stop(undoing)
+		}
+		go func() {
+			done := clipboard(u.ctx, os.Stdout, copied)
+			u.later(func() {
+				word := "failed"
+				if done == copyDone {
+					word = "bounced"
+				}
+				u.warn(u.words.T(word)+": "+x.Text, 5*toastFor)
+			})
+		}()
+	}
+}
+
+// withTalk is a reply for the clipboard with the talk behind it, so the agent
+// knows what it is about.
+func withTalk(text, context string) string {
+	text = cell.Clean(text)
+	if context != "" {
+		text += " (" + cell.Clean(context) + ")"
+	}
+	return text
 }
 
 // arrived notes what is new. It never takes the place of the open card.
@@ -777,6 +827,7 @@ func (u *ui) key(k tty.Key) bool {
 		}
 		return true
 	}
+	defer u.saw()
 	if u.now().Sub(u.present) > time.Minute {
 		u.present = u.now()
 		if u.link != nil {
@@ -866,6 +917,10 @@ func (u *ui) key(k tty.Key) bool {
 	case r == 'c':
 		if card {
 			u.openFinal("", "")
+		}
+	case r == 'h':
+		if a := u.current(); card && a != nil {
+			u.askTeam(a)
 		}
 	case r == '+' || r == '=':
 		u.writeDate(nil)
@@ -1058,11 +1113,7 @@ func (u *ui) decide(a *model.Ask, i int, text, label string) {
 	if i < 0 {
 		mine.final = text
 	}
-	// What is copied has the talk behind it, so the agent knows what it is about.
-	copied := cell.Clean(text)
-	if a.Context != "" {
-		copied += " (" + cell.Clean(a.Context) + ")"
-	}
+	copied := withTalk(text, a.Context)
 	body := map[string]any{"id": id, "rev": a.Rev, "text": text}
 	go func() {
 		var no struct{ Err string }
@@ -1095,7 +1146,7 @@ func (u *ui) decide(a *model.Ask, i int, text, label string) {
 			if now == nil {
 				now = a
 			}
-			r := &receipt{what: u.words.T("chosen"), text: label, about: id, name: u.about(now), back: u.takeBack}
+			r := &receipt{what: u.words.T("sending"), leaves: send, text: label, about: id, name: u.about(now), back: u.takeBack}
 			if !send {
 				r.what = u.words.T("copied")
 				r.text = cell.Clean(text) + " · " + u.inSmall(u.words.T("pasteTo", "a", agent))
@@ -1299,7 +1350,7 @@ func lastTurn(a *model.Ask) model.Turn {
 }
 
 // failed reports a message that has no answer and can be sent again.
-func failed(t model.Turn) bool { return t.Err != "" && t.Err != "off" }
+func failed(t model.Turn) bool { return t.Err != "" && t.Err != "off" && !t.Passed() }
 
 // tell sends a message about a decision. The box stays open for the next one,
 // and the text comes back when the server did not take it.
@@ -1338,6 +1389,40 @@ func (u *ui) tell(a *model.Ask, q string) {
 	}()
 }
 
+// canForward reports a question that the agents do not have yet.
+func (u *ui) canForward(t *model.Turn) bool {
+	return u.snap.Can.Forward && t.ID != "" && !t.Wait && t.Team == "" && (t.On == "" || t.On == "failed")
+}
+
+// askTeam sends the last question on to the agents.
+func (u *ui) askTeam(a *model.Ask) {
+	t := lastTurn(a)
+	if u.busy || !u.canForward(&t) {
+		return
+	}
+	u.send("forward", map[string]any{"id": a.ID, "key": t.ID}, nil, func(status int) {
+		if status != 204 && status != 409 { // 409: it has left already, and the card says so
+			u.problem("net")
+		}
+	})
+}
+
+// saw tells the server that the answers on the open card were on the screen
+// while the person did something.
+func (u *ui) saw() {
+	if u.link == nil || u.snap == nil || u.view != "" {
+		return
+	}
+	a := u.current()
+	if a == nil || !a.News() {
+		return
+	}
+	for i := range a.Thread { // until the next snapshot says the same
+		a.Thread[i].Seen = true
+	}
+	go u.link.post(u.ctx, "seen", map[string]any{"id": a.ID}, nil)
+}
+
 // ---- deciding in own words
 
 // lastWords are the sentences that could end the talk, the newest first: what
@@ -1345,6 +1430,9 @@ func (u *ui) tell(a *model.Ask, q string) {
 // was said last.
 func (u *ui) lastWords(a *model.Ask) (out []string) {
 	t := lastTurn(a)
+	if t.Unknown || t.Passed() { // a question for the agents is no decision
+		t.Q = ""
+	}
 	for _, s := range []string{u.finals[a.ID], u.drafts[a.ID], t.Offer, t.Q} {
 		if s = cell.Clean(s); s != "" && !slices.Contains(out, s) {
 			out = append(out, s)

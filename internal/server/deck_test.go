@@ -15,7 +15,6 @@ import (
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
-	"github.com/Huy-Hieuu/quarterdeck/internal/state"
 )
 
 // line is a fleet with the decisions a to f, and new ones above them on demand.
@@ -103,10 +102,10 @@ func TestDeckInABrowser(t *testing.T) {
 	u, _ := url.Parse(srv.URL)
 	cfg, f := config.Default(), &line{}
 	cfg.Port, _ = strconv.Atoi(u.Port())
-	hub, err := NewHub(cfg, f, asker(func(a model.Ask, q string) (model.Turn, error) {
+	hub, err := NewHub(cfg, Fleet{Feed: f, Ask: asker(func(a model.Ask, q string) (model.Turn, error) {
 		time.Sleep(80 * time.Millisecond)
 		return model.Turn{A: "On " + a.ID + ": " + q, Offer: "Do " + a.ID}, nil
-	}), nil, state.File{}, "token")
+	})}, "token")
 	if err != nil {
 		t.Fatal(err)
 	}

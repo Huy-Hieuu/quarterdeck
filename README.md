@@ -83,6 +83,7 @@ Mouse and touch do everything the keys do.
 | `j` `k` or the arrows | next, previous |
 | `/` | talk the decision over, nothing is decided |
 | `c` | decide in your own words |
+| `h` | ask the team your last question, with a [`forward` command](#questions-for-the-team) |
 | `v` | the picture in full, or the record |
 | `+` | add a date |
 | `d` `l` `q` `n` `a` | dates, work ledger, quota, 7 days, team |
@@ -97,6 +98,7 @@ Mouse and touch do everything the keys do.
 | `Ctrl-C` | quit |
 
 A pick puts the short reply on your clipboard, or sends it with your own [`deliver` command](#your-own-commands).
+A reply that does not arrive is copied, and the view says so.
 Over SSH the reply goes to the clipboard of your own computer if your terminal allows it.
 
 `t` goes through six looks and the last one is kept; `--theme` sets one: `dem`, `tokyo`, `am`, `giay`, `ro`, or `ansi`, which uses the 16 colors of your terminal.
@@ -189,6 +191,8 @@ A running view reads a changed config when you press `r`.
 | `away_after_minutes` | after this long without you, the page sums up what finished | `120` |
 | `ask` | command that answers a question about a decision | off |
 | `deliver` | command that sends the reply you picked | off, the reply is copied |
+| `forward` | command that takes a question to your agents when the record does not answer it | off |
+| `replies` | folder with [the answers to those questions](#questions-for-the-team) | |
 | `rewrite` | command that shortens a status sentence | off |
 | `repeats` | word groups that count as the same error | network, login, CI, rate limit |
 | `friction_log` | Markdown table with the causes of repeated problems | |
@@ -198,11 +202,12 @@ A running view reads a changed config when you press `r`.
 
 ### Your own commands
 
-`ask`, `deliver` and `rewrite` take a `command` as a list of arguments and a `timeout_seconds`.
+`ask`, `deliver`, `forward` and `rewrite` take a `command` as a list of arguments and a `timeout_seconds`.
 quarterdeck starts the command directly, without a shell, and kills it with all its children when the time is up.
 
 - `ask` gets the decision and your question as text on its input.
-  It prints `{"answer": "...", "source": "..."}` or plain text.
+  It prints `{"known": true, "answer": "...", "source": "..."}` or plain text.
+  `known` is `false` when the record does not hold the answer.
   One question runs at a time.
   The command runs with your own rights, and quarterdeck does not lock it in.
   The text it gets comes from agents, so it must be a command without tools, one that can only answer.
@@ -211,6 +216,49 @@ quarterdeck starts the command directly, without a shell, and kills it with all 
   A reply is sent at most once, and a restart never sends an old one.
 - `rewrite` gets one status report and prints one sentence.
   A sentence with a number or a name that the report does not have is thrown away.
+
+### Questions for the team
+
+The helper behind `ask` knows only the record of a decision.
+When it says `"known": false`, the question goes on to your agents through `forward`, and the card says that it waits for the answer.
+`h` sends the last question on yourself, also when the helper did answer.
+Without an `ask` command every question goes straight to the agents.
+
+`forward` gets this as JSON on its input:
+
+```json
+{
+  "id": "data/move-backups",
+  "agent": "data",
+  "project": "Storage",
+  "task": "data/move-backups",
+  "question_id": "3f9a1c20b7de",
+  "question": "How long does a restore take?",
+  "record_question": "Switch the backups to the new storage?",
+  "talk": "me: How long does a restore take? / helper: The record does not say."
+}
+```
+
+`question` is yours, `record_question` is the decision it is about, and `talk` is the end of the conversation in one line.
+Exit code 0 means that the question arrived, and then it is never sent again.
+After any other exit code the card says so and `h` tries again with the same `question_id`, so your command can drop one it already has.
+
+The answer is a file in the `replies` folder, named `<question_id>.json`:
+
+```json
+{
+  "question_id": "3f9a1c20b7de",
+  "answer": "About 40 minutes, measured last week.",
+  "source": "the restore test",
+  "at": 1735689600
+}
+```
+
+`source` and `at` may be left out; `at` is in Unix seconds or like `2025-01-01T00:00:00Z`.
+Write it under another name first and rename it, so it is never read half written.
+The answer shows in the talk within a few seconds, and the decision is marked `answered` in the list until you open it.
+It decides nothing: the choices stay as they are.
+The first answer to a question stays, and a file for any other id is left alone.
 
 ## Decision cards
 

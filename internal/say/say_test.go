@@ -25,8 +25,8 @@ func TestBothLanguagesHaveTheSameKeys(t *testing.T) {
 			t.Errorf("en lacks %q", k)
 		}
 	}
-	if len(en.Err) != len(vi.Err) || len(en.Waits) != len(vi.Waits) {
-		t.Error("err or waits differ")
+	if len(en.Err) != len(vi.Err) || len(en.Waits) != len(vi.Waits) || len(en.Passing) != len(vi.Passing) {
+		t.Error("err, waits or passing differ")
 	}
 }
 

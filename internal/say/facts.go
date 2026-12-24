@@ -53,6 +53,14 @@ func Fill(s *model.Snapshot) {
 // Context is the end of the talk about a decision in one line. It goes along
 // with the reply, so the agent knows how the person came to it.
 func (w *Words) Context(talk []model.Turn) string {
+	if s := w.Talk(talk); s != "" {
+		return w.T("talkBefore") + " - " + s
+	}
+	return ""
+}
+
+// Talk is the end of a talk in one line.
+func (w *Words) Talk(talk []model.Turn) string {
 	var parts []string
 	say := func(who, s string, most int) {
 		if s = cell.Clean(s); s != "" {
@@ -62,11 +70,9 @@ func (w *Words) Context(talk []model.Turn) string {
 	for _, t := range talk[max(0, len(talk)-3):] {
 		say("me", t.Q, 160)
 		say("helper", t.A, 240)
+		say("team", t.Team, 240)
 	}
-	if parts == nil {
-		return ""
-	}
-	return w.T("talkBefore") + " - " + strings.Join(parts, " / ")
+	return strings.Join(parts, " / ")
 }
 
 // answered reports an agent whose questions on screen all have their answer.

@@ -2,6 +2,8 @@ package live
 
 import (
 	"context"
+	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -93,5 +95,38 @@ func TestSourcesDegrade(t *testing.T) {
 	}
 	if !strings.HasPrefix(got["firstmate"], "down ") || got["Rex"] != "off " || got["quota"] != "off missing" || got["Lavish"] != "down no answer in time" {
 		t.Fatalf("%v", got)
+	}
+}
+
+func TestForwardGivesTheQuestionAsJSON(t *testing.T) {
+	out := filepath.Join(t.TempDir(), "in")
+	f := Forwarder{Cmd: config.Command{Command: []string{"/bin/sh", "-c", `cat > "$0"`, out}, Timeout: 10}}
+	a := model.Ask{ID: "data/b", Agent: "data", Project: "Storage", Task: "data/b", Question: "Switch?"}
+	if err := f.Forward(t.Context(), a, model.Turn{ID: "q1", Q: `How "long"?`}, "me: x"); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(out)
+	var got map[string]string
+	want := map[string]string{"id": "data/b", "agent": "data", "project": "Storage", "task": "data/b", "question_id": "q1", "question": `How "long"?`, "record_question": "Switch?", "talk": "me: x"}
+	if json.Unmarshal(b, &got) != nil || !maps.Equal(got, want) {
+		t.Errorf("%s", b)
+	}
+	f.Cmd.Command = []string{"/bin/sh", "-c", "exit 3"}
+	if f.Forward(t.Context(), a, model.Turn{}, "") == nil {
+		t.Error("a command that fails counts as sent")
+	}
+}
+
+func TestKnownIsReadFromTheAnswer(t *testing.T) {
+	for in, want := range map[string]model.Turn{
+		`{"answer": "Yes."}`:                                    {A: "Yes."},
+		`{"known": true, "answer": "Yes."}`:                     {A: "Yes."},
+		`{"known": false, "answer": "It does not say."}`:        {A: "It does not say.", Unknown: true},
+		"Here:\n```\n{\"known\": false, \"answer\": \"\"}\n```": {Unknown: true},
+		`Plain words.`: {A: "Plain words."},
+	} {
+		if got := parseAnswer(in); got != want {
+			t.Errorf("%s: %+v", in, got)
+		}
 	}
 }

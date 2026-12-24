@@ -1,0 +1,38 @@
+ ◆ 5 đợi bạn   ✕ 1 kẹt                 14:19▐
+                                            ▐
+╭─ ◆ Storage · Backups ─────── đợi 19 giờ ─╮▐
+│ Chuyển bản sao lưu sang kho mới trên     │▐
+│ PROD?                                    │▐
+│                                          │▐
+│ ◆ Kho cũ                      Xem hình › │▐
+│                                          │▐
+│ Mỗi đêm một bản sao toàn bộ dữ liệu được │▐
+│ lưu lại. Kho mới rẻ bằng nửa, và một lần │▐
+│ khôi phục thử từ đó đã chạy được.        │▐
+│                                          │▐
+│ › Dana cần trước ngày nào?               │▐
+│   Tắt một công tắc là xong. Kho cũ còn   │▐
+│   giữ mọi bản sao của 30 ngày gần        │▐
+│   nhất.                                  │▐
+│   theo kế hoạch chuyển kho               │
+│                                          │
+│ › Dana trả bằng gì?                      │
+│   Bản ghi không có câu trả lời.          │
+│   Đã chuyển câu hỏi, đợi trả lời         │
+│                                          │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│ ▎ 1   Chuyển                  nên chọn   │
+│ ▎     Bắt đầu tối nay, bản cũ giữ thêm   │
+│ ▎     30 ngày.                           │
+│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│   2   Chưa                               │
+│       Hai kho chạy song song, hỏi lại    │
+│       sau một tuần.                      │
+│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+│                                          │
+│   c   Chốt bằng lời của bạn              │
+│ ╭─ Trao đổi · 2 tin ───────────────────╮ │
+
+  Để sau      Lịch       Việc       Quota
+

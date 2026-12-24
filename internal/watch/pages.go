@@ -1143,14 +1143,19 @@ func (u *ui) whole(g *grid) {
 func (u *ui) keysPage(g *grid) {
 	p, t := u.p, u.words.T
 	letter := func(r rune) tty.Key { return tty.Key{Rune: r} }
-	list := []struct {
+	type row struct {
 		keys, word string
 		do         tty.Key // what a tap on the row does
-	}{{"1-9", "kPick", tty.Key{}}, {"Tab", "kTry", tty.Key{Name: "tab"}}, {"⏎", "kTake", tty.Key{}}, {"v", "kPic", letter('v')},
+	}
+	list := []row{{"1-9", "kPick", tty.Key{}}, {"Tab", "kTry", tty.Key{Name: "tab"}}, {"⏎", "kTake", tty.Key{}}, {"v", "kPic", letter('v')},
 		{"0", "kLater", letter('0')}, {"← →  j k", "kCards", letter('j')}, {"/", "kTalkKey", letter('/')}, {"c", "kFinalKey", letter('c')}, {"z  ⌫", "kUndo", letter('z')},
 		{"+", "kAdd", letter('+')}, {"d", "dates", letter('d')}, {"l", "kLedger", letter('l')}, {"a", "fleet", letter('a')},
 		{"q", "quotaName", letter('q')}, {"n", "week", letter('n')}, {"o", "kLink", letter('o')}, {"m", "kNew", letter('m')},
 		{"t", "kTheme2", letter('t')}, {"r", "kReload", letter('r')}, {"Esc", "kLeave", tty.Key{}}, {"Ctrl-C", "kQuit", tty.Key{Name: "ctrl-c"}}}
+	if u.snap.Can.Forward {
+		i := slices.IndexFunc(list, func(k row) bool { return k.word == "kFinalKey" })
+		list = slices.Insert(list, i, row{"h", "kTeam", letter('h')})
+	}
 	if !u.narrow { // one column has no borders to move
 		i := len(list) - 2
 		list = slices.Insert(list, i, list[i])

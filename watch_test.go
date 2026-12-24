@@ -303,7 +303,7 @@ func TestQuitWithAReplyThatWaits(t *testing.T) {
 	s := terminal(t, 100, 30, p.env, "watch")
 	s.see("1 / 2", "Ship the cart?")
 	s.press("1")
-	s.see("✓ Chosen: Ship it", "↶ z", "Open the shop?")
+	s.see("◌ Sending (z takes it back): Ship it", "Open the shop?")
 	s.press("\x03")
 	s.see("1 not sent yet. The same key again")
 	s.press("j") // it was not meant: the next one asks again

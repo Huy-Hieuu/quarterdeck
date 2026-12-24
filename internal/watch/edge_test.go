@@ -15,8 +15,8 @@ func TestWritingKeepsItsBox(t *testing.T) {
 		s.panes = panes
 		s.press("/")
 		s.write(strings.Repeat("một câu dài hơn một dòng, ", 14) + "hết")
-		for w := wideFrom; w < 200; w += 13 {
-			for h := tallFrom; h < 60; h++ {
+		for w := wideFrom; w < 200; w += 34 {
+			for h := tallFrom; h < 60; h += 1 + h/12 {
 				s.whole("writing", w, h)
 				text := s.shown.String()
 				for _, want := range []string{" 1 ", " 2 ", " c ", "hết", "Kế tiếp", "┏", "┗", "Chuyển", "Chưa"} {

@@ -2,6 +2,7 @@ package watch
 
 import (
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
@@ -273,6 +274,12 @@ func (u *ui) queue(g *grid, x, y, w, h int, o opening) {
 			after = append(after, a)
 		}
 	}
+	if rows > 0 && len(after) > rows { // an answer of the agents is never below the edge
+		news := func(a *model.Ask) bool { return a.News() }
+		if i := slices.IndexFunc(after[rows:], news); i >= 0 && !slices.ContainsFunc(after[:rows], news) {
+			after[rows-1] = after[rows+i]
+		}
+	}
 	for i, a := range after {
 		if i >= rows {
 			break
@@ -298,7 +305,11 @@ func (u *ui) queue(g *grid, x, y, w, h int, o opening) {
 			g.Right(end-1, yy, u.words.T("newOne"), p.You, look{At: bold})
 			end -= wd(u.words.T("newOne")) + 2
 		}
-		if n := len(a.Thread); n > 0 { // there is a talk about it
+		if a.News() { // the agents answered a question of the person
+			s := u.words.T("replied")
+			g.Right(end-1, yy, s, p.Done, look{At: bold})
+			end -= wd(s) + 2
+		} else if n := len(a.Thread); n > 0 { // there is a talk about it
 			s := "›" + num(n)
 			g.Right(end-1, yy, s, p.Run, look{})
 			end -= wd(s) + 2

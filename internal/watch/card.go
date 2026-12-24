@@ -89,6 +89,7 @@ type line struct {
 	at   paint.Attr
 	fade float64
 	name string // of its zone, when a press does something
+	key  string // the key that does the same, at the start of the text
 	do   func()
 }
 
@@ -102,6 +103,17 @@ func (u *ui) talk(a *model.Ask, w int) (out []line) {
 			}
 			l.text = first + row
 			out = append(out, l)
+		}
+	}
+	// An answer of the agents stands where the talk was when it came.
+	came := map[int][]int{}
+	for i, x := range a.Thread {
+		if x.Team != "" {
+			at := i
+			for at+1 < len(a.Thread) && a.Thread[at+1].At <= x.TeamAt {
+				at++
+			}
+			came[at] = append(came[at], i)
 		}
 	}
 	for i, x := range a.Thread {
@@ -118,6 +130,7 @@ func (u *ui) talk(a *model.Ask, w int) (out []line) {
 				dots = int(u.now().Sub(m.at)*time.Duration(m.fps)/time.Second) % 3
 			}
 			put("  ", t("thinking")+" "+strings.Repeat("·", dots+1), line{ink: p.Mut})
+		case x.Err != "" && x.Passed(): // the agents have it
 		case x.Err == "off": // nobody answers here, and that is not a mistake
 			if last {
 				put("  ", u.words.Err["off"], line{ink: p.Faint})
@@ -134,12 +147,44 @@ func (u *ui) talk(a *model.Ask, w int) (out []line) {
 			}
 			put("  ", s, l)
 		default:
-			put("  ", x.A, line{ink: p.Ink})
+			switch {
+			case x.A != "":
+				put("  ", x.A, line{ink: p.Ink})
+			case x.Unknown:
+				put("  ", t("notKnown"), line{ink: p.Mut})
+			}
 			if x.Offer != "" {
 				put("→ ", t("offer")+": "+x.Offer, line{ink: p.You, name: "offer:" + num(i%10), do: func() { u.openFinal(x.Offer, "") }})
 			}
 			if x.Src != "" {
 				put("  ", t("per")+" "+x.Src, line{ink: p.Mut})
+			}
+		}
+		if x.Team == "" && !x.Wait {
+			s, l := u.words.Passing[x.On], line{ink: p.Mut}
+			if x.On == "failed" {
+				l.ink = p.Bad
+			}
+			if last && u.canForward(&x) {
+				if x.On == "failed" {
+					s += " ↻ h " + t("sendAgain")
+				} else {
+					s, l.key = "h "+t("askTeam"), "h"
+				}
+				l.name, l.do = "team", func() { u.askTeam(a) }
+			}
+			if s != "" {
+				put("  ", s, l)
+			}
+		}
+		for _, k := range came[i] {
+			x := a.Thread[k]
+			if k != i { // other words stand between the question and this
+				out = append(out, line{}, line{text: "› " + cut(x.Q, w-2), ink: p.Faint})
+			}
+			put("  ", t("fleet")+": "+x.Team, line{ink: p.Ink})
+			if x.TeamSrc != "" {
+				put("  ", t("per")+" "+x.TeamSrc, line{ink: p.Mut})
 			}
 		}
 		if last && !x.Wait && u.on(revealing, a.ID) {
@@ -161,6 +206,10 @@ func (u *ui) drawTalk(g *grid, x, y int, list []line, bg color) {
 			}
 		}
 		g.Text(x, y+i, l.text, paint.Mix(l.ink, bg, l.fade), k)
+		if l.key != "" {
+			k.At |= bold
+			g.Text(x+2, y+i, l.key, paint.Mix(u.p.You, bg, l.fade), k)
+		}
 	}
 }
 
@@ -588,6 +637,7 @@ func (u *ui) age(a *model.Ask) string {
 // receipt is the last thing the person did, with the time left to take it back.
 type receipt struct {
 	what, text string
+	leaves     bool   // it is sent when the time to take it back is over
 	about      string // the decision it answered
 	name       string
 	back       func()
@@ -612,9 +662,18 @@ func (u *ui) drawReceipt(g *grid, x, y, w int) int {
 		if u.narrow {
 			word = strings.ToLower(u.words.T("undo"))
 		}
-		tail := "↶ " + word + " " + num(int((left+time.Second-1)/time.Second)) + "s"
-		g.Text(x+1, y, "✓", p.Done, l)
-		xx := g.Text(x+3, y, r.what+": ", p.Mut, l)
+		tail := num(int((left+time.Second-1)/time.Second)) + "s"
+		what, mark, mi := r.what, "✓", p.Done
+		if r.leaves {
+			mark, mi = "◌", p.You
+		}
+		if r.leaves && !u.narrow {
+			what += " (" + u.words.T("takesBack") + ")"
+		} else {
+			tail = "↶ " + word + " " + tail
+		}
+		g.Text(x+1, y, mark, mi, l)
+		xx := g.Text(x+3, y, what+": ", p.Mut, l)
 		l.At = bold
 		g.Text(xx, y, cut(r.text, x+w-xx-wd(tail)-3), p.Ink, l)
 		l.At = 0
@@ -625,10 +684,13 @@ func (u *ui) drawReceipt(g *grid, x, y, w int) int {
 	if r.about == "" {
 		return 0 // nothing more to say about it
 	}
-	what := r.what
+	what, mark := r.what, "✓"
 	if a := u.find(r.about); a != nil && a.Answer != nil {
 		if s := map[string]string{"sending": "sending", "pending": "sending", "sent": "sent", "copied": "copied"}[a.Answer.State]; s != "" {
 			what = u.words.T(s)
+			if s == "sending" {
+				mark = "◌"
+			}
 		} else {
 			return 0 // it did not arrive, and the card says so
 		}
@@ -637,7 +699,7 @@ func (u *ui) drawReceipt(g *grid, x, y, w int) int {
 	if r.name != "" {
 		text += " · " + r.name
 	}
-	g.Text(x+1, y, "✓", p.Faint, look{})
+	g.Text(x+1, y, mark, p.Faint, look{})
 	g.Text(x+3, y, cut(text, w-4), p.Faint, look{})
 	return 2
 }

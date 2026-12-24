@@ -72,8 +72,14 @@ type site struct {
 
 func open(t *testing.T, ask Asker, send Deliverer, file state.File) *site {
 	t.Helper()
-	cfg, f := config.Default(), &feed{rev: "1"}
-	hub, err := NewHub(cfg, f, ask, send, file, "secret")
+	return openFleet(t, config.Default(), Fleet{Ask: ask, Send: send, File: file})
+}
+
+func openFleet(t *testing.T, cfg *config.Config, fleet Fleet) *site {
+	t.Helper()
+	f := &feed{rev: "1"}
+	fleet.Feed = f
+	hub, err := NewHub(cfg, fleet, "secret")
 	if err != nil {
 		t.Fatal(err)
 	}

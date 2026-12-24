@@ -63,9 +63,10 @@ const usage = `quarterdeck - the state of your AI agents, and what waits for you
 
 Keys in watch: 1-9 answer, Tab look at what a choice changes, Enter take it,
 v large picture, 0 later, z undo, / talk it over, c decide in your own words,
-arrows or j k other decision, + add a date, d dates, l what is done, q quota,
-n week, a agents, t colors, r read again and start a new version, < and > move
-a border, s another border, ? all keys, Esc back and then out, Ctrl-C out.
+h ask the team your last question, arrows or j k other decision, + add a date,
+d dates, l what is done, q quota, n week, a agents, t colors, r read again and
+start a new version, < and > move a border, s another border, ? all keys,
+Esc back and then out, Ctrl-C out.
 The mouse does all of it too, and drags the borders.
 `
 
@@ -217,6 +218,9 @@ func (a *app) fleet() server.Fleet {
 	if a.cfg.Deliver.On() {
 		f.Send = live.Deliverer{Cmd: a.cfg.Deliver.Command}
 	}
+	if a.cfg.Forward.On() {
+		f.Forward = live.Forwarder{Cmd: a.cfg.Forward}
+	}
 	return f
 }
 
@@ -305,7 +309,7 @@ func (a *app) read(ctx context.Context) (*model.Snapshot, error) {
 	if ctx.Err() != nil {
 		return nil, errors.New("interrupted")
 	}
-	hub, err := server.NewHub(a.cfg, f.Feed, f.Ask, f.Send, f.File, "")
+	hub, err := server.NewHub(a.cfg, f, "")
 	if err != nil {
 		return nil, err
 	}
@@ -403,7 +407,7 @@ func (a *app) date(ctx context.Context, line string) error {
 		}
 		if lock != nil {
 			defer lock.Release()
-			hub, err := server.NewHub(a.cfg, live.New(a.cfg), nil, nil, a.file, "")
+			hub, err := server.NewHub(a.cfg, server.Fleet{Feed: live.New(a.cfg), File: a.file}, "")
 			if err != nil {
 				return err
 			}

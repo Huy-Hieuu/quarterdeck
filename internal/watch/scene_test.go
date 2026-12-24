@@ -7,6 +7,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -51,7 +52,7 @@ func newStage(t *testing.T, lang, theme string) *stage {
 // feed gives the view a new snapshot of the demo.
 func (s *stage) feed(change func(*model.Snapshot)) {
 	snap := s.fleet.Snapshot(s.clock)
-	snap.Can.Ask = true
+	snap.Can.Ask, snap.Can.Forward = true, true
 	if change != nil {
 		change(snap)
 	}
@@ -94,6 +95,15 @@ func (s *stage) wait(d time.Duration) {
 	s.settle()
 }
 
+// team is what came of question i of the first decision.
+func (s *stage) team(i int, is model.Turn) {
+	talk := slices.Clone(s.snap.Asks[slices.IndexFunc(s.snap.Asks, func(a model.Ask) bool { return len(a.Thread) > 0 })].Thread)
+	is.ID, is.Q, is.At, is.TeamAt = "q", talk[i].Q, talk[i].At, s.clock.Unix()+60
+	talk[i] = is
+	s.feed(func(n *model.Snapshot) { n.Asks[0].Thread = talk })
+	s.wait(time.Second)
+}
+
 var scenes = map[string]func(*stage){
 	"now":     func(*stage) {},
 	"look":    func(s *stage) { s.press("tab") },
@@ -105,6 +115,17 @@ var scenes = map[string]func(*stage){
 	"talk": func(s *stage) {
 		s.talked("Dana cần trước ngày nào?", "Còn thiếu gì trong bản báo giá không?")
 		s.press("/")
+	},
+	"passed": func(s *stage) {
+		s.talked("Dana cần trước ngày nào?", "Dana trả bằng gì?")
+		s.team(1, model.Turn{Unknown: true, On: "sent"})
+	},
+	"reply": func(s *stage) { // it comes while he reads another card
+		s.talked("Dana trả bằng gì?", "Dana cần trước ngày nào?")
+		s.press("j")
+		s.team(0, model.Turn{Unknown: true, On: "sent", Team: "Dana chuyển khoản, trong 7 ngày sau khi nhận trang.", TeamSrc: "thư của Dana"})
+		s.press("k", "j")
+		s.team(0, model.Turn{Unknown: true, On: "sent", Team: "Dana chuyển khoản, trong 7 ngày sau khi nhận trang.", TeamSrc: "thư của Dana"})
 	},
 	"final": func(s *stage) { s.talked("Dana cần trước ngày nào?"); s.press("c") },
 	"edit": func(s *stage) {
@@ -300,7 +321,7 @@ func TestTheNextOneOpensWhateverComesFirst(t *testing.T) {
 // Any key and any touch at any time leaves a screen, and only motions that end.
 func TestAnyKeyAnyTime(t *testing.T) {
 	names := []string{"tab", "back-tab", "enter", "esc", "up", "down", "left", "right", "pgup", "pgdn", "home", "end", "backspace", "delete", "ctrl-u", "ctrl-w", "focus", "blur"}
-	runes := []rune("123456790/+=dlaqnzvmt?jko eđcc/r<>,.ssss")
+	runes := []rune("123456790/+=dlaqnzvmt?jkho eđcc/r<>,.ssss")
 	for seed := range uint64(12) {
 		r := rand.New(rand.NewPCG(seed, 1))
 		s := newStage(t, []string{"en", "vi"}[seed%2], "dem")
