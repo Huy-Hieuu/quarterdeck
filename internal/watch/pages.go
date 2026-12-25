@@ -62,6 +62,11 @@ func (u *ui) page(g *grid, x, y, w, h int) {
 	case "closely":
 		u.closelyPage(g, ix, y+2, iw, room)
 	case "quota":
+		if u.sessionsFail() {
+			g.Text(ix, y+2, "✕", p.Bad, look{})
+			g.Text(ix+2, y+2, cut(t("noSessions"), iw-2), p.Ink, look{})
+			y, room = y+2, room-2
+		}
 		if u.withSessions() {
 			u.accountsPage(g, ix, y+2, iw, room)
 		} else if u.narrow {

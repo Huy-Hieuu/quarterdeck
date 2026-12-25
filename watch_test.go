@@ -520,6 +520,7 @@ func TestRowsOfTheWorkFileInTheList(t *testing.T) {
 	s.press("2")
 	s.see("7 waiting for you")
 	s.until("the reply", func(string) bool { return strings.Contains(p.read("sent"), "take the bakers") })
+	s.see("✓ Sent: Bakers") // before that ctrl-c asks first
 	if sent := p.read("sent"); strings.Contains(sent, "I have done") || !strings.Contains(sent, `"agent":"first mate"`) {
 		t.Errorf("sent %s", sent)
 	}

@@ -37,6 +37,14 @@ type moving struct {
 // the quota shows them.
 func (u *ui) withSessions() bool { return u.snap != nil && u.snap.Sessions != nil }
 
+// sessionsFail reports that they were asked for and never came. A failure
+// after that is named in the first line.
+func (u *ui) sessionsFail() bool {
+	return !u.withSessions() && slices.ContainsFunc(u.snap.Sources, func(s model.Source) bool {
+		return s.Name == "sessions" && (s.State == "down" || s.Note == "missing")
+	})
+}
+
 // quotaTitle names the page: with the sessions it is about the accounts.
 func (u *ui) quotaTitle() string {
 	if u.withSessions() {
