@@ -1,15 +1,15 @@
- quarterdeck   ◆ 5 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
+ quarterdeck   ◆ 7 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
              ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
-             ◆ data · đợi 2 ngày                                                            5 / 5
+             ◆ data · đợi 2 ngày                                                            2 / 7
              ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
                Storage · Old test databases
                Xoá ba database thử đã cũ?
                Từ mùa xuân không ai mở chúng, và ổ đĩa sắp đầy.
              ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
-              Hiện tại   1 Xoá   2 Cho xem trước    → Tối nay trống thêm 40 GB
-             Ổ đĩa   ■■■■■■■■■■■■■■■■■■■■■■■■■■■■   58%  trước 92%
-             Bản sao ■■■■■■■■■■■■■■■■■■■■■■■■■■■■   41%  trước 35%
+              Hiện tại   1 Xoá   2 Cho xem trước                                    Tab xem trước
+             Ổ đĩa   ■■■■■■■■■■■■■■■■■■■■■■■■■■■■   92%
+             Bản sao ■■■■■■■■■■■■■■■■■■■■■■■■■■■■   35%
 
              ▎ 1   Xoá                                                                 nên chọn
              ▎     Trống thêm 40 GB, bản sao cuối giữ một tháng.
@@ -27,6 +27,6 @@
              ╭─ Nhắn data ──────────────────────────────────────────────────────────────────────╮
              │ Lời của bạn tới thẳng data. Chưa chốt gì cả.                                     │
              ╰──────────────────────────────────────────────────────────────────────────────────╯
-             Kế tiếp: Storage · Chuyển bản sao lưu sang… +3    3 ghi chú của agent, không cần bạn
+             Kế tiếp: Dana Cakes · Gửi báo giá cho Dana? +5    3 ghi chú của agent, không cần bạn
 
              1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím

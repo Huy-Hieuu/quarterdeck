@@ -242,16 +242,26 @@ func (u *ui) saveDate(text string) {
 	})
 }
 
-// away puts a decision off. It is a mark of the server, so the web page agrees.
-func (u *ui) away(a *model.Ask, i int) {
+// morning is when a decision that was put off to tomorrow comes back.
+func (u *ui) morning() time.Time {
 	now := u.now()
-	morning := time.Date(now.Year(), now.Month(), now.Day()+1, 8, 0, 0, 0, time.Local)
+	day := now.Day() + 1
 	if now.Hour() < 5 { // the night belongs to the day before
-		morning = morning.AddDate(0, 0, -1)
+		day--
 	}
-	until := []int64{morning.Unix(), now.AddDate(0, 0, 7).Unix(), -1}[i]
+	return time.Date(now.Year(), now.Month(), day, 8, 0, 0, 0, time.Local)
+}
+
+// away puts a decision off. It is a mark of the server, so the web page agrees.
+// pressed is the choice on the card that did it.
+func (u *ui) away(a *model.Ask, i, pressed int) {
+	until := []int64{u.morning().Unix(), u.now().AddDate(0, 0, 7).Unix(), -1}[i]
+	if server.Stays(a, until) {
+		u.say(u.words.T("tooSoon"), toastFor)
+		return
+	}
 	key, id := server.LaterKey(a.Rev), a.ID
-	u.hold(id, i)
+	u.hold(id, pressed)
 	label := u.putOffs()[i].Label
 	u.send("mark", map[string]any{"key": key, "until": until}, nil, func(status int) {
 		if status != 204 {

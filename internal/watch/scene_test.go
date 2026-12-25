@@ -71,6 +71,36 @@ func (s *stage) talked(messages ...string) {
 	s.wait(time.Second)
 }
 
+// on opens a decision and gives keys there.
+func (s *stage) on(id string, keys ...string) {
+	s.Helper()
+	if s.find(id) == nil {
+		s.Fatal("no ", id)
+	}
+	s.hop(id)
+	s.press(keys...)
+}
+
+// row is the id of a row of the work file.
+func (s *stage) row(title string) string {
+	s.Helper()
+	for a := range s.snap.Every() {
+		if a.Work && a.Question == title {
+			return a.ID
+		}
+	}
+	s.Fatal("no row ", title)
+	return ""
+}
+
+// gives answers a decision as the server says yes to it.
+func (s *stage) gives(id string) {
+	a := s.find(id)
+	s.hold(id, 0)
+	s.close(a, &receipt{what: s.words.T("chosen"), text: a.Options[0].Label, about: a.ID, name: a.Name, back: s.takeBack})
+	s.answered[id] = s.clock.Unix()
+}
+
 // press gives keys: one character, a name, or "/" with the letter of a command.
 func (s *stage) press(keys ...string) {
 	s.wait(time.Second)
@@ -147,12 +177,24 @@ func (s *stage) team(i int, is model.Turn) {
 var scenes = map[string]func(*stage){
 	"now":     func(*stage) {},
 	"look":    func(s *stage) { s.press("tab") },
-	"time":    func(s *stage) { s.press("down", "tab", "tab") },
-	"bars":    func(s *stage) { s.press("up", "tab") },
-	"picture": func(s *stage) { s.press("down", "down", "down", "tab", "/v") },
-	"later":   func(s *stage) { s.press("/0") },
-	"type":    func(s *stage) { s.write("Có rủi ro gì không?") },
-	"orders":  func(s *stage) { s.press("/") },
+	"time":    func(s *stage) { s.on("first mate/offer-dana", "tab", "tab") },
+	"bars":    func(s *stage) { s.on("data/old-databases", "tab") },
+	"picture": func(s *stage) { s.on("shop-api/order-search", "tab", "/v") },
+	"job":     func(s *stage) { s.on(s.row("Gửi Lan hợp đồng đã ký")) },
+	"list": func(s *stage) { // one is answered, one is due soon, one is new
+		s.feed(func(n *model.Snapshot) { n.Plan.Work[len(n.Plan.Work)-1].Ask.Due = s.clock.Add(3 * time.Hour).Unix() })
+		s.on("mobile/store-beta")
+		s.gives("mobile/store-beta")
+		s.feed(func(n *model.Snapshot) {
+			n.Plan.Work[len(n.Plan.Work)-1].Ask.Due = s.clock.Add(3 * time.Hour).Unix()
+			n.Asks = append(n.Asks, model.Ask{ID: "another", Rev: "another", Agent: "data", Question: "Đăng ghi chú phát hành hôm nay?"})
+		})
+		s.wait(2 * time.Second)
+		s.look(0)
+	},
+	"later":  func(s *stage) { s.press("/0") },
+	"type":   func(s *stage) { s.write("Có rủi ro gì không?") },
+	"orders": func(s *stage) { s.press("/") },
 	"talk": func(s *stage) {
 		s.talked("Dana cần trước ngày nào?", "Còn thiếu gì trong bản báo giá không?")
 		s.team(0, model.Turn{On: "sent", Team: "Trước chủ nhật. Cô ấy đi vắng từ thứ hai."})
@@ -170,7 +212,7 @@ var scenes = map[string]func(*stage){
 	},
 	"reply": func(s *stage) { // it comes while he reads another card
 		s.talked("Dana trả bằng gì?", "Dana cần trước ngày nào?")
-		s.press("down")
+		s.on("first mate/offer-dana")
 		s.team(0, model.Turn{On: "sent", Team: "Dana chuyển khoản, trong 7 ngày sau khi nhận trang."})
 		s.press("up", "down")
 		s.team(0, model.Turn{On: "sent", Team: "Dana chuyển khoản, trong 7 ngày sau khi nhận trang."})
@@ -235,9 +277,7 @@ var scenes = map[string]func(*stage){
 	"closely": func(s *stage) { s.phoneOf(45, 38).tapItem(2) },
 	"keys":    func(s *stage) { s.press("?") },
 	"answer": func(s *stage) {
-		a := s.current()
-		s.close(a, &receipt{what: s.words.T("chosen"), text: a.Options[0].Label, about: a.ID, name: a.Name, back: s.takeBack})
-		s.answered[a.ID] = s.clock.Unix()
+		s.gives(s.current().ID)
 		s.wait(2 * time.Second)
 	},
 	"due": func(s *stage) {
@@ -364,7 +404,7 @@ func TestScreens(t *testing.T) {
 }
 
 // roomy are the scenes that are kept on a wide screen.
-var roomy = map[string]bool{"mates": true, "mate": true, "ask": true, "propose": true, "agreed": true, "moved": true, "nudge": true, "idle": true, "calmly": true}
+var roomy = map[string]bool{"mates": true, "mate": true, "ask": true, "propose": true, "agreed": true, "moved": true, "nudge": true, "idle": true, "calmly": true, "list": true, "job": true}
 
 // whole checks what every screen keeps: each row fills the screen, and no
 // character is one a terminal could take for a command.
@@ -404,7 +444,7 @@ func TestEverySizeHasAScreen(t *testing.T) {
 // put off. The one after it opens all the same.
 func TestTheNextOneOpensWhateverComesFirst(t *testing.T) {
 	s := newStage(t, "en", "dem")
-	a, next := s.current(), s.snap.Asks[1].ID
+	a, next := s.current(), s.order[1]
 	s.hold(a.ID, 0)
 	for range 3 {
 		s.feed(func(n *model.Snapshot) {

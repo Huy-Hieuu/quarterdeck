@@ -1,37 +1,37 @@
- ◆ 4 đợi bạn   ✕ 1 kẹt                 14:19
+ ◆ 6 đợi bạn   ✕ 1 kẹt                 14:19
  ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
  ✓ Đã chọn: Chuyển             ↶ hoàn tác 6s
  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸──────────
 
- ◆ first mate · đợi 35 phút            1 / 4▐
+ ◆ data · đợi 2 ngày                   1 / 6▐
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
-   Dana Cakes · Offer for Dana              ▐
-   Gửi báo giá cho Dana?                    ▐
-   Dana có ba tiệm bánh và muốn một trang   ▐
-   đặt bánh. Cô ấy quyết trước cuối tuần.   ▐
-   ↗ example.com/offer-dana                 ▐
+   Storage · Old test databases             ▐
+   Xoá ba database thử đã cũ?               ▐
+   Từ mùa xuân không ai mở chúng, và ổ đĩa  ▐
+   sắp đầy.                                 ▐
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
                                             ▐
-  1 Gửi nên chọn
- ╭─────────────╮  ╭─────────────────╮
- │ Gửi báo giá │─▸│ Dana đọc 2 ngày │
- ╰─────────────╯  ╰─────────────────╯
-   ┏━━━━━━━━━━━━━━━━┓
- ─▸┃ Bắt đầu tuần 2 ┃
-   ┗━━━━━━━━━━━━━━━━┛
-  ✓ Kịp trước cuối tuần
+  Hiện tại   1 Xoá   2 Cho xem trước        ▐
+ Ổ đĩa   ■■■■■■■■■■■■■■   92%               ▐
+ Bản sao ■■■■■■■■■■■■■■   35%               ▐
+                                            ▐
+                                            ▐
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+ ▎ 1   Xoá                        nên chọn  ▐
+ ▎     Trống thêm 40 GB, bản sao cuối giữ   ▐
+ ▎     một tháng.                           ▐
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+   2   Cho xem trước                        ▐
+       Mở danh sách kèm lần dùng cuối.      ▐
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
-  2 Lùi ngày bắt đầu
- ┏━━━━━━━━━━━━━━━━━━━━┓  ╭─────────────╮
- ┃ Sửa ngày trong PDF ┃─▸│ Gửi báo giá │
- ┗━━━━━━━━━━━━━━━━━━━━┛  ╰─────────────╯
-   ╭─────────────────╮  ┏━━━━━━━━━━━━━━━━┓
+   /c  Chốt bằng lời của bạn
 
-  1 Gửi   2 Lùi ngà…   3 Đọc trư…   /c Chốt
- ╭─ Nhắn first mate ───────────────────────╮
- │ Lời của bạn tới thẳng first mate. Chư…  │
+ ╭─ Nhắn data ─────────────────────────────╮
+ │ Lời của bạn tới thẳng data. Chưa chốt…  │
  ╰─────────────────────────────────────────╯
- Kế tiếp: Shop App · Khi nào bạn tải bản… +2
+ Kế tiếp: Dana Cakes · Gửi báo giá cho D… +4
       Giữ rồi trượt, hoặc chạm một cái
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌

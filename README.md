@@ -52,9 +52,14 @@ When there is none, it reads the sources first, which can take a few seconds, an
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/watch-light.png">
-  <img src="docs/watch-dark.png" alt="The live view: the sections on top, a decision as a chat in the middle, with three lanes that compare how it runs now and with each choice, a small table of cost, time and risk, two choices, a box to write to the agent, and team, quota and dates small on the right">
+  <img src="docs/watch-dark.png" alt="The live view: the sections on top, the list of what waits for you on the left, a decision as a chat in the middle, with three lanes that compare how it runs now and with each choice, a small table of cost, time and risk, two choices, a box to write to the agent, and team, quota and dates small on the right">
 </picture>
 
+- **Everything that waits for you is one list** on the left: the decisions of your agents and the rows of the [work file](#dates-and-work) with the state `you`.
+  What is due within a day comes first, then project by project.
+  The arrows or a click choose a line, and the middle follows at once.
+  The list never moves by itself: what is new is a quiet `+1` until you move.
+  An answered line stays in its place, marked, for as long as you can take it back, and the next item opens at once.
 - **One decision at a time, as a chat** with the agent that asks.
   Its question comes first, then the choices, then what you wrote to each other.
 - **What each choice leads to** stands side by side: how it runs now and with each choice, and how it ends.
@@ -64,7 +69,8 @@ When there is none, it reads the sources first, which can take a few seconds, an
 - **Just type** to write to the agent that asks, as many messages as you like, with a [`forward` command](#talk-with-your-agents).
   Nothing has to be opened first, and nothing you write decides anything.
   Under each message stands how far it is: sending, sent, answering, or not sent.
-  An answer that comes while you look at another decision puts a mark on the line below.
+  An answer that comes while you look at another decision puts a mark on its line.
+  The talk and the words you did not send stay with their item.
 - **`/` then one key is a command**, and the list of them is on the screen while `/` waits.
   The digits `1` to `9` pick a choice while the box is empty.
 - **Ask your own agent in every section**: team, tasks, quota, dates and the ledger have the same box, with an [`agent` command](#ask-your-own-agent).
@@ -75,7 +81,9 @@ When there is none, it reads the sources first, which can take a few seconds, an
   What agents write to each other is one quiet line, and `/i` shows it.
 - **Not yours, or not clear?**
   `/x` tells the agent to handle it, `/w` asks it to write the card again in plain words.
-- **What waits after it** is one line.
+- **Below 130 columns** the list is one line under the chat: what comes next, and how many more.
+  `/l`, or a click on that number, opens all of them in the ledger.
+  `Enter` on a waiting row there opens it, and `Esc` goes back to the same row.
 - **Team, quota and dates** stand small beside the chat when the window is wide enough, and each opens as a page.
 - **The tasks of each mate** (`/t`) are one short group for every mate: what truly runs now, what is stuck, what waits for you, and what was done today or this week, three rows of each.
   What is parked or waits for somebody else is one folded line.
@@ -452,12 +460,26 @@ What your agents know comes from the `work` file:
   ],
   "work": [
     { "title": "Price page", "group": "Shop", "state": "done", "at": "2026-12-23", "proof": "https://git.example.com/shop/pull/12" },
-    { "title": "Product photos", "state": "others", "waits": "client", "at": "2026-12-21" }
+    { "title": "Product photos", "state": "others", "waits": "client", "at": "2026-12-21" },
+    { "title": "Sign the contract", "state": "you", "act": "sign page 3 and send it back", "date": "2026-12-29T17:00" },
+    { "title": "Ship the cart", "state": "you", "card": "shop/cart" },
+    { "id": "photo", "title": "Which photo opens the page?", "state": "you", "why": "The page is ready.",
+      "options": [
+        { "label": "The bread", "reply": "use the bread", "recommended": true },
+        { "label": "The bakers", "reply": "use the bakers" }
+      ] }
   ]
 }
 ```
 
 `state` is `done`, `running`, `you`, `others` or `planned`.
+Work with the state `you` waits for you, in one list with the decisions.
+`act` says what you have to do, and `date` until when.
+`card` names the decision that stands for it (`asks[].id` of `quarterdeck --json`), so that nothing waits twice.
+`why`, `now`, `facts` and `options` are the fields of a [decision card](#decision-cards), and `quarterdeck card check` reads a work file too.
+Your pick goes the same way as an answer to the first mate.
+Without options there are two that always work: done, and tomorrow, which hides it until 08:00 unless it is due before that.
+Give work an `id` when its title may change: the answer and the talk belong to the id.
 `mate` on a piece of work names the mate that does it, for the tasks of each mate; work without it belongs to the first one.
 `checked` is when somebody last looked, for the whole file or for one piece of work.
 

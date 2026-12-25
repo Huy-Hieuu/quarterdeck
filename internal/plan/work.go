@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/card"
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/words"
@@ -14,24 +15,66 @@ import (
 
 const maxWork = 500
 
+// asCard gives a row of the work file as a card, so that one check reads both.
+func asCard(row json.RawMessage) []byte {
+	m := map[string]json.RawMessage{}
+	if json.Unmarshal(row, &m) != nil {
+		return row
+	}
+	m["project"], m["question"] = m["group"], m["title"]
+	if string(m["id"]) == `""` || m["id"] == nil {
+		m["id"] = json.RawMessage(`"work"`)
+	}
+	b, err := json.Marshal(m)
+	if err != nil {
+		return row
+	}
+	return b
+}
+
+// Check says what is wrong with the rows that have options, one line for each.
+// It reports false when b is not a work file.
+func Check(b []byte) (says []string, ok bool) {
+	var r struct {
+		Work []json.RawMessage `json:"work"`
+	}
+	if json.Unmarshal(b, &r) != nil || r.Work == nil {
+		return nil, false
+	}
+	for _, raw := range r.Work {
+		var x struct {
+			Title   string          `json:"title"`
+			State   string          `json:"state"`
+			Options json.RawMessage `json:"options"`
+		}
+		if err := json.Unmarshal(raw, &x); err != nil {
+			says = append(says, err.Error())
+		} else if x.State == "you" && x.Options != nil {
+			if s := card.Check(asCard(raw)); s != "" {
+				says = append(says, x.Title+": "+s)
+			}
+		}
+	}
+	return says, true
+}
+
 // Read reads the work file: what the first mate knows about dates and work.
-// Rows without a title and unknown fields are left out.
-func Read(b []byte, loc *time.Location) (*model.Plan, error) {
+// Rows without a title and unknown fields are left out. A row whose options are
+// not sound stays without them, and bad counts it.
+func Read(b []byte, loc *time.Location) (p *model.Plan, bad int, err error) {
 	var r struct {
 		Checked string `json:"checked"`
 		Dates   []struct {
 			When, Title, Who, Prep, Act string
 			Tentative                   bool
 		} `json:"dates"`
-		Work []struct {
-			Title, Group, State, At, Proof, Waits, Act, Date, Checked, Mate string
-		} `json:"work"`
+		Work []json.RawMessage `json:"work"`
 	}
 	if err := json.Unmarshal(b, &r); err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	text := func(s string) string { return cell.Cut(cell.Clean(s), maxTitle) }
-	p := &model.Plan{File: true}
+	p = &model.Plan{File: true}
 	p.Checked, _ = clock(r.Checked, loc)
 	for _, d := range r.Dates[:min(len(r.Dates), maxWork)] {
 		x := model.Date{Title: text(d.Title), Prep: text(d.Prep), Act: text(d.Act), From: "agent", Tentative: d.Tentative}
@@ -51,8 +94,14 @@ func Read(b []byte, loc *time.Location) (*model.Plan, error) {
 		}
 		p.Dates = append(p.Dates, x)
 	}
-	for _, w := range r.Work[:min(len(r.Work), maxWork)] {
-		x := model.Job{Title: text(w.Title), Group: text(w.Group), State: w.State, Waits: text(w.Waits), Act: text(w.Act), Mate: text(w.Mate)}
+	for _, raw := range r.Work[:min(len(r.Work), maxWork)] {
+		var w struct {
+			ID, Title, Group, State, At, Proof, Waits, Act, Date, Checked, Mate, Card string
+		}
+		if err := json.Unmarshal(raw, &w); err != nil {
+			return nil, 0, err
+		}
+		x := model.Job{ID: w.ID, Title: text(w.Title), Group: text(w.Group), State: w.State, Waits: text(w.Waits), Act: text(w.Act), Mate: text(w.Mate)}
 		switch w.State {
 		case "done", "running", "you", "others", "planned":
 		default:
@@ -62,7 +111,22 @@ func Read(b []byte, loc *time.Location) (*model.Plan, error) {
 			continue
 		}
 		x.At, _ = clock(w.At, loc)
-		x.When, _ = clock(w.Date, loc)
+		timed := false
+		if x.When, timed = clock(w.Date, loc); x.When > 0 {
+			if x.Due = x.When; !timed {
+				x.Due = time.Unix(x.When, 0).In(loc).AddDate(0, 0, 1).Unix() - 1
+			}
+		}
+		if w.State == "you" {
+			x.Card = w.Card
+			c, picture, err := card.Parse(asCard(raw))
+			if err != nil || picture != nil {
+				bad++
+			}
+			if err == nil {
+				x.Own = &c
+			}
+		}
 		if x.Checked, _ = clock(w.Checked, loc); x.Checked == 0 {
 			x.Checked = p.Checked
 		}
@@ -72,5 +136,5 @@ func Read(b []byte, loc *time.Location) (*model.Plan, error) {
 		p.Work = append(p.Work, x)
 	}
 	Sort(p.Dates)
-	return p, nil
+	return p, bad, nil
 }

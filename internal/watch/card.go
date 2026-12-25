@@ -83,7 +83,11 @@ func (u *ui) drawChips(g *grid, x, y, w int, a *model.Ask) {
 
 // story are the words under the question, one text for each paragraph.
 func (u *ui) story(a *model.Ask) (out []string) {
-	for _, s := range []string{a.What, a.Waits} {
+	todo := a.Waits
+	if a.Work && todo != "" {
+		todo = u.words.T("toDo") + ": " + todo
+	}
+	for _, s := range []string{a.What, todo} {
 		if s != "" {
 			out = append(out, s)
 		}
@@ -106,6 +110,9 @@ func shortURL(s string) string {
 // project is what a decision is about, or in a warning colour that no record
 // says it.
 func (u *ui) project(a *model.Ask) (string, color) {
+	if a.Project == "" && a.Work {
+		return u.words.T("ledger"), u.p.Ink
+	}
 	if a.Project == "" {
 		return u.words.T("noProject"), u.p.You
 	}
@@ -138,7 +145,10 @@ func (u *ui) frame(a *model.Ask) box {
 		b.short = w.Span(now - a.Since)
 		b.right = w.T("waitsAge", "t", b.short)
 	}
-	if a.Due > 0 {
+	switch {
+	case a.Due > 0 && a.Work:
+		b.right = u.dueWord(a)
+	case a.Due > 0:
 		b.right = w.T("by", "t", w.When(a.Due, now, false))
 	}
 	if u.isStuck(a) {

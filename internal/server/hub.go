@@ -214,8 +214,7 @@ func (h *Hub) overlay(s *model.Snapshot) {
 		s.Can.Undo = h.cfg.Deliver.Undo
 	}
 	open := map[string]bool{}
-	for i := range s.Asks {
-		a := &s.Asks[i]
+	for a := range s.Every() {
 		h.rename(a.ID)
 		open[a.ID] = true
 		h.talk(a, s.Agents)
@@ -246,8 +245,8 @@ func (h *Hub) overlay(s *model.Snapshot) {
 			}
 		}
 	}
-	for i := range s.Asks {
-		if a := &s.Asks[i]; a.Fold != "closed" && a.Fold != deck.Note && a.Fold != "answered" && (h.away(LaterKey(a.Rev), s.Now) || a.Was != "" && h.away(LaterKey(a.Was), s.Now)) {
+	for a := range s.Every() {
+		if a.Fold != "closed" && a.Fold != deck.Note && a.Fold != "answered" && (h.off(a, a.Rev, s.Now) || a.Was != "" && h.off(a, a.Was, s.Now)) {
 			a.Fold = "putOff"
 		}
 	}
@@ -291,6 +290,17 @@ func (h *Hub) talk(a *model.Ask, agents []model.Agent) {
 // version of the question: when that changes, the question is back.
 func LaterKey(rev string) string { return "later/" + rev[:min(len(rev), 32)] }
 
+// Stays reports a row of the work file whose deadline is before the time it was
+// put off to. It is not hidden: it would come back too late.
+func Stays(a *model.Ask, until int64) bool {
+	return a.Work && a.Due > 0 && (until < 0 || a.Due < until)
+}
+
+func (h *Hub) off(a *model.Ask, rev string, now int64) bool {
+	key := LaterKey(rev)
+	return h.away(key, now) && !Stays(a, h.state.Marks[key])
+}
+
 func (h *Hub) away(key string, now int64) bool {
 	until, ok := h.state.Marks[key]
 	return ok && (until < 0 || until > now)
@@ -298,9 +308,10 @@ func (h *Hub) away(key string, now int64) bool {
 
 // holds reports an answer that still belongs to its question. An answered
 // question does not come back because the words around it changed; a card that
-// was not understood comes back with any new word.
+// was not understood comes back with any new word, and so does a row of the work
+// file: its title stays while what the person has to do changes.
 func holds(x model.Answer, a *model.Ask) bool {
-	return x.Rev == a.Rev || a.Was != "" && x.Rev == a.Was || x.Kind != model.Rewrite && x.Ask != "" && x.Ask == a.Question
+	return x.Rev == a.Rev || a.Was != "" && x.Rev == a.Was || !a.Work && x.Kind != model.Rewrite && x.Ask != "" && x.Ask == a.Question
 }
 
 // rename keeps what the person did when a decision goes by its other id now.
@@ -406,9 +417,9 @@ func (h *Hub) leave(c chan []byte) {
 // find returns the open decision with this id.
 func (h *Hub) find(id string) (model.Ask, bool) {
 	if h.snap != nil {
-		for _, a := range h.snap.Asks {
+		for a := range h.snap.Every() {
 			if a.ID == id {
-				return a, true
+				return *a, true
 			}
 		}
 	}
@@ -423,9 +434,9 @@ func (h *Hub) currentDecision(id, rev string) (model.Ask, bool) {
 	if f, ok := h.feed.(interface{ RefreshDecisions() bool }); ok && !f.RefreshDecisions() {
 		return model.Ask{}, false
 	}
-	for _, a := range h.feed.Snapshot(h.now()).Asks {
+	for a := range h.feed.Snapshot(h.now()).Every() {
 		if a.ID == id && a.Rev == rev && a.Fold != "closed" && a.Fold != deck.Note {
-			return a, true
+			return *a, true
 		}
 	}
 	return model.Ask{}, false

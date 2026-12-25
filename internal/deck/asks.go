@@ -135,6 +135,55 @@ func written(a *model.Ask, c card.Card) {
 	}
 }
 
+// yours makes each row of the work file that waits for the person something to
+// answer, like a decision. A row that names a decision which is here stays
+// without: nothing waits twice.
+func (b *builder) yours() {
+	if b.snap.Plan == nil {
+		return
+	}
+	p := *b.snap.Plan // the file is read once, and shared by every snapshot
+	p.Work = slices.Clone(p.Work)
+	b.snap.Plan = &p
+	mate := ""
+	if len(b.Homes) > 0 { // the first mate wrote the row, so the reply goes there
+		mate = b.Homes[0].Name
+	}
+	seen := map[string]bool{}
+	for i := range p.Work {
+		j := &p.Work[i]
+		if j.State != "you" {
+			continue
+		}
+		if at := slices.IndexFunc(b.snap.Asks, func(a model.Ask) bool {
+			return j.Card != "" && a.Fold != "closed" && a.Fold != Note && Same(a.ID, j.Card)
+		}); at >= 0 {
+			j.Card = b.snap.Asks[at].ID
+			continue
+		}
+		key := revision(j.Group, j.Title)
+		if j.ID != "" {
+			key = revision(j.ID)
+		}
+		if j.Card = ""; seen[key] { // the same row again
+			continue
+		}
+		seen[key] = true
+		a := model.Ask{}
+		if j.Own != nil {
+			written(&a, *j.Own)
+		}
+		a.ID, a.Work, a.Carded, a.Asked = "work/"+key[:12], true, false, false
+		a.Agent, a.Name, a.Project, a.Question = mate, j.Group, j.Group, j.Title
+		a.Waits, a.Since, a.Due = j.Act, j.At, j.Due
+		if len(a.Links) == 0 && j.Proof != nil {
+			a.Links = []words.Link{*j.Proof}
+		}
+		a.Rev = revision(a.Question, a.What, a.Waits, a.Options, a.Flow, a.Due)
+		j.Ask = &a
+	}
+}
+
 // try runs f and reports false when it panics: one bad record must not stop
 // the server or hide the other records.
 func try(what string, f func()) (ok bool) {

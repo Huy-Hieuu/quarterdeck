@@ -126,7 +126,7 @@ func TestBook(t *testing.T) {
 }
 
 func TestReadWork(t *testing.T) {
-	p, err := Read([]byte(`{"checked":"2026-12-24T10:38","extra":1,"dates":[
+	p, _, err := Read([]byte(`{"checked":"2026-12-24T10:38","extra":1,"dates":[
 	{"when":"2026-12-28","title":"Launch \u001b[2J","who":"Dana"},{"when":"2026-12-25T09:30","title":"Call","who":"you"},{"when":"some day","title":"Later"},{"when":"2026-12-25"}],
 	"work":[{"title":"Page","state":"done","at":"2026-12-23","proof":"https://example.com/1"},{"title":"Bad link","state":"done","proof":"javascript:1"},{"title":"Odd","state":"flying"},{"state":"done"}]}`), now.Location())
 	if err != nil || len(p.Dates) != 3 || len(p.Work) != 2 {
@@ -138,7 +138,36 @@ func TestReadWork(t *testing.T) {
 	if p.Work[0].Proof == nil || p.Work[1].Proof != nil || p.Work[0].Checked != p.Checked || p.Checked != now.Unix()-120 {
 		t.Errorf("%+v", p.Work)
 	}
-	if _, err := Read([]byte(`[1]`), now.Location()); err == nil {
+	if _, _, err := Read([]byte(`[1]`), now.Location()); err == nil {
 		t.Error("a list is no work file")
+	}
+}
+
+// A row that waits for the person may have the fields of a card. One mistake in
+// them costs the choices, never the row.
+func TestReadChoicesOfARow(t *testing.T) {
+	b := []byte(`{"work":[
+	{"id":"photo","title":"Which photo?","group":"Shop","state":"you","card":"a/b","why":"It is missing.","now":["Page","Photo"],"options":[{"label":"Bread","why":"fast","recommended":true,"flow":["Use it","Go live"],"end":{"text":"Today","tone":"good"}},{"label":"Bakers","reply":"bakers","flow":["Take it","Go live"],"end":{"text":"Later"}}]},
+	{"title":"Bad","state":"you","date":"2026-12-24","options":[{"why":"no label"}]},
+	{"title":"Plain","state":"you","date":"2026-12-24T15:00"}]}`)
+	p, bad, err := Read(b, now.Location())
+	if err != nil || bad != 1 || len(p.Work) != 3 {
+		t.Fatalf("%v, %d bad, %+v", err, bad, p)
+	}
+	x := p.Work[0]
+	if x.ID != "photo" || x.Card != "a/b" || x.Own == nil || x.Own.Why != "It is missing." || len(x.Own.Now) != 2 || x.Own.Options[0].Reply != "Bread" || x.Own.Options[0].End == nil {
+		t.Errorf("%+v %+v", x, x.Own)
+	}
+	if x := p.Work[1]; x.Own != nil || x.Due-x.When != 86400-1 {
+		t.Errorf("%+v", x)
+	}
+	if x := p.Work[2]; x.Due != x.When {
+		t.Errorf("%+v", x)
+	}
+	if says, ok := Check(b); !ok || len(says) != 1 || !strings.Contains(says[0], "Bad: option 1 has no label") {
+		t.Errorf("%q %v", says, ok)
+	}
+	if _, ok := Check([]byte(`{"id":"a/b","question":"Go?"}`)); ok {
+		t.Error("a card is no work file")
 	}
 }

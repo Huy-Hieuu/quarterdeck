@@ -98,6 +98,7 @@ func Build(in Input) *model.Snapshot {
 	b.terminals()
 	b.boards()
 	b.asks()
+	b.yours()
 	b.finish()
 	b.week()
 	return b.snap

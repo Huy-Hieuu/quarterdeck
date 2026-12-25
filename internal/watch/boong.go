@@ -77,12 +77,22 @@ func (u *ui) fitView() {
 // there when the screen has room to spare.
 func (u *ui) wide(g *grid) {
 	W, H := g.W, g.H
+	u.listed = u.view == "" && W >= listFrom
 	u.status(g, 1, 0, W-2)
 	cw := u.columnWidth(W)
 	if u.view != "" {
 		cw = max(cw, min(W-4, pageWide))
 	}
 	x := (W - cw) / 2
+	sw := min(W-x-cw-6, 38)
+	if u.listed {
+		room := W - 8 - cw // the list first: its titles are what one reads to choose
+		lw := min(room-sideLeast, max(listWell, room-38), listMost)
+		sw = min(room-lw, 38)
+		at := (W - lw - cw - sw - 6) / 2
+		x = at + lw + 3
+		u.queue(g, at, 3, lw, H-6)
+	}
 	u.footH = 0
 	aw := u.askWidth(W) // the talk with the agent stands beside a page when there is room
 	if u.askBeside = aw > 0; aw > 0 {
@@ -110,9 +120,11 @@ func (u *ui) wide(g *grid) {
 		u.talkColumn(g, x, 2, cw, H-4)
 	}
 	switch at := x + cw + 5; {
-	case u.view == "" && W-1-at >= sideLeast:
-		w := min(W-1-at, 38)
-		u.side(g, at, 3, w, H-6)
+	case u.view == "" && sw >= sideLeast:
+		if u.listed {
+			at -= 2
+		}
+		u.side(g, at, 3, sw, H-6)
 	case u.view == "":
 		u.ending(g, x, 1, cw)
 	}
@@ -149,7 +161,7 @@ func (u *ui) phone(g *grid) {
 	if u.view == "" && u.typing == "date" { // it was written before the window got low
 		u.view = "dates"
 	}
-	u.askBeside, u.footH = false, g.H-view
+	u.askBeside, u.listed, u.footH = false, false, g.H-view
 	if u.view != "" {
 		u.page(g, 0, 0, W, view)
 		return
@@ -212,13 +224,20 @@ func (u *ui) cardKeys() []hint {
 		}
 		return list
 	}
-	return []hint{
+	list := []hint{
 		{"1-9", t("kPick"), "", nil},
 		{"a-z", t("kTalk"), "ask", u.start},
 		{"Tab", t("tryIt"), "pv", func() { u.look(u.seen + 1) }},
 		{"← →", t("kCard"), "turn", func() { u.move(1) }},
 		{"⌫", t("kUndo"), "undo", u.undo},
 		lead, help}
+	if u.listed {
+		list[3].key = "↑ ↓"
+	}
+	if len(u.trail) > 0 {
+		list = append(list, hint{"Esc", t("goBack"), "back", u.back})
+	}
+	return list
 }
 
 type hint struct {
@@ -306,6 +325,8 @@ func (u *ui) status(g *grid, x, y, w int) {
 		l := look{}
 		if tabs {
 			l.Zn = u.zone("tab:", func() { u.toSection("") })
+		} else { // there is no list beside the card: this opens it
+			l.Zn = u.zone("all", func() { u.toggle("work") })
 		}
 		x = g.Text(x, y, "◆ ", p.You, l)
 		l.At = bold
@@ -320,7 +341,7 @@ func (u *ui) status(g *grid, x, y, w int) {
 		}
 	}
 	// What arrives never takes the place of the open card. It is one badge here.
-	if k := u.countNew(); k > 0 {
+	if k := u.countNew(); k > 0 && !u.listed {
 		z := u.zone("new", u.toNew)
 		fade := 1 - u.part(arriving)
 		x = g.Text(x-1, y, " "+num(k)+" "+t("newOnes")+" ", paint.Mix(p.You, p.Bg, fade), look{Bg: paint.Mix(p.YouBg, p.Bg, fade), At: bold, Zn: z}) + 2

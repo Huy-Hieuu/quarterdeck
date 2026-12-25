@@ -30,6 +30,7 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/demo"
 	"github.com/Huy-Hieuu/quarterdeck/internal/live"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/plan"
 	"github.com/Huy-Hieuu/quarterdeck/internal/say"
 	"github.com/Huy-Hieuu/quarterdeck/internal/screen"
 	"github.com/Huy-Hieuu/quarterdeck/internal/server"
@@ -410,7 +411,12 @@ func checkCards(files []string) error {
 		if err != nil {
 			return err
 		}
-		says := card.Check(b)
+		says := ""
+		if rows, ok := plan.Check(b); ok { // the work file: its rows have options too
+			says = strings.Join(rows, "; ")
+		} else {
+			says = card.Check(b)
+		}
 		if says == "" {
 			says = "ok"
 		} else {

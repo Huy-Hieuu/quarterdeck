@@ -1,0 +1,38 @@
+ ◆ 7 đợi bạn   1 mới   ✕ 1 kẹt         14:19
+ ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
+ ✓ Đã chọn: Bây giờ            ↶ hoàn tác 6s
+ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸──────────
+
+ ◆ shop-api · đợi 2 giờ                5 / 7▐
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+   Corner Shop · Order search               ▐
+   Ai được dùng tìm kiếm đơn hàng mới       ▐
+   trước?                                   ▐
+   Tìm kiếm mới trả về một đơn cũ trong     ▐
+   một giây. Bản cũ mất tám giây.           ▐
+   ↗ git.example.com/shop/pull/214          ▐
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+
+  Hiện tại
+ ╭───────────╮  ╭─────────────╮
+ │ Người tìm │─▸│ Tìm kiếm cũ │
+ ╰───────────╯  ╰─────────────╯
+   ╭──────────╮
+ ─▸│ Đơn hàng │
+   ╰──────────╯
+
+  1 Nhân viên nên chọn
+ ┏━━━━━━━━━━━━━━┓  ╭──────────────╮
+ ┃ 11 nhân viên ┃─▸│ Tìm kiếm mới │
+ ┗━━━━━━━━━━━━━━┛  ╰──────────────╯
+   ╭──────────╮
+
+  1 Nhân…   2 Một p…   3 Tất cả   /c Chốt
+ ╭─ Nhắn shop-api ─────────────────────────╮
+ │ Lời của bạn tới thẳng shop-api. Chưa…   │
+ ╰─────────────────────────────────────────╯
+ Kế tiếp: Corner Shop · Ảnh nào mở đầu t… +5
+      Giữ rồi trượt, hoặc chạm một cái
+                   ▛▀▀ ▀▀▖
+                   ▌  ●  ▌
+                   ▝▀▀ ▀▀▘

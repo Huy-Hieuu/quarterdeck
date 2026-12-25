@@ -354,10 +354,11 @@ func (f *Feed) readNotes() bool {
 		}
 		var p *model.Plan
 		var b []byte
+		bad := 0
 		if err == nil {
 			f.work = fi.ModTime()
 			if b, err = source.ReadLocalFile(f.cfg.Work); err == nil {
-				p, err = plan.Read(b, time.Local)
+				p, bad, err = plan.Read(b, time.Local)
 			}
 		}
 		if err != nil {
@@ -368,7 +369,11 @@ func (f *Feed) readNotes() bool {
 		f.plan = p
 		f.mu.Unlock()
 		changed = true
-		note("work file", "")
+		if bad > 0 {
+			note("work file", fmt.Sprintf("cannot use the options of %d rows, see quarterdeck card check", bad))
+		} else {
+			note("work file", "")
+		}
 	}
 	return changed
 }

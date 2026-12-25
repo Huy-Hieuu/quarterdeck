@@ -160,7 +160,12 @@ type ui struct {
 	done     *receipt
 	picked   time.Time               // last choice
 	moved    time.Time               // last time the card changed without a key
-	order    []string                // the open decisions, when the open card was last one of them
+	order    []string                // the list as the person saw it last
+	at       map[string]int          // the place of each in it
+	heads    map[string]string       // the group each line stands under
+	ghosts   []ghost                 // lines of what waits no more
+	listAt   int                     // rows the list is scrolled
+	listed   bool                    // it is on the screen
 	past     []choice                // answered here, for undo
 	settled  map[string]bool         // dates handled here, until the snapshot says the same
 	answered map[string]int64        // the same for decisions, and when
@@ -373,7 +378,7 @@ func (u *ui) unsent() (out []string) {
 	if u.snap == nil || u.link.unsent() == 0 {
 		return nil
 	}
-	for _, a := range u.snap.Asks {
+	for a := range u.snap.Every() {
 		if a.Answer != nil && a.Answer.State == "pending" {
 			out = append(out, a.Answer.Text)
 		}
@@ -381,8 +386,8 @@ func (u *ui) unsent() (out []string) {
 	return out
 }
 
-// open lists the decisions that wait: dates whose time has come, then the
-// others in their order.
+// open lists what waits: dates whose time has come, the decisions and the rows
+// of the work file, as the person saw them last. What is new comes after that.
 func (u *ui) open() []*model.Ask {
 	if u.snap == nil {
 		return nil
@@ -393,14 +398,24 @@ func (u *ui) open() []*model.Ask {
 			out = append(out, a)
 		}
 	}
-	for i := range u.snap.Asks {
-		a := &u.snap.Asks[i]
+	cards := -1 // how many are no rows of the work file
+	for a := range u.snap.Every() {
+		if a.Work && cards < 0 {
+			cards = len(out)
+		}
 		if a.ID == u.cur && a.Fold != "closed" || a.Fold == "" || u.all && a.Fold != "closed" && a.Fold != "answered" {
-			if a.ID == u.held || a.Open() && u.answered[a.ID] == 0 {
+			if (a.ID == u.held || a.Open() && u.answered[a.ID] == 0) && !(a.Work && slices.ContainsFunc(out[:cards], func(b *model.Ask) bool { return covers(b, a) })) {
 				out = append(out, a)
 			}
 		}
 	}
+	line := func(a *model.Ask) int {
+		if i, ok := u.at[a.ID]; ok {
+			return i
+		}
+		return len(u.at)
+	}
+	slices.SortStableFunc(out, func(a, b *model.Ask) int { return line(a) - line(b) })
 	return out
 }
 
@@ -424,18 +439,6 @@ func place(list []*model.Ask, id string) int {
 	return -1
 }
 
-// keepOrder notes the order the person sees, as long as the open card is in it.
-func (u *ui) keepOrder() {
-	list := u.open()
-	if u.held != "" || place(list, u.cur) < 0 {
-		return
-	}
-	u.order = u.order[:0]
-	for _, a := range list {
-		u.order = append(u.order, a.ID)
-	}
-}
-
 // hold keeps a decision in its place while its choice is on the way to the
 // server. A snapshot may come back sooner than the word that it worked, and in
 // that one a put-off decision is already the last.
@@ -443,7 +446,7 @@ func (u *ui) hold(id string, i int) {
 	if u.cur == "" {
 		u.cur = id
 	}
-	u.keepOrder()
+	u.arrive()
 	u.held, u.chosen, u.picked = id, i, u.now()
 }
 
@@ -479,9 +482,9 @@ func (u *ui) find(id string) *model.Ask {
 		}
 	}
 	if u.snap != nil {
-		for i := range u.snap.Asks {
-			if u.snap.Asks[i].ID == id {
-				return &u.snap.Asks[i]
+		for a := range u.snap.Every() {
+			if a.ID == id {
+				return a
 			}
 		}
 	}
@@ -505,10 +508,13 @@ func (u *ui) update(s *model.Snapshot) {
 		u.resumed, u.reloading, u.checked = false, false, s.Now
 	}
 	u.lookForNewer()
-	u.keepOrder()
+	listed := u.open()
 	before, talked := u.cur, 0
 	if a := u.find(u.cur); a != nil {
 		talked = said(a)
+	}
+	for a := range s.Every() {
+		u.ways(a)
 	}
 	u.snap, u.offline, u.dated, u.mated = s, false, nil, nil
 	u.toMarked()
@@ -531,12 +537,17 @@ func (u *ui) update(s *model.Snapshot) {
 		u.bounced(was, s)
 	}
 	u.arrived(first)
+	u.went(listed)
+	if now := u.now(); first && len(u.order) == 0 || now.Sub(u.present) > awayFor && now.Sub(u.born) > awayFor {
+		u.arrange()
+	}
 	lost := u.final
 	if place(u.open(), u.cur) < 0 { // answered elsewhere or settled: the one after it opens
 		next := u.after(u.cur)
 		if u.cur = ""; next != "" {
 			u.turnTo(next)
 			u.stop(turning)
+			u.arrive()
 		}
 	}
 	if before != "" && u.cur != before {
@@ -550,7 +561,7 @@ func (u *ui) update(s *model.Snapshot) {
 	if a := u.find(u.cur); a != nil && u.cur == before && said(a) > talked {
 		u.play(revealing, a.ID)
 	}
-	waits := slices.ContainsFunc(s.Asks, func(a model.Ask) bool { return lastTurn(&a).Wait })
+	waits := waiting(s)
 	if _, ok := u.moves[thinking]; waits && !ok {
 		u.play(thinking, "")
 	} else if !waits {
@@ -565,6 +576,16 @@ func (u *ui) update(s *model.Snapshot) {
 			u.problem("stale")
 		}
 	}
+}
+
+// waiting reports a question that a helper still works on.
+func waiting(s *model.Snapshot) bool {
+	for a := range s.Every() {
+		if lastTurn(a).Wait {
+			return true
+		}
+	}
+	return false
 }
 
 // said counts the messages the helper is done with.
@@ -583,21 +604,16 @@ func said(a *model.Ask) int {
 
 // bounced copies a reply of this window that did not arrive, and says so.
 func (u *ui) bounced(was, is *model.Snapshot) {
-	for i := range was.Asks {
-		x := was.Asks[i].Answer
-		id := was.Asks[i].ID
+	for old := range was.Every() {
+		x, id := old.Answer, old.ID
 		if x == nil || x.State != "pending" && x.State != "sending" || !slices.ContainsFunc(u.past, func(c choice) bool { return c.id == id }) {
 			continue
 		}
-		at := slices.IndexFunc(is.Asks, func(a model.Ask) bool { return a.ID == id })
-		if at < 0 {
-			continue
-		}
 		// The question may have changed before the reply left. Then the answer is gone.
-		if a := &is.Asks[at]; a.Answer != nil && a.Answer.State != "failed" || a.Answer == nil && a.Rev == was.Asks[i].Rev {
+		if a := u.find(id); a == nil || a.Answer != nil && a.Answer.State != "failed" || a.Answer == nil && a.Rev == old.Rev {
 			continue
 		}
-		copied := withTalk(x.Text, was.Asks[i].Context)
+		copied := withTalk(x.Text, old.Context)
 		if u.done != nil && u.done.about == id {
 			u.done = nil
 			u.stop(undoing)
@@ -645,14 +661,15 @@ func (u *ui) arrived(first bool) {
 		}
 		if empty {
 			u.cur, empty = a.ID, false
+			u.arrange()
 			u.play(rising, a.ID)
 			continue
 		}
 		u.fresh[a.ID] = true
 		u.play(arriving, a.ID)
 	}
-	for i := range u.snap.Asks { // a folded one is not new when it is unfolded
-		u.known[u.snap.Asks[i].ID] = true
+	for a := range u.snap.Every() { // a folded one is not new when it is unfolded
+		u.known[a.ID] = true
 	}
 	for id := range u.fresh {
 		if place(list, id) < 0 {
@@ -729,6 +746,7 @@ func (u *ui) move(by int) {
 	}
 	i := max(place(list, u.cur), 0)
 	u.turnTo(list[(i+by+len(list))%len(list)].ID)
+	u.arrange()
 }
 
 // ---- the picture
@@ -788,7 +806,7 @@ func (u *ui) look(i int) {
 // ---- pages
 
 func (u *ui) show(view string) {
-	if view != "" && view != u.view {
+	if view != "" && view != u.view && (u.narrow || view != "pic" && view != "read") {
 		u.mark()
 	}
 	u.showOnly(view)
@@ -1079,6 +1097,8 @@ func (u *ui) back() {
 		u.toMate("")
 	case u.view != "":
 		u.leavePage()
+	case !u.narrow && len(u.trail) > 0: // it was opened from a page
+		u.goBack()
 	default:
 		u.say(u.words.T("quitHow"), toastFor)
 	}
@@ -1120,13 +1140,15 @@ func (u *ui) choose(i int) {
 	switch {
 	case u.putOff:
 		if i < 3 {
-			u.away(a, i)
+			u.away(a, i, i)
 		}
 	case i >= len(a.Options) || u.final != "":
 	case u.dueOf(a) != nil:
 		u.chooseDue(a, i)
 	case a.Options[i].Input: // only an answer once the value is typed
 		u.openFinal(a.Options[i].Reply+" ", a.Options[i].Reply)
+	case a.Work && a.Options[i].Reply == "":
+		u.away(a, 0, i)
 	default:
 		u.decide(a, i, a.Options[i].Reply, a.Options[i].Label, "")
 	}
@@ -1147,6 +1169,16 @@ func (u *ui) wayOut(kind string) {
 // here, so it has its place in the list.
 func (u *ui) close(a *model.Ask, r *receipt) {
 	u.done = r
+	long := undoFor
+	if r.leaves { // the server waits this long
+		long = time.Duration(u.snap.Can.Undo) * time.Second
+	}
+	u.stands(a, r.leaves, long)
+	defer func() {
+		m := u.moves[undoing]
+		m.long = long
+		u.moves[undoing] = m
+	}()
 	delete(u.drafts, a.ID)
 	delete(u.finals, a.ID)
 	if u.cur != a.ID && u.cur != "" { // the person went on to another card, or a refresh did
@@ -1159,6 +1191,7 @@ func (u *ui) close(a *model.Ask, r *receipt) {
 	u.gone, u.goneOff = &was, u.putOff
 	delete(u.fresh, next)
 	u.held, u.final, u.cur, u.putOff, u.scroll, u.stay, u.seen = "", "", next, false, 0, false, -1
+	u.arrive()
 	if u.view == "pic" || u.view == "read" {
 		u.view = ""
 	}
@@ -1222,10 +1255,6 @@ func (u *ui) decide(a *model.Ask, i int, text, label, kind string) {
 			}
 			u.close(now, r)
 			u.answered[id] = u.now().Unix()
-			if m, ok := u.moves[undoing]; ok && send { // the server waits this long
-				m.long = time.Duration(u.snap.Can.Undo) * time.Second
-				u.moves[undoing] = m
-			}
 			r.text = strings.TrimSpace(r.text)
 			if !send && done != copyDone {
 				u.done = nil

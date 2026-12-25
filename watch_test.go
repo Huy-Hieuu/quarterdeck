@@ -13,8 +13,8 @@ import (
 )
 
 const (
-	backups = "Switch the backups to the new storage on PROD?"
-	offer   = "Send the offer to Dana?"
+	backups   = "Switch the backups to the new storage on PROD?"
+	databases = "Delete three old test"
 )
 
 // open waits until this decision is the card with the choices, not only a row.
@@ -38,29 +38,29 @@ func (s *session) open(question, place string) {
 func TestWatchKeys(t *testing.T) {
 	p := newPlace(t, nil)
 	s := terminal(t, 130, 40, p.env, "watch", "--demo")
-	s.open(backups, "1 / 5")
+	s.open(backups, "1 / 7")
 	s.press("\x1b[B")
-	s.open(offer, "2 / 5")
+	s.open(databases, "2 / 7")
 	s.press("\x1b[A")
-	s.open(backups, "1 / 5")
+	s.open(backups, "1 / 7")
 	s.press("\t") // what does the first choice change?
 	s.see("New store", "Half the price")
 	s.press("\r")
-	s.see("✓ Copied: switch", "paste it to data", "↶ ⌫", "4 waiting for you")
-	s.open(offer, "1 / 4")
+	s.see("✓ Copied: switch", "paste it to data", "↶ ⌫", "6 waiting for you")
+	s.open(databases, "1 / 6")
 	if got := p.read("clip"); got != "switch" {
 		t.Errorf("copied %q", got)
 	}
 	s.press("/z")
-	s.see("Undone", "5 waiting for you")
-	s.open(backups, "1 / 5")
+	s.see("Undone", "7 waiting for you")
+	s.open(backups, "1 / 7")
 
 	// The same digit twice in a row answers one question, not two.
 	s.press("1")
 	s.press("1")
-	s.see("4 waiting for you")
+	s.see("6 waiting for you")
 	time.Sleep(300 * time.Millisecond)
-	if !strings.Contains(s.text(), "4 waiting for you") {
+	if !strings.Contains(s.text(), "6 waiting for you") {
 		t.Errorf("a double press answered two questions:\n%s", s.text())
 	}
 	time.Sleep(600 * time.Millisecond)
@@ -68,9 +68,9 @@ func TestWatchKeys(t *testing.T) {
 	s.press("what is it for?") // a letter is text at once
 	s.see("┃ what is it for?", "⏎ send")
 	s.press("\r")
-	s.see("what is it for?", "from demo", "Write to first mate")
+	s.see("what is it for?", "from demo", "Write to data")
 	s.press("\x1b[200~start\nnow, 1 j q\x1b[201~")
-	s.see("┃ start now, 1 j q", "4 waiting for you") // text, and no key of it did anything
+	s.see("┃ start now, 1 j q", "6 waiting for you") // text, and no key of it did anything
 	s.press("\x1b")
 	time.Sleep(700 * time.Millisecond)
 	s.press("/c") // what he said is no sentence to decide with
@@ -81,9 +81,9 @@ func TestWatchKeys(t *testing.T) {
 	time.Sleep(100 * time.Millisecond)
 	s.press("1")
 	time.Sleep(700 * time.Millisecond)
-	s.see("4 waiting for you", "┏━ Decide")
+	s.see("6 waiting for you", "┏━ Decide")
 	s.press("c")
-	s.see("✓ Copied: start now, 1 j", "3 waiting for you")
+	s.see("✓ Copied: start now, 1 j", "5 waiting for you")
 	if got := p.read("clip"); !strings.HasPrefix(got, "start now, 1 j (what I said before I decided") || !strings.Contains(got, "me: what is it for?") {
 		t.Errorf("copied %q", got)
 	}
@@ -108,7 +108,7 @@ func TestWatchKeys(t *testing.T) {
 func TestWatchTypesVietnamese(t *testing.T) {
 	p := newPlace(t, nil)
 	s := terminal(t, 110, 32, p.env, "watch", "--demo", "--lang", "vi")
-	s.see("5 đợi bạn")
+	s.see("7 đợi bạn")
 	s.press("/+")
 	s.see("esc đóng")
 	s.press("goi\x7f\x7f\x7fgọi Lan thu\x7f\x7fhứ 6 21")
@@ -132,14 +132,14 @@ func TestWatchTypesVietnamese(t *testing.T) {
 func TestWatchPointer(t *testing.T) {
 	p := newPlace(t, nil)
 	s := terminal(t, 110, 32, p.env, "watch", "--demo")
-	s.open(backups, "1 / 5")
-	s.click("Up next: Dana Cakes")
-	s.open(offer, "2 / 5")
+	s.open(backups, "1 / 7")
+	s.click("Up next: Storage")
+	s.open(databases, "2 / 7")
 	time.Sleep(900 * time.Millisecond)
-	s.click("[2]  Start later")
-	s.see("4 waiting for you", "✓ Copied")
+	s.click("[2]  Show me first")
+	s.see("6 waiting for you", "✓ Copied")
 	s.click("↶ ⌫")
-	s.see("5 waiting for you", "Undone")
+	s.see("7 waiting for you", "Undone")
 	s.click("/ commands")
 	s.click("q quota")
 	s.see("esc close")
@@ -149,13 +149,13 @@ func TestWatchPointer(t *testing.T) {
 	s.back("0")
 
 	s = terminal(t, 45, 38, p.env, "watch", "--demo")
-	s.see("5 waiting for you", "Switch the backups")
+	s.see("7 waiting for you", "Switch the backups")
 	s.press(strings.Repeat("\x1b[<65;20;20M", 12)) // the wheel, down to the end of the card
 	s.click("Later")
 	s.see("Tomorrow morning")
 	time.Sleep(time.Second)
 	s.click("Tomorrow morning")
-	s.see("4 waiting for you", offer)
+	s.see("6 waiting for you", databases)
 	s.pull(22, 36, 10, 32)
 	s.see("Tasks by mate")
 	s.click("Dates")
@@ -167,13 +167,13 @@ func TestWatchPointer(t *testing.T) {
 func TestWatchFitsEverySize(t *testing.T) {
 	p := newPlace(t, nil)
 	s := terminal(t, 45, 24, p.env, "watch", "--demo", "--lang", "vi")
-	s.see("5 đợi bạn", "Chuyển bản sao lưu")
+	s.see("7 đợi bạn", "Chuyển bản sao lưu")
 	s.press("\x1b[B")
-	s.see("Gửi báo giá cho Dana?")
+	s.see("Xoá ba database thử")
 	for _, size := range [][2]int{{120, 40}, {80, 10}, {40, 4}, {20, 2}, {10, 1}, {200, 60}, {60, 24}, {45, 19}, {45, 38}} {
 		s.resize(size[0], size[1])
 		if size[0] >= 40 {
-			s.see("Gửi báo giá cho Dana?")
+			s.see("Xoá ba database thử")
 		}
 		time.Sleep(60 * time.Millisecond)
 	}
@@ -486,6 +486,60 @@ func TestAnswersInARow(t *testing.T) {
 	s.open(shipping("Elder"), "4 / 4")
 	time.Sleep(6500 * time.Millisecond) // the server looks again
 	s.open(shipping("Elder"), "4 / 4")
+	s.press("\x03")
+	s.back("0")
+}
+
+// The rows of the work file that wait for the person are in the same list as the
+// decisions. A pick there goes to the first mate, and can be taken back.
+func TestRowsOfTheWorkFileInTheList(t *testing.T) {
+	c := deliver(2)
+	c["cards"], c["work"] = "~/cards", "~/work.json"
+	p := newPlace(t, c)
+	p.six(true)
+	p.write("work.json", `{"checked":"2026-12-24T10:00","work":[
+		{"title":"Look at the apple page","state":"you","group":"Shop","card":"first mate/apple"},
+		{"id":"photo","title":"Which photo is first?","state":"you","group":"Shop","options":[{"label":"Bread","reply":"take the bread"},{"label":"Bakers","reply":"take the bakers"}]},
+		{"title":"Sign the contract","state":"you","group":"Shop","act":"page three","date":"`+time.Now().Add(time.Hour).Format("2006-01-02T15:04")+`"}]}`)
+	s := terminal(t, 140, 40, p.env, "watch")
+	s.open("Sign the contract", "1 / 8") // it is due first
+	s.see("8 waiting for you", "To do: page three", "Within 24 hours", shipping("Apple"), "Which photo is first?")
+	if strings.Contains(s.text(), "Look at the apple") {
+		t.Errorf("one item twice:\n%s", s.text())
+	}
+	s.press("2")
+	s.see("so it stays")
+	s.press("1")
+	s.open(shipping("Apple"), "1 / 7")
+	s.see("✓ Sign the contract")
+	s.press("/z")
+	s.open("Sign the contract", "1 / 8")
+	s.click("Which photo is first?")
+	s.open("Which photo is first?", "8 / 8")
+	time.Sleep(900 * time.Millisecond)
+	s.press("2")
+	s.see("7 waiting for you")
+	s.until("the reply", func(string) bool { return strings.Contains(p.read("sent"), "take the bakers") })
+	if sent := p.read("sent"); strings.Contains(sent, "I have done") || !strings.Contains(sent, `"agent":"first mate"`) {
+		t.Errorf("sent %s", sent)
+	}
+	s.press("\x03")
+	s.back("0")
+
+	// The same title with something new to do is a new question.
+	p.write("work.json", `{"work":[{"id":"photo","title":"Which photo is first?","state":"you","group":"Shop","act":"send me another one"}]}`)
+	s = terminal(t, 140, 40, p.env, "watch")
+	s.see("7 waiting for you")
+	s.click("Which photo is first?")
+	s.open("Which photo is first?", "7 / 7")
+	s.see("To do: send me another one")
+	time.Sleep(900 * time.Millisecond)
+	s.press("2") // tomorrow
+	s.see("6 waiting for you")
+	s.press("\x03")
+	s.back("0")
+	s = terminal(t, 140, 40, p.env, "watch")
+	s.see("6 waiting for you")
 	s.press("\x03")
 	s.back("0")
 }

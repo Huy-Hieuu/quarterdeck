@@ -106,6 +106,7 @@ type luggage struct {
 	Snap                        *model.Snapshot
 	Cur, View, Theme            string
 	Order                       []string
+	Heads                       map[string]string
 	All, Stay                   bool
 	Agent, Sel, Down, Seen      int
 	Scroll                      int
@@ -123,7 +124,7 @@ type luggage struct {
 }
 
 func (u *ui) pack() *luggage {
-	l := &luggage{Snap: u.snap, Cur: u.cur, View: u.view, Order: u.order, All: u.all, Stay: u.stay, Agent: u.agent, Sel: u.sel, Down: u.down, Seen: u.seen, Scroll: u.scroll,
+	l := &luggage{Snap: u.snap, Cur: u.cur, View: u.view, Order: u.order, Heads: u.heads, All: u.all, Stay: u.stay, Agent: u.agent, Sel: u.sel, Down: u.down, Seen: u.seen, Scroll: u.scroll,
 		Typing: u.typing, Target: u.target, Text: string(u.field.text), At: u.field.at, Final: u.final, Rev: u.rev, Base: u.base, Date: u.editDate,
 		Drafts: u.drafts, Finals: u.finals, Answered: u.answered, Undone: u.undone, Checked: u.checked, Panes: u.panes, Trail: u.trail}
 	if !u.auto {
@@ -160,9 +161,11 @@ func (u *ui) unpack(l *luggage) {
 	if l.Snap == nil {
 		return
 	}
-	u.cur, u.order, u.all = l.Cur, l.Order, l.All
+	u.cur, u.all = l.Cur, l.All
+	u.setOrder(l.Order)
+	u.heads = l.Heads
 	u.update(l.Snap)
-	u.cur, u.order = l.Cur, l.Order
+	u.cur = l.Cur
 	u.view, u.stay, u.agent, u.sel, u.down, u.seen, u.scroll = l.View, l.Stay, l.Agent, l.Sel, l.Down, l.Seen, l.Scroll
 	u.trail, u.final, u.rev, u.base, u.finalAt = l.Trail, l.Final, l.Rev, l.Base, u.now()
 	u.typing, u.target, u.editDate, u.field = l.Typing, l.Target, l.Date, newField(l.Text)
@@ -268,7 +271,7 @@ func (u *ui) restartNow() bool {
 	if !u.link.mine() {
 		return true // the other process goes on with them
 	}
-	return u.link.unsent() == 0 && !slices.ContainsFunc(u.snap.Asks, func(a model.Ask) bool { return lastTurn(&a).Wait })
+	return u.link.unsent() == 0 && !waiting(u.snap)
 }
 
 // lookForNewer notes a newer program on disk.

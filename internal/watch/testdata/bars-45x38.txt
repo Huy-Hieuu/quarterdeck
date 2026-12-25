@@ -1,6 +1,6 @@
- ◆ 5 đợi bạn   ✕ 1 kẹt                 14:19
+ ◆ 7 đợi bạn   ✕ 1 kẹt                 14:19
  ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
- ◆ data · đợi 2 ngày                   5 / 5▐
+ ◆ data · đợi 2 ngày                   2 / 7▐
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
    Storage · Old test databases             ▐
    Xoá ba database thử đã cũ?               ▐
@@ -9,9 +9,9 @@
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
                                             ▐
   Hiện tại   1 Xoá   2 Cho xem trước        ▐
- Ổ đĩa   ■■■■■■■■■■■■■■   58%  trước 92%    ▐
- Bản sao ■■■■■■■■■■■■■■   41%  trước 35%    ▐
- → Tối nay trống thêm 40 GB                 ▐
+ Ổ đĩa   ■■■■■■■■■■■■■■   92%               ▐
+ Bản sao ■■■■■■■■■■■■■■   35%               ▐
+                                            ▐
                                             ▐
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
  ▎ 1   Xoá                        nên chọn  ▐
@@ -31,7 +31,7 @@
  ╭─ Nhắn data ─────────────────────────────╮
  │ Lời của bạn tới thẳng data. Chưa chốt…  │
  ╰─────────────────────────────────────────╯
- Kế tiếp: Storage · Chuyển bản sao lưu s… +3
+ Kế tiếp: Dana Cakes · Gửi báo giá cho D… +5
       Giữ rồi trượt, hoặc chạm một cái
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌

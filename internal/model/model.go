@@ -5,6 +5,7 @@ package model
 
 import (
 	"encoding/json"
+	"iter"
 	"slices"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/card"
@@ -116,6 +117,7 @@ type Ask struct {
 	Thread    []Turn       `json:"thread,omitempty"`
 	Context   string       `json:"context,omitempty"` // the talk in one line, it goes along with the reply
 	Carded    bool         `json:"card,omitempty"`    // the words and the picture are from a card file
+	Work      bool         `json:"work,omitempty"`    // a row of the work file, not a decision of an agent
 	Pic       *card.Pic    `json:"pic,omitempty"`
 	Flow      []string     `json:"now,omitempty"`   // how it works today, step by step
 	Facts     []string     `json:"facts,omitempty"` // what the choices are compared by: cost, time, risk
@@ -331,6 +333,32 @@ type Job struct {
 	Act     string      `json:"act,omitempty"`
 	Checked int64       `json:"checked,omitempty"`
 	Mate    string      `json:"mate,omitempty"` // whose work it is; "" is the first mate
+	Card    string      `json:"card,omitempty"` // the decision that stands for a row that waits for the person
+	Ask     *Ask        `json:"ask,omitempty"`  // or the row itself as something to answer
+
+	ID  string     `json:"-"` // keeps the talk and the answer when the title changes
+	Due int64      `json:"-"` // When, or the end of that day when it has no hour
+	Own *card.Card `json:"-"` // what the row says in the fields of a card
+}
+
+// Every goes through all that may wait for the person: the decisions, then the
+// rows of the work file.
+func (s *Snapshot) Every() iter.Seq[*Ask] {
+	return func(yield func(*Ask) bool) {
+		for i := range s.Asks {
+			if !yield(&s.Asks[i]) {
+				return
+			}
+		}
+		if s.Plan == nil {
+			return
+		}
+		for i := range s.Plan.Work {
+			if a := s.Plan.Work[i].Ask; a != nil && !yield(a) {
+				return
+			}
+		}
+	}
 }
 
 // Lane is the work of one mate as its own records have it.

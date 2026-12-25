@@ -2,13 +2,15 @@
 │                                           │
 │ ← tất cả mate                             │
 │                                           │
-│ first mate ──────────────── ● 2  ◆ 1  ✓ 3 │
+│ first mate ──────────────── ● 2  ◆ 3  ✓ 3 │
 │  đang làm                                 │
 │   ● Ghi chú phát hành            Bản beta │
 │▎  ● Tìm kiếm đơn                 Cửa hàng │
 │▎    Cửa hàng · tìm ra một đơn cũ trong    │
 │▎    một giây                              │
 │  đợi bạn                                  │
+│   ◆ Ảnh nào mở đầu trang cử…  Corner Shop │
+│   ◆ Gửi Lan hợp đồng đã ký     Dana Cakes │
 │   ◆ Gửi báo giá cho Dana?     đợi 35 phút │
 │  đang đợi                                 │
 │   ○ Duyệt ảnh chụp màn hình  Lan · 2 ngày │
@@ -21,8 +23,6 @@
 │  sắp làm                                  │
 │   · Tắt kho sao lưu cũ              05/01 │
 │   · Mời 20 người thử bản beta             │
-│                                           │
-│                                           │
 │                                           │
 │▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄  │
 │   ◆ Lịch       ✓ Sổ việc     ≡ 7 ngày     │

@@ -2,11 +2,11 @@
          │                                                                                          │
          │ Ai được dùng tìm kiếm đơn hàng mới trước?                                                │
          │                                                                                          │
-         │  Hiện tại   1 Nhân viên   2 Một phần khách   3 Tất cả    → Khách vẫn dùng tìm kiếm cũ    │
+         │  Hiện tại   1 Nhân viên   2 Một phần khách   3 Tất cả                      Tab xem trước │
          │ ╭─────────────────╮      ╭─────────────╮      ╭──────────╮                               │
          │ │ Người tìm       │─────▸│ Tìm kiếm cũ │─────▸│ Đơn hàng │                               │
-         │ ╰─ 11 nhân viên ─┬╯      ╰─ 8 giây ────╯      ╰▴─────────╯                               │
-         │                  └─▸ Tìm kiếm mới · 1 giây ────┘                                         │
+         │ ╰─────────────────╯      ╰─ 8 giây ────╯      ╰──────────╯                               │
+         │                                                                                          │
          │                                                                                          │
          │                                                                                          │
          │                                                                                          │

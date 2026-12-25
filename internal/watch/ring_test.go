@@ -216,7 +216,7 @@ func TestRingDim(t *testing.T) {
 	if s.view != "tasks" || !s.ringItems()[1].off || s.ringItems()[0].off {
 		t.Errorf("on %q: tasks dim %v, back dim %v", s.view, s.ringItems()[1].off, s.ringItems()[0].off)
 	}
-	s.feed(func(n *model.Snapshot) { n.Asks = n.Asks[:1] })
+	s.feed(func(n *model.Snapshot) { n.Asks, n.Plan = n.Asks[:1], nil })
 	if !s.ringItems()[5].off {
 		t.Error("next is possible with one decision")
 	}
@@ -227,7 +227,7 @@ func TestRingBack(t *testing.T) {
 	s := newStage(t, "en", "dem").phoneOf(45, 38)
 	s.write("half a thought")
 	s.tapItem(5) // the next decision
-	first, second := s.snap.Asks[0].ID, s.snap.Asks[1].ID
+	first, second := s.order[0], s.order[1]
 	if s.cur != second || s.typing != "" {
 		t.Fatalf("%s is open", s.cur)
 	}

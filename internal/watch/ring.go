@@ -2,6 +2,7 @@ package watch
 
 import (
 	"math"
+	"slices"
 	"time"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/paint"
@@ -200,16 +201,38 @@ type spot struct {
 	Agent                   int
 	Stay, PutOff            bool
 	Final, Rev, Base        string
+	Mate, Row               string // of a page: the mate that is open, and the chosen row
 }
 
 func (u *ui) here() spot {
-	return spot{u.view, u.cur, u.scroll, u.down, u.sel, u.seen, u.agent, u.stay, u.putOff, u.final, u.rev, u.base}
+	s := spot{u.view, u.cur, u.scroll, u.down, u.sel, u.seen, u.agent, u.stay, u.putOff, u.final, u.rev, u.base, u.mateOpen, ""}
+	if names := u.rowNames(); u.sel >= 0 && u.sel < len(names) {
+		s.Row = names[u.sel]
+	}
+	return s
+}
+
+// rowNames are the rows of a page that opens decisions. A row may have moved
+// when the person comes back to it.
+func (u *ui) rowNames() (out []string) {
+	switch u.view {
+	case "work":
+		for _, r := range u.rows() {
+			out = append(out, r.title)
+		}
+	case "tasks":
+		for _, r := range u.mates().rows {
+			out = append(out, r.key)
+		}
+	}
+	return out
 }
 
 // mark notes this place before another one opens. Only the one column has a
-// way back: beside each other the card and a page are both in sight.
+// way back; on a wide screen openRow has one, until another page opens.
 func (u *ui) mark() {
 	if !u.narrow {
+		u.trail = nil
 		return
 	}
 	if u.cur == "" && u.current() != nil {
@@ -277,6 +300,10 @@ func (u *ui) goBack() {
 		u.stop(turning)
 	}
 	u.scroll, u.down, u.sel, u.seen = s.Scroll, s.Down, s.Sel, s.Seen
+	u.mateOpen, u.mated = s.Mate, nil
+	if i := slices.Index(u.rowNames(), s.Row); i >= 0 && s.Row != "" {
+		u.sel = i
+	}
 	u.agent, u.stay, u.putOff = s.Agent, s.Stay, s.PutOff
 	if a := u.find(s.Final); a != nil && s.Final == u.cur && a.Rev == s.Rev {
 		u.final, u.rev, u.base, u.finalAt = s.Final, s.Rev, s.Base, u.now()
@@ -291,6 +318,7 @@ func (u *ui) hop(id string) {
 		u.showOnly("")
 	}
 	u.turnTo(id)
+	u.arrange()
 }
 
 func (u *ui) nextCard() {

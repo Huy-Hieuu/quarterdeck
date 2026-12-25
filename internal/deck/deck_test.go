@@ -433,3 +433,40 @@ func TestBoard(t *testing.T) {
 		t.Errorf("since %d, done at %d", r[0].Since-now, r[4].At-now)
 	}
 }
+
+// A row of the work file that waits for the person is something to answer, or
+// it names the decision that is. The file itself is shared, so it stays as it is.
+func TestRowsOfTheWorkFileWait(t *testing.T) {
+	home := &source.Home{Name: "first mate", Tasks: []*source.Task{{ID: "cart", Lines: []words.Line{line(5, "needs-decision [key=ship]: Ship the cart? ANSWER: 'ship it' or 'wait'")}}}}
+	first := Build(Input{Now: now, Homes: []*source.Home{home}, Config: config.Default()})
+	if len(first.Asks) != 1 {
+		t.Fatalf("%d decisions", len(first.Asks))
+	}
+	id := first.Asks[0].ID
+	pl := &model.Plan{File: true, Work: []model.Job{
+		{Title: "The cart", State: "you", Card: id},
+		{Title: "Sign it", State: "you", Act: "page 3", Group: "Shop", Due: now + 60},
+		{Title: "Sign it", State: "you", Act: "page 3", Group: "Shop"},
+		{Title: "Pick one", State: "you", ID: "pick", Card: "nobody/knows-it", Own: &card.Card{Why: "why", Options: []card.Option{{Label: "A", Reply: "a"}}}},
+		{Title: "Build", State: "running"},
+	}}
+	s := Build(Input{Now: now, Homes: []*source.Home{home}, Config: config.Default(), Plan: pl})
+	w := s.Plan.Work
+	if w[0].Ask != nil || w[0].Card != id || w[2].Ask != nil || w[4].Ask != nil {
+		t.Errorf("twins: %+v", w)
+	}
+	if a := w[1].Ask; a == nil || !a.Work || a.Agent != "first mate" || a.Waits != "page 3" || a.Due != now+60 || a.Project != "Shop" {
+		t.Errorf("%+v", a)
+	}
+	if a := w[3].Ask; a == nil || w[3].Card != "" || len(a.Options) != 1 || a.What != "why" || a.Question != "Pick one" {
+		t.Errorf("%+v", a)
+	}
+	if pl.Work[1].Ask != nil {
+		t.Error("the file that is shared changed")
+	}
+	was := *w[3].Ask
+	pl.Work[3].Title = "Pick the other one"
+	if a := Build(Input{Now: now, Homes: []*source.Home{home}, Config: config.Default(), Plan: pl}).Plan.Work[3].Ask; a.ID != was.ID || a.Rev == was.Rev {
+		t.Error("a row with an id is the same row under another title, with a new question")
+	}
+}

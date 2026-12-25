@@ -18,7 +18,11 @@ func TestWritingKeepsItsBox(t *testing.T) {
 			for h := tallFrom; h < 60; h += 1 + h/12 {
 				s.whole("writing", w, h)
 				text := s.shown.String()
-				for _, want := range []string{" 1 ", " 2 ", "hết", "Kế tiếp", "┏", "┗", "Chuyển", "Chưa"} {
+				next := "Kế tiếp"
+				if w >= listFrom {
+					next = "Đợi bạn" // the whole list
+				}
+				for _, want := range []string{" 1 ", " 2 ", "hết", next, "┏", "┗", "Chuyển", "Chưa"} {
 					if !strings.Contains(text, want) {
 						t.Fatalf("%+v %dx%d: no %q\n%s", panes, w, h, want, text)
 					}

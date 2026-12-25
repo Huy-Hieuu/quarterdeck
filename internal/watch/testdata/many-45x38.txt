@@ -1,6 +1,6 @@
- ◆ 17 đợi bạn   12 mới   ✕ 1 kẹt       14:19
+ ◆ 19 đợi bạn   12 mới   ✕ 1 kẹt       14:19
  ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
- ◆ data · đợi 19 giờ                  1 / 17▐
+ ◆ data · đợi 19 giờ                  1 / 19▐
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
    Storage · Backups                        ▐
    Chuyển bản sao lưu sang kho mới trên     ▐
@@ -31,7 +31,7 @@
  ╭─ Nhắn data ─────────────────────────────╮
  │ Lời của bạn tới thẳng data. Chưa chốt…  │
  ╰─────────────────────────────────────────╯
- Kế tiếp: Dana Cakes · Gửi báo giá cho… +15
+ Kế tiếp: Storage · Xoá ba database thử… +17
       Giữ rồi trượt, hoặc chạm một cái
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
