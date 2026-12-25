@@ -117,7 +117,7 @@ func upcoming(now time.Time, lang string, asking bool) *model.Plan {
 					{Label: in("The bread", "Ổ bánh mì"), Why: in("It is there already and loads fast.", "Có sẵn và tải nhanh."), Reply: "bread", Recommended: true, Flow: []string{in("Use the photo", "Dùng ảnh có sẵn"), in("Page goes live", "Đưa trang lên")}, End: end("good", "Live today", "Lên ngay hôm nay")},
 					{Label: in("The bakers", "Hai người thợ"), Why: in("Warmer, but it needs a new photo.", "Ấm hơn, nhưng phải chụp mới."), Reply: "bakers", Flow: []string{in("Take the photo", "Chụp ảnh mới"), in("Cut and light it", "Cắt và chỉnh sáng"), in("Page goes live", "Đưa trang lên")}, End: end("warn", "Two days later", "Chậm hai ngày")},
 				}}},
-			model.Job{Title: in("Send Mia the signed contract", "Gửi Mia hợp đồng đã ký"), Group: "Dana Cakes", State: "you", Act: in("sign page 3 and send it back", "ký trang 3 rồi gửi lại"), At: ago(26 * time.Hour), When: at(2, 17, 0), Due: at(2, 17, 0), Proof: proof("offers/contract")})
+			model.Job{Title: in("Send Mia the signed contract", "Gửi Mia hợp đồng đã ký"), Group: "Corner Shop", State: "you", Act: in("sign page 3 and send it back", "ký trang 3 rồi gửi lại"), At: ago(26 * time.Hour), When: at(2, 17, 0), Due: at(2, 17, 0), Proof: proof("offers/contract")})
 	}
 	plan.Sort(p.Dates)
 	return p

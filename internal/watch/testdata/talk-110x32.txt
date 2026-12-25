@@ -1,32 +1,32 @@
  quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
-             ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
-             Storage · Chuyển bản sao lưu sang kho mới trên PROD?
-             ────────────────────────────────────────────────────────────────────────────────────
+                                 ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
+  ↑↓ Cần bạn quyết             │ Storage · Chuyển bản sao lưu sang kho mới trên PROD?
+                               │ ────────────────────────────────────────────────────────────────────────────
+  Storage                      │
+ ▎● Chuyển bản sao lưu  19 giờ │ ↗ git.example.com/data/pull/91
+ ▎  sang kho mới trên PROD?    │
+    Xoá ba database thử 2 ngày │
+    đã cũ?                     │                                                 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+                               │                                                   Dana cần trước ngày nào?
+  Dana Cakes                   │                                                 ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+    Gửi báo giá cho    35 phút │                                    ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+    Dana?                      │                                      Còn thiếu gì trong bản báo giá không?
+                               │                                    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+  Shop App                     │                                                                        14:19
+    Khi nào bạn tải bản 3 ngày ┃
+    beta lên store?            ┃ data · 14:20
+                               ┃ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                               ▐
+  Corner Shop                  │   Trước chủ nhật. Cô ấy đi vắng từ thứ hai.                                 ▐
+    Ai được dùng tìm     2 giờ │   › Dana cần trước ngày nào?                                                ▐
+    kiếm đơn hàng mới trước?   │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                               ▐
+    Ảnh nào mở đầu trang 5 giờ │                                                                             ▐
+    cửa hàng?                  │ ● data đang trả lời ···                                                     ▐
+    Gửi Mia hợp đồng đã 1 ngày │                                                                             ▐
+    ký                         │
+                               │  1 Chuyển   2 Chưa   /c Chốt
+  Chưa đọc                     │ ┏━ Nhắn data ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+    Trang thanh toán mới 2 giờ │ ┃ Lời của bạn tới thẳng data. Chưa chốt gì cả.                             ┃
+    Khôi phục thử từ    23 giờ │ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ⏎ gửi   Esc ━┛
+    kho mới                    │                                           3 ghi chú của agent, không cần bạn
 
-             ↗ git.example.com/data/pull/91
-
-
-                                                                     ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-                                                                       Dana cần trước ngày nào?
-                                                                     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
-                                                        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-                                                          Còn thiếu gì trong bản báo giá không?
-                                                        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
-                                                                                            14:19
-
-             data · 14:20
-             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                       ▐
-               Trước chủ nhật. Cô ấy đi vắng từ thứ hai.                                         ▐
-               › Dana cần trước ngày nào?                                                        ▐
-             ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                       ▐
-                                                                                                 ▐
-             ● data đang trả lời ···                                                             ▐
-                                                                                                 ▐
-
-              1 Chuyển   2 Chưa   /c Chốt
-             ┏━ Nhắn data ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-             ┃ Lời của bạn tới thẳng data. Chưa chốt gì cả.                                     ┃
-             ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ⏎ gửi   Esc ━┛
-             Kế tiếp: Storage · Xoá ba database thử đã c… +7   3 ghi chú của agent, không cần bạn
-
-             ⏎ gửi   Esc chọn
+                                 ⏎ gửi   Esc về lựa chọn

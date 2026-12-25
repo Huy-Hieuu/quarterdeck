@@ -1,32 +1,32 @@
  quarterdeck   ◆ 7 waiting for you   2 unread   ✕ 1 stuck   rest ok                         seen 14:17  14:19
-             ▲ 1 reset expires Fri 25 Dec 05:59, 16 h left · studio
-             ◆ data · waits 19 h                                                            1 / 7▐
-             ┃ Storage · Backups                                                                 ▐
-             ┃ Switch the backups to the new storage on PROD?                                    ▐
-             ┃                                                                                   ▐
-             ┃ Background                                                                        ▐
-             ┃ Every night a copy of all shop data is saved, so that a broken disk loses one     ▐
-             ┃ day at most. Today it goes to the old storage for $80 a month. Last week we       ▐
-             ┃ brought back 40 orders from the new storage as a test, and all of them were       ▐
-             ┃ right.                                                                            ▐
-             ┃ The agent may not change PROD or a paid contract by itself.                       ▐
+                                 ▲ 1 reset expires Fri 25 Dec 05:59, 16 h left · studio
+  ↑↓ For you to decide         │ ◆ data · waits 19 h                                                    1 / 7▐
+                               │ ┃ Storage · Backups                                                         ▐
+  Storage                      │ ┃ Switch the backups to the new storage on PROD?                            ▐
+ ▎  Switch the backups to 19 h │ ┃                                                                           ▐
+ ▎  the new storage on PROD?   │ ┃ Background                                                                ▐
+    Delete three old    2 days │ ┃ Every night a copy of all shop data is saved, so that a broken disk       ▐
+    test databases?            │ ┃ loses one day at most. Today it goes to the old storage for $80 a month.  ▐
+                               │ ┃ Last week we brought back 40 orders from the new storage as a test, and   ▐
+  Dana Cakes                   │ ┃ all of them were right.                                                   ▐
+    Send the offer to   35 min │ ┃ The agent may not change PROD or a paid contract by itself.               ▐
+    Dana?                      │
+                               │  Now  App ▸ Nightly copy ▸ Old store
+  Shop App                     │  1    App ▸ Nightly copy ▸ New store                       ✓ Half the price
+    When will you       3 days ┃  2    App ▸ Nightly copy ▸ Old and new store             ▲ You pay for both
+    upload the beta to the…    ┃
+                               ┃       1 Switch                  2 Not now
+  Corner Shop                  │ Cost  $40 a month               $120 a month
+    Who gets the new order 2 h │ Time  1 night                   1 more week
+    search first?              │ Risk  low                       low
+    Which photo opens the  5 h │
+    shop page?                 │ ▎[1]  Switch                                                   recommended
+    Send Mia the signed  1 day │ ▎     The agent points tonight's copy at the new storage at 02:00 and
+    contract                   │                                                              PgDn for more ↓
+                               │  1 Switch   2 Not now   /c Decide
+  Not read yet                 │ ╭─ Write to data ──────────────────────────────────────────────────────────╮
+    New checkout page      2 h │ │ It goes straight to data. Nothing is decided yet.                        │
+    Trial restore from    23 h │ ╰──────────────────────────────────────────────────────────────────────────╯
+    the new storage            │                                      3 notes between agents, nothing for you
 
-               Now                         1 Switch recommended        2 Not now
-                         App                         App                         App
-                   ▾ Nightly copy              ▾ Nightly copy              ▾ Nightly copy
-              ╭────────────▾───────────╮  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓
-              │       Old store        │  ┃       New store        ┃  ┃   Old and new store    ┃
-              ╰────────────────────────╯  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛
-                                               ✓ Half the price           ▲ You pay for both
-
-               Cost                              $40 a month                 $120 a month
-               Time                                1 night                   1 more week
-               Risk                                  low                         low
-                                                                                           more ↓
-              1 Switch   2 Not now   /c Decide
-             ╭─ Write to data ──────────────────────────────────────────────────────────────────╮
-             │ It goes straight to data. Nothing is decided yet.                                │
-             ╰──────────────────────────────────────────────────────────────────────────────────╯
-             Up next: Storage · Delete three old te… +7   3 notes between agents, nothing for you
-
-             1-9 pick   a-z talk   Tab preview   ← → cards   ⌫ undo   / commands   ? keys
+                                 1-9 pick   a-z talk   Tab preview   ↑ ↓ cards   ⌫ undo   / commands   ? keys

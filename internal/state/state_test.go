@@ -7,7 +7,46 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 )
+
+// What the person saw and pinned lives in its own file: an older version that
+// writes state.json again takes none of it away, and a broken file of pins
+// costs no answer.
+func TestPinsOutliveAnOlderVersion(t *testing.T) {
+	f := File{Dir: t.TempDir()}
+	s, err := f.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Save(s); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(f.Dir, matters)); err == nil {
+		t.Error("a file of matters for someone who has none")
+	}
+	s.Answers["a"] = model.Answer{Text: "yes"}
+	s.Seen["dana"], s.Pins = 5, []model.Pin{{ID: "p", Matter: "dana", Text: "Call her"}}
+	if err := f.Save(s); err != nil {
+		t.Fatal(err)
+	}
+	os.WriteFile(filepath.Join(f.Dir, "state.json"), []byte(`{"answers": {"a": {"text": "no"}}}`), 0o600) // the older version
+	if s, err = f.Load(); err != nil || s.Answers["a"].Text != "no" || s.Seen["dana"] != 5 || len(s.Pins) != 1 || s.Pins[0].Text != "Call her" {
+		t.Fatalf("after an older version: %+v %v", s, err)
+	}
+	s.Pins = nil
+	if err := f.Save(s); err != nil {
+		t.Fatal(err)
+	}
+	if s, _ = f.Load(); len(s.Pins) != 0 || s.Seen["dana"] != 5 {
+		t.Fatalf("a pin that was taken off is back: %+v", s)
+	}
+	os.WriteFile(filepath.Join(f.Dir, matters), []byte(`{"pins": [`), 0o600)
+	if s, err = f.Load(); err != nil || s.Answers["a"].Text != "no" || s.Seen == nil {
+		t.Fatalf("with a broken file of matters: %+v %v", s, err)
+	}
+}
 
 func TestStateFolderIsPrivate(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "a/quarterdeck")
@@ -85,5 +124,36 @@ func TestOneOwner(t *testing.T) {
 	f.write("owner.json", []byte(`{"kind":"serve","url":"http://127.0.0.1:3","pid":2147483600}`))
 	if f.Owner() != nil {
 		t.Error("a dead owner is believed")
+	}
+}
+
+// A file of pins that cannot be read is put aside, not written over: what the
+// person wrote by hand can be found again.
+func TestBrokenPinsArePutAside(t *testing.T) {
+	f := File{Dir: t.TempDir()}
+	s, err := f.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.Pins = []model.Pin{{ID: "p1", Matter: "dana", Text: "Call her on Monday"}}
+	s.Seen = map[string]int64{"dana": 5}
+	if err := f.Save(s); err != nil {
+		t.Fatal(err)
+	}
+	name := filepath.Join(f.Dir, "matters.json")
+	b, _ := os.ReadFile(name)
+	if err := os.WriteFile(name, b[:len(b)-3], 0o600); err != nil { // cut off
+		t.Fatal(err)
+	}
+	s, err = f.Load()
+	if err != nil || len(s.Pins) != 0 {
+		t.Fatalf("a cut file: %v, %d pins", err, len(s.Pins))
+	}
+	s.Seen = map[string]int64{"dana": 6}
+	if err := f.Save(s); err != nil {
+		t.Fatal(err)
+	}
+	if aside, err := os.ReadFile(name + ".broken"); err != nil || !strings.Contains(string(aside), "Call her on Monday") {
+		t.Errorf("the pins are gone: %v %q", err, aside)
 	}
 }

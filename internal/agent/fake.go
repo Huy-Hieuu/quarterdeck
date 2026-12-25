@@ -165,6 +165,7 @@ func (t *teller) quota(q string, rows []Row, chosen *Row) {
 	t.looks("reading the quota", "đang xem quota")
 	a := chosen
 	if a == nil || a.Kind != "account" {
+		a = nil
 		for i := range rows { // the one that runs dry first
 			if r := &rows[i]; r.Left != nil && (a == nil || *r.Left < *a.Left) {
 				a = r

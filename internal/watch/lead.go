@@ -1,6 +1,7 @@
 package watch
 
 import (
+	"slices"
 	"strings"
 	"time"
 
@@ -53,7 +54,14 @@ func (u *ui) fire() {
 }
 
 // sections are the pages the arrow keys walk through, home first.
-var sections = []string{"", "fleet", "tasks", "quota", "dates", "work"}
+var sections = []string{"", "fleet", "tasks", "work", "quota", "dates"}
+
+// family are the pages of the team and its work: one place, seen five ways.
+// The list of commands has one line for it, and each page names the others.
+var family = []string{"fleet", "tasks", "work", "week", "notes"}
+
+// habits are the keys that go straight to one of them, as they always did.
+var habits = map[rune]string{'t': "tasks", 'l': "work", 'n': "week", 'i': "notes"}
 
 // section is the name the agent knows the page by.
 func (u *ui) section() string {
@@ -62,8 +70,19 @@ func (u *ui) section() string {
 		return "team"
 	case "tasks", "quota", "dates", "work", "week", "notes":
 		return u.view
+	case "matter":
+		return "matters"
 	}
 	return "home"
+}
+
+// askKey names the talk with the agent that is on the screen: each matter has
+// its own, so an answer about one client is not found under another.
+func (u *ui) askKey() string {
+	if u.view == "matter" && u.matter != homeAll && u.matter != homeRest {
+		return "matters/" + u.matter
+	}
+	return u.section()
 }
 
 func (u *ui) nextSection(by int) {
@@ -100,7 +119,7 @@ func (u *ui) boxKey() string {
 	if u.opt.Agent == nil {
 		return ""
 	}
-	return "§" + u.section()
+	return "§" + u.askKey()
 }
 
 // begin opens the box for what is typed now.
@@ -117,7 +136,7 @@ func (u *ui) begin() bool {
 			u.stopTyping()
 		}
 		u.outOf = ""
-		u.typing, u.target, u.toast = "ask", u.section(), ""
+		u.typing, u.target, u.toast = "ask", u.askKey(), ""
 		u.field = newField(u.drafts[key])
 	default:
 		u.outOf = ""
@@ -255,18 +274,20 @@ func (u *ui) orders() [][]order {
 	low := func(k string) string { return strings.ToLower(t(k)) }
 	a := u.current()
 	card := (u.view == "" || u.view == "pic") && a != nil
-	page := func(v string) func() { return func() { u.toSection(v) } }
+	home := order{'s', low("homeName"), func() { u.toSection("") }, false}
+	if len(u.matters()) > 0 { // home is the page that says where everything stands
+		home = order{'s', low("allMatters"), func() { u.openMatter(homeAll) }, false}
+	}
+	item := u.chosenHalt()
+	inMatter := u.view == "matter" && u.matter != homeAll && u.matter != homeRest
+	noPanes := !u.paned()
 	rows := [][]order{{
-		{'s', low("homeName"), page(""), false},
-		{'a', low("fleet"), u.toFleet, false},
-		{'t', low("tasksName"), func() { u.toggle("tasks") }, false},
+		home,
+		{'a', t("kWork"), u.toFleet, false},
 		{'q', low("quotaName"), func() { u.toggle("quota") }, false},
 		{'d', low("dates"), func() { u.toggle("dates") }, false},
-		{'l', low("ledger"), func() { u.toggle("work") }, false},
-		{'n', low("week"), func() { u.toggle("week") }, false},
-		{'i', low("notesName"), func() { u.toggle("notes") }, false},
 		{'b', t("kBack"), u.showBack, false},
-		{'/', t("kFind"), u.showFind, false},
+		{'/', t("kFind"), u.newFind, false},
 	}, {
 		{'c', t("kOwn"), func() { u.openFinal("", "") }, !card},
 		{'x', t("kSkip"), func() { u.wayOut(model.Skip) }, !card},
@@ -283,14 +304,50 @@ func (u *ui) orders() [][]order {
 		{'r', t("reload"), u.reload, false},
 		{'f', t(map[bool]string{false: "kFocus", true: "kUnfocus"}[u.focused > 0]), u.toggleFocus, false},
 		{'g', t("kTheme"), u.nextTheme, false},
-		{'<', t("kNarrow"), func() { u.widen(-1) }, u.narrow},
-		{'>', t("kWide"), func() { u.widen(1) }, u.narrow},
+		{'<', t("kNarrow"), func() { u.widen(-1) }, noPanes},
+		{'>', t("kWide"), func() { u.widen(1) }, noPanes},
+		{'[', t("kFoldList"), func() { u.foldPart("list") }, noPanes},
+		{']', t("kFoldSide"), func() { u.foldPart("side") }, noPanes},
+		{'|', t("kUsual"), u.usualPanes, noPanes},
 		{'?', t("kKeys"), func() { u.help = true }, false},
 	}}
+	if len(u.matters()) > 0 {
+		rows[2] = slices.Insert(rows[2], 1, order{'u', t("kSeeAll"), u.seeAll, u.newMatters() == 0})
+	}
 	if u.view == "fleet" && u.withCrew() {
 		rows[1] = append(rows[1], order{'k', t("clearIt"), u.clearRow, len(u.clearable("")) == 0})
 	}
+	if u.view == "matter" { // the keys act on the chosen line of the matter, not on a card that is not in sight
+		link := item != nil && item.link != ""
+		rows[1] = slices.DeleteFunc(rows[1], func(o order) bool { return strings.ContainsRune("xvo", o.key) })
+		rows[1] = append(rows[1],
+			order{'x', t(map[bool]string{false: "kTick", true: "kUntick"}[item != nil && item.done]), u.tickIt, item == nil || !item.tick && !item.done},
+			order{'v', t("mWhole"), func() { item.open() }, item == nil || item.open == nil || link},
+			order{'o', t("kLink"), func() { u.browse(item.link) }, !link},
+			order{'p', t(map[bool]string{false: "kPin", true: "kUnpin"}[item != nil && item.pin != nil]), u.pinIt, !inMatter},
+			order{'y', t("kCopy"), u.copyHalt, item == nil || item.text == ""})
+		rows[2][0].off = rows[2][0].off && u.lastTick() == nil // a tick can be taken back
+	}
 	return rows
+}
+
+// whyNot says why a command does nothing here, and names the place where it works.
+func (u *ui) whyNot(o order) string {
+	t, k := u.words.T, "/"+string(o.key)
+	item := u.chosenHalt()
+	switch {
+	case o.key == 'x' && u.view == "matter" && item != nil && strings.HasPrefix(item.key, "a:"):
+		return t("tickAsk")
+	case o.key == 'x' && u.view == "matter":
+		return t("tickNot")
+	case strings.ContainsRune("cxw0h", o.key):
+		return t("onCardOnly", "k", k+" "+o.word)
+	case o.key == 'e':
+		return t("onDateOnly", "k", k+" "+o.word)
+	case o.key == 'm':
+		return t("noNewCards")
+	}
+	return t("notHere", "k", k+" "+o.word)
 }
 
 // command runs the key after "/". An unknown one does nothing.
@@ -302,16 +359,27 @@ func (u *ui) command(r rune) {
 		r = '<'
 	case '.':
 		r = '>'
+	case '\\':
+		r = '|'
 	}
 	for _, row := range u.orders() {
 		for _, o := range row {
 			if o.key == r {
 				if !o.off {
 					o.do()
+				} else { // a key that does nothing says why, and where it does something
+					u.hush(u.whyNot(o))
 				}
 				return
 			}
 		}
+	}
+	if view, ok := habits[r]; ok {
+		u.toggle(view)
+		return
+	}
+	if r > ' ' { // no such command here: said, so that the next letters are not typed into a box by mistake
+		u.hush(u.words.T("noOrder", "k", "/"+string(r)))
 	}
 }
 
@@ -343,8 +411,9 @@ func (u *ui) palette(g *grid, x, y, w int) {
 	p := u.p
 	rows := u.orders()
 	cols := 0
-	for _, r := range rows {
-		cols = max(cols, len(r))
+	for i, r := range rows { // only what works now: a key that does nothing here still says so when pressed
+		rows[i] = slices.DeleteFunc(r, func(o order) bool { return o.off })
+		cols = max(cols, len(rows[i]))
 	}
 	each := 0
 	for _, r := range rows {
@@ -352,25 +421,46 @@ func (u *ui) palette(g *grid, x, y, w int) {
 			each = max(each, wd(o.word)+4)
 		}
 	}
-	per := max(1, min(cols, (w-4)/each))
-	var flat [][]order
-	for _, r := range rows {
-		for len(r) > 0 {
-			n := min(per, len(r))
-			flat, r = append(flat, r[:n]), r[n:]
+	// Each group says what it is: where to go, what to do with what is chosen, the rest.
+	names, nw := []string{u.words.T("pGo"), u.words.T("pThis"), u.words.T("pRest")}, 0
+	if w >= 70 {
+		for _, n := range names {
+			nw = max(nw, wd(n)+2)
 		}
 	}
-	bw, h := min(w, per*each+4), len(flat)+2
+	per := max(1, min(cols, (w-4-nw)/each))
+	var flat [][]order
+	var name []string
+	for i, r := range rows {
+		for first := true; len(r) > 0; first = false {
+			n := min(per, len(r))
+			flat, r = append(flat, r[:n]), r[n:]
+			if first && i < len(names) && nw > 0 {
+				name = append(name, names[i])
+			} else {
+				name = append(name, "")
+			}
+		}
+	}
+	bw, h := min(w, per*each+4+nw), len(flat)+2
+	if u.narrow { // nothing of what is under it shows beside it
+		bw = w
+	}
 	x, y = x+(w-bw)/2, y-h
 	if y < 1 {
 		return
 	}
+	// What is behind steps back, and nothing of it stands beside the box:
+	// a few letters at its edges would read as part of it.
+	g.Soften(0, 0, g.W, g.H, .6)
+	g.Fill(0, y, g.W, h, p.Bg, 0)
 	g.Fill(x, y, bw, h, p.Panel, 0)
 	u.box(g, x, y, bw, h, box{line: p.Line2, title: "/", right: "esc", bg: p.Panel})
 	for j, r := range flat {
+		g.Text(x+2, y+1+j, name[j], p.Mut, look{Bg: p.Panel})
 		for i, o := range r {
 			o := o
-			at := x + 2 + i*each
+			at := x + 2 + nw + i*each
 			key, ink := p.Key, p.Ink
 			l := look{Bg: p.Panel}
 			if o.off {

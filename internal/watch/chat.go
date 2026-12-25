@@ -16,40 +16,7 @@ import (
 // and why. Then come the picture, the choices and the talk. The box to write
 // in stays at the bottom.
 
-const (
-	columnUsual = 84 // cells
-	columnLeast = 60
-	columnMost  = 120
-	sideLeast   = 26 // of what stands beside the column
-	pageWide    = 100
-)
-
-func (u *ui) columnWidth(w int) int {
-	n := columnUsual
-	if u.panes.Column > 0 {
-		n = u.panes.Column
-	}
-	most := w - 4
-	if w >= listFrom { // the list and the team keep their room
-		most = w - 8 - listLeast - sideLeast
-	}
-	return max(columnLeast, min(n, columnMost, most))
-}
-
-// widen makes the column wider or narrower and keeps that for the next start.
-func (u *ui) widen(by int) {
-	if u.narrow || u.shown == nil {
-		return
-	}
-	w := u.shown.W
-	is := u.columnWidth(w)
-	u.panes.Column = max(columnLeast, min(is+by*4, columnMost, w-4))
-	if (is < columnUsual) != (u.panes.Column < columnUsual) || u.panes.Column == columnUsual {
-		u.panes.Column = 0 // on its way it stops at the usual width
-	}
-	u.opt.File.SavePanes(u.panes) // without it the next start looks as usual
-	u.say(u.words.T("columnIs", "n", num(u.columnWidth(w)))+" · < >", noteFor)
-}
+const pageWide = 100
 
 // talkColumn draws the open decision in the middle of the screen.
 func (u *ui) talkColumn(g *grid, x, y, w, h int) {
@@ -58,6 +25,10 @@ func (u *ui) talkColumn(g *grid, x, y, w, h int) {
 		y, h = y+n, h-n
 	}
 	o := u.opening()
+	if o.ask != nil && h >= 16 && u.matterStrip(g, x, y, w, o.ask) { // where the decision belongs
+		n := 1 + btoi(h >= 44) // air under it where the decision still has its rows
+		y, h = y+n, h-n
+	}
 	if next := h >= 14 && u.nextLine(g, x, y+h-1, w, o); next {
 		h--
 	}
@@ -110,14 +81,7 @@ func (u *ui) talkColumn(g *grid, x, y, w, h int) {
 		}
 	}
 
-	all, from, to := u.column0(a, w, 1<<10, o, list, seen, own)
-	tall := to + 2
-	if final { // the choices are gone for now, and the picture stays as it was
-		tall += u.optionsHeight(w, a.Options, u.narrow, 2) + 1
-	}
-	if a.Flows() && tall > h-4 { // whether the box has grown or not
-		all, from, to = u.column0(a, w, 0, o, list, seen, own)
-	}
+	all, from, to := u.column0(a, w, 16, o, list, seen, own)
 	total := 0
 	for _, k := range all {
 		total += k.rows
@@ -200,14 +164,18 @@ func (u *ui) talkColumn(g *grid, x, y, w, h int) {
 		}
 	}
 	if more && at+room < total {
-		g.Right(x+w, y+room, t("moreBelow"), p.Mut, look{Zn: u.zone("below", func() { u.wheel(max(room-3, 1)) })})
+		word := t("readOn") // the key is named: a wheel is not always at hand
+		if u.narrow {
+			word = t("moreBelow")
+		}
+		g.Right(x+w, y+room, word, p.Mut, look{Zn: u.zone("below", func() { u.wheel(max(room-3, 1)) })})
 	}
 	u.thumb(g, x+w, y, room, total, at)
 }
 
 // column0 are the parts of the chat from top to bottom, and the rows between
-// which the choices stand. lanes are the rows its flows may take.
-func (u *ui) column0(a *model.Ask, w, lanes int, o opening, list []model.Option, seen int, own bool) (all []piece, from, to int) {
+// which the choices stand. room is the rows a picture may take.
+func (u *ui) column0(a *model.Ask, w, room int, o opening, list []model.Option, seen int, own bool) (all []piece, from, to int) {
 	p, t := u.p, u.words.T
 	put := func(k ...piece) { all = append(all, k...) }
 	rows := func() (n int) {
@@ -221,13 +189,10 @@ func (u *ui) column0(a *model.Ask, w, lanes int, o opening, list []model.Option,
 		put(u.text("✕ "+t("failed")+": "+a.Answer.Text, w, p.Bad, 0), gap(1))
 	}
 	if !o.putOff {
-		if !a.Flows() {
-			lanes = 16
-		}
-		if k, ok := u.drawn(a, w, lanes, seen, p.Bg); ok {
+		if k, ok := u.drawn(a, w, room, seen, p.Bg); ok {
 			put(k, gap(1))
 		}
-		if k, ok := u.facts(a, w); ok {
+		if k, ok := u.facts(a, w, false); ok {
 			put(k, gap(1))
 		}
 	}
@@ -393,6 +358,7 @@ type line struct {
 	text string
 	ink  color
 	at   paint.Attr
+	mark color  // of its first sign, where that has a colour of its own
 	name string // of its zone, when a press does something
 	do   func()
 }
@@ -694,6 +660,7 @@ func (u *ui) side(g *grid, x, y, w, h int) {
 			right, ink = num(bad)+" "+t("stuck"), p.Bad
 		}
 		head("crew", "a", t("fleet"), right, ink, u.toFleet)
+		roomy := y+2*min(len(u.snap.Agents), 7)+16 <= end // a long task may take a second line
 		for i, a := range u.snap.Agents {
 			if y+1 >= end || i == 7 {
 				g.Text(x+2, y, u.words.T("moreAgents", "n", num(len(u.snap.Agents)-i)), p.Faint, look{})
@@ -711,7 +678,12 @@ func (u *ui) side(g *grid, x, y, w, h int) {
 				right -= wd(s) + 1
 			}
 			if k := u.task(a.Task); k != nil {
-				g.Text(at, y, cut(" "+k.Name, right-at), p.Faint, look{})
+				if roomy && wd(k.Name)+1 > right-at { // whole, on a line of its own
+					y++
+					g.Text(x+2, y, cut(k.Name, w-2), p.Faint, look{})
+				} else {
+					g.Text(at, y, cut(" "+k.Name, right-at), p.Faint, look{})
+				}
 			}
 			y++
 		}
@@ -756,9 +728,19 @@ func (u *ui) side(g *grid, x, y, w, h int) {
 				when = say.HM(d.When)
 			}
 		}
-		at := g.Text(x, y, cut(when, 9), ink, look{})
-		g.Text(max(at+1, x+10), y, cut(d.Title, x+w-max(at+1, x+10)), p.Mut, look{})
-		y++
+		// The name stands right after its day, so a date is one line where
+		// the side is wide enough. A long name goes on under the names.
+		const names = 6
+		at := max(g.Text(x, y, cut(when, 9), ink, look{})+1, x+names)
+		for i, s := range fold(d.Title, x+w-at, 2) {
+			if y < end {
+				if i > 0 {
+					at = x + names
+				}
+				g.Text(at, y, s, p.Mut, look{})
+				y++
+			}
+		}
 	}
 	if n == 0 {
 		g.Text(x, y, cut(t("noNext"), w), p.Faint, look{})

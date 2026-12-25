@@ -1,32 +1,32 @@
  quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
-             ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
-             ◆ data · đợi 19 giờ                                                            1 / 7
-             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-               Storage · Backups
-               Chuyển bản sao lưu sang kho mới trên PROD?
+                                 ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
+  ↑↓ Cần bạn quyết             │ ◆ data · đợi 19 giờ                                                    1 / 7
+                               │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+  Storage                      │   Storage · Backups
+ ▎  Chuyển bản sao lưu  19 giờ │   Chuyển bản sao lưu sang kho mới trên PROD?
+ ▎  sang kho mới trên PROD?    │
+    Xoá ba database thử 2 ngày │   Bối cảnh
+    đã cũ?                     │   Mỗi đêm toàn bộ dữ liệu cửa hàng được sao lưu một bản, để hỏng ổ đĩa thì
+                               │   mất nhiều nhất một ngày. Hiện bản sao nằm ở kho cũ, giá 80 $ một tháng.
+  Dana Cakes                   │   Tuần trước chúng tôi lấy lại thử 40 đơn hàng từ kho mới, và cả 40 đơn
+    Gửi báo giá cho    35 phút │   đều đúng.
+    Dana?                      │   Agent không được tự đổi PROD hay hợp đồng trả tiền.
+                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+  Shop App                     │
+    Khi nào bạn tải bản 3 ngày ┃ Để sau, đến khi nào?                                                     esc
+    beta lên store?            ┃
+                               ┃   1   Sáng mai
+  Corner Shop                  │       Hỏi lại lúc 08:00
+    Ai được dùng tìm     2 giờ │
+    kiếm đơn hàng mới trước?   │   2   Tuần sau
+    Ảnh nào mở đầu trang 5 giờ │       Hỏi lại ngày 31/12
+    cửa hàng?                  │
+    Gửi Mia hợp đồng đã 1 ngày │   3   Khi có thay đổi
+    ký                         │       Hiện lại khi bản ghi đổi
+                               │
+  Chưa đọc                     │
+    Trang thanh toán mới 2 giờ │
+    Khôi phục thử từ    23 giờ │
+    kho mới                    │                                           3 ghi chú của agent, không cần bạn
 
-               Bối cảnh
-               Mỗi đêm toàn bộ dữ liệu cửa hàng được sao lưu một bản, để hỏng ổ đĩa thì mất
-               nhiều nhất một ngày. Hiện bản sao nằm ở kho cũ, giá 80 $ một tháng. Tuần trước
-               chúng tôi lấy lại thử 40 đơn hàng từ kho mới, và cả 40 đơn đều đúng.
-               Agent không được tự đổi PROD hay hợp đồng trả tiền.
-             ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
-
-             Để sau, đến khi nào?                                                             esc
-
-               1   Sáng mai
-                   Hỏi lại lúc 08:00
-
-               2   Tuần sau
-                   Hỏi lại ngày 31/12
-
-               3   Khi có thay đổi
-                   Hiện lại khi bản ghi đổi
-
-
-
-
-
-             Kế tiếp: Storage · Xoá ba database thử đã c… +7   3 ghi chú của agent, không cần bạn
-
-             1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím
+                                 1-9 chọn   a-z trao đổi   Tab xem trước   ↑ ↓ thẻ   / lệnh   ? phím

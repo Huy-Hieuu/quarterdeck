@@ -1,0 +1,38 @@
+ ╭─ Phím ───── chuột và chạm làm được hết ─╮
+ │                                         │
+ │  Mạch việc                              │
+ │  /s         tổng quan các mạch việc     │
+ │  ↑ ↓        dòng trước, dòng sau        │
+ │  →  ⏎       vào trang, mở dòng          │
+ │  Esc        lùi một bước: dòng, mạch,   │
+ │             tổng quan                   │
+ │  /p         ghim dòng đang chọn, hoặc   │
+ │             ghi một dòng                │
+ │  /y         chép dòng đang chọn         │
+ │  /x         dòng đang chọn đã xong,     │
+ │             hoặc chưa xong              │
+ │  /u         đã xem hết các mạch: bỏ     │
+ │             dấu tin mới                 │
+ │                                         │
+ │  Trên thẻ quyết định                    │
+ │  1-9        chọn                        │
+ │  a-z        nhắn mate, hoặc hỏi trợ lý  │
+ │  Tab        xem trước từng lựa chọn     │
+ │             trên hình                   │
+ │  ⏎          chọn cái đang xem           │
+ │  ← →        thẻ trước, thẻ sau          │
+ │  ⌫  /z      hoàn tác                    │
+ │  PgDn PgUp  đọc tiếp, đọc lại           │
+ │  y  n       trả lời đề nghị của trợ lý  │
+ │  /v         phóng to hình, hoặc bản     │
+ │             ghi                         │
+ │  /0         để sau                      │
+ │  /h         gửi lại lời chưa tới        │
+ │  /c         chốt bằng lời của bạn       │
+ │  /x         bỏ qua: first mate tự xử    │
+ │             lý                          │
+ │  /w         chưa hiểu: nhờ viết lại     │
+ │             thẻ                         │
+ │  /o         mở liên kết                 │
+ │                          còn nữa ↓  ↑ ↓ │
+ ╰─────────────────────────────────────────╯

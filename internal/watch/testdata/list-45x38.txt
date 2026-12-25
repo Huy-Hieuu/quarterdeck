@@ -8,7 +8,7 @@
    Corner Shop · Order search               ▐
    Ai được dùng tìm kiếm đơn hàng mới       ▐
    trước?                                   ▐
-
+                                            ▐
    Bối cảnh
    Nhân viên và khách tìm đơn hàng cũ theo
    tên hoặc số đơn. Tìm kiếm cũ mất tám
@@ -18,14 +18,14 @@
    agent không tự quyết thứ khách thấy.
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
-  Hiện tại
- ╭───────────╮  ╭─────────────╮
- │ Người tìm │─▸│ Tìm kiếm cũ │
- ╰───────────╯  ╰─────────────╯
-   ╭──────────╮
- ─▸│ Đơn hàng │
-   ╰──────────╯
-
+  Hiện tại  Người tìm ▸ Tìm kiếm cũ
+            ▸ Đơn hàng
+  1         11 nhân viên ▸ Tìm kiếm mới
+            ▸ Đơn hàng
+            ✓ 1 giây, ít rủi ro
+  2         1/10 khách ▸ Tìm kiếm mới
+            ▸ Đơn hàng
+            ▲ Lỗi thì khách thấy
                                    còn nữa ↓
   1 Nhân…   2 Một p…   3 Tất cả   /c Chốt
  ╭─ Nhắn shop-api ─────────────────────────╮

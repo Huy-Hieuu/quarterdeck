@@ -148,8 +148,8 @@ func (u *ui) box(g *grid, x, y, w, h int, b box) {
 func (u *ui) meter(g *grid, x, y, w int, percent float64, ink, track color) {
 	p := u.p
 	v := max(0, min(100, percent)) / 100
-	if track == 0 {
-		track = p.Line2
+	if track == 0 { // the empty part is a ground, not a line
+		track = paint.Mix(p.Line2, p.Bg, .5)
 	}
 	fill := v * float64(w)
 	n := max(1, math.Ceil(fill))
@@ -219,6 +219,16 @@ func (u *ui) graph(g *grid, x, y, w, h int, data []float64, ink func(v float64) 
 			g.Set(x+i, y+h-1-r, string(0x2800+code), c, look{})
 		}
 	}
+}
+
+// tint mixes a colour into a ground, but only as far as ink is still read on it.
+func tint(bg, with color, t float64, ink color) color {
+	for ; t > 0; t -= .04 {
+		if c := paint.Mix(bg, with, t); paint.Contrast(ink, c) >= 4.5 {
+			return c
+		}
+	}
+	return bg
 }
 
 func (u *ui) keycap(g *grid, x, y int, key string, bg color, z paint.Zone) {
@@ -327,7 +337,7 @@ func (u *ui) options(g *grid, x, y, w int, list []model.Option, pad bool, most, 
 		case pressed:
 			capBg = p.Bg
 		case o.Rec:
-			capBg = paint.Mix(bg, p.Done, .34)
+			capBg = tint(bg, p.Done, .34, p.Ink)
 		}
 		u.keycap(g, x+1, yy, num(i+1), capBg, z)
 		best := ""
@@ -400,7 +410,10 @@ func (u *ui) optionChips(g *grid, x, y, w int, list []model.Option, seen int, ow
 		}
 		return s
 	}
-	n := 12
+	n := 12 // the names in full where the row has the cells for them
+	for i := range list {
+		n = max(n, min(wd(cell.Clean(list[i].Label)), 48))
+	}
 	for ; n > 0; n-- {
 		all := -1
 		for i := range list {

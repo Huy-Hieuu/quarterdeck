@@ -1,0 +1,50 @@
+ quarterdeck   ◆ 7 đợi bạn  +1 việc trong các mạch   ● 2 mạch có tin mới   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                                            kiểm 14:17  14:19
+
+  ↑↓ Mạch việc                   │ ≡ Mạch đang yên · không có gì đợi, cả ngày không đổi                                              │ a Đội                   2 đang làm
+                                 │ ───────────────────────────────────────────────────────────────────────────────────────────────── │ ● first mate Release notes  studio
+  ≡ Tổng quan                ● 2 │                                                                                                   │ ● shop-api Order search       work
+                                 │ ○ Bản tin                                                                                1 ngày   │ ○ data Invoice export          lab
+  ● Dana Cakes         2  6 phút │   Thư tháng 12 đã gửi tới 412 người đọc.                                                          │ ◆ mobile Store beta
+  ● Corner Shop       3  58 phút │                                                                                                   │ ○ laptop-2 Photos
+  ◆ Shop App            1  2 giờ │ ○ Xuất thuế                                                                              1 ngày   │
+  ◆ Storage            2  19 giờ │   Bản xuất chờ khung giờ thử của cơ quan thuế.                                                    │ q Quota
+  ○ Norling                5 giờ │                                                                                                   │ studio               □ 25/12 05:59
+ ▎○ 3 mạch đang yên              │ ○ Ảnh sản phẩm                                                                           1 ngày   │ Phiên ■■■■■■■■  71%  đầy 16:30
+                                 │   Cả 600 ảnh đã đúng kích cỡ.                                                                     │ Tuần  ■■■■■■■■  88%  đầy 16:00 T7
+  Chưa đọc                       │                                                                                                   │
+    Trang thanh toán mới   2 giờ │                                                                                                   │ lab                  □ 26/12 00:00
+    Khôi phục thử từ kho  23 giờ │                                                                                                   │ Phiên ■■■■■■■■  64%  đầy 18:00
+    mới                          │                                                                                                   │ Tuần  ■■■■■■■■   8%  đầy 06:00 T2
+                                 │                                                                                                   │
+                                 │                                                                                                   │ work                 □ 28/12 00:00
+                                 │                                                                                                   │ Phiên ■■■■■■■■ 100%  đang đầy
+                                 │                                                                                                   │ Tuần  ■■■■■■■■  36%  đầy 11:00 mai
+                                 │                                                                                                   │
+                                 │                                                                                                   │ grok
+                                 │                                                                                                   │ Tuần  ■■■■■■■■  62%  đầy 09:00 CN
+                                 ┃                                                                                                   ┃
+                                 ┃                                                                                                   ┃ spare          hết phiên đăng nhập
+                                 ┃                                                                                                   ┃ 1 reset hết 05:59, còn 16 giờ ·
+                                 │                                                                                                   │ studio
+                                 │                                                                                                   │
+                                 │                                                                                                   │ d Lịch
+                                 │                                                                                                   │ 19:30 Gọi Mia về hợp đồng
+                                 │                                                                                                   │ Mai   Chốt bảng giá mùa đông
+                                 │                                                                                                   │ Mai   Dùng reset để dành của lab
+                                 │                                                                                                   │ T2 28/12 Hạn nộp bản beta lên
+                                 │                                                                                                   │       store
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+
+                                   ↑ ↓ danh sách   → đọc   / lệnh   ? phím

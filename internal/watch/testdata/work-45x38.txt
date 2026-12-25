@@ -12,7 +12,7 @@
 │ ◆ Shop App · Khi nào bạn tả…   đợi 3 ngày▐│
 │ ◆ Corner Shop · Ai được dùng…   đợi 2 giờ▐│
 │ ◆ Ảnh nào mở đầu trang cửa…   Corner Shop▐│
-│ ◆ Gửi Mia hợp đồng đã ký       Dana Cakes▐│
+│ ◆ Gửi Mia hợp đồng đã ký      Corner Shop▐│
 │                                          ▐│
 │ Kẹt ─────────────────────────────────── 1▐│
 │ ✕ Refunds                 shop-api · chờ…▐│

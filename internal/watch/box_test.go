@@ -8,9 +8,9 @@ import (
 )
 
 // The box someone writes in has its frame and the last words, and no choice
-// and no name is lost for it, however wide the column is.
+// and no name is lost for it, however wide the sides are.
 func TestWritingKeepsItsBox(t *testing.T) {
-	for _, panes := range []state.Panes{{}, {Column: 60}, {Column: 104}} {
+	for _, panes := range []state.Panes{{}, {List: 26, Side: 26}, {List: 64, Side: 56}, {NoList: true}, {NoSide: true}} {
 		s := newStage(t, "vi", "dem")
 		s.panes = panes
 		s.write(strings.Repeat("một câu dài hơn một dòng, ", 14) + "hết")
@@ -19,7 +19,7 @@ func TestWritingKeepsItsBox(t *testing.T) {
 				s.whole("writing", w, h)
 				text := s.shown.String()
 				next := "Kế tiếp"
-				if w >= listFrom {
+				if s.lay(w).lw > 0 {
 					next = "Cần bạn quyết" // the whole list
 				}
 				for _, want := range []string{" 1 ", " 2 ", "hết", next, "┏", "┗", "Chuyển", "Chưa"} {

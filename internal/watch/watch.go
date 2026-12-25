@@ -242,7 +242,34 @@ type ui struct {
 	trail        []spot // where the person was, the last one at the end
 	tallW, tallH int    // the tallest screen of this width: a lower one has a keyboard
 
-	panes state.Panes
+	panes  state.Panes
+	grip   string // the edge that is dragged: list or side
+	sizing string // the edge the arrow keys move now, or ""
+
+	// The matters, see matters.go.
+	matter     string           // the one in the middle, or all of them
+	fromMatter bool             // a page was opened from it, and Esc goes back to it
+	upRow      string           // the row of the page of all matters that the open one was opened from
+	rowKey     string           // what the chosen row of the page shows, so that the choice stays on it
+	wantRow    string           // a row that is chosen as soon as it is on the page again
+	built      *pageOf          // the page in the middle, until something changes
+	ticked     []tickOf         // the lines the person ticked off here, the last one last
+	touched    time.Time        // the last key or click
+	helpAt     int              // how far the list of keys was moved
+	sizeWas    state.Panes      // the widths before the keys began to move an edge
+	soft       bool             // the line at the foot says that nothing was done
+	fromFind   bool             // the matter was opened from what was found, and Esc goes back there
+	foundAt    int              // on this row
+	sighted    map[string]bool  // the new rows of the open matter that were in sight
+	unshown    int              // and how many were not yet
+	met        bool             // matters were shown once
+	mlist      []*model.Matter  // in the order of the list, until the next snapshot
+	mOrder     []string         // that order, as the person saw it last
+	mCalm      map[string]bool  // the ones that had no line of their own then
+	sawAt      map[string]int64 // what the person had seen of a matter when it was opened
+	unfolded   map[string]bool  // what shows all its words
+	midW, midH int              // the width of the middle and the rows of its page, as they were drawn
+	pageRoom   int              // the rows of a page of matters that were in sight
 
 	// The key r.
 	build, settings string // of the program and the config that run
@@ -359,6 +386,7 @@ func (u *ui) loop(ctx context.Context, term *tty.Terminal, input <-chan []byte) 
 }
 
 func (u *ui) draw() error {
+	u.stale()
 	g := u.paint(u.size())
 	u.shown = g
 	if u.bell {
@@ -382,7 +410,13 @@ func (u *ui) later(f func()) {
 }
 
 func (u *ui) say(text string, d time.Duration) {
-	u.toast, u.bad, u.until = cell.Clean(text), false, u.now().Add(d)
+	u.toast, u.bad, u.soft, u.until = cell.Clean(text), false, false, u.now().Add(d)
+}
+
+// hush says something that is neither done nor wrong: a key has nothing to do here.
+func (u *ui) hush(text string) {
+	u.say(text, noteFor)
+	u.soft = true
 }
 
 func (u *ui) warn(text string, d time.Duration) {
@@ -552,7 +586,8 @@ func (u *ui) update(s *model.Snapshot) {
 	if u.view == "fleet" {
 		again = u.keepCrew()
 	}
-	u.snap, u.offline, u.dated, u.mated = s, false, nil, nil
+	u.snap, u.offline, u.dated, u.mated, u.mlist = s, false, nil, nil, nil
+	u.stale()
 	again()
 	u.toMarked()
 	clear(u.settled)
@@ -577,13 +612,51 @@ func (u *ui) update(s *model.Snapshot) {
 	}
 	u.arrived(first)
 	u.went(listed)
-	if now := u.now(); first && len(u.order) == 0 || now.Sub(u.present) > awayFor && now.Sub(u.born) > awayFor {
+	met := !u.met && len(u.matters()) > 0 && u.present.IsZero() // a slow source: the matters come after the first picture
+	u.met = u.met || len(u.matters()) > 0
+	if first && len(u.order) == 0 || met || u.elapsed(u.present) > awayFor && u.elapsed(u.born) > awayFor {
+		u.mOrder = nil // nobody looks: the matters find their places again
 		u.arrange()
+		if first || met || u.elapsed(u.present) > greetAfter {
+			u.greet(first || met)
+		}
 	}
+	if !first {
+		u.matterNews(was)
+	}
+	u.reread()
 	lost := u.final
 	if place(u.open(), u.cur) < 0 { // answered elsewhere or settled: the one after it opens
 		next := u.after(u.cur)
-		if u.cur = ""; next != "" {
+		// A card that was opened from its matter leads back there: to the next
+		// decision of that matter, or to its page with the answer on it.
+		var home *model.Matter
+		if was := u.find(u.cur); was != nil && u.view == "" && u.typing == "" {
+			home = u.matterOf(was)
+		}
+		var same string
+		if home != nil {
+			if list := u.asksOf(home); len(list) > 0 {
+				same = list[0].ID
+			}
+		}
+		switch gone := u.cur; {
+		case same != "":
+			u.turnTo(same)
+			u.stop(turning)
+			u.arrive()
+		case home != nil:
+			if u.cur = next; next != "" {
+				delete(u.fresh, next)
+			}
+			u.openMatter(home.ID)
+			u.sel, u.rowKey = 0, "d:"+gone
+		case next == "":
+			u.cur = ""
+		case u.view == "matter": // the card is not in sight: the page keeps its place and what is written on it
+			u.cur, u.putOff, u.scroll = next, false, 0
+			delete(u.fresh, next)
+		default:
 			u.turnTo(next)
 			u.stop(turning)
 			u.arrive()
@@ -759,7 +832,7 @@ func (u *ui) toNew() {
 	for _, a := range u.open() {
 		if u.fresh[a.ID] {
 			u.hop(a.ID)
-			u.view = ""
+			u.view, u.fromMatter = "", false
 			return
 		}
 	}
@@ -778,13 +851,37 @@ func (u *ui) turnTo(id string) {
 	delete(u.fresh, id)
 }
 
+// pageful is how far PgDn goes: nearly all that is in sight, so that one
+// press shows what comes next and a few rows stay to hold the place.
+func (u *ui) pageful() int {
+	switch {
+	case u.view == "matter":
+		return max(10, u.midH-3)
+	case u.view == "" && u.shown != nil:
+		return max(10, u.shown.H/2)
+	}
+	return 10
+}
+
+// move goes to the card before or after this one. Beside matters it stops at
+// the ends, as their list does; without them it goes round, as it always did.
 func (u *ui) move(by int) {
 	list := u.open()
 	if len(list) == 0 {
 		return
 	}
 	i := max(place(list, u.cur), 0)
-	u.turnTo(list[(i+by+len(list))%len(list)].ID)
+	if len(u.matters()) == 0 {
+		u.turnTo(list[(i+by+len(list))%len(list)].ID)
+		u.arrange()
+		return
+	}
+	to := min(max(i+by, 0), len(list)-1)
+	if to == i && list[i].ID == u.cur {
+		u.hush(u.words.T(map[bool]string{true: "lastCard", false: "firstCard"}[by > 0]))
+		return
+	}
+	u.turnTo(list[to].ID)
 	u.arrange()
 }
 
@@ -848,6 +945,9 @@ func (u *ui) show(view string) {
 	if view != "" && view != u.view && (u.narrow || view != "pic" && view != "read") {
 		u.mark()
 	}
+	if view != "matter" {
+		u.fromMatter = u.view == "matter" && view != "" || u.fromMatter && view != ""
+	}
 	u.showOnly(view)
 }
 
@@ -858,8 +958,19 @@ func (u *ui) showOnly(view string) {
 	if u.mateOpen != "" { // the tasks are short again the next time
 		u.mateOpen, u.mated = "", nil
 	}
+	if !cardView(view) || !cardView(u.view) {
+		u.seen = -1 // the card is off the screen: a choice that was lit is not one Enter from being sent later
+	}
 	u.view, u.sel, u.down, u.putOff, u.agent, u.final = view, -1, 0, false, -1, ""
 	u.among, u.going, u.wipe = -1, nil, nil
+	if view == "find" { // its line says what was looked for, also on the way back from a hit
+		u.typing, u.field = "find", newField(u.query)
+	}
+}
+
+// cardView reports a view that shows the open decision.
+func cardView(view string) bool {
+	return view == "" || view == "pic" || view == "read" || view == "closely"
 }
 
 func (u *ui) toggle(view string) {
@@ -872,9 +983,13 @@ func (u *ui) toggle(view string) {
 
 // leavePage goes back to what was open before the page.
 func (u *ui) leavePage() {
-	if u.narrow {
+	switch {
+	case u.narrow:
 		u.goBack()
-	} else {
+	case u.fromMatter && u.view != "matter" && len(u.matters()) > 0: // the matter it was opened from
+		u.showOnly("matter")
+		u.fromMatter = false
+	default:
 		u.show("")
 	}
 }
@@ -928,15 +1043,24 @@ func (u *ui) key(k tty.Key) bool {
 		if u.blurred {
 			u.hover = ""
 		}
+		u.reread()
 		return true
 	}
+	if u.soft && u.toast != "" { // it answered the key before this one
+		u.toast = ""
+	}
 	defer u.saw()
-	if u.now().Sub(u.present) > time.Minute {
-		u.present = u.now()
-		if u.link != nil {
-			go u.link.post(u.ctx, "active", nil, nil)
+	u.stale()
+	if k.Name != "move" { // a pointer that passes is no sign that somebody reads
+		u.touched = u.now()
+		if u.elapsed(u.present) > time.Minute {
+			u.present = u.now()
+			if u.link != nil {
+				go u.link.post(u.ctx, "active", nil, nil)
+			}
 		}
 	}
+	defer u.reread() // somebody is here: what is open is read
 	switch k.Name {
 	case "move", "press", "drag", "release", "wheel-up", "wheel-down":
 		return u.snap != nil && u.pointer(k.Name, k.X, k.Y)
@@ -968,6 +1092,9 @@ func (u *ui) key(k tty.Key) bool {
 		u.armed = 0
 		u.stop(arming)
 	}
+	if u.sizing != "" && u.sizeKey(k.Name, k.Rune) {
+		return true
+	}
 	switch {
 	case u.rue != nil: // a choice is on its way back: what is typed now belongs to it
 		if k.Rune != 0 {
@@ -975,7 +1102,7 @@ func (u *ui) key(k tty.Key) bool {
 		}
 		return true
 	case u.view == "find":
-		if u.typing == "" { // it was left by a way that ends typing
+		if u.typing == "" { // something else ended the typing while the page stayed
 			u.typing, u.field = "find", newField(u.query)
 		}
 		u.findKey(k)
@@ -990,7 +1117,14 @@ func (u *ui) key(k tty.Key) bool {
 		}
 		return true
 	case u.help:
-		u.help = false
+		switch k.Name { // a list that is longer than the screen moves
+		case "down", "pgdn":
+			u.helpAt += 1 + 7*btoi(k.Name == "pgdn")
+		case "up", "pgup":
+			u.helpAt = max(0, u.helpAt-1-7*btoi(k.Name == "pgup"))
+		default:
+			u.help, u.helpAt = false, 0
+		}
 		return true
 	case k.Rune != 0 || k.Paste != "":
 		u.typed(k)
@@ -998,7 +1132,7 @@ func (u *ui) key(k tty.Key) bool {
 	}
 	u.slip = slip{}
 	switch {
-	case u.view == "dates" && u.datesKey(k.Name), u.view == "work" && u.workKey(k.Name), u.view == "fleet" && u.fleetKey(k.Name),
+	case u.view == "matter" && u.matterKeys(k.Name), u.view == "dates" && u.datesKey(k.Name), u.view == "work" && u.workKey(k.Name), u.view == "fleet" && u.fleetKey(k.Name),
 		u.view == "back" && u.foundKey(k.Name), u.view == "tasks" && u.tasksKey(k.Name), u.view == "quota" && u.quotaKey(k.Name):
 		return true
 	}
@@ -1018,10 +1152,14 @@ func (u *ui) key(k tty.Key) bool {
 		if u.now().Sub(u.typedAt) > afterPick { // not the Enter that was meant for a message
 			u.choose(u.seen)
 		}
+	case (name == "pgdn" || name == "ctrl-d") && u.atHome():
+		u.turn(1)
+	case (name == "pgup" || name == "ctrl-u") && u.atHome():
+		u.turn(-1)
 	case name == "pgdn" || name == "ctrl-d":
-		u.wheel(10)
+		u.wheel(u.pageful())
 	case name == "pgup" || name == "ctrl-u":
-		u.wheel(-10)
+		u.wheel(-u.pageful())
 	case name == "home":
 		u.wheel(-1 << 20)
 	case name == "end":
@@ -1030,6 +1168,10 @@ func (u *ui) key(k tty.Key) bool {
 		u.wheel(1)
 	case text && name == "up":
 		u.wheel(-1)
+	case (name == "down" || name == "up") && u.view == "" && len(u.matters()) > 0 && u.current() != nil:
+		// With matters ← → go from card to card, and ↑ ↓ read the open one: no
+		// arrow takes it off the screen.
+		u.wheel(map[string]int{"down": 3, "up": -3}[name])
 	case (name == "down" || name == "right") && card:
 		u.move(1)
 	case (name == "up" || name == "left") && card:
@@ -1149,6 +1291,27 @@ func (u *ui) back() {
 		u.seen = -1
 	case u.putOff:
 		u.putOff = false
+	case u.view == "matter" && u.fromFind: // back to what was found
+		at := u.foundAt
+		u.fromFind = false
+		u.showFind()
+		u.sel = at
+	case u.view == "matter" && u.sel >= 0 && u.listed && u.upRow == "":
+		u.rowTo(-1)
+	case u.view == "matter" && u.matter != homeAll: // up to all of them, on the row it was opened from
+		id, row := u.matter, u.upRow
+		u.openMatter(homeAll)
+		if row != "" || !u.listed {
+			u.sel, u.rowKey = 0, matterRowKey(id)
+		}
+	case u.view == "matter":
+		u.hush(u.words.T("quitHow"))
+	case u.view == "" && u.seen < 0 && (u.narrow || len(u.trail) == 0) && u.matterOf(u.current()) != nil: // up to the matter of the card
+		a := u.current()
+		u.openMatter(u.matterOf(a).ID)
+		u.sel, u.rowKey = 0, askKey(a.ID)
+	case u.view == "" && len(u.matters()) > 0 && len(u.trail) == 0:
+		u.openMatter(homeAll)
 	case u.agent >= 0:
 		u.agent = -1
 	case u.view == "tasks" && u.mateOpen != "":
@@ -1164,7 +1327,7 @@ func (u *ui) back() {
 	case !u.narrow && len(u.trail) > 0: // it was opened from a page
 		u.goBack()
 	default:
-		u.say(u.words.T("quitHow"), toastFor)
+		u.hush(u.words.T("quitHow"))
 	}
 }
 
@@ -1185,7 +1348,7 @@ func (u *ui) toggleWhole() {
 	case a == nil:
 	case u.view == "pic" || u.view == "read" || u.view == "closely":
 		u.leavePage()
-	case a.Pic != nil:
+	case a.Pic != nil || a.Flows() && !u.narrow: // the picture alone: the lanes of a flow as boxes
 		seen := u.seen
 		u.show("pic")
 		u.seen = seen
@@ -1252,12 +1415,36 @@ func (u *ui) close(a *model.Ask, r *receipt) {
 		u.play(undoing, a.ID)
 		return
 	}
+	if !cardView(u.view) { // the person left the card before the answer was through: they stay where they are
+		u.held, u.cur = "", u.after(a.ID)
+		u.play(undoing, a.ID)
+		return
+	}
 	next := u.after(a.ID)
+	// A decision of a matter leads to the next one of that matter, and after
+	// the last one to its page, where the answer now stands: an answer must
+	// not carry the person into another matter.
+	home := u.matterOf(a)
+	if home != nil {
+		next = ""
+		for _, b := range u.asksOf(home) {
+			if b.ID != a.ID {
+				next = b.ID
+				break
+			}
+		}
+	}
 	was := *a
 	u.gone, u.goneOff = &was, u.putOff
 	delete(u.fresh, next)
 	u.held, u.final, u.cur, u.putOff, u.scroll, u.stay, u.seen = "", "", next, false, 0, false, -1
-	u.arrive()
+	if home != nil && next == "" {
+		u.cur = u.after(a.ID) // the card that opens when the person leaves the matter
+		u.openMatter(home.ID)
+		u.sel, u.rowKey = 0, "d:"+a.ID
+	} else {
+		u.arrive()
+	}
 	if u.view == "pic" || u.view == "read" {
 		u.view = ""
 	}
@@ -1347,11 +1534,21 @@ func (u *ui) undo() {
 	if u.busy {
 		return
 	}
-	if u.canBack() {
-		u.done.back()
-		return
+	// What was done last goes first: the line at the foot names it. An answer
+	// that is still on its way out, or a line that was ticked off on this
+	// page a moment ago.
+	var tick *tickOf
+	if u.view == "matter" {
+		tick = u.lastTick()
 	}
-	u.takeBack()
+	switch {
+	case tick != nil && (!u.canBack() || tick.at.After(u.moves[undoing].at)):
+		u.untick()
+	case u.canBack():
+		u.done.back()
+	default:
+		u.takeBack()
+	}
 }
 
 // canBack reports that the last thing done still shows its way back.
@@ -1367,6 +1564,9 @@ func (u *ui) backTo(id string) {
 	u.stop(leaving)
 	if a := u.find(id); a != nil && a.Open() && a.Fold != "closed" {
 		u.turnTo(id)
+		if u.view == "matter" { // its row is back on the page
+			u.wantRow = askKey(id)
+		}
 	}
 	u.picked, u.moved = time.Time{}, time.Time{}
 	u.say(u.words.T("undone"), 1500*time.Millisecond)
@@ -1451,9 +1651,12 @@ func (u *ui) write(a *model.Ask) {
 	if u.typing != "" {
 		u.stopTyping()
 	}
+	scroll, kept := u.scroll, u.stay && a.ID == u.cur
 	u.turnTo(a.ID)
 	u.typing, u.target, u.final, u.toast = "talk", a.ID, "", ""
-	u.stay = false
+	if u.stay = kept; kept { // what the person scrolled to stays under the eyes while the words are written
+		u.scroll = scroll
+	}
 	u.field = newField(u.drafts[a.ID])
 }
 
@@ -1471,6 +1674,10 @@ func (u *ui) stopTyping() {
 		u.drafts[u.target] = text
 	case "final":
 		u.finals[u.target] = text
+	case "pin":
+		if u.drafts[pinDraft+u.target] = text; text == "" {
+			delete(u.drafts, pinDraft+u.target)
+		}
 	}
 	u.typing, u.editDate = "", nil
 	u.field = newField("")
@@ -1478,6 +1685,21 @@ func (u *ui) stopTyping() {
 
 func (u *ui) edit(k tty.Key) {
 	a := u.find(u.target)
+	if u.typing == "pin" {
+		switch {
+		case k.Name == "enter":
+			u.savePin(u.field.String())
+		case k.Name == "esc": // the words wait, as in the other boxes
+			u.stopTyping()
+		case k.Paste != "":
+			u.field.insert(cell.Clean(k.Paste))
+		case k.Rune != 0:
+			u.field.insert(string(k.Rune))
+		default:
+			u.field.key(k.Name)
+		}
+		return
+	}
 	if u.typing != "date" && u.typing != "ask" && a == nil {
 		u.stopTyping()
 		return

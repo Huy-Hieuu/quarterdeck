@@ -15,7 +15,7 @@ import (
 const (
 	wideFrom = 96  // columns, with less it is a phone
 	tallFrom = 24  // rows; with less only the open decision has room
-	tabsFrom = 118 // columns; from here the sections are named at the top and the agent talks beside a page
+	tabsFrom = 118 // columns; from here the agent talks beside a page
 )
 
 // paint draws the whole screen.
@@ -35,6 +35,7 @@ func (u *ui) paint(w, h int) *grid {
 		return g
 	}
 	u.fitView()
+	u.fitMatter()
 	u.watchPicture()
 	u.checkRing(w, h)
 	switch {
@@ -55,6 +56,10 @@ func (u *ui) paint(w, h int) *grid {
 	}
 	// The faintest words do not carry on the ground of the strong row.
 	g.Recolour(u.p.Sel, u.p.Faint, u.p.Mut)
+	g.Recolour(u.p.Raise, u.p.Faint, u.p.Mut)
+	if u.p.Flat && !u.ring.open { // a swapped row in many inks is a row of blocks
+		g.Plain(paint.Invert, u.p.Ink)
+	}
 	return g
 }
 
@@ -78,59 +83,38 @@ func (u *ui) fitView() {
 // there when the screen has room to spare.
 func (u *ui) wide(g *grid) {
 	W, H := g.W, g.H
-	u.listed = u.view == "" && W >= listFrom
-	u.status(g, 1, 0, W-2)
-	cw := u.columnWidth(W)
-	if u.view != "" {
-		cw = max(cw, min(W-4, pageWide))
-	}
-	x := (W - cw) / 2
-	sw := min(W-x-cw-6, 38)
-	if u.listed {
-		room := W - 8 - cw // the list first: its titles are what one reads to choose
-		lw := min(room-sideLeast, max(listWell, room-38), listMost)
-		sw = min(room-lw, 38)
-		at := (W - lw - cw - sw - 6) / 2
-		x = at + lw + 3
-		u.queue(g, at, 3, lw, H-6)
-	}
 	u.footH = 0
+	if u.view == "" || u.view == "matter" {
+		u.home(g)
+		return
+	}
+	u.listed = false
+	u.status(g, 1, 0, W-2)
+	cw := min(W-4, pageWide)
+	x := (W - cw) / 2
 	aw := u.askWidth(W) // the talk with the agent stands beside a page when there is room
 	if u.askBeside = aw > 0; aw > 0 {
 		cw = min(W-5-aw, pageWide)
 		x = (W - cw - aw - 3) / 2
 	}
-	if u.view != "" {
-		u.page(g, x, 1, cw, H-2)
-		if aw > 0 { // its name stands on the line of the frame beside it
-			name := u.words.T("askWho")
-			if u.aboutTask() {
-				name = u.words.T("taskAbout")
-				if r := u.crewAt(); u.view == "fleet" && (r == nil || r.task == nil) {
-					name = u.words.T("fleet")
-				}
-			}
-			ax := g.Text(x+cw+4, 1, name, u.p.Mut, look{At: bold}) + 1
-			for ; ax < x+cw+3+aw; ax++ {
-				g.Set(ax, 1, "─", u.p.Line, look{})
-			}
-			if u.opt.Agent != nil {
-				u.askPane(g, x+cw+3, 2, aw, H-4)
-			} else {
-				u.detail(g, x+cw+3, 3, aw, H-6)
+	u.page(g, x, 1, cw, H-2)
+	if aw > 0 { // its name stands on the line of the frame beside it
+		name := u.words.T("askWho")
+		if u.aboutTask() {
+			name = u.words.T("taskAbout")
+			if r := u.crewAt(); u.view == "fleet" && (r == nil || r.task == nil) {
+				name = u.words.T("fleet")
 			}
 		}
-	} else {
-		u.talkColumn(g, x, 2, cw, H-4)
-	}
-	switch at := x + cw + 5; {
-	case u.view == "" && sw >= sideLeast:
-		if u.listed {
-			at -= 2
+		ax := g.Text(x+cw+4, 1, name, u.p.Mut, look{At: bold}) + 1
+		for ; ax < x+cw+3+aw; ax++ {
+			g.Set(ax, 1, "─", u.p.Line, look{})
 		}
-		u.side(g, at, 3, sw, H-6)
-	case u.view == "":
-		u.ending(g, x, 1, cw)
+		if u.opt.Agent != nil {
+			u.askPane(g, x+cw+3, 2, aw, H-4)
+		} else {
+			u.detail(g, x+cw+3, 3, aw, H-6)
+		}
 	}
 	if u.toast != "" {
 		if wd(u.toast)+2 > cw { // a long one may leave the column
@@ -140,6 +124,37 @@ func (u *ui) wide(g *grid) {
 		return
 	}
 	u.keyRow(g, x, H-1, cw, u.cardKeys())
+}
+
+// home draws the three parts: the list, what is open, and the side.
+func (u *ui) home(g *grid) {
+	W, H := g.W, g.H
+	l := u.lay(W)
+	u.listed, u.askBeside = l.lw > 0, false
+	u.status(g, 1, 0, W-2)
+	if l.lw > 0 {
+		u.queue(g, l.lx, 2, l.lw, H-4)
+	}
+	if u.view == "matter" {
+		u.matterColumn(g, l.cx, 2, l.cw, H-4)
+	} else {
+		u.talkColumn(g, l.cx, 2, l.cw, H-4)
+	}
+	if l.sw > 0 {
+		u.side(g, l.sx, 2, l.sw, H-4)
+	} else if u.view == "" {
+		u.ending(g, l.cx, 1, l.cw)
+	}
+	u.grips(g, l, 2, H-4)
+	if u.toast != "" {
+		x, w := l.cx, l.cw
+		if wd(u.toast)+2 > w { // a long one may leave the column
+			x, w = 1, W-2
+		}
+		u.drawToast(g, x, H-1, w)
+		return
+	}
+	u.keyRow(g, l.cx, H-1, l.cw, u.cardKeys())
 }
 
 // ending names a saved reset that is over within a day: it is seen without
@@ -166,6 +181,11 @@ func (u *ui) phone(g *grid) {
 		u.view = "dates"
 	}
 	u.askBeside, u.listed, u.footH = false, false, g.H-view
+	if u.view == "matter" {
+		u.status(g, 1, 0, W-2)
+		u.matterColumn(g, 1, 2, W-2, view-2)
+		return
+	}
 	if u.view != "" {
 		u.page(g, 0, 0, W, view)
 		return
@@ -188,12 +208,14 @@ func (u *ui) phone(g *grid) {
 func (u *ui) cardKeys() []hint {
 	t := u.words.T
 	switch {
+	case u.sizing != "" && u.paned():
+		return u.sizeHints()
 	case u.view == "find":
 		return []hint{{"↑ ↓", t("kRow"), "", nil}, {"⏎", t("kOpen"), "", nil}, {"Esc", t("goBack"), "back", u.back}}
 	case u.typing == "talk" && u.dueOf(u.find(u.target)) != nil:
 		return []hint{{"⏎", t("move"), "", nil}, {"Esc", t("goBack"), "", nil}}
 	case u.typing == "talk":
-		return []hint{{"⏎", t("toSend"), "", nil}, {"Esc", t("kPick"), "", nil}}
+		return []hint{{"⏎", t("toSend"), "", nil}, {"Esc", t("kToPick"), "", nil}}
 	case u.typing == "ask":
 		return []hint{{"⏎", t("toSend"), "", nil}, {"Esc", t("goBack"), "", nil}}
 	case u.typing == "date":
@@ -205,6 +227,9 @@ func (u *ui) cardKeys() []hint {
 	}
 	lead := hint{"/", t("kCmd"), "lead", func() { u.lead = !u.lead }}
 	help := hint{"?", t("kKeys"), "help", func() { u.help = !u.help }}
+	if u.view == "matter" {
+		return u.matterHints(lead, help)
+	}
 	if u.view != "" { // a page: rows to choose, and the sections beside it
 		list := []hint{{"↑ ↓", t("kRow"), "", nil}, {"← →", t("kSection"), "next", func() { u.nextSection(1) }}}
 		switch {
@@ -277,15 +302,20 @@ func (u *ui) cardKeys() []hint {
 		{"← →", t("kCard"), "turn", func() { u.move(1) }},
 		{"⌫", t("kUndo"), "undo", u.undo},
 		lead, help}
-	if u.listed {
+	if u.listed && len(u.matters()) == 0 { // the list is the cards themselves
 		list[3].key = "↑ ↓"
 	}
 	if u.current().Unread {
 		list[0] = hint{"⏎", t("didRead"), "didRead", func() { u.choose(0) }}
 		list = slices.Delete(list, 2, 3) // there is nothing to compare
 	}
-	if len(u.trail) > 0 {
+	switch {
+	case len(u.trail) > 0:
 		list = append(list, hint{"Esc", t("goBack"), "back", u.back})
+	case u.matterOf(u.current()) != nil: // the way back to where the card belongs
+		list = append(list, hint{"Esc", t("kToMatter"), "back", u.back})
+	case len(u.matters()) > 0:
+		list = append(list, hint{"Esc", small(t("allMatters")), "back", u.back})
 	}
 	return list
 }
@@ -298,6 +328,16 @@ type hint struct {
 // keyRow is the foot of a wide screen: the key, and what it does beside it.
 func (u *ui) keyRow(g *grid, x, y, w int, list []hint) int {
 	end := x + w
+	fits := func() bool {
+		n := -3
+		for _, h := range list {
+			n += wd(h.key) + 1 + wd(h.word) + 3
+		}
+		return n <= w
+	}
+	for len(list) > 2 && !fits() { // the last two lead to everything else: they stay
+		list = slices.Delete(slices.Clone(list), len(list)-3, len(list)-2)
+	}
 	for _, h := range list {
 		need := wd(h.key) + 1 + wd(h.word)
 		if x+need > end {
@@ -324,8 +364,15 @@ func (u *ui) drawToast(g *grid, x, y, w int) {
 	if u.bad {
 		mark, ink = "✕", u.p.Bad
 	}
+	text := u.toast
+	if rest, ok := strings.CutPrefix(text, "● "); ok && !u.bad { // news has its own mark
+		mark, text = "●", rest
+	}
+	if u.soft && !u.bad { // nothing was done
+		mark, ink = "·", u.p.Mut
+	}
 	g.Text(x, y, mark, ink, look{})
-	g.Text(x+2, y, cut(u.toast, w-2), u.p.Ink, look{})
+	g.Text(x+2, y, cut(text, w-2), u.p.Ink, look{})
 }
 
 // status is the first line: does anything need the person?
@@ -333,10 +380,16 @@ func (u *ui) status(g *grid, x, y, w int) {
 	p, t, s := u.p, u.words.T, u.snap
 	list, end := u.open(), x+w
 	news := only(list, true)
-	n, stuck, now := len(list)-len(news), len(u.stuck()), u.now().Unix()
+	n, todo, stuck, now := len(list)-len(news), u.matterWaits(), len(u.stuck()), u.now().Unix()
 	b := look{At: bold}
 	if w >= 60 {
 		x = g.Text(x, y, "quarterdeck", p.Ink, b) + 3
+	}
+	// What only counts steps aside where the line is short: the clock and
+	// what is stuck keep their room, and no word runs into them.
+	limit := end - wd(say.HM(now)) - 2
+	if stuck > 0 {
+		limit -= wd("✕ "+num(stuck)+" "+t("stuck")) + 3
 	}
 	down, hurt := "", true // what is wrong with what is read
 	if u.offline {
@@ -351,6 +404,12 @@ func (u *ui) status(g *grid, x, y, w int) {
 				down, hurt = t("subjectsBad"), false
 			case "work file":
 				down, hurt = t("workBad"), false
+			case "matters":
+				if why, since := u.mattersBad(); why != "" { // it is the home: this is said loud
+					if down = why; since != "" {
+						down += " · " + t("mOldSince", "t", since)
+					}
+				}
 			default:
 				down = src.Name + " " + t("down")
 			}
@@ -359,36 +418,51 @@ func (u *ui) status(g *grid, x, y, w int) {
 	if down == "" && u.opt.Config.Odd != "" {
 		down, hurt = t("oddKey", "k", cell.Clean(u.opt.Config.Odd)), false
 	}
-	// The sections, one press away, where they push nothing out: what is wrong goes first.
-	tabs := w >= tabsFrom && !u.narrow && (down == "" || w >= tabsFrom+wd(down)+8)
-	tab := func(view, word string) {
-		z := u.zone("tab:"+view, func() { u.toSection(view) })
-		l, ink := look{Zn: z}, p.Mut
-		switch {
-		case u.view == view:
-			l.At, ink = bold|under, p.Ink
-		case u.hot(z):
-			ink = p.Ink
-		}
-		g.Zone(x-1, y, wd(word)+2, 1, z)
-		x = g.Text(x, y, word, ink, l) + 3
-	}
-	switch {
-	case n > 0:
+	// This line says how things stand, and nothing else: the pages are one key
+	// away, and a press on a number opens what it counts.
+	if n+todo > 0 {
 		l := look{}
-		if tabs {
-			l.Zn = u.zone("tab:", func() { u.toSection("") })
-		} else { // there is no list beside the card: this opens it
+		toTodo := func() { u.toMatterRow(func(m *model.Matter) bool { return m.Waits() > 0 }) }
+		switch {
+		case len(u.matters()) > 0 && n > 0: // the first decision that waits
+			l.Zn = u.zone("all", func() {
+				for _, a := range u.open() {
+					if !a.Unread {
+						u.hop(a.ID)
+						return
+					}
+				}
+			})
+		case len(u.matters()) > 0:
+			l.Zn = u.zone("all", toTodo)
+		case !u.narrow && u.view != "":
+			l.Zn = u.zone("all", func() { u.toSection("") })
+		default: // there is no list beside the card: this opens it
 			l.Zn = u.zone("all", func() { u.toggle("work") })
 		}
+		// A decision has a card with answers. What else waits in the matters
+		// is counted beside it: the two are not the same weight.
 		x = g.Text(x, y, "◆ ", p.You, l)
-		l.At = bold
-		x = g.Text(x, y, num(n), p.You, l)
-		x = g.Text(x, y, " "+t("waitYou"), p.Ink, l) + 3
-	case tabs:
-		tab("", t("homeName"))
+		switch {
+		case n == 0:
+			x = g.Text(x, y, num(todo), p.You, look{Zn: l.Zn, At: bold})
+			x = g.Text(x, y, " "+t("mTodoOnly"), p.Ink, l)
+		default:
+			x = g.Text(x, y, num(n), p.You, look{Zn: l.Zn, At: bold})
+			x = g.Text(x, y, " "+t("waitYou"), p.Ink, l)
+			if s := t("mTodo", "n", num(todo)); todo > 0 && w >= 60 && x+2+wd(s) <= limit {
+				x = g.Text(x+2, y, s, p.You, look{Zn: u.zone("todo", toTodo)})
+			}
+		}
+		x += 3
 	}
-	if len(news) > 0 && (w >= 60 || u.countNew() == 0) { // nothing waits for it, so it is quiet
+	if k := u.newMatters(); k > 0 && w >= 60 && x+2+wd(t("mNew", "n", num(k))) <= limit {
+		z := u.zone("matters", func() { u.toMatterRow((*model.Matter).New) })
+		ink := p.Ink
+		x = g.Text(x, y, "● ", p.Done, look{Zn: z})
+		x = g.Text(x, y, t("mNew", "n", num(k)), ink, look{Zn: z}) + 3
+	}
+	if len(news) > 0 && (w >= 60 || u.countNew() == 0) && x+wd(t("nUnread", "n", num(len(news)))) <= limit { // nothing waits for it, so it is quiet
 		z := u.zone("unread", func() { u.hop(news[0].ID) })
 		ink := p.Mut
 		if u.hot(z) {
@@ -408,15 +482,6 @@ func (u *ui) status(g *grid, x, y, w int) {
 		}
 		x += 2
 	}
-	if tabs {
-		for _, v := range sections[1:] {
-			name := t(map[string]string{"fleet": "fleet", "tasks": "tasksName", "quota": "quotaName", "dates": "dates", "work": "ledger"}[v])
-			if v == "quota" {
-				name = u.quotaTitle()
-			}
-			tab(v, name)
-		}
-	}
 	// What arrives never takes the place of the open card. It is one badge here.
 	if k := u.countNew(); k > 0 && !u.listed {
 		z := u.zone("new", u.toNew)
@@ -434,7 +499,8 @@ func (u *ui) status(g *grid, x, y, w int) {
 	right := end - wd(clock)
 	g.Right(end, y, clock, p.Mut, look{})
 	g.Zone(right-1, y, wd(clock)+1, 2, u.zone("help", func() { u.help = true })) // a finger has no "?" key
-	if c, ink, do := u.checkedText(now); c != "" && (w >= 60 || (u.reloading || u.newer) && right-wd(c)-2 > x) {
+	// The time of the last look is there only where it has room.
+	if c, ink, do := u.checkedText(now); c != "" && (w >= 60 || u.reloading || u.newer) && right-wd(c)-2 >= x-1 {
 		l := look{}
 		if do != nil {
 			if l.Zn = u.zone("reload", do); u.hot(l.Zn) {
@@ -827,6 +893,15 @@ func (u *ui) limit(g *grid, x, y int, r limitRows, a *model.Account, l *say.Limi
 	s, ink, at := u.limitValue(a, l)
 	g.Right(x+r.bar+5, y, s, ink, look{At: at})
 	g.Text(x+r.bar+5+r.gap, y, r.when(l), u.p.Mut, look{})
+}
+
+// small is the same with a small first letter, for a word in a row of words.
+func small(s string) string {
+	r := []rune(s)
+	if len(r) == 0 {
+		return s
+	}
+	return strings.ToLower(string(r[0])) + string(r[1:])
 }
 
 func capital(s string) string {

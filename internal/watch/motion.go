@@ -28,6 +28,7 @@ const (
 	asking    = "asking"    // the agent works on a question
 	marking   = "marking"   // a row the agent changed
 	arming    = "arming"    // a yes or a no that may still be the start of a word
+	reading   = "reading"   // a matter is open: after this time the person has seen it
 )
 
 const forever = 24 * time.Hour
@@ -45,6 +46,7 @@ var motions = map[string]motion{
 	asking:    {long: forever, fps: 3},
 	marking:   {long: 2600 * time.Millisecond, fps: 12},
 	arming:    {long: armFor, fps: 1},
+	reading:   {long: lookFor, fps: 1},
 }
 
 const (
@@ -58,7 +60,7 @@ func (u *ui) play(name, about string) {
 	m := motions[name]
 	switch {
 	case !u.less:
-	case name == undoing || name == thinking || name == asking || name == marking || name == arming:
+	case name == undoing || name == thinking || name == asking || name == marking || name == arming || name == reading:
 		m.fps = 1
 	default:
 		return
@@ -89,8 +91,11 @@ func (u *ui) settle() {
 	for name, m := range u.moves {
 		if u.now().Sub(m.at) >= m.long {
 			delete(u.moves, name)
-			if name == arming {
+			switch name {
+			case arming:
 				u.fire()
+			case reading:
+				u.looked(m.about)
 			}
 		}
 	}
@@ -129,5 +134,5 @@ func (u *ui) breath() float64 {
 		return 1
 	}
 	k := int(u.now().Sub(u.born)*breathFps/time.Second) % 10
-	return .725 + .275*math.Cos(2*math.Pi*float64(k)/10)
+	return .8 + .2*math.Cos(2*math.Pi*float64(k)/10) // at its faintest the sign is still 3 to 1 on its ground
 }

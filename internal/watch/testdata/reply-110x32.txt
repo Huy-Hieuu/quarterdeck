@@ -1,32 +1,32 @@
  quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
-             ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
-             ◆ first mate · đợi 35 phút                                                     3 / 7▐
-             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
-               Dana Cakes · Offer for Dana                                                       ▐
-               Gửi báo giá cho Dana?                                                             ▐
-                                                                                                 ▐
-               Bối cảnh                                                                          ▐
-               Dana có ba tiệm bánh và đang nhận đặt bánh qua điện thoại. Cô ấy muốn một trang   ▐
-               để khách đặt và trả tiền, và đã có một báo giá của bên khác. Báo giá của mình là  ▐
-               1.900 USD, làm bốn tuần, dài hai trang.                                           ▐
-               Báo giá đi dưới tên bạn và chốt luôn mức giá.
-             ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+                                 ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
+  ↑↓ Cần bạn quyết             │ ◆ first mate · đợi 35 phút                                             3 / 7▐
+                               │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+  Storage                      │   Dana Cakes · Offer for Dana                                               ▐
+  ● Chuyển bản sao lưu  19 giờ │   Gửi báo giá cho Dana?                                                     ▐
+    sang kho mới trên PROD?    │                                                                             ▐
+    Xoá ba database thử 2 ngày │   Bối cảnh                                                                  ▐
+    đã cũ?                     │   Dana có ba tiệm bánh và đang nhận đặt bánh qua điện thoại. Cô ấy muốn     ▐
+                               │   một trang để khách đặt và trả tiền, và đã có một báo giá của bên khác.    ▐
+  Dana Cakes                   │   Báo giá của mình là 1.900 USD, làm bốn tuần, dài hai trang.               ▐
+ ▎  Gửi báo giá cho    35 phút │   Báo giá đi dưới tên bạn và chốt luôn mức giá.                             ▐
+ ▎  Dana?                      │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+                               │
+  Shop App                     │  1  Gửi báo giá ▸ Dana đọc 2 ngày ▸ Bắt đầu tuần 2    ✓ Kịp trước cuối tuần
+    Khi nào bạn tải bản 3 ngày ┃  2  Sửa ngày trong PDF ▸ Gửi báo giá ▸ Dana đọc 2 ngày ▸ Bắt đầu tuần 3
+    beta lên store?            ┃     ▲ Trễ một tuần
+                               ┃  3  Bạn đọc PDF ▸ Gửi báo giá ▸ Dana đọc 2 ngày       ○ Chưa gửi gì hôm nay
+  Corner Shop                  │
+    Ai được dùng tìm     2 giờ │ ▎ 1   Gửi                                                         nên chọn
+    kiếm đơn hàng mới trước?   │ ▎     Agent gửi PDF cho Dana từ hộp thư của bạn trong một phút.
+    Ảnh nào mở đầu trang 5 giờ │ ▎     Được     Dana có báo giá trước khi quyết
+    cửa hàng?                  │ ▎     Mất      Giá và thời hạn bốn tuần coi như đã chốt
+    Gửi Mia hợp đồng đã 1 ngày │ ▎     Đổi lại  Gửi rồi không lấy lại được, chỉ gửi bản sửa
+    ký                         │                                                              PgDn đọc tiếp ↓
+                               │  1 Gửi   2 Lùi ngày bắt đầu   3 Đọc trước   /c Chốt
+  Chưa đọc                     │ ╭─ Nhắn first mate ────────────────────────────────────────────────────────╮
+    Trang thanh toán mới 2 giờ │ │ Lời của bạn tới thẳng first mate. Chưa chốt gì cả.                       │
+    Khôi phục thử từ    23 giờ │ ╰──────────────────────────────────────────────────────────────────────────╯
+    kho mới                    │                                           3 ghi chú của agent, không cần bạn
 
-               1 Gửi nên chọn              2 Lùi ngày bắt đầu          3 Đọc trước
-                                          ┏━━━━━━━━━━━━━━━━━━━━━━━━┓  ┏━━━━━━━━━━━━━━━━━━━━━━━━┓
-                                          ┃   Sửa ngày trong PDF   ┃  ┃      Bạn đọc PDF       ┃
-                                          ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛
-                     Gửi báo giá               ▾ Gửi báo giá               ▾ Gửi báo giá
-                 ▾ Dana đọc 2 ngày           ▾ Dana đọc 2 ngày           ▾ Dana đọc 2 ngày
-              ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓               │
-              ┃     Bắt đầu tuần 2     ┃  ┃     Bắt đầu tuần 3     ┃               │
-              ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛               │
-                ✓ Kịp trước cuối tuần           ▲ Trễ một tuần          ○ Chưa gửi gì hôm nay
-                                                                                        còn nữa ↓
-              1 Gửi   2 Lùi ngày bắ…   3 Đọc trước   /c Chốt
-             ╭─ Nhắn first mate ────────────────────────────────────────────────────────────────╮
-             │ Lời của bạn tới thẳng first mate. Chưa chốt gì cả.                               │
-             ╰──────────────────────────────────────────────────────────────────────────────────╯
-             ● data đã trả lời · Storage · Chuyển bản sa… +7   3 ghi chú của agent, không cần bạn
-
-             1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím
+                                 1-9 chọn   a-z trao đổi   Tab xem trước   ↑ ↓ thẻ   / lệnh   ? phím

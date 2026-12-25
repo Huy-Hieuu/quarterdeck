@@ -44,7 +44,7 @@ func (u *ui) askAgent(q string) bool {
 		u.problem("busy")
 		return false
 	}
-	sec := u.section()
+	sec, key := u.section(), u.askKey()
 	screen, row := u.screenOf(sec)
 	s := &asked{q: q}
 	req := agent.Request{Section: sec, Screen: screen, Question: q, Lang: u.words.Lang, Now: u.now().Format(time.RFC3339)}
@@ -54,7 +54,7 @@ func (u *ui) askAgent(q string) bool {
 	if p := u.proposal(); p != nil { // another question is a no
 		p.did = "no"
 	}
-	old := u.asks[sec]
+	old := u.asks[key]
 	for _, x := range old[max(0, len(old)-talkGoes):] {
 		req.Talk = append(req.Talk, agent.Said{Q: x.q, A: x.text})
 	}
@@ -62,8 +62,8 @@ func (u *ui) askAgent(q string) bool {
 		u.asks = map[string][]*asked{}
 	}
 	old = append(old, s)
-	u.asks[sec] = old[max(0, len(old)-asksKept):]
-	delete(u.drafts, "§"+sec)
+	u.asks[key] = old[max(0, len(old)-asksKept):]
+	delete(u.drafts, "§"+key)
 	u.run(s, req)
 	return true
 }
@@ -151,10 +151,10 @@ func (u *ui) stopAsking() {
 
 // proposal is what the agent would do in this section and waits for a yes.
 func (u *ui) proposal() *asked {
-	if u.running != nil || u.boxKey() != "§"+u.section() {
+	if u.running != nil || u.boxKey() != "§"+u.askKey() {
 		return nil
 	}
-	if list := u.asks[u.section()]; len(list) > 0 {
+	if list := u.asks[u.askKey()]; len(list) > 0 {
 		if s := list[len(list)-1]; s.act != nil && s.did == "" {
 			return s
 		}
@@ -333,6 +333,8 @@ func (u *ui) screenOf(sec string) (s agent.Screen, chosen *agent.Row) {
 	s.Rows = []agent.Row{}
 	pick := -1
 	switch sec {
+	case "matters":
+		return u.matterScreen()
 	case "quota":
 		list := u.accounts(0)
 		for i := range list {
@@ -451,7 +453,7 @@ func (u *ui) askWidth(W int) int {
 // asksHere reports a page that has the box of the agent.
 func (u *ui) asksHere() bool {
 	switch u.view {
-	case "fleet", "tasks", "quota", "dates", "work", "week", "notes":
+	case "fleet", "tasks", "quota", "dates", "work", "week", "notes", "matter":
 		return u.opt.Agent != nil
 	}
 	return false
@@ -460,23 +462,36 @@ func (u *ui) asksHere() bool {
 // askBox is the box of the agent in this section.
 func (u *ui) askBox(bg, base color) answerBox {
 	p, t := u.p, u.words.T
-	sec := u.section()
-	b := answerBox{zone: "askbox", start: func() { u.begin() }, name: t("askName"), hint: t("askHint:" + sec), text: newField(u.drafts["§"+sec]),
+	sec, key := u.section(), u.askKey()
+	b := answerBox{zone: "askbox", start: func() { u.begin() }, name: t("askName"), hint: t("askHint:" + sec), text: newField(u.drafts["§"+key]),
 		ink: p.Mut, bg: bg, base: base}
+	if u.typing == "pin" { // words of the person, kept on the matter
+		b.name, b.hint = t("pinName"), t("pinHint")
+		if m := u.matterBy(u.target); m != nil {
+			b.name = t("pinTo", "n", cut(m.Title, max(30, u.midW-16)))
+		}
+		b.on, b.loud, b.ink, b.text = true, true, p.Key, u.field
+		b.foot = []string{"⏎ " + t("kPin"), "Esc"}
+		return b
+	}
 	if sec == "quota" && u.withSessions() && u.snap.Can.Switch {
 		b.hint = t("askHint:accounts")
 	}
 	if sec == "team" && u.withCrew() {
 		b.hint = t("askHint:crew")
 	}
+	_, row := u.screenOf(sec)
+	if u.view == "matter" && u.matterBy(u.matter) == nil && row == nil { // all of them, not one
+		b.hint = t("askHint:overview")
+	}
 	if b.hint == "askHint:"+sec {
 		b.hint = t("askHint")
 	}
-	if _, row := u.screenOf(sec); row != nil {
-		b.name = t("askAbout", "n", cut(row.Title, 30))
+	if row != nil {
+		b.name = t("askAbout", "n", cut(row.Title, max(30, u.midW-16)))
 	}
 	switch {
-	case u.typing == "ask" && u.target == sec:
+	case u.typing == "ask" && u.target == key:
 		b.on, b.loud, b.ink, b.text = true, true, p.Run, u.field
 		b.foot = []string{"⏎ " + t("toSend"), "Esc"}
 	case u.running != nil:
@@ -606,7 +621,7 @@ func (u *ui) askRows(w, room int) int {
 	rows, _, _ := b.text.rows(w - 5)
 	n := max(1, min(len(rows), boxGrows, room/4)) + 2
 	talk := 0
-	for _, k := range u.askTalk(u.section(), w) {
+	for _, k := range u.askTalk(u.askKey(), w) {
 		talk += k.rows
 	}
 	if talk > 0 {
@@ -624,7 +639,7 @@ func (u *ui) askPane(g *grid, x, y, w, h int) {
 	p, sec := u.p, u.section()
 	b := u.askBox(p.Panel, p.Bg)
 	bottom := y + h
-	if h < 5 {
+	if h < 5 && (h < 3 || u.view != "matter") { // the page of a matter is where one talks: its box is whole
 		bottom--
 		u.input(g, x, bottom, w, b.line())
 		return
@@ -633,7 +648,7 @@ func (u *ui) askPane(g *grid, x, y, w, h int) {
 	n := max(1, min(len(rows), boxGrows, (h-3)/2))
 	bottom -= n + 2
 	b.draw(u, g, x, bottom, w, n)
-	list := u.askTalk(sec, w-2)
+	list := u.askTalk(u.askKey(), w-2)
 	room := bottom - y
 	if len(list) == 0 {
 		chips := u.askChips(sec)

@@ -12,17 +12,17 @@
    nhiều nhất một ngày. Hiện bản sao nằm ở  ▐
    kho cũ, giá 80 $ một tháng. Tuần trước   ▐
    chúng tôi lấy lại thử 40 đơn hàng từ     ▐
-   kho mới, và cả 40 đơn đều đúng.
-   Agent không được tự đổi PROD hay hợp
-   đồng trả tiền.
- ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
-
-  Hiện tại
- ╭─────╮  ╭─────────────────╮  ╭────────╮
- │ App │─▸│ Sao lưu mỗi đêm │─▸│ Kho cũ │
- ╰─────╯  ╰─────────────────╯  ╰────────╯
-
-  1 Chuyển nên chọn
+   kho mới, và cả 40 đơn đều đúng.          ▐
+   Agent không được tự đổi PROD hay hợp     ▐
+   đồng trả tiền.                           ▐
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+                                            ▐
+  Hiện tại  App ▸ Sao lưu mỗi đêm ▸ Kho cũ
+  1         App ▸ Sao lưu mỗi đêm ▸ Kho mới
+            ✓ Rẻ bằng nửa
+  2         App ▸ Sao lưu mỗi đêm
+            ▸ Kho cũ và kho mới
+            ▲ Trả tiền cả hai kho
                                    còn nữa ↓
  ┏━ Chốt ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
  ┃ Gửi ngay hôm nay, nhưng ghi rõ là giá   ┃

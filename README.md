@@ -21,6 +21,7 @@ quarterdeck --demo
 ```
 
 The demo needs no other tool and no config.
+`QUARTERDECK_DEMO=cards quarterdeck watch --demo` shows it as a config without [matters](#matters) looks.
 If your shell does not find the command, add `$(go env GOPATH)/bin` to your `PATH`.
 
 For your own fleet, write a [config](#config) and type `quarterdeck`.
@@ -51,8 +52,43 @@ When there is none, it reads the sources first, which can take a few seconds, an
 `quarterdeck watch` stays open and lets you answer.
 
 <picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/home-light.png">
+  <img src="docs/home-dark.png" alt="The home of the live view: every matter with one sentence on where it stands, who said what last, what waits for you, what waits for others and the next step; the two with news have a green bar, and below them stand the quiet ones and the answers nobody read">
+</picture>
+
+Open one matter and it has the middle to itself:
+
+<picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/watch-light.png">
-  <img src="docs/watch-dark.png" alt="The live view: the sections on top, the list of what waits for you on the left, a decision as a chat in the middle, with three lanes that compare how it runs now and with each choice, a small table of cost, time and risk, two choices, a box to write to the agent, and team, quota and dates small on the right">
+  <img src="docs/watch-dark.png" alt="The live view: one line of state on top, on the left the matters, one line each, in the middle one matter with what waits for you, what was just said, what was decided and what waits for others, and team, quota and dates small on the right">
+</picture>
+
+- **You never lose the thread.**
+  With [`matters`](#matters) the view opens on all of them: for each client or project one sentence on where it stands, who said what last, what waits for you, what waits for others, and the next step.
+  Every matter has the same lines there, in the same order: where it stands, what was said last, what waits for you, what you pinned, what waits for others, and the next step.
+  Nothing is cut short: a page with many matters scrolls, `PgDn` goes one screen on and stops where a matter starts, and the list beside it has all of them in sight, one line each.
+  A matter that changed since you saw it has a green bar, the first line counts them, and `/u` says that you saw them all.
+  On the first day nothing is new: news starts from your first look.
+  Open one and it shows what waits for you, what was just said and by whom, what was decided or sent, what waits for others, and dates, notes and links to remember.
+  A draft that was written and not sent stands on top, in full when you open it.
+  Its decisions are rows of its page: `Enter` opens one as a card, and the card says on its first line which matter it belongs to and what was said last.
+  An answer brings you to the next decision of the same matter, and after the last one back to its page, where the answer stands and `Backspace` takes it back.
+  On a card `←` and `→` go from card to card and `↑` and `↓` read the open one: no arrow takes it off the screen, and `Esc` leads back to its matter.
+  What opens a card never answers it: a second click or a second `Enter` in the same breath does nothing.
+  `/p` pins the chosen row where it stands, so that it is never folded away, and `/p` again takes the pin off.
+  The row "+ Write a line of your own for this matter" keeps a note of yours; `/y` copies the row.
+  `/x` ticks off a line that waits for you when you did it yourself, and `Backspace` brings it back.
+  Type to ask [your own agent](#ask-your-own-agent) about the matter.
+- **Three parts, and the middle is the widest.**
+  Drag the edge of the list or of the right side with the mouse.
+  With the keys, `/<` and `/>` make the middle narrower or wider, and then the arrows move one edge at a time.
+  A click on an edge, or `/[` and `/]`, folds that side away and brings it back.
+  The widths are kept, and `/|` gives the usual ones back.
+  On a very wide screen the lines of the middle do not grow longer than a person reads well: the rest is air around it.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/card-light.png">
+  <img src="docs/card-dark.png" alt="A decision in the middle: over it the matter it belongs to and what was said last, then the question, three lanes that compare how it runs now and with each choice, a small table of cost, time and risk, two choices and a box to write to the agent">
 </picture>
 
 - **Everything that waits for you is one list** on the left: the decisions of your agents and the rows of the [work file](#dates-and-work) with the state `you`.
@@ -60,12 +96,15 @@ When there is none, it reads the sources first, which can take a few seconds, an
   The arrows or a click choose a line, and the middle follows at once.
   The list never moves by itself: what is new is a quiet `+1` until you move.
   An answered line stays in its place, marked, for as long as you can take it back, and the next item opens at once.
+  With matters the list is their index: one line for each with how much waits and how old it is, then the decisions that belong to no matter, and the answers you did not read.
+  The arrows stop at its ends.
 - **One decision at a time, as a chat** with the agent that asks.
   Its question comes first, then the choices, then what you wrote to each other.
-- **What each choice leads to** stands side by side: how it runs now and with each choice, and how it ends.
+- **What each choice leads to** stands on the card, one row for each choice: how it runs now and with each choice, its steps joined by arrows, and how it ends at the right.
   Steps they share are quiet, the step that differs is lit.
   Up to three facts, such as cost, time and risk, stand under the lanes as a small table.
   `Tab` goes from choice to choice and lights its lane before you pick one.
+  The rows are short so that all choices stay in sight; `/v` shows the same lanes as boxes side by side.
 - **Just type** to write to the agent that asks, as many messages as you like, with a [`forward` command](#talk-with-your-agents).
   Nothing has to be opened first, and nothing you write decides anything.
   Under each message stands how far it is: sending, sent, answering, or not sent.
@@ -81,7 +120,7 @@ When there is none, it reads the sources first, which can take a few seconds, an
   What agents write to each other is one quiet line, and `/i` shows it.
 - **Not yours, or not clear?**
   `/x` tells the agent to handle it, `/w` asks it to write the card again in plain words.
-- **Below 130 columns** the list is one line under the chat: what comes next, and how many more.
+- **Without the list**, folded away or in a small window, one line under the chat says what comes next, and how many more.
   `/l`, or a click on that number, opens all of them in the ledger.
   `Enter` on a waiting row there opens it, and `Esc` goes back to the same row.
 - **Team, quota and dates** stand small beside the chat when the window is wide enough, and each opens as a page.
@@ -125,28 +164,32 @@ Mouse and touch do everything the keys do.
 | `Tab` | light what the next choice leads to |
 | `Enter` | take the previewed choice, open or end a row |
 | any letter | write: to the agent that asks, or in a section to your own agent |
-| the arrows | next, previous: decision, row or section |
+| the arrows | next, previous: decision, row or section; with matters `↑` `↓` read the open card |
 | `Backspace` | undo |
 | `y` `n` | yes or no to what your agent proposes |
 | `/` | the commands, each one more key: |
 | `/z` | undo |
 | `/0` | later: tomorrow, next week, or until it changes |
 | `/c` | decide in your own words |
-| `/x` | skip: the agent closes it or handles it |
+| `/x` | skip: the agent closes it or handles it; on a matter: the chosen line is done, and on a line under "ticked off" it is not done after all |
 | `/w` | not clear: have the card written again |
 | `/h` | send a message again that did not arrive |
-| `/v` | the picture in full, or the record |
+| `/v` | the picture in full (the lanes of a flow as boxes), or the record |
 | `/+` `/e` | add a date, change the chosen one |
-| `/s` `/a` `/t` `/q` `/d` `/l` `/n` | home, team, tasks of each mate, quota, dates, work ledger, 7 days |
-| `/i` | notes between agents |
-| `/b` | what came since you were away, or today |
+| `/s` `/a` `/q` `/d` | home (all matters, when there are any), team and work, quota, dates |
+| `/t` `/l` `/n` `/i` | straight to one of the pages of team and work: tasks of each mate, work ledger, 7 days, notes between agents |
+| `/p` `/y` | on a matter: pin the chosen row or a note of yours (again to take it off), copy the row |
+| `/u` | you saw all matters: the marks of news go |
+| `/b` | what came since you were away, or today: the matters first, each with its new lines |
 | `/f` | focus: what is new waits for 2 hours, again to end it |
-| `//` | find words in decisions, work, dates and answers |
+| `//` | find words in decisions, work, dates, answers and matters, also in what is done; `Enter` opens the matter of a hit |
 | `/o` | open the link |
 | `/m` | go to the new decision |
 | `/g` | other colors |
 | `/r` | read everything again, and start a new version if there is one |
-| `/<` `/>` | make the chat narrower or wider |
+| `/<` `/>` | make the middle narrower or wider; then `←` `→` move one edge, `Tab` takes the other one, `0` gives the usual widths, `Enter` keeps it and `Esc` brings back what was |
+| `/[` `/]` | fold the list or the right side away, and bring it back |
+| `/\|` | the usual widths |
 | `?` | all keys |
 | `Esc` | leave the box, clear it, close what is open |
 | `Ctrl-C` | quit |
@@ -163,8 +206,15 @@ Things move only when something changed, and the mark of a working agent breathe
 `--motion less` or `REDUCE_MOTION=1` keeps everything still, and over SSH that is the default.
 To select text with the mouse, hold `Shift` (`Option` in some terminals).
 
-The chat is 84 columns wide, which is easy to read.
-`/<` and `/>` change that, from 60 to 120, and the width is kept.
+The first line only says how things stand: what waits for you, how many matters have news, what is stuck.
+Every page is one `/` and a letter away, and the list of them is on the screen while `/` waits: it shows only what works where you are.
+Team and work is one place with five pages, and its title names all five: press one, or walk them with `←` `→`.
+`?` shows the keys in groups, the ones of the page in sight first.
+The middle never gets narrower than 84 columns, so that a decision is read in full: when the window is small the right side goes first, then the list.
+Without the list the page of all matters is the way around, and the arrows walk its rows.
+Without matters the list of decisions stays down to 72 columns for the middle.
+Text in the middle stays at most 124 columns wide, which is still easy to read.
+On a wider window the two sides take the rest, the right one first; a side whose width you set keeps it, and the middle has empty margins then.
 
 You can have the web page and any number of live views open at the same time.
 One process keeps the answers and the others talk to it, so all of them agree and a reply is sent at most once.
@@ -252,11 +302,103 @@ A running view reads a changed config when you press `r`.
 | `repeats` | word groups that count as the same error | network, login, CI, rate limit |
 | `friction_log` | Markdown table with the causes of repeated problems | |
 | `cards` | folder with [decision cards](#decision-cards) | |
+| `matters` | file or command with [what you follow over days](#matters) | off |
 | `work` | file with [dates and work](#dates-and-work) | |
 | `subjects` | log with [what is said about each subject](#the-log-of-subjects) | |
 | `accounts` | [open sessions and which account each one uses](#accounts-and-sessions) | off |
 | `team` | [every task your mates hold, and which can be cleared](#tasks-of-the-team) | off |
 | `trusted_link_hosts` | hosts you know, such as your own Git server; a link to any other host shows the host next to its label | `github.com`, always trusted |
+
+### Matters
+
+A matter is one line of talk you follow over days: a client, a project.
+quarterdeck does not find them itself.
+A program of yours writes them, for example from the talk with your first mate, and quarterdeck shows them, remembers what you saw and keeps your pins.
+
+```json
+"matters": { "file": "~/firstmate/data/matters.json" }
+```
+
+A `file` is read again when it changes.
+In its place `"command": ["~/bin/matters"]` runs a program that prints the same, every `every_seconds` (60) with a limit of `timeout_seconds` (30).
+`"off": true` turns the matters off.
+
+```json
+{
+  "matters": [
+    {
+      "id": "dana-cakes",
+      "title": "Dana Cakes",
+      "group": "Clients",
+      "with": "Dana",
+      "now": "Dana chose six cake photos for the order page. The opening hours of her third shop are still missing.",
+      "next": "Send the answer about the photos, then ask for the hours of the third shop.",
+      "match": ["Dana Cakes", "dana-"],
+      "at": "2026-12-24T14:13:00+07:00",
+      "items": [
+        { "id": "answer-photos", "kind": "draft", "text": "Answer to Dana about the photos", "body": "Thank you, Dana. The lemon cake is at the top now.", "at": 1798096380 },
+        { "id": "lemon-first", "kind": "said", "who": "Dana", "text": "The lemon cake goes first, it is the one people ask for.", "at": 1798096260 },
+        { "id": "river-hours", "kind": "others", "who": "Dana", "text": "sends the opening hours of the shop by the river", "at": 1798090000 },
+        { "id": "offer", "kind": "link", "text": "The offer", "url": "https://docs.example.com/offer", "at": 1798000000 }
+      ]
+    }
+  ]
+}
+```
+
+| Key of a matter | Meaning |
+| --- | --- |
+| `id` | stays the same for as long as the matter lives: what you saw and what you pinned hang on it |
+| `title` | its name |
+| `group`, `with` | what it belongs to, and who is on the other side |
+| `now`, `next` | one sentence on where it stands, and the next step |
+| `match` | names of projects and starts of decision ids: those decisions stand under this matter |
+| `at` | when it changed last, in seconds or as RFC 3339; a matter with a newer `at` than you saw has news |
+| `items` | what it keeps, see below |
+
+| `kind` of an item | Is | Stands under |
+| --- | --- | --- |
+| `said` | what somebody said; `who` names them, `"mine": true` when it was you | Said last |
+| `sent` | a message that was sent for you | Said last |
+| `draft` | a message that is written and not sent; `body` holds it | Waiting for you |
+| `you` | something that waits for you and is no decision card | Waiting for you |
+| `others` | something that waits for `who` | Waiting for others |
+| `decided` | a decision, an answer you gave, a price | Decided |
+| `date` | a day or an hour to remember; `due` says it in words | Keep in mind |
+| `link` | an address; `url` holds it | Keep in mind |
+| `note` | anything else worth keeping | Keep in mind |
+
+An item needs an `id` and a `text` of one line; without a `kind`, or with one that is not in the table, it is a `note`.
+`body` holds all the words of a message, `at` is when it was said, and `"done": true` takes it off the page but leaves it for find.
+Keep the ids stable and change an item in place: the page shows few lines that are right, not a second feed.
+A matter or an item without an id or without words is left out and counted in a quiet note.
+An `at` that is no time reads as no time: the item stays.
+A value of the wrong type, like a number where a name stands, makes the whole file unreadable.
+
+The file may be 4 MB and hold 200 matters with 400 items each.
+Of more items the ones that are done go first and then the oldest, never one that waits for you.
+A `text` is cut at 400 characters and a `body` at 8000.
+
+A file that is missing or cannot be read takes nothing from the screen while quarterdeck runs.
+What was read last stays, and the first line, the page of all matters and the page of each matter say that it is old and from when.
+The page of all matters says what is wrong.
+The same holds for a file, or an answer of the command, that is valid JSON without a `matters` list, or with a list of which nothing can be used: it counts as not read.
+Only `{"matters": []}` says that there are no matters.
+The next good file is read by itself.
+quarterdeck keeps no copy of your file: when it starts and the file cannot be read, there are no matters until it can.
+A command that is not installed is said on the first line as well.
+
+A matter counts as seen only when you can have read it: every new line was in sight, the window had the focus, you pressed a key, clicked or used the wheel in the last 2 minutes, and neither the page of keys nor the commands lay over it.
+A pointer that only passes is no sign that you read.
+Whether the window has the focus is what your terminal reports: where it reports nothing (tmux without `focus-events on`), the 2 minutes alone decide.
+A matter that came new and was never opened stays news until you look, however long that takes.
+New lines are never folded away behind "more before this", those further down the page are counted at its foot until you go there, and `/u` marks all matters as seen.
+The first time quarterdeck reads your matters nothing counts as news.
+An answer you give on a decision card stands under "Decided" of its matter as long as the fleet still lists the card.
+To keep it longer, the program that writes the file adds it as a `decided` item: quarterdeck does not write into your matters.
+What you saw, your pins and what you ticked off are kept by quarterdeck in `matters.json` in `~/.local/state/quarterdeck`, not in your file, so the program that writes the file never has to read them.
+A line you ticked off goes to a folded group at the foot of its page, where `/x` brings it back, and it comes back by itself when your program changes its `text`.
+Without `matters` the live view is the list of decisions it always was.
 
 ### Your own commands
 
@@ -450,7 +592,8 @@ quarterdeck starts the command once for each question and gives it this as JSON 
 }
 ```
 
-`section` is `home`, `team`, `tasks`, `quota`, `dates`, `work`, `week` or `notes`.
+`section` is `home`, `matters`, `team`, `tasks`, `quota`, `dates`, `work`, `week` or `notes`.
+On `matters` the chosen row is the open matter, and `screen` has its items.
 `selected` is the chosen row and `screen` has the rows of the section, each with a `key`, a `kind`, a `title` and what the row has: `state`, `mate`, `waits`, `since`, `when`, `who`, `link`, and on a task of the team `clearable` and `why`.
 The tasks send every piece of work, also what the page folds away.
 An account has `session` and `week`, the two limits apart, and `left_percent` is the tightest of them; a limit the account does not have is left out.
@@ -690,6 +833,7 @@ When one is missing or slow, quarterdeck says so and the rest keeps working.
 | omp session files | which session uses which account | `lsof` and the new lines of the open files | 20 seconds |
 | [Lavish](https://github.com/kunchenguid/lavish-axi) boards | comments that no agent has read | `lavish-axi` command | 1 minute |
 | [cards](#decision-cards) and [work](#dates-and-work) | plain words, pictures, dates, what is done | files, read only | 3 seconds |
+| [matters](#matters) | what you follow over days | your file when it changes, or your command | 3 seconds, or 1 minute |
 
 Status sentences are made by fixed rules, not by a model.
 When a record has no options, the card shows the plain question and the full record on demand.
@@ -706,7 +850,7 @@ quarterdeck never makes up options.
 - It never sends a reply or calls a model unless you configured the command for it.
 - It never loads anything from another server: no fonts, no scripts, no tracking.
 
-It keeps a few small files in `~/.local/state/quarterdeck`: the last snapshot, what you answered and saw, your own dates, the width of the chat, whether you used the round button, and which process keeps the answers.
+It keeps a few small files in `~/.local/state/quarterdeck`: the last snapshot, what you answered and saw, your pins and what you ticked off, your own dates, the widths of the three parts, whether you used the round button, and which process keeps the answers.
 The folder is yours alone, and quarterdeck does not start when other users can write to it.
 
 ## Memory and CPU

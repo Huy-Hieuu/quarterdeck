@@ -50,8 +50,16 @@ func (u *ui) pointer(name string, x, y int) bool {
 		u.hover = at.name
 	case "press":
 		u.pressed, u.dragY, u.dragged = at.name, y, false
+		u.grip, u.sizing = "", "" // a release that never came must not leave an edge in the hand
+		if name, ok := strings.CutPrefix(at.name, "grip:"); ok && !u.narrow {
+			u.grip = name
+			return true
+		}
 		return false
 	case "drag":
+		if u.grip != "" {
+			return u.dragTo(x)
+		}
 		if y == u.dragY || !u.narrow {
 			return false
 		}
@@ -59,6 +67,16 @@ func (u *ui) pointer(name string, x, y int) bool {
 		u.wheel(u.dragY - y)
 		u.dragY = y
 	case "release":
+		if name := u.grip; name != "" { // a press without a move folds the side, or brings it back
+			u.grip, u.pressed = "", ""
+			u.hover = at.name // the hand may have left the edge it took
+			if !u.dragged {
+				u.foldPart(name)
+			} else {
+				u.opt.File.SavePanes(u.panes)
+			}
+			return true
+		}
 		if u.pressed == "" || at.name != u.pressed || u.dragged {
 			u.pressed = ""
 			return false
@@ -95,6 +113,8 @@ func (u *ui) wheel(by int) {
 		}
 	case u.view == "dates" || u.view == "quota" || u.view == "back" || u.view == "find":
 		u.step(sign(by))
+	case u.view == "matter":
+		u.down, u.stay = max(u.down+by, 0), true
 	case u.view == "":
 		u.scroll, u.stay = max(u.scroll+by, 0), true
 	}

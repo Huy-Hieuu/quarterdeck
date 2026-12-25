@@ -4,33 +4,33 @@
 │ đợi 2 giờ                                ▐│
 │ Ai được dùng tìm kiếm đơn hàng mới trước?▐│
 │                                          ▐│
-│  Hiện tại                                ▐│
-│ ╭───────────╮  ╭─────────────╮           ▐│
-│ │ Người tìm │─▸│ Tìm kiếm cũ │           ▐│
-│ ╰───────────╯  ╰─────────────╯           ▐│
-│   ╭──────────╮                           ▐│
-│ ─▸│ Đơn hàng │                            │
-│   ╰──────────╯                            │
+│  Hiện tại  Người tìm ▸ Tìm kiếm cũ       ▐│
+│            ▸ Đơn hàng                    ▐│
+│  1         11 nhân viên ▸ Tìm kiếm mới   ▐│
+│            ▸ Đơn hàng                    ▐│
+│            ✓ 1 giây, ít rủi ro           ▐│
+│  2         1/10 khách ▸ Tìm kiếm mới     ▐│
+│            ▸ Đơn hàng                    ▐│
+│            ▲ Lỗi thì khách thấy           │
+│  3         Tất cả ▸ Tìm kiếm mới          │
+│            ▸ Đơn hàng                     │
+│            ▲ Không còn bản cũ             │
 │                                           │
-│  1 Nhân viên nên chọn                     │
-│ ┏━━━━━━━━━━━━━━┓  ╭──────────────╮        │
-│ ┃ 11 nhân viên ┃─▸│ Tìm kiếm mới │        │
-│ ┗━━━━━━━━━━━━━━┛  ╰──────────────╯        │
-│   ╭──────────╮                            │
-│ ─▸│ Đơn hàng │                            │
-│   ╰──────────╯                            │
-│  ✓ 1 giây, ít rủi ro                      │
+│ Bối cảnh ───────────────────────────────  │
 │                                           │
-│  2 Một phần khách                         │
-│ ┏━━━━━━━━━━━━┓  ╭──────────────╮          │
-│ ┃ 1/10 khách ┃─▸│ Tìm kiếm mới │          │
-│ ┗━━━━━━━━━━━━┛  ╰──────────────╯          │
-│   ╭──────────╮                            │
-│ ─▸│ Đơn hàng │                            │
-│   ╰──────────╯                            │
-│  ▲ Lỗi thì khách thấy                     │
+│ Nhân viên và khách tìm đơn hàng cũ theo   │
+│ tên hoặc số đơn. Tìm kiếm cũ mất tám      │
+│ giây, bản mới mất một giây. Ví dụ gõ      │
+│ "Lan, tháng 5" là ra ngay cả bốn đơn.     │
+│ Khách sẽ nhìn thấy thay đổi này, và agent │
+│ không tự quyết thứ khách thấy.            │
 │                                           │
-│  3 Tất cả                                 │
+│                                           │
+│ Các lựa chọn ────────────────────────── 3 │
+│                                           │
+│ 1  Nhân viên · nên chọn                   │
+│ Agent bật cho 11 nhân viên ngay hôm nay.  │
+│ Được: Họ đỡ mất giờ nhất, và báo lỗi cho  │
 ╰───────────────────────────────────────────╯
       Giữ rồi trượt, hoặc chạm một cái
                    ▛▀▀ ▀▀▖

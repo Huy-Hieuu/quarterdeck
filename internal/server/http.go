@@ -147,6 +147,30 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 	post("/api/switch", func(w http.ResponseWriter, r *http.Request, b body) { h.move(w, b.Event, b.Folders, b.Account, b.Kind) })
 	post("/api/find", func(w http.ResponseWriter, r *http.Request, b body) { h.lookFor(w, b.Text[:min(len(b.Text), 200)]) })
 	post("/api/preset", func(w http.ResponseWriter, r *http.Request, b body) { h.preset(w, b.ID, b.Preset) })
+	// A refusal says why, in the words of the person.
+	told := func(w http.ResponseWriter, err error) {
+		if err != nil {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusConflict)
+			json.NewEncoder(w).Encode(map[string]string{"err": h.refusal(err)})
+			return
+		}
+		reply(w, true)
+	}
+	post("/api/looked", func(w http.ResponseWriter, r *http.Request, b body) {
+		if h.looked(b.ID, b.Until) {
+			h.Publish()
+		}
+		w.WriteHeader(http.StatusNoContent) // what was seen before is seen
+	})
+	post("/api/pin", func(w http.ResponseWriter, r *http.Request, b body) {
+		if b.Event == "drop" {
+			told(w, h.unpin(b.Key))
+			return
+		}
+		told(w, h.pin(b.ID, b.Key, b.Text))
+	})
+	post("/api/tick", func(w http.ResponseWriter, r *http.Request, b body) { told(w, h.tick(b.ID, b.Key, b.Event == "drop")) })
 	post("/api/clear", func(w http.ResponseWriter, r *http.Request, b body) { h.clearTasks(w, b.Tasks) })
 	if d, ok := h.feed.(DemoSwitch); ok {
 		post("/api/demo", func(w http.ResponseWriter, r *http.Request, b body) {
@@ -157,6 +181,9 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 			clear(h.state.Answers)
 			clear(h.state.Threads)
 			clear(h.state.Marks)
+			clear(h.state.Seen)
+			clear(h.state.Ticks)
+			h.state.Pins = nil
 			h.dates = plan.Book{}
 			h.state.Away = nil
 			h.mu.Unlock()

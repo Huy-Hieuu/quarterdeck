@@ -41,30 +41,34 @@ type Feed struct {
 	work    time.Time // change time of the work file that was read
 	logTime time.Time // the same of the log of subjects, and its size
 	logged  int64
+	noted   time.Time // the same of the file of matters
+	notedN  int64
 
 	open     source.Sessions
 	opened   sync.Mutex // held while the sessions and the choices are read or changed
 	switched time.Time  // the last switch, guarded by mu
 	teaming  sync.Mutex // held while the team command runs
 
-	mu       sync.Mutex
-	homes    []*source.Home
-	blocks   []source.Block
-	boards   []source.Board
-	accounts []model.Account
-	logins   []source.Login
-	sessions []model.Session
-	choices  source.Choices
-	friction []model.Repeat
-	cards    map[string]card.Card
-	plan     *model.Plan
-	subjects []model.Job
-	presets  []model.Preset
-	asked    map[string]asked // by the id of the session
-	team     []model.Crew
-	health   map[string]model.Source
-	memo     deck.Memo
-	rewrites *rewriter
+	mu         sync.Mutex
+	homes      []*source.Home
+	blocks     []source.Block
+	boards     []source.Board
+	accounts   []model.Account
+	logins     []source.Login
+	sessions   []model.Session
+	choices    source.Choices
+	friction   []model.Repeat
+	cards      map[string]card.Card
+	plan       *model.Plan
+	subjects   []model.Job
+	presets    []model.Preset
+	asked      map[string]asked // by the id of the session
+	team       []model.Crew
+	matters    []model.Matter
+	mattersBad int // how many matters or items of a command could not be used
+	health     map[string]model.Source
+	memo       deck.Memo
+	rewrites   *rewriter
 }
 
 // New prepares the adapters of cfg. Rewrites are kept in store.
@@ -104,7 +108,7 @@ func (f *Feed) adapters(now bool) []adapter {
 		axi = slices.Delete(slices.Clone(axi), i, i+2)
 	}
 	sec := func(n int) time.Duration { return time.Duration(n) * time.Second }
-	return []adapter{
+	list := []adapter{
 		{"Rex", c.Rex.Off, sec(c.Rex.Every), func(ctx context.Context) (func(), error) {
 			v, err := source.Rex(ctx, sec(c.Rex.Timeout))
 			return func() { f.blocks = v }, err
@@ -130,6 +134,16 @@ func (f *Feed) adapters(now bool) []adapter {
 			return func() { f.team = v }, err
 		}},
 	}
+	if len(c.Matters.Command) > 0 { // a file of matters is read with the notes, and says there how it is
+		list = append(list, adapter{"matters", false, sec(c.Matters.Every), func(ctx context.Context) (func(), error) {
+			v, bad, err := source.MattersFrom(ctx, c.Matters.Command, sec(c.Matters.Timeout))
+			if errors.Is(err, source.ErrMissing) { // the person asked for it in the config: it is down, not off
+				err = errors.New(model.NoMattersCommand)
+			}
+			return func() { f.matters, f.mattersBad = v, bad }, err
+		}})
+	}
+	return list
 }
 
 // CanClear reports whether a command is configured that knows the tasks of the
@@ -369,6 +383,9 @@ func (f *Feed) read(ctx context.Context, a adapter) bool {
 	case err == nil:
 		store()
 		h = model.Source{Name: a.name, State: "ok", At: time.Now().Unix()}
+		if a.name == "matters" && f.mattersBad > 0 { // what was left out is said, as for a file
+			h.State, h.Note = "down", fmt.Sprintf("cannot use %d of the matters or items", f.mattersBad)
+		}
 	case errors.Is(err, source.ErrMissing):
 		h = model.Source{Name: a.name, State: "off", Note: "missing"}
 	default:
@@ -473,7 +490,8 @@ func (f *Feed) Snapshot(now time.Time) *model.Snapshot {
 	}
 	s := deck.Build(in)
 	s.Team = f.team
-	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish", "sessions", "presets", "team", "friction log", "cards", "work file", "subjects"} {
+	s.Matters = slices.Clone(f.matters) // the server writes on each what the person saw
+	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish", "sessions", "presets", "team", "friction log", "cards", "work file", "subjects", "matters"} {
 		if h, ok := f.health[name]; ok {
 			s.Sources = append(s.Sources, h)
 		} else if name == "Rex" || name == "quota" || name == "Lavish" {
@@ -516,6 +534,48 @@ func (f *Feed) readSubjects(note func(name, err string)) bool {
 	return changed
 }
 
+// readMatters reads the file of matters when it changed. What cannot be read
+// is said, and what was read before stays: a writer that is half way must not
+// take the page from under the person.
+func (f *Feed) readMatters(note func(name, err string)) bool {
+	path := f.cfg.Matters.File
+	if path == "" {
+		return false
+	}
+	fi, err := os.Stat(path)
+	if err == nil && fi.Size() == f.notedN && fi.ModTime().Equal(f.noted) {
+		return false
+	}
+	if errors.Is(err, fs.ErrNotExist) {
+		f.noted, f.notedN = time.Time{}, 0
+		note("matters", model.NoMatters)
+		return false
+	}
+	var b []byte
+	if err == nil {
+		b, err = source.ReadLocalFile(path)
+	}
+	if err != nil {
+		note("matters", "cannot read the file")
+		return false
+	}
+	f.noted, f.notedN = fi.ModTime(), fi.Size() // a broken file is read once, not every few seconds
+	list, bad, err := source.Matters(b)
+	if err != nil { // half written, or not what the README says
+		note("matters", err.Error())
+		return false
+	}
+	f.mu.Lock()
+	f.matters = list
+	f.mu.Unlock()
+	if bad > 0 {
+		note("matters", fmt.Sprintf("cannot use %d of the matters or items", bad))
+	} else {
+		note("matters", "")
+	}
+	return true
+}
+
 // readNotes reads what the first mate writes for the person: the cards and the
 // work file. It reports whether something changed.
 func (f *Feed) readNotes() bool {
@@ -552,6 +612,7 @@ func (f *Feed) readNotes() bool {
 		}
 	}
 	changed = f.readSubjects(note) || changed
+	changed = f.readMatters(note) || changed
 	if f.cfg.Work != "" {
 		fi, err := os.Stat(f.cfg.Work)
 		if errors.Is(err, fs.ErrNotExist) { // not written yet

@@ -36,18 +36,29 @@ type stage struct {
 	*ui
 	clock time.Time
 	fleet *demo.Fleet
+	// matters keeps the matters of the demo in what is fed.
+	matters bool
+	w, h    int // the screen between two keys
 }
 
-func newStage(t *testing.T, lang, theme string) *stage {
+func newStage(t *testing.T, lang, theme string) *stage { return stageWith(t, lang, theme, false) }
+
+// matterStage is a stage whose demo also has its matters: the list is theirs.
+func matterStage(t *testing.T, lang, theme string) *stage { return stageWith(t, lang, theme, true) }
+
+func stageWith(t *testing.T, lang, theme string, matters bool) *stage {
 	cfg := config.Default()
 	cfg.Lang = lang
-	s := &stage{T: t, clock: time.Date(2026, 12, 24, 14, 19, 0, 0, time.Local), fleet: demo.New(cfg)}
+	s := &stage{T: t, clock: time.Date(2026, 12, 24, 14, 19, 0, 0, time.Local), fleet: demo.New(cfg), matters: matters, w: 110, h: 32}
+	if matters { // wide enough for the list beside a middle of full width
+		s.w, s.h = 170, 50
+	}
 	s.ui = newUI(Options{Config: cfg, Colour: theme != "", Theme: theme})
 	s.ui.now = func() time.Time { return s.clock }
 	s.born = s.clock
 	s.link, s.ctx = &link{}, context.Background()
 	s.feed(nil)
-	s.paint(110, 32)
+	s.paint(s.w, s.h)
 	return s
 }
 
@@ -55,6 +66,9 @@ func newStage(t *testing.T, lang, theme string) *stage {
 func (s *stage) feed(change func(*model.Snapshot)) {
 	snap := s.fleet.Snapshot(s.clock)
 	snap.Can.Ask, snap.Can.Forward, snap.Can.Switch, snap.Can.Preset, snap.Can.Clear = true, true, true, true, true
+	if !s.matters { // the scenes of a config that names none
+		snap.Matters, snap.Pins = nil, nil
+	}
 	if change != nil {
 		change(snap)
 	}
@@ -114,7 +128,7 @@ func (s *stage) press(keys ...string) {
 		default:
 			s.key(tty.Key{Name: k})
 		}
-		s.paint(110, 32) // the picture belongs to the card on the screen
+		s.paint(s.w, s.h) // the picture belongs to the card on the screen
 	}
 	s.wait(time.Second)
 }
@@ -466,11 +480,11 @@ func TestAnyKeyAnyTime(t *testing.T) {
 	runes := []rune("123456790/+=dlaqnzvmt?jkho eđcc/r<>,.iixw")
 	for seed := range uint64(12) {
 		r := rand.New(rand.NewPCG(seed, 1))
-		s := newStage(t, []string{"en", "vi"}[seed%2], "dem")
+		s := stageWith(t, []string{"en", "vi"}[seed%2], "dem", seed%4 >= 2) // half of them on the pages of the matters
 		if seed%3 == 0 {
 			s.asks()
 		}
-		w, h := 110, 32
+		w, h := s.w, s.h
 		s.whole("start", w, h)
 		for range 300 {
 			what := ""

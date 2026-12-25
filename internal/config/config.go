@@ -110,6 +110,16 @@ type Config struct {
 	Cards    string `json:"cards,omitempty"`    // folder with decision cards
 	Work     string `json:"work,omitempty"`     // file with dates and work
 	Subjects string `json:"subjects,omitempty"` // log of subjects, one line for each thing said
+
+	// What the person follows over days, written by a program outside
+	// quarterdeck: a file, or a command that prints the same.
+	Matters struct {
+		Off     bool     `json:"off,omitempty"` // no matters, also in the demo
+		File    string   `json:"file,omitempty"`
+		Command []string `json:"command,omitempty"`
+		Every   int      `json:"every_seconds,omitempty"`
+		Timeout int      `json:"timeout_seconds,omitempty"`
+	} `json:"matters,omitzero"`
 }
 
 // DefaultPath is where the file is looked for.
@@ -188,7 +198,14 @@ func (c *Config) fill() {
 		}
 	}
 	c.FrictionLog, c.Cards, c.Work, c.Replies = Expand(c.FrictionLog), Expand(c.Cards), Expand(c.Work), Expand(c.Replies)
-	c.Subjects = Expand(c.Subjects)
+	c.Subjects, c.Matters.File = Expand(c.Subjects), Expand(c.Matters.File)
+	if c.Matters.Off {
+		c.Matters.File, c.Matters.Command = "", nil
+	}
+	if len(c.Matters.Command) > 0 {
+		def(&c.Matters.Every, 60)
+		def(&c.Matters.Timeout, 30)
+	}
 	def(&c.Rex.Every, 180)
 	def(&c.Rex.Timeout, 20)
 	def(&c.Quota.Every, 300)
@@ -249,6 +266,9 @@ func (c *Config) Check() error {
 	}
 	if c.Hours < 2 || c.Hours > 24 {
 		return errors.New("hours must be between 2 and 24")
+	}
+	if c.Matters.File != "" && len(c.Matters.Command) > 0 {
+		return errors.New("matters: give a file or a command, not both")
 	}
 	for _, h := range c.Homes {
 		if !filepath.IsAbs(h.Path) {

@@ -1,42 +1,42 @@
- quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   Đội   Việc   Account   Lịch   Sổ việc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
+ quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                                                                      kiểm 14:17  14:19
 
-                                    ✓ Đã chọn: Bây giờ                                                            ↶ ⌫ 6s
- ↑↓ Cần bạn quyết             +1    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━─────────────────────   a Đội           2 đang làm
-                                                                                                                           ● first mate Relea… studio
- Trong 24 giờ                       ◆ shop-api · đợi 2 giờ                                                         5 / 7▐  ● shop-api Order sea… work
-   Gửi Mia hợp đồng đã ký   3 giờ   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐  ○ data Invoice export  lab
-                                      Corner Shop · Order search                                                        ▐  ◆ mobile Store beta
- Storage                              Ai được dùng tìm kiếm đơn hàng mới trước?                                         ▐  ○ laptop-2 Photos
-   Chuyển bản sao lưu san… 19 giờ                                                                                       ▐
-   Xoá ba database thử đã… 2 ngày     Bối cảnh                                                                          ▐  q Quota
-                                      Nhân viên và khách tìm đơn hàng cũ theo tên hoặc số đơn. Tìm kiếm cũ mất tám      ▐  studio       □ 25/12 05:59
- Dana Cakes                           giây, bản mới mất một giây. Ví dụ gõ "Lan, tháng 5" là ra ngay cả bốn đơn.        ▐  Phiên ■■■■■  71% 16:30
-   Gửi báo giá cho Dana?  35 phút     Khách sẽ nhìn thấy thay đổi này, và agent không tự quyết thứ khách thấy.          ▐  Tuần  ■■■■■  88% 16:00 T7
-                                    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
- Shop App                                                                                                               ▐  lab          □ 26/12 00:00
- ✓ Khi nào bạn tải bản beta lên…      Hiện tại             1 Nhân viên ✓        2 Một phần khách     3 Tất cả           ▐  Phiên ■■■■■  64% 18:00
-                                     ╭─────────────────╮  ┏━━━━━━━━━━━━━━━━━┓  ┏━━━━━━━━━━━━━━━━━┓  ┏━━━━━━━━━━━━━━━━━┓ ▐  Tuần  ■■■■■   8% 06:00 T2
- Corner Shop                         │    Người tìm    │  ┃  11 nhân viên   ┃  ┃   1/10 khách    ┃  ┃     Tất cả      ┃ ▐
-▎  Ai được dùng tìm kiếm đ… 2 giờ    ╰────────┬────────╯  ┗━━━━━━━━┳━━━━━━━━┛  ┗━━━━━━━━┳━━━━━━━━┛  ┗━━━━━━━━┳━━━━━━━━┛ ▐  work         □ 28/12 00:00
-   Ảnh nào mở đầu trang cử… 5 giờ    ╭────────▾────────╮           │                    │                    │          ▐  Phiên ■■■■■ 100% đang đầy
-                                     │   Tìm kiếm cũ   │           │                    │                    │             Tuần  ■■■■■  36% 11:00 mai
- Chưa đọc                            ╰────────┬────────╯           │                    │                    │
-   Trang thanh toán mới     2 giờ             │            ▾ Tìm kiếm mới       ▾ Tìm kiếm mới       ▾ Tìm kiếm mới        grok
-   Khôi phục thử từ kho m… 23 giờ       ▾ Đơn hàng           ▾ Đơn hàng           ▾ Đơn hàng           ▾ Đơn hàng          Tuần  ■■■■■  62% 09:00 CN
-                                                          ✓ 1 giây, ít rủi ro    ▲ Lỗi thì khách    ▲ Không còn bản cũ
-                                                                                       thấy                                spare  hết phiên đăng nhập
-                                                                                                                           1 reset hết 05:59, còn 16
-                                    ▎ 1   Nhân viên                                                           nên chọn     giờ · studio
-                                    ▎     Agent bật cho 11 nhân viên ngay hôm nay.
-                                    ▎     Được     Họ đỡ mất giờ nhất, và báo lỗi cho mình                                 d Lịch
-                                    ▎     Mất      Khách phải chờ thêm một tuần                                            19:30     Gọi Mia về hợp…
-                                    ▎     Đổi lại  Một nút bật tắt, về như cũ trong một phút                               Mai       Chốt bảng giá m…
-                                                                                                                           Mai       Dùng reset để d…
-                                                                                                               còn nữa ↓   T2 28/12  Hạn nộp bản bet…
-                                     1 Nhân viên   2 Một phần kh…   3 Tất cả   /c Chốt
-                                    ╭─ Nhắn shop-api ──────────────────────────────────────────────────────────────────╮
-                                    │ Lời của bạn tới thẳng shop-api. Chưa chốt gì cả.                                 │
-                                    ╰──────────────────────────────────────────────────────────────────────────────────╯
-                                                                                      3 ghi chú của agent, không cần bạn
+  ↑↓ Cần bạn quyết         +1  │ ✓ Đã chọn: Bây giờ                                                           ↶ ⌫ 6s │ a Đội               2 đang làm
+                               │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸──────────────────── │ ● first mate            studio
+  Trong 24 giờ                 │                                                                                     │   Release notes
+    Gửi Mia hợp đồng đã  3 giờ │ ◆ shop-api · đợi 2 giờ                                                        5 / 7▐│ ● shop-api Order search   work
+    ký                         │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐│ ○ data Invoice export      lab
+                               │   Corner Shop · Order search                                                       ▐│ ◆ mobile Store beta
+  Storage                      │   Ai được dùng tìm kiếm đơn hàng mới trước?                                        ▐│ ○ laptop-2 Photos
+    Chuyển bản sao lưu  19 giờ │                                                                                    ▐│
+    sang kho mới trên PROD?    │   Bối cảnh                                                                         ▐│ q Quota
+    Xoá ba database thử 2 ngày │   Nhân viên và khách tìm đơn hàng cũ theo tên hoặc số đơn. Tìm kiếm cũ mất tám     ▐│ studio           □ 25/12 05:59
+    đã cũ?                     │   giây, bản mới mất một giây. Ví dụ gõ "Lan, tháng 5" là ra ngay cả bốn đơn.       ▐│ Phiên ■■■■■■■■■  71% 16:30
+                               │   Khách sẽ nhìn thấy thay đổi này, và agent không tự quyết thứ khách thấy.         ▐│ Tuần  ■■■■■■■■■  88% 16:00 T7
+  Dana Cakes                   │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐│
+    Gửi báo giá cho    35 phút │                                                                                    ▐│ lab              □ 26/12 00:00
+    Dana?                      │  Hiện tại  Người tìm ▸ Tìm kiếm cũ ▸ Đơn hàng                                      ▐│ Phiên ■■■■■■■■■  64% 18:00
+                               │  1         11 nhân viên ▸ Tìm kiếm mới ▸ Đơn hàng              ✓ 1 giây, ít rủi ro ▐│ Tuần  ■■■■■■■■■   8% 06:00 T2
+  Shop App                     │  2         1/10 khách ▸ Tìm kiếm mới ▸ Đơn hàng               ▲ Lỗi thì khách thấy ▐│
+  ✓ Khi nào bạn tải bản beta…  │  3         Tất cả ▸ Tìm kiếm mới ▸ Đơn hàng                     ▲ Không còn bản cũ ▐│ work             □ 28/12 00:00
+                               ┃                                                                                    ▐┃ Phiên ■■■■■■■■■ 100% đang đầy
+  Corner Shop                  ┃ ▎ 1   Nhân viên                                                          nên chọn  ▐┃ Tuần  ■■■■■■■■■  36% 11:00 mai
+ ▎  Ai được dùng tìm     2 giờ ┃ ▎     Agent bật cho 11 nhân viên ngay hôm nay.                                     ▐┃
+ ▎  kiếm đơn hàng mới trước?   │ ▎     Được     Họ đỡ mất giờ nhất, và báo lỗi cho mình                              │ grok
+    Ảnh nào mở đầu trang 5 giờ │ ▎     Mất      Khách phải chờ thêm một tuần                                         │ Tuần  ■■■■■■■■■  62% 09:00 CN
+    cửa hàng?                  │ ▎     Đổi lại  Một nút bật tắt, về như cũ trong một phút                            │
+                               │                                                                                     │ spare      hết phiên đăng nhập
+  Chưa đọc                     │   2   Một phần khách                                                                │ 1 reset hết 05:59, còn 16 giờ
+    Trang thanh toán mới 2 giờ │       Agent bật cho một phần mười khách, chọn ngẫu nhiên.                           │ · studio
+    Khôi phục thử từ    23 giờ │       Được     Biết khách dùng ra sao                                               │
+    kho mới                    │       Mất      Có lỗi thì khách nhìn thấy                                           │ d Lịch
+                               │       Đổi lại  Một nút bật tắt, về như cũ trong một phút                            │ 19:30 Gọi Mia về hợp đồng
+                               │                                                                                     │ Mai   Chốt bảng giá mùa đông
+                               │   3   Tất cả                                                                        │ Mai   Dùng reset để dành của
+                               │                                                                     PgDn đọc tiếp ↓ │       lab
+                               │  1 Nhân viên   2 Một phần khách   3 Tất cả   /c Chốt                                │ T2 28/12 Hạn nộp bản beta lên
+                               │ ╭─ Nhắn shop-api ─────────────────────────────────────────────────────────────────╮ │       store
+                               │ │ Lời của bạn tới thẳng shop-api. Chưa chốt gì cả.                                │ │
+                               │ ╰─────────────────────────────────────────────────────────────────────────────────╯ │
+                               │                                                  3 ghi chú của agent, không cần bạn │
 
-                                    1-9 chọn   a-z trao đổi   Tab xem trước   ↑ ↓ thẻ   ⌫ hoàn tác   / lệnh   ? phím
+                                 1-9 chọn   a-z trao đổi   Tab xem trước   ↑ ↓ thẻ   ⌫ hoàn tác   / lệnh   ? phím

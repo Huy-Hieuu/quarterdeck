@@ -272,6 +272,7 @@ func (h *Hub) overlay(s *model.Snapshot) {
 	deck.Rank(s.Asks, s.Now)
 	s.Asks = deck.Fold(s.Asks, s.Now, s.Cards)
 	h.plan(s)
+	h.matters(s)
 	for k := range h.state.Marks {
 		if h.away(k, s.Now) {
 			s.Marks = append(s.Marks, k)

@@ -18,7 +18,7 @@
 
    x   Bỏ qua           0   Để sau
 
-   w   Chưa hiểu, viết lại
+   w   Chưa hiểu, viết lại                  ▐
                                             ▐
                                             ▐
                 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐

@@ -7,8 +7,8 @@
    PROD?                                    ▐
                                             ▐
    Bối cảnh                                 ▐
-   Mỗi đêm toàn bộ dữ liệu cửa hàng được
-   sao lưu một bản, để hỏng ổ đĩa thì mất
+   Mỗi đêm toàn bộ dữ liệu cửa hàng được    ▐
+   sao lưu một bản, để hỏng ổ đĩa thì mất   ▐
    nhiều nhất một ngày. Hiện bản sao nằm ở
    kho cũ, giá 80 $ một tháng. Tuần trước
    chúng tôi lấy lại thử 40 đơn hàng từ
@@ -17,15 +17,15 @@
    đồng trả tiền.
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
-  Hiện tại
- ╭─────╮  ╭─────────────────╮  ╭────────╮
- │ App │─▸│ Sao lưu mỗi đêm │─▸│ Kho cũ │
- ╰─────╯  ╰─────────────────╯  ╰────────╯
+  Hiện tại  App ▸ Sao lưu mỗi đêm ▸ Kho cũ
+  1         App ▸ Sao lưu mỗi đêm ▸ Kho mới
+            ✓ Rẻ bằng nửa
+  2         App ▸ Sao lưu mỗi đêm
+            ▸ Kho cũ và kho mới
+            ▲ Trả tiền cả hai kho
 
-  1 Chuyển nên chọn
- ╭─────╮  ╭─────────────────╮  ┏━━━━━━━━━┓
- │ App │─▸│ Sao lưu mỗi đêm │─▸┃ Kho mới ┃
- ╰─────╯  ╰─────────────────╯  ┗━━━━━━━━━┛
+            1 Chuyển        2 Chưa
+ Chi phí    40 $/tháng      120 $/tháng
                                    còn nữa ↓
   1 Chuyển   2 Chưa   /c Chốt
  ┏━ Nhắn data ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓

@@ -1,6 +1,7 @@
 package watch
 
 import (
+	"cmp"
 	"slices"
 	"strconv"
 	"strings"
@@ -99,6 +100,46 @@ type found struct {
 	ask                       *model.Ask
 	lines                     []string
 	link                      string
+	matter, item              string // the matter it is in, and the item
+	sign                      string // what kind of thing it is
+	signInk                   color
+}
+
+// kindSign is the sign a thing has on the page of its matter, so that a row
+// that was found says what it is.
+func (u *ui) kindSign(kind string, open bool) (string, color) {
+	p := u.p
+	switch kind {
+	case "card":
+		if open {
+			return "◆", p.You
+		}
+		return "✓", p.Done
+	case "matter":
+		return "≡", p.Key
+	case "pin":
+		return "★", p.Key
+	case model.ItemYou, model.ItemDraft:
+		if open {
+			return "◆", p.You
+		}
+		return "✓", p.Done
+	case model.ItemSaid:
+		return "‹", p.Vio
+	case model.ItemSent:
+		return "›", p.Run
+	case model.ItemDecided:
+		return "✓", p.Done
+	case model.ItemOthers:
+		return "◌", p.Run
+	case model.ItemDate:
+		return "▪", p.Vio
+	case model.ItemLink:
+		return "↗", p.Run
+	case "":
+		return "", p.Mut
+	}
+	return "·", p.Mut
 }
 
 func (u *ui) showBack() {
@@ -121,6 +162,25 @@ func (u *ui) showBack() {
 func (u *ui) cameSince(from int64) (out []found) {
 	t, now := u.words.T, u.now().Unix()
 	var read, done []found
+	// The matters first, in their own words: what was said, decided and sent
+	// in each, the newest first. A long matter shows its last five.
+	for _, m := range u.matters() {
+		var news []*model.Item
+		for i := range m.Items {
+			if x := &m.Items[i]; x.At >= from && !x.Ticked {
+				news = append(news, x)
+			}
+		}
+		slices.SortStableFunc(news, func(a, b *model.Item) int { return cmp.Compare(b.At, a.At) })
+		for _, x := range news[:min(len(news), 5)] {
+			f := found{head: m.Title, title: x.Text, right: u.ago(x.At), matter: m.ID, item: x.ID}
+			if x.Kind == model.ItemSaid || x.Kind == model.ItemSent {
+				f.title = u.whoSaid(x) + ": " + x.Text
+			}
+			f.sign, f.signInk = u.kindSign(x.Kind, !x.Done)
+			out = append(out, f)
+		}
+	}
 	for a := range u.snap.Every() {
 		if a.Since < from || !a.Open() || a.Fold != "" {
 			continue
@@ -161,9 +221,10 @@ func (u *ui) foundRows() []found {
 	}
 	out := make([]found, len(u.hits))
 	for i, h := range u.hits {
-		out[i] = found{title: h.Title, right: h.Group, link: h.Link, lines: h.Lines}
+		out[i] = found{title: h.Title, right: h.Group, link: h.Link, lines: h.Lines, matter: h.Matter, item: h.Item}
+		out[i].sign, out[i].signInk = u.kindSign(h.Kind, h.Open)
 		if h.At > 0 {
-			out[i].right = strings.TrimPrefix(h.Group+" · "+u.words.When(h.At, u.now().Unix(), false), " · ")
+			out[i].right = strings.TrimPrefix(h.Group+" · "+u.ago(h.At), " · ") // an age, as everywhere else
 		}
 		if h.Line < len(h.Lines) {
 			out[i].under = h.Lines[h.Line]
@@ -196,10 +257,39 @@ func (u *ui) openFound(i int) {
 	case i < 0 || i >= len(list):
 	case list[i].ask != nil:
 		u.openRow(&row{ask: list[i].ask})
+	case u.openFoundMatter(list[i]):
 	default:
 		u.unfold = !u.unfold || u.sel != i
 		u.sel = i
 	}
+}
+
+// openFoundMatter opens the matter of a row with the row chosen. What is over
+// is not on that page: it shows its lines where it was found.
+func (u *ui) openFoundMatter(r found) bool {
+	m := u.matterBy(r.matter)
+	if m == nil {
+		return false
+	}
+	at, hit := -1, u.sel
+	if r.item != "" {
+		find := func() int {
+			return slices.IndexFunc(u.brief(m, pageWide).halts, func(h halt) bool { return h.is(r.item) })
+		}
+		if at = find(); at < 0 { // it may stand behind a fold
+			u.unfoldAll(m.ID)
+			at = find()
+		}
+	}
+	u.openMatter(m.ID)
+	u.fromFind, u.foundAt = true, hit
+	if r.item != "" && at < 0 { // it is over: its matter opens, and says why the line is not there
+		u.say(u.words.T("foundOver"), toastFor)
+	}
+	if at >= 0 { // the page finds the row again by what it shows
+		u.sel, u.rowKey = at, itemKey(r.item)
+	}
+	return true
 }
 
 func (u *ui) foundPage(g *grid, x, y, w, h int) {
@@ -267,12 +357,22 @@ func (u *ui) foundPage(g *grid, x, y, w, h int) {
 				right = right[i+len(" · "):]
 			}
 			right = cut(right, w/2)
-			l.At = bold
-			g.Text(1, y, cut(r.title, w-wd(right)-1), p.Ink, l)
+			if r.item == "" || u.view == "find" { // a line of a matter is one of many: its name above is the bold one
+				l.At = bold
+			}
+			at := 1
+			if r.sign != "" { // what kind of thing was found
+				g.Text(1, y, r.sign, r.signInk, look{Zn: l.Zn, Bg: l.Bg})
+				at = 3
+			}
+			title := cut(r.title, w-wd(right)-at)
+			g.Text(at, y, title, p.Ink, l)
+			u.matched(g, at, y, title, l)
 			l.At = 0
 			g.Right(w+1, y, right, p.Mut, l)
 			for j, s := range under {
 				g.Text(3, y+1+j, s, p.Mut, l)
+				u.matched(g, 3, y+1+j, s, l)
 			}
 		}})
 	}
@@ -285,11 +385,44 @@ func (u *ui) foundPage(g *grid, x, y, w, h int) {
 	u.column(g, x, y, w, h, out)
 }
 
+// matched draws again, in the colour of the person, the parts of a found text
+// that are what was looked for: the eye lands on them. Accents do not count,
+// as in the search itself.
+func (u *ui) matched(g *grid, x, y int, s string, l look) {
+	if u.view != "find" || u.query == "" {
+		return
+	}
+	text := []rune(s)
+	bare := make([]rune, len(text))
+	for i, r := range text {
+		bare[i] = ' ' // a mark of its own never matches
+		if b := []rune(say.Bare(string(r))); len(b) == 1 {
+			bare[i] = b[0]
+		}
+	}
+	l.At = bold
+	for _, word := range strings.Fields(say.Bare(u.query)) {
+		w := []rune(word)
+		for i := 0; i+len(w) <= len(bare); i++ {
+			if slices.Equal(bare[i:i+len(w)], w) {
+				g.Text(x+wd(string(text[:i])), y, string(text[i:i+len(w)]), u.p.You, l)
+			}
+		}
+	}
+}
+
 // ---- find
 
 func (u *ui) showFind() {
 	u.show("find")
-	u.typing, u.field, u.toast = "find", newField(u.query), ""
+	u.toast = ""
+}
+
+// newFind opens find with nothing in it: words of an earlier look would only
+// be in the way of the new ones.
+func (u *ui) newFind() {
+	u.query, u.hits, u.asking = "", nil, false
+	u.showFind()
 }
 
 // findKey has every key while the page is open: what is typed is looked for.
@@ -336,7 +469,9 @@ func (u *ui) findKey(k tty.Key) {
 				u.problem("net")
 				return
 			}
-			u.hits = got.Hits
+			if u.hits = got.Hits; len(u.hits) > 0 && u.sel < 0 { // Enter opens the best one at once
+				u.sel = 0
+			}
 		})
 	}()
 }
