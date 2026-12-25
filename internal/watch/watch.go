@@ -5,6 +5,7 @@ package watch
 import (
 	"context"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"os/signal"
@@ -118,6 +119,8 @@ type ui struct {
 	ctx    context.Context
 	do     chan func()
 	now    func() time.Time
+	rung   map[string]bool // what the bell rang for
+	bell   bool            // it rings with the next picture
 
 	// How it looks.
 	p        *paint.Theme
@@ -348,6 +351,10 @@ func (u *ui) loop(ctx context.Context, term *tty.Terminal, input <-chan []byte) 
 func (u *ui) draw() error {
 	g := u.paint(u.size())
 	u.shown = g
+	if u.bell {
+		u.bell = false
+		io.WriteString(u.screen.Out, "\a")
+	}
 	return u.screen.Draw(g)
 }
 

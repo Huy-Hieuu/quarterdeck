@@ -123,6 +123,10 @@ type Ask struct {
 	Unread    bool         `json:"unread,omitempty"`  // nothing to decide: an answer the person has not read
 	Mine      string       `json:"mine,omitempty"`    // what the person asked, in a row of the work file
 	Says      []string     `json:"says,omitempty"`    // and the answer
+	Stand     string       `json:"stand,omitempty"`   // how it stands now, in one line
+	Next      string       `json:"next,omitempty"`    // and what comes after it
+	Past      []Past       `json:"past,omitempty"`    // what was said about it before
+	Urgent    bool         `json:"urgent,omitempty"`  // it may interrupt: something is broken
 	Pic       *card.Pic    `json:"pic,omitempty"`
 	Flow      []string     `json:"now,omitempty"`   // how it works today, step by step
 	Facts     []string     `json:"facts,omitempty"` // what the choices are compared by: cost, time, risk
@@ -133,6 +137,12 @@ type Ask struct {
 	Blocks int    `json:"-"`
 	Home   string `json:"-"` // folder local links are read from
 	Title  string `json:"-"` // of its task, in full
+}
+
+// Past is an older line about a piece of work.
+type Past struct {
+	At   int64  `json:"at,omitempty"`
+	Text string `json:"text"`
 }
 
 // Open reports whether the decision still waits for the person.
@@ -370,6 +380,12 @@ type Job struct {
 	Mine   string   `json:"-"` // see Ask
 	Says   []string `json:"-"`
 	Unread bool     `json:"-"`
+	Stand  string   `json:"-"`
+	Next   string   `json:"-"`
+	Past   []Past   `json:"-"`
+	Urgent bool     `json:"-"`
+	Log    bool     `json:"-"` // it is from the log of subjects
+	Round  int64    `json:"-"` // when its question or answer was written there
 }
 
 // Every goes through all that may wait for the person: the decisions, then the

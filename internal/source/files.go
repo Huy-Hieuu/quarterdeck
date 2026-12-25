@@ -1,6 +1,7 @@
 package source
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"os"
@@ -40,6 +41,25 @@ func ReadLocalFile(path string) ([]byte, error) {
 	}
 	defer f.Close()
 	return readSmall(f, fi)
+}
+
+// ReadTail reads a file that only grows. Of one that is too large it gives the
+// last part, from the start of a line.
+func ReadTail(path string) ([]byte, error) {
+	f, fi, err := OpenRegular(nil, path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	if fi.Size() <= maxFile {
+		return readSmall(f, fi)
+	}
+	if _, err := f.Seek(-maxFile, io.SeekEnd); err != nil {
+		return nil, err
+	}
+	b, err := io.ReadAll(io.LimitReader(f, maxFile))
+	_, b, _ = bytes.Cut(b, []byte("\n"))
+	return b, err
 }
 
 // ReadInside reads at most limit bytes of a file inside a home. name is

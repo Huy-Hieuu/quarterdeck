@@ -33,8 +33,10 @@ type Feed struct {
 	mate *source.Firstmate
 	scan sync.Mutex // held while mate, folder and work are read
 
-	folder *card.Folder
-	work   time.Time // change time of the work file that was read
+	folder  *card.Folder
+	work    time.Time // change time of the work file that was read
+	logTime time.Time // the same of the log of subjects, and its size
+	logged  int64
 
 	open     source.Sessions
 	opened   sync.Mutex // held while the sessions and the choices are read or changed
@@ -51,6 +53,7 @@ type Feed struct {
 	friction []model.Repeat
 	cards    map[string]card.Card
 	plan     *model.Plan
+	subjects []model.Job
 	health   map[string]model.Source
 	memo     deck.Memo
 	rewrites *rewriter
@@ -369,12 +372,12 @@ func (f *Feed) Snapshot(now time.Time) *model.Snapshot {
 	if f.rewrites != nil {
 		in.Rewrite = f.rewrites.get
 	}
-	if f.plan != nil { // the caller adds the dates of the person to it
-		p := *f.plan
+	if joined := plan.Join(f.plan, f.subjects); joined != nil { // the caller adds the dates of the person to it
+		p := *joined
 		in.Plan = &p
 	}
 	s := deck.Build(in)
-	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish", "sessions", "friction log", "cards", "work file"} {
+	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish", "sessions", "friction log", "cards", "work file", "subjects"} {
 		if h, ok := f.health[name]; ok {
 			s.Sources = append(s.Sources, h)
 		} else if name == "Rex" || name == "quota" || name == "Lavish" {
@@ -382,6 +385,39 @@ func (f *Feed) Snapshot(now time.Time) *model.Snapshot {
 		}
 	}
 	return s
+}
+
+// readSubjects reads the log of subjects when it changed.
+func (f *Feed) readSubjects(note func(name, err string)) bool {
+	if f.cfg.Subjects == "" {
+		return false
+	}
+	fi, err := os.Stat(f.cfg.Subjects)
+	if err == nil && fi.Size() == f.logged && fi.ModTime().Equal(f.logTime) {
+		return false
+	}
+	var b []byte
+	size, at := int64(0), time.Time{}
+	if err == nil {
+		size, at = fi.Size(), fi.ModTime()
+		b, err = source.ReadTail(f.cfg.Subjects)
+	}
+	if err != nil && !errors.Is(err, fs.ErrNotExist) { // without a file nothing was said yet
+		note("subjects", "cannot read the file")
+		return false
+	}
+	f.logged, f.logTime = size, at
+	list, bad := plan.Subjects(b, time.Local)
+	f.mu.Lock()
+	changed := len(list)+len(f.subjects) > 0
+	f.subjects = list
+	f.mu.Unlock()
+	if bad > 0 {
+		note("subjects", fmt.Sprintf("cannot use %d of the lines", bad))
+	} else {
+		note("subjects", "")
+	}
+	return changed
 }
 
 // readNotes reads what the first mate writes for the person: the cards and the
@@ -419,6 +455,7 @@ func (f *Feed) readNotes() bool {
 			note("cards", "")
 		}
 	}
+	changed = f.readSubjects(note) || changed
 	if f.cfg.Work != "" {
 		fi, err := os.Stat(f.cfg.Work)
 		if errors.Is(err, fs.ErrNotExist) { // not written yet

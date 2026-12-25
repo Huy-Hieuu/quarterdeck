@@ -242,6 +242,7 @@ A running view reads a changed config when you press `r`.
 | `friction_log` | Markdown table with the causes of repeated problems | |
 | `cards` | folder with [decision cards](#decision-cards) | |
 | `work` | file with [dates and work](#dates-and-work) | |
+| `subjects` | log with [what is said about each subject](#the-log-of-subjects) | |
 | `accounts` | [open sessions and which account each one uses](#accounts-and-sessions) | off |
 | `trusted_link_hosts` | hosts you know, such as your own Git server; a link to any other host shows the host next to its label | `github.com`, always trusted |
 
@@ -532,6 +533,42 @@ Without options there are two that always work: done, and tomorrow, which hides 
 Give work an `id` when its title may change: the answer and the talk belong to the id.
 `mate` on a piece of work names the mate that does it, for the tasks of each mate; work without it belongs to the first one.
 `checked` is when somebody last looked, for the whole file or for one piece of work.
+
+## The log of subjects
+
+A work file is written again each time. A log only grows, so it also knows what was before.
+`subjects` in the config names a file with one JSON object per line, and your first mate adds a line when something is said about a subject:
+
+```json
+{"subject":"plan","project":"Shop","kind":"ask","title":"Which plan do we take?","body":"Plan A is ready today.\nPlan B is cheaper.","next":"start the plan you pick","holder":"you","until":"2026-12-24T17:00:00+07:00","at":"2026-12-24T14:19:00+07:00"}
+{"subject":"plan","kind":"note","body":"Plan A it is.","holder":"first mate","at":"2026-12-24T14:25:00+07:00"}
+{"subject":"plan","kind":"result","title":"Plan A runs","body":"All tests are green.","holder":"you","proof":["https://git.example.com/shop/pull/12"],"at":"2026-12-24T16:02:00+07:00"}
+```
+
+| Field | What it is |
+| --- | --- |
+| `subject` | the id, up to 80 letters. The `id` of a row in the work file is the same subject, and then the log is used |
+| `kind` | `ask`: you decide. `result`: an answer for you to read. `note`: only history, and it closes an open `ask` |
+| `title`, `project` | what the list shows |
+| `body` | up to four short lines |
+| `mine` | your own question, in front of the answer |
+| `now`, `next` | how it stands, and what comes after |
+| `holder` | who has to act: `you`, an agent, or somebody else |
+| `until` | when an `ask` is due |
+| `proof` | links. The first one is shown, and it may be a page on your own computer |
+| `options`, `card` | the choices of an `ask`, or the decision that stands for it, as in the work file |
+| `urgent` | `true` when something is broken and cannot wait |
+| `at` | when it was said |
+
+A line only needs `subject`, `kind`, `at` and what changed; `null` takes a value away.
+`body`, `mine`, `until`, `options`, `card` and `urgent` belong to one `ask` or `result` and are gone with the next one.
+A new `result` takes the place of the one you did not read, and the older one is under it as history.
+A line that is not sound is left out, and the first line of the live view says so.
+
+Your reply goes to `deliver` with the id of the subject as `task`.
+
+Only two things make `watch` ring the bell of the terminal: something `urgent`, and a decision that is due within two hours.
+It rings once for each and never opens another card by itself.
 
 ## Where the data comes from
 

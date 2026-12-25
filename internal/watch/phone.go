@@ -109,6 +109,15 @@ func (u *ui) closelyPage(g *grid, x, y, w, h int) {
 	for _, s := range u.story(a) {
 		list = append(list, u.text(s, w, p.Mut, 0), gap(1))
 	}
+	for _, x := range u.told(a, 0) {
+		if x.name != "" {
+			list = append(list, u.head(x.name, "", w, p.Mut))
+		}
+		for _, s := range x.said {
+			list = append(list, u.text(s, w, p.Ink, 0))
+		}
+		list = append(list, gap(1))
+	}
 	if len(a.Options) > 0 {
 		list = append(list, gap(1), u.head(t("choices"), num(len(a.Options)), w, p.You))
 	}

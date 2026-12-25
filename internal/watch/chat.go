@@ -279,20 +279,39 @@ func (u *ui) openingWords(a *model.Ask, w int) piece {
 	for _, s := range u.story(a) {
 		add(s, p.Mut, 0, 4)
 	}
-	if len(a.Says) > 0 {
-		part := func(name string, said ...string) {
-			head = append(head, line{}, line{text: name, ink: p.Mut, at: bold})
-			for _, s := range said {
+	link := func() {
+		if len(a.Links) > 0 {
+			head = append(head, line{text: cut("↗ "+shortURL(a.Links[0].URL), w-4), ink: p.Run, name: "link", do: func() { u.browse(a.Links[0].URL) }})
+		}
+	}
+	parts := u.told(a, 2)
+	answer := len(parts) // the link belongs to what was asked and answered, not to what comes after
+	for i, x := range slices.Backward(parts) {
+		if x.name == "" || x.old {
+			answer = i
+		}
+	}
+	for i, x := range parts {
+		if i == answer {
+			link()
+		}
+		head = append(head, line{})
+		if x.name != "" {
+			head = append(head, line{text: x.name, ink: p.Mut, at: bold})
+		}
+		for _, s := range x.said {
+			switch {
+			case x.old: // it was read before
+				head = append(head, line{text: cut(s, w-4), ink: p.Mut, name: "past", do: u.toggleWhole})
+			case x.name == "":
+				add(s, p.Mut, 0, 0)
+			default:
 				add(s, p.Ink, 0, 0)
 			}
 		}
-		if a.Mine != "" {
-			part(u.words.T("youAsked"), a.Mine)
-		}
-		part(u.words.T("theAnswer"), a.Says...)
 	}
-	if len(a.Links) > 0 {
-		head = append(head, line{text: cut("↗ "+shortURL(a.Links[0].URL), w-4), ink: p.Run, name: "link", do: func() { u.browse(a.Links[0].URL) }})
+	if answer == len(parts) {
+		link()
 	}
 	words := u.bubble(head, w, w, false)
 	return piece{words.rows + 1, func(g *grid, y int) {

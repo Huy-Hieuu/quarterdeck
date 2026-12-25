@@ -37,6 +37,9 @@ type ghost struct {
 // soon is the deadline of what must be done within a day, else 0.
 func (u *ui) soon(a *model.Ask) int64 {
 	due := a.Due
+	if a.Urgent {
+		return 1
+	}
 	if d := u.dueOf(a); d != nil {
 		if due = d.When; !d.Timed {
 			due += 86400 - 1
@@ -86,7 +89,7 @@ func (u *ui) arrange() {
 	}
 	lines, first := make([]line, 0, len(list)), map[string]int{}
 	for i, a := range list {
-		l := line{a.ID, u.group(a), u.soon(a), a.Unread}
+		l := line{a.ID, u.group(a), u.soon(a), a.Unread && !a.Urgent}
 		if g := gone(a.ID); g >= 0 {
 			l.group, l.soon = u.ghosts[g].group, u.ghosts[g].soon
 		}
@@ -113,6 +116,9 @@ func (u *ui) arrange() {
 		order = append(order, l.id)
 		if u.heads[l.id] = l.group; l.soon != math.MaxInt64 {
 			u.heads[l.id] = u.words.T("dueSoon")
+			if l.soon == 1 {
+				u.heads[l.id] = u.words.T("urgent")
+			}
 		}
 		if l.read {
 			u.heads[l.id] = u.words.T("listNews")
@@ -265,7 +271,7 @@ func (u *ui) queue(g *grid, x, y, w, h int) {
 		if l.ask == nil {
 			ink, k := p.Faint, look{}
 			switch l.head {
-			case t("dueSoon"):
+			case t("dueSoon"), t("urgent"):
 				ink = p.You
 			case t("listNews"): // it begins the second part of the list
 				ink, k.At = p.Mut, bold

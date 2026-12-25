@@ -98,6 +98,51 @@ func (u *ui) story(a *model.Ask) (out []string) {
 	return out
 }
 
+// told is what a piece of work says for itself, under the name of each part:
+// the question of the person, the answer, how it stands, and what was before.
+// most is how many of the older lines are given, 0 for all.
+type told struct {
+	name string // "" when each line says it
+	said []string
+	old  bool
+}
+
+func (u *ui) told(a *model.Ask, most int) (out []told) {
+	t := u.words.T
+	if a.Mine != "" {
+		out = append(out, told{name: t("youAsked"), said: []string{a.Mine}})
+	}
+	if len(a.Says) > 0 {
+		out = append(out, told{name: t("theAnswer"), said: a.Says})
+	}
+	var now []string
+	if a.Stand != "" {
+		now = append(now, t("standNow")+": "+a.Stand)
+	}
+	if a.Next != "" {
+		now = append(now, t("upNext")+": "+a.Next)
+	}
+	if now != nil {
+		out = append(out, told{said: now})
+	}
+	if n := len(a.Past); n > 0 {
+		name, past := t("earlier"), a.Past
+		if most > 0 && n > most {
+			name, past = name+" · "+num(n), past[n-most:]
+		}
+		list := told{name: name, old: true}
+		for _, x := range past {
+			s := x.Text
+			if x.At > 0 {
+				s = u.words.When(x.At, u.now().Unix(), false) + "  " + s
+			}
+			list.said = append(list.said, s)
+		}
+		out = append(out, list)
+	}
+	return out
+}
+
 // shortURL is a link without what every link has.
 func shortURL(s string) string {
 	s = cell.Clean(s)

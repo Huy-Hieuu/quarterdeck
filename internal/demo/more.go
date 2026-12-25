@@ -98,6 +98,12 @@ func upcoming(now time.Time, lang string, asking bool) *model.Plan {
 			x := &p.Work[6+i]
 			x.Mine, x.Says, x.Unread = j.Mine, j.Says, true
 		}
+		x := &p.Work[7] // and one has a story
+		x.Stand, x.Next = in("the new storage runs beside the old one", "kho mới chạy song song với kho cũ"), in("switch off the old one", "tắt kho cũ")
+		x.Past = []model.Past{
+			{At: at(-3, 10, 0), Text: in("The new storage is ready.", "Kho mới đã sẵn sàng.")},
+			{At: at(-2, 9, 30), Text: in("The first restore stopped after 10 minutes.", "Lần khôi phục đầu dừng sau 10 phút.")},
+			{At: at(-1, 14, 10), Text: in("Second try with a larger disk.", "Thử lần hai với ổ đĩa lớn hơn.")}}
 	}
 	if !asking { // the calm day: what was decided is done
 		p.Work = append(p.Work, model.Job{Title: in("Move the backups", "Chuyển bản sao lưu"), Group: copies, State: "done", At: ago(50 * time.Minute), Proof: proof("data/pull/91")})

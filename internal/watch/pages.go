@@ -1248,6 +1248,15 @@ func (u *ui) whole(g *grid) {
 		for _, s := range u.story(a) {
 			all = append(append(all, fold(s, w, 0)...), "")
 		}
+		for _, x := range u.told(a, 0) {
+			if x.name != "" {
+				all = append(all, x.name)
+			}
+			for _, s := range x.said {
+				all = append(all, fold(s, w, 0)...)
+			}
+			all = append(all, "")
+		}
 		for i, o := range a.Options {
 			all = append(all, fold(num(i+1)+" "+o.Label, w, 0)...)
 			for _, s := range []string{o.Detail, o.Why} {
