@@ -59,14 +59,17 @@ func TestClockAgreesWithThePage(t *testing.T) {
 		var lists [][]model.Account
 		for _, s := range at { // two that end together, one later, one without a login
 			lists = append(lists, []model.Account{{Name: "a", Resets: 1, Expiring: 1, Expires: s}, {Name: "b", Resets: 3, Expiring: 2, Expires: s}, {Name: "c", Resets: 2, Expiring: 1, Expires: s + 60}, {Name: "d", NoLogin: true}},
-				[]model.Account{{Name: "a", Resets: 1, Expiring: 1, Expires: s}, {Name: "none"}})
+				[]model.Account{{Name: "a", Resets: 1, Expiring: 1, Expires: s}, {Name: "none"}},
+				[]model.Account{{Name: "both", Known: true, Low: true, Left: 8, Session: &model.Limit{Left: 64, Refill: s}, Week: &model.Limit{Left: 8, Refill: s}},
+					{Name: "week", Known: true, Left: 62, Week: &model.Limit{Left: 62, Refill: s}}, {Name: "full", Known: true, Left: 100, Session: &model.Limit{Left: 100}},
+					{Name: "month", Known: true, Low: true, Left: 5, Refill: s, Session: &model.Limit{Left: 90, Refill: s}}})
 		}
 		js, _ := json.Marshal(map[string]any{"now": now, "at": at, "lists": lists})
 		for name, b := range map[string][]byte{"package.json": []byte(`{"type":"module"}`), "common.js": page, "words.js": w.Script(), "run.js": []byte(`
 globalThis.document = {querySelector: () => null, querySelectorAll: () => []};
 const c = await import('./common.js'), x = ` + string(js) + `;
 console.log(JSON.stringify([...x.at.map(s => [c.hm(s), c.span(s - x.now), c.day(s), c.when(s, x.now, true), c.when(s, x.now, false)]),
-  ...x.lists.map(l => [c.ending(l, x.now), ...l.flatMap(a => [c.resets(a), c.until(a, x.now), String(c.soon(a, x.now))])])]));`)} {
+  ...x.lists.map(l => [c.ending(l, x.now), ...l.flatMap(a => [c.resets(a), c.until(a, x.now), String(c.soon(a, x.now)), c.both(a), ...c.limits(a).map(m => c.full(m, x.now) + m.tight)])])]));`)} {
 			if err := os.WriteFile(filepath.Join(dir, name), b, 0o600); err != nil {
 				t.Fatal(err)
 			}
@@ -87,7 +90,12 @@ console.log(JSON.stringify([...x.at.map(s => [c.hm(s), c.span(s - x.now), c.day(
 		for i, l := range lists {
 			got := []string{w.Ending(l, now, 200)}
 			for j := range l {
-				got = append(got, w.Resets(&l[j]), w.Until(&l[j], now), strconv.FormatBool(Soon(&l[j], now)))
+				got = append(got, w.Resets(&l[j]), w.Until(&l[j], now), strconv.FormatBool(Soon(&l[j], now)), w.Both(&l[j]))
+				for _, m := range Limits(&l[j]) {
+					if m != nil {
+						got = append(got, w.Full(m, now)+strconv.FormatBool(m.Tight))
+					}
+				}
 			}
 			if page := times[len(at)+i]; !reflect.DeepEqual(got, page) {
 				t.Errorf("%s resets: %q, the page says %q", lang, got, page)

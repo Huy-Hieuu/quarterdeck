@@ -1,4 +1,4 @@
-import {$, esc, project, brk, cut, cap, t, hm, span, midnight, day, stamp, when, soon, until, ending, ranked, isOpen, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
+import {$, esc, project, brk, cut, cap, t, hm, span, midnight, day, stamp, when, soon, until, ending, ranked, limits, both, isOpen, effectNote, known, linkName, copy, post, listen, store, theme} from './common.js';
 
 const touch = matchMedia('(max-width:640px) and (pointer:coarse)'), narrow = matchMedia('(max-width:640px)');
 const LEVELS = t('levels'), SAY = 0, MARK = 1, QUIET = 2, NEW = 1800;
@@ -43,7 +43,7 @@ function derive() {
   N.agents.forEach(a => { const s = a.segs.at(-1); if (s?.s === 'bad' && s.cause && s.t >= N.now - 60) (down[s.cause] ||= {names: [], f: s.f}).names.push(a.name); });
   Object.entries(down).forEach(([c, d]) => add(`bad:${c}:${d.f > N.from ? d.f : day(N.now)}`, rules.bad, {kind: 'bad', g: G.bad(), a: c, b: t('stands', {a: d.names.join(', ')}), yes: t('fixed')}));
   [...open, ...more].filter(a => a.due > N.now && a.due < N.now + 86400).forEach(a => add('askdue:' + a.id, SAY, {kind: 'ask', id: a.id, g: G.due(), a: a.q, b: t('answerBy') + ' ' + when(a.due, N.now), yes: t('openIt')}));
-  if (low) add(lowKey, SAY, {kind: 'due', g: G.due(), a: t('hasLeft', {n: low.name, p: low.left}), b: t('useReset', {d: stamp(low.expires)}), yes: t('used'), until: low.expires});
+  if (low) add(lowKey, SAY, {kind: 'due', g: G.due(), a: t('hasLeft', {n: low.name, p: both(low)}), b: t('useReset', {d: stamp(low.expires)}), yes: t('used'), until: low.expires});
   [...open, ...more].filter(a => a.since > N.now - NEW).forEach(a => add('ask:' + a.id + ':' + a.since, rules.ask, {kind: 'ask', id: a.id, g: G.you(), a: a.q, b: a.agent, yes: t('openIt')}));
   rest.filter(k => k.state === 'bad').forEach(k => add(`stuck:${k.id}:${k.from ? 0 : k.at}`, rules.stuck, {kind: 'stuck', g: G.stuck(), a: k.name, b: cap(k.label)}));
   N.done.filter(d => d.at > N.now - NEW).slice(0, 1).forEach(d => add('done:' + d.task + d.at, rules.done, {kind: 'done', g: G.done(), a: d.name, b: d.text}));
@@ -81,6 +81,8 @@ function strip() {
   const near = ending(exAcc, N.now);
   const head = n ? t('tasksWait')[n > 1 ? 1 : 0].replace('{n}', n) : t('calm');
   const sub = !online ? `${t('offline')} ${t('since', {t: hm(N.now)})}` : D.news.length ? t('awayDone', {t: span(N.away.to - N.away.from), n: D.news.length}) + (bad ? `, ${bad} ${t('stuck')}` : '') : D.outage.length ? `${D.outage[0]}, ${bad} ${t('stuck')}` : bad ? t('stuckRest', {n: bad}) : n || !next ? N.agents.some(a => a.state === 'run') ? cap(t('allOk')) : cap(t('quietDay')) : t('next', {n: next.name, t: when(next.until, N.now)});
+  const lim = (a, l) => l ? `<span><small>${l.name}</small><span class="bar${l.tight && lowBar(a) ? ' low' : ''}"><i style="width:${l.left}%"></i></span><b>${l.left}%</b></span>` : '<span>?</span>';
+  const back = l => l.left >= 100 ? t('full') : l.refill > N.now ? when(l.refill, N.now, false) : '';
   const lowBar = a => a.low && !(a === D.low && D.used), shown = S.all ? R : R.slice(0, 9);
   return `<aside id="strip" aria-label="quarterdeck">
   <div class="top"><span>${hm(N.now)}</span>${btn('sheet', 'rules', I.bell, 'ic', `aria-label="${t('rules')}" title="${t('rules')}" aria-expanded="${S.sheet === 'rules'}"`)}${deckLink('', I.deck, 'ic').replace('<a', `<a aria-label="${t('openDeck')}" title="${t('openDeck')}"`)}${btn('rail', '', I.fold, 'ic nophone', `aria-label="${t('collapse')}" title="${t('collapse')}"`)}</div>
@@ -95,8 +97,8 @@ function strip() {
   ${near && !S.quota ? btn('quota', '', esc(near), 'key soon') : ''}
   ${S.quota ? `<div class="qt"><span class="h"></span><span class="h">${cap(t('left').split(' ')[0])}</span><span class="h">${cap(t('reset'))}</span><span class="h">${cap(t('fullAgain'))}</span>${ranked(N.accounts, N.now).map(a => {
     if (a.noLogin) return `<span class="ell" title="${esc(a.name)}">${esc(a.name)}</span><span class="gone">${t('loginGone')}</span>`;
-    const u = a === D.low && D.used, r = a.resets - (u ? 1 : 0), e = a.expiring - (u ? 1 : 0);
-    return `<span class="ell" title="${esc(a.name)}">${esc(a.name)}</span><span><span class="bar${lowBar(a) ? ' low' : ''}"><i style="width:${a.known ? a.left : 0}%"></i></span>${a.known ? a.left + '%' : '?'}</span><span class="pips" role="img" aria-label="${r} ${t('resets')}">${'<i class="pip ex"></i>'.repeat(Math.min(e, 5))}${'<i class="pip"></i>'.repeat(Math.min(Math.max(r - e, 0), 5))}${r ? '' : '0'}</span><span class="f">${a.refill ? esc(when(a.refill, N.now, false)) : ''}</span>`;
+    const u = a === D.low && D.used, list = limits(a), r = a.resets - (u ? 1 : 0), e = a.expiring - (u ? 1 : 0);
+    return `<span class="ell" title="${esc(a.name)}">${esc(a.name)}</span>${lim(a, list[0])}<span class="pips" role="img" aria-label="${r} ${t('resets')}">${'<i class="pip ex"></i>'.repeat(Math.min(e, 5))}${'<i class="pip"></i>'.repeat(Math.min(Math.max(r - e, 0), 5))}${r ? '' : '0'}</span><span class="f">${list[0] ? esc(back(list[0])) : ''}</span>${list.slice(1).map(l => `<span></span>${lim(a, l)}<span></span><span class="f">${esc(back(l))}</span>`).join('')}`;
   }).join('')}</div>${exAcc.map(a => `<p class="key${soon(a, N.now) ? ' soon' : ''}"><i class="pip ex"></i><span>${esc(a.name)} · ${esc(until(a, N.now))}</span></p>`).join('')}` : ''}</section>` : ''}
   <footer class="foot">${btn('sheet', 'eff', `${t('effect')}<kbd>E</kbd>`, 'link', `aria-expanded="${S.sheet === 'eff'}"`)}${btn('theme', '', I.theme, 'ic', `aria-label="${t('theme')}" title="${t('theme')}"`)}
   ${S.toast ? `<div class="toast"><span>${esc(S.toast[0])}${S.toast[1] ? `<small>${esc(S.toast[1])}</small>` : ''}</span>${past.length ? btn('undo', '', `${t('undo')}<kbd>Z</kbd>`, 'btn') : ''}</div>` : ''}</footer></aside>`;

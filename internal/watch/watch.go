@@ -199,7 +199,7 @@ type ui struct {
 	born       time.Time
 	breathing  bool // a working agent is on the screen
 	breathRows []int
-	refillFrom float64
+	refillFrom model.Account
 
 	narrow, short bool // a phone; only the chat
 	zones         []zone
@@ -664,15 +664,15 @@ func (u *ui) arrived(first bool) {
 
 // notice plays what changed between two snapshots: a refill, a new date.
 func (u *ui) notice(was, is *model.Snapshot) {
-	left := map[string]int{}
+	before := map[string]model.Account{}
 	for _, a := range was.Accounts {
 		if a.Known {
-			left[a.Name] = a.Left
+			before[a.Name] = a
 		}
 	}
 	for _, a := range is.Accounts {
-		if n, ok := left[a.Name]; ok && a.Known && a.Left >= n+20 {
-			u.refillFrom = float64(n)
+		if old, ok := before[a.Name]; ok && a.Known && a.Left >= old.Left+20 {
+			u.refillFrom = old
 			u.play(refilling, a.Name)
 		}
 	}

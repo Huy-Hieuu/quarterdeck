@@ -102,16 +102,25 @@ func TestTheEndOfAResetIsNeverCut(t *testing.T) {
 	s := busy()
 	ends := s.Now + 86400
 	s.Accounts = []model.Account{
-		{Name: "a-very-long-account", Known: true, Left: 8, Resets: 1, Expiring: 1, Expires: ends},
-		{Name: "studio", Known: true, Left: 100, Resets: 3, Expiring: 2, Expires: ends},
+		{Name: "a-very-long-account", Known: true, Left: 8, Session: &model.Limit{Left: 64, Refill: s.Now + 3600}, Week: &model.Limit{Left: 8, Refill: ends}, Resets: 1, Expiring: 1, Expires: ends},
+		{Name: "studio", Known: true, Left: 100, Week: &model.Limit{Left: 100}, Resets: 3, Expiring: 2, Expires: ends},
 	}
 	for _, lang := range []string{"en", "vi"} {
 		s.Lang = lang
 		say.Fill(s)
 		v := New(s, 40, s.Now)
+		var all string
 		for _, r := range v.Quota(5)[1:] {
-			if l := r.String(); !strings.Contains(l, v.W.Day(ends)+" "+say.HM(ends)) || cell.Width(l) > 40 {
-				t.Errorf("%q", l)
+			if all += r.String() + "\n"; cell.Width(r.String()) > 40 {
+				t.Errorf("%q is too wide", r)
+			}
+		}
+		if strings.Count(all, v.W.Day(ends)+" "+say.HM(ends)) != 2 {
+			t.Errorf("not both ends in\n%s", all)
+		}
+		for _, n := range []string{" 64%", " 8%", " 100%"} {
+			if strings.Count(all, n) != 1 {
+				t.Errorf("no %q in\n%s", n, all)
 			}
 		}
 	}

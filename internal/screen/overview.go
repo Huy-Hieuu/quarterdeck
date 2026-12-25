@@ -293,7 +293,9 @@ func (v *View) busiest(most int) map[int]bool {
 	return keep
 }
 
-// Quota has one row per account: what is left, saved resets and their end.
+// Quota shows every account: what is left of the session and of the week, when
+// each is full again, the saved resets and their end. The limits stand side by
+// side when there is room, else below each other.
 func (v *View) Quota(most int) []cell.Line {
 	head := cell.T(cell.Bold, "Quota")
 	if len(v.Accounts) == 0 {
@@ -308,69 +310,133 @@ func (v *View) Quota(most int) []cell.Line {
 		}
 		return lines{{head, cell.Gap(1), cell.T(cell.Dim, v.W.T(word))}}
 	}
-	names := 0
-	for _, a := range v.Accounts {
+	names, label, saved := 0, 0, 0
+	for i := range v.Accounts {
+		a := &v.Accounts[i]
 		names = max(names, cell.T(cell.Plain, a.Name).Width())
+		for _, l := range say.Limits(a) {
+			if l != nil {
+				label = max(label, cell.Width(v.W.LimitName(l)))
+			}
+		}
+		if !a.NoLogin {
+			saved = max(saved, cell.Width(v.W.Resets(a)), cell.Width(v.W.Until(a, v.Now)))
+		}
 	}
-	indent, percent, gap := 3, 6, 2
-	if v.Width < narrow {
-		indent, percent, gap = 1, 5, 1
-	}
-	// The end of a reset is worth more than a long name.
+	indent, gap := 3, 2
 	names = min(names, v.Width/4)
-	if v.Width < narrow {
-		names = min(names, 6)
+	if v.Width < narrow { // the numbers are worth more than a long name
+		indent, gap, names = 1, 1, min(names, 7)
 	}
-	room := v.Width - indent - names - percent - gap
+	at := indent + names + gap
+	col := min(34, (v.Width-at-saved-6)/2)
+	beside := col-label-6 >= 8 // cells for the bar
 	out := lines{{head}}
-	for i, a := range v.Accounts {
+	for i := range v.Accounts {
 		if i == most {
+			out = append(out, cell.Line{cell.Gap(3), cell.T(cell.Dim, "+"+strconv.Itoa(len(v.Accounts)-i), v.W.T("more"))})
 			break
 		}
-		left, style := "?", cell.Dim
-		if a.Known {
-			left, style = strconv.Itoa(a.Left)+"%", cell.Plain
-			if a.Low {
-				style = cell.You
-			}
+		a := &v.Accounts[i]
+		var rows lines
+		switch {
+		case a.NoLogin:
+			rows = lines{{cell.T(cell.You, v.W.T("loginGone"))}}
+		case beside:
+			rows = v.beside(a, label, col)
+		default:
+			rows = v.below(a, label, v.Width-at)
 		}
-		lead := append(cell.Line{cell.Gap(indent)}, cell.Line{cell.T(cell.Bold, a.Name)}.Pad(names)...)
-		lead = append(lead, cell.Gap(percent-cell.Width(left)), cell.T(style, left), cell.Gap(gap))
-		resets, right := v.resets(&a, room), cell.Span{}
-		if a.Refill > v.Now && v.Width >= narrow {
-			if r := cell.T(cell.Dim, v.W.T("fullAgain"), v.W.When(a.Refill, v.Now, false)); resets.Width()+2+r.Width() <= room {
-				right = r
+		name := append(cell.Line{cell.Gap(indent)}, cell.Line{cell.T(cell.Bold, a.Name)}.Pad(names+gap)...)
+		for j, r := range rows {
+			if j > 0 {
+				name = cell.Line{cell.Gap(at)}
 			}
-		}
-		out = append(out, v.columns(lead, resets, right))
-	}
-	return v.more(out, len(v.Accounts)+1)
-}
-
-// resets says in at most room cells how many saved resets an account has, and
-// the exact time when the first of them ends.
-func (v *View) resets(a *model.Account, room int) cell.Line {
-	switch {
-	case a.NoLogin:
-		return cell.Line{cell.T(cell.You, v.W.T("loginGone"))}
-	case a.Resets == 0:
-		return cell.Line{cell.T(cell.Dim, v.W.T("noReset"))}
-	case a.Expiring == 0:
-		return cell.Line{cell.T(cell.Plain, v.W.Resets(a))}
-	}
-	look := cell.Dim
-	if a.Use || say.Soon(a, v.Now) {
-		look = cell.You
-	}
-	n, _, _ := strings.Cut(v.W.Resets(a), ",")
-	day := v.W.Day(a.Expires) + " " + say.HM(a.Expires)
-	var out cell.Line
-	for _, s := range [][2]string{{v.W.Resets(a), v.W.Until(a, v.Now)}, {n + ",", v.W.Until(a, v.Now)}, {n + ",", day + ", " + v.W.Span(a.Expires-v.Now)}, {n + ",", day}} {
-		if out = (cell.Line{cell.T(cell.Plain, s[0]), cell.Gap(1), cell.T(look, s[1])}); out.Width() <= room {
-			break
+			out = append(out, append(name, r...).Cut(v.Width))
 		}
 	}
 	return out
+}
+
+// beside has the limits next to each other, and the saved resets after them.
+func (v *View) beside(a *model.Account, label, col int) lines {
+	list := say.Limits(a)
+	var one, two cell.Line
+	for _, l := range list[:2] {
+		var bar, full cell.Line
+		if l != nil {
+			bar, full = v.limit(l, label, col-label-6), cell.Line{cell.T(cell.Dim, v.W.Full(l, v.Now))}
+			if long := cell.T(cell.Dim, v.W.T("fullAgain"), v.W.When(l.Refill, v.Now, false)); l.Refill > v.Now && long.Width() <= col {
+				full = cell.Line{long}
+			}
+		}
+		one, two = append(one, bar.Pad(col+3)...), append(two, full.Pad(col+3)...)
+	}
+	if !a.Known {
+		one = cell.Line{cell.T(cell.Dim, "?")}.Pad(2 * (col + 3))
+	}
+	out := lines{append(one, cell.T(v.count(a), v.W.Resets(a))), append(two, cell.T(v.ends(a), v.W.Until(a, v.Now)))}
+	if l := list[2]; l != nil {
+		out = append(out, append(v.limit(l, label, col-label-6), cell.Gap(3), cell.T(cell.Dim, v.W.Full(l, v.Now))))
+	}
+	return out
+}
+
+// below has one limit in a row, and the saved resets in the last one.
+func (v *View) below(a *model.Account, label, room int) lines {
+	var out lines
+	full := 0
+	for i := range v.Accounts {
+		for _, l := range say.Limits(&v.Accounts[i]) {
+			if l != nil {
+				full = max(full, cell.Width(v.W.Full(l, v.Now)))
+			}
+		}
+	}
+	bar := max(3, min(14, room-label-6-2-full))
+	for _, l := range say.Limits(a) {
+		if l != nil {
+			out = append(out, append(v.limit(l, label, bar), cell.Gap(2), cell.T(cell.Dim, v.W.Full(l, v.Now))))
+		}
+	}
+	if !a.Known {
+		out = lines{{cell.T(cell.Dim, "?")}}
+	}
+	if a.Resets > 0 {
+		n, end := v.W.Saved(a, v.Now, room)
+		out = append(out, cell.Line{cell.T(v.count(a), n), cell.Gap(1), cell.T(v.ends(a), end)})
+	}
+	return out
+}
+
+// limit is the name of a limit, a bar of so many cells, and what is left.
+func (v *View) limit(l *say.Limit, label, bar int) cell.Line {
+	style := cell.Plain
+	if l.Tight {
+		style = cell.You
+	}
+	n := (max(0, min(l.Left, 100))*bar + 50) / 100
+	if n == 0 && l.Left > 0 {
+		n = 1
+	}
+	left := strconv.Itoa(l.Left) + "%"
+	return append(cell.Line{cell.T(cell.Dim, v.W.LimitName(l))}.Pad(label+1), cell.T(style, strings.Repeat("■", n)), cell.T(cell.Dim, strings.Repeat("·", bar-n)),
+		cell.Gap(5-cell.Width(left)), cell.T(style, left))
+}
+
+// count and ends are the looks of the saved resets and of their end.
+func (v *View) count(a *model.Account) cell.Style {
+	if a.Resets == 0 {
+		return cell.Dim
+	}
+	return cell.Plain
+}
+
+func (v *View) ends(a *model.Account) cell.Style {
+	if a.Use || say.Soon(a, v.Now) {
+		return cell.You
+	}
+	return cell.Dim
 }
 
 func glyph(state string) cell.Span {

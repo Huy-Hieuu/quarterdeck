@@ -17,13 +17,21 @@ type Row struct {
 	Link  string `json:"link,omitempty"`
 
 	// An account.
-	Left      *int   `json:"left_percent,omitempty"`
+	Left      *int   `json:"left_percent,omitempty"` // of its tightest limit, like full_again and what is said below
+	Session   *Limit `json:"session,omitempty"`      // the limit of five hours
+	Week      *Limit `json:"week,omitempty"`         // the limit of seven days
 	Resets    int    `json:"saved_resets,omitempty"`
 	ResetEnds string `json:"saved_reset_ends,omitempty"`
 	FullAgain string `json:"full_again,omitempty"`
 	Forecast  string `json:"forecast,omitempty"` // in the words of the screen
 	Estimate  string `json:"estimate,omitempty"` // how long it lasts at the speed of the last hours, as a sentence
 	RunsOut   string `json:"runs_out,omitempty"` // the moment of that estimate, when there is one
+}
+
+// Limit is one limit of an account.
+type Limit struct {
+	Left      int    `json:"left_percent"`
+	FullAgain string `json:"full_again,omitempty"`
 }
 
 // Screen is what a section shows.

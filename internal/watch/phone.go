@@ -1,11 +1,11 @@
 package watch
 
 import (
-	"math"
 	"strings"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
 	"github.com/Huy-Hieuu/quarterdeck/internal/paint"
+	"github.com/Huy-Hieuu/quarterdeck/internal/say"
 )
 
 // The pages the ring opens. Each is one long column that a finger moves.
@@ -164,25 +164,11 @@ func (u *ui) quotaColumn(g *grid, x, y, w, h int) {
 		}
 		list = append(list, u.text(s, w, p.Ink, 0), gap(1))
 	}
+	columns := u.limitRows(w)
 	for i := range u.snap.Accounts {
 		a := &u.snap.Accounts[i]
 		dead := down || !a.Known
 		var under []line
-		add := func(s string, ink color) {
-			if s != "" {
-				under = append(under, line{text: cut(s, w), ink: ink})
-			}
-		}
-		switch {
-		case dead:
-		case a.Low:
-			add(u.forecast(a), p.You)
-			if a.Refill > now {
-				add(t("fullAgain")+" "+u.words.DateWord(a.Refill, now, true), p.Mut)
-			}
-		default:
-			add(u.forecast(a), p.Mut)
-		}
 		if a.NoLogin {
 			list = append(list, piece{2, func(g *grid, y int) {
 				end := g.Text(1, y, cut(a.Name, w/2), p.Mut, look{At: bold})
@@ -197,16 +183,27 @@ func (u *ui) quotaColumn(g *grid, x, y, w, h int) {
 				under = under[:len(under)-1]
 			}
 		}
-		list = append(list, piece{len(under) + 3, func(g *grid, y int) {
-			value, ink := t("unknown"), p.Mut
-			if !dead {
-				value, ink = num(int(math.Round(u.leftOf(a))))+"%", p.Amount(u.leftOf(a)/100)
+		var limits []*say.Limit
+		for _, l := range say.Limits(a) {
+			if l != nil && !dead {
+				limits = append(limits, l)
 			}
-			g.Text(1, y, cut(a.Name, w-wd(value)-1), p.Ink, look{At: bold})
-			g.Right(w+1, y, value, ink, look{At: bold})
-			u.accountMeter(g, 1, y+1, w, a, dead)
+		}
+		list = append(list, piece{len(limits) + len(under) + 2, func(g *grid, y int) {
+			word, ink := u.forecast(a), p.Mut
+			switch {
+			case dead:
+				word = t("unknown")
+			case a.Low:
+				ink = p.You
+			}
+			at := g.Text(1, y, cut(a.Name, w-wd(word)-1), p.Ink, look{At: bold})
+			g.Right(w+1, y, cut(word, w-at), ink, look{})
+			for i, l := range limits {
+				u.limit(g, 1, y+1+i, columns, a, l)
+			}
 			for i, l := range under {
-				g.Text(1, y+2+i, l.text, l.ink, look{At: l.at})
+				g.Text(1, y+1+len(limits)+i, l.text, l.ink, look{At: l.at})
 			}
 		}})
 	}

@@ -1,7 +1,6 @@
 package watch
 
 import (
-	"math"
 	"slices"
 	"strings"
 
@@ -173,13 +172,14 @@ func (u *ui) forecast(a *model.Account) string {
 	case a.Known && !a.NoLogin && a.Left <= 0:
 		return t("burnOut")
 	case b.ends > 0 && a.Refill > now && b.ends > a.Refill:
+		if say.DayOf(a.Refill, now) == 0 {
+			return t("lasts", "d", say.HM(a.Refill))
+		}
 		return t("lasts", "d", u.words.Weekday(a.Refill))
 	case b.ends > 0 && (b.ends-now < 48*3600 || a.Low):
 		return t("dryIn", "t", u.words.Span(b.ends-now))
 	case a.Low:
 		return t("dry")
-	case a.Refill > now:
-		return t("fullAgain") + " " + u.words.DateWord(a.Refill, now, true)
 	}
 	return ""
 }
@@ -232,30 +232,31 @@ func (u *ui) quotaPage(g *grid, x, y, w, h int) {
 		g.Text(x+2, y, cut(s, w-2), p.Ink, look{})
 		y += 2
 	}
-	// Wide: the meter on the left, and on the right how fast it went and
-	// whether it lasts.
-	wide := w >= 60
-	nw, gw := u.accountNames(min(16, w/3))+1, 0
-	bw := min(30, w-nw-13)
-	if wide {
-		nw = min(nw, 13)
-		if gw = 14; w < 72 {
-			gw = 8
-		}
-		bw = min(28, w-nw-gw-30)
+	// The session, the week, and on the right how fast it went and whether it
+	// lasts. The names of the columns stand once, above them.
+	const aside = 17
+	nw := u.accountNames(13) + 1
+	cw := max(14, min(34, (w-nw-aside-6)/2))
+	at := [2]int{x + nw, x + nw + cw + 3}
+	gx := at[1] + cw + 3
+	for i, key := range []string{"session", "week"} {
+		g.Text(at[i], y, t("limit:"+key), p.Mut, look{})
 	}
-	bw = max(bw, 8)
-	gx := x + nw + 1 + bw + 10
+	g.Text(gx, y, cut(t("lastHours", "n", "12"), x+w-gx), p.Faint, look{})
+	y++
 	list := u.accounts(0)
 	u.sel = min(u.sel, len(list)-1)
 	for i := range list {
 		a := &list[i]
-		if y+2 > end {
-			break
+		rows, limits := 3, say.Limits(a)
+		switch {
+		case a.NoLogin:
+			rows = 1
+		case limits[2] != nil:
+			rows = 4
 		}
-		rows := 2
-		if a.Resets > 0 && a.Expiring > 0 {
-			rows = 3
+		if y+rows > end {
+			break
 		}
 		z := u.zone("account:"+num(i), func() {
 			if u.sel == i {
@@ -277,47 +278,56 @@ func (u *ui) quotaPage(g *grid, x, y, w, h int) {
 		}
 		u.markRow(g, x-1, y, w+2, rows, a.Name)
 		if a.NoLogin {
-			g.Text(x, y, cut(a.Name, nw), p.Mut, look{At: bold})
-			g.Text(x+nw+1, y, cut(t("loginGone"), w-nw-1), p.You, look{})
+			g.Text(x, y, cut(a.Name, nw-1), p.Mut, look{At: bold})
+			g.Text(at[0], y, cut(t("loginGone"), w-nw), p.You, look{})
 			y += 2
 			continue
 		}
-		dead := down || !a.Known
-		g.Text(x, y, cut(a.Name, nw), p.Ink, look{At: bold})
-		u.accountMeter(g, x+nw+1, y, bw, a, dead)
-		if dead {
-			g.Right(x+nw+1+bw+1+max(6, wd(t("unknown"))), y, t("unknown"), p.Mut, look{})
+		g.Text(x, y, cut(a.Name, nw-1), p.Ink, look{At: bold})
+		if down || !a.Known {
+			u.meter(g, at[0], y, cw-5, 0, p.Line2, 0)
+			g.Text(at[0]+cw-4, y, t("unknown"), p.Mut, look{})
 		} else {
-			g.Right(x+nw+1+bw+6, y, num(int(math.Round(u.leftOf(a))))+"%", p.Amount(u.leftOf(a)/100), look{At: bold})
-		}
-		if gw > 0 && !dead {
-			u.graph(g, gx, y, gw, 2, taken(a, gw*2), func(v float64) color { return p.Amount(1 - v) })
+			for i, l := range limits[:2] {
+				if l == nil {
+					g.Text(at[i], y, "-", p.Faint, look{})
+					continue
+				}
+				u.meter(g, at[i], y, cw-5, u.limitLeft(a, l), 0, 0)
+				s, ink, strong := u.limitValue(a, l)
+				g.Right(at[i]+cw, y, s, ink, look{At: strong})
+				g.Text(at[i], y+1, cut(u.fullAgain(l, cw), cw), p.Mut, look{})
+			}
+			if l := limits[2]; l != nil {
+				s, ink, strong := u.limitValue(a, l)
+				g.Text(g.Text(at[0], y+3, t("limit:other")+" "+s, ink, look{At: strong}), y+3, "  "+u.fullAgain(l, cw), p.Mut, look{})
+			}
+			u.graph(g, gx, y, 14, 2, taken(a, 28), func(v float64) color { return p.Amount(1 - v) })
 			ink, at := p.Ink, paint.Attr(0)
 			if a.Low {
 				ink, at = p.Bad, bold
 			}
-			g.Text(gx+gw+2, y, cut(u.forecast(a), x+w-gx-gw-2), ink, look{At: at})
-			g.Text(gx+gw+2, y+1, cut(t("lastHours", "n", "12"), x+w-gx-gw-2), p.Faint, look{})
+			g.Text(gx, y+2, cut(u.forecast(a), x+w-gx), ink, look{At: at})
 		}
-		room := w - nw - 1
-		if wide {
-			room = gx - 2 - (x + nw + 1)
+		n, until := u.words.Saved(a, now, gx-2-at[0])
+		ink, strong := u.resetInk(a)
+		if a.Resets == 0 {
+			ink = p.Faint
 		}
-		switch {
-		case a.Resets > 0:
-			ink, at := u.resetInk(a)
-			g.Text(x+nw+1, y+1, cut(u.words.Resets(a), room), ink, look{At: at})
-			if a.Expiring > 0 {
-				y++
-				g.Text(x+nw+1, y+1, cut(u.words.Until(a, now), room), ink, look{At: at})
-			}
-		case a.Refill > 0:
-			if s := t("fullAgain") + " " + u.words.DateWord(a.Refill, now, true); gw == 0 || dead || s != u.forecast(a) {
-				g.Text(x+nw+1, y+1, cut(s, room), p.Mut, look{})
-			}
-		}
-		y += 3
+		g.Text(at[0], y+2, cut(strings.TrimSpace(n+" "+until), gx-2-at[0]), ink, look{At: strong})
+		y += rows + 1
 	}
+}
+
+// fullAgain says when a limit is full again, in w cells when that is possible.
+func (u *ui) fullAgain(l *say.Limit, w int) string {
+	now := u.now().Unix()
+	if l.Refill > now {
+		if s := u.words.T("fullAgain") + " " + u.words.DateWord(l.Refill, now, true); wd(s) <= w {
+			return s
+		}
+	}
+	return u.words.Full(l, now)
 }
 
 func (u *ui) weekPage(g *grid, x, y, w, h int) {

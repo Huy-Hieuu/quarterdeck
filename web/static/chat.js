@@ -1,6 +1,6 @@
 // A decision as a chat with the agent that owns it: the flows of its choices,
 // what was said, and what stands beside it.
-import {esc, cut, cap, t, hm, day, dayOf, dayName, when, soon, ending, ranked} from './common.js';
+import {esc, cut, cap, t, hm, day, dayOf, dayName, when, soon, ending, ranked, limits} from './common.js';
 
 // Without a forward command a helper answers, and it says so.
 export const owner = (a, N) => !N.can.forward && N.can.ask ? t('helper') : a.agent || t('fleet');
@@ -86,10 +86,10 @@ export function turns(a, N, list = a.thread || []) {
 export function side(N, ic) {
   const count = s => N.agents.filter(a => a.state === s).length, bad = count('bad'), run = count('run');
   const team = N.agents.slice(0, 7).map(a => { const k = N.tasks.find(k => k.id === a.task); return `<li>${ic(a.state)}<span>${esc(a.name)}</span><small>${esc(k?.name)}</small></li>`; }).join('');
-  const quota = ranked(N.accounts, N.now).slice(0, 6).map(a => `<li><span>${esc(a.name)}</span>${a.noLogin ? `<em class="s-you">${t('loginGone')}</em>` : `${a.expiring ? `<small class="mono${soon(a, N.now) ? ' s-you' : ''}">${esc(day(a.expires))} ${hm(a.expires)}</small>` : ''}<em class="mono${a.low ? ' s-bad' : ''}">${a.known ? a.left + '%' : '?'}</em>`}</li>`).join('');
+  const quota = ranked(N.accounts, N.now).slice(0, 6).map(a => `<li><span>${esc(a.name)}</span>${a.noLogin ? `<em class="s-you">${t('loginGone')}</em>` : `${a.expiring ? `<small class="mono${soon(a, N.now) ? ' s-you' : ''}">${esc(day(a.expires))}</small>` : ''}${a.known ? ['session', 'week', 'other'].map(k => limits(a).find(l => l.key === k)).map((l, i) => l || i < 2 ? `<em class="mono pc${l?.tight ? ' s-bad' : ''}">${l ? l.left + '%' : ''}</em>` : '').join('') : '<em>?</em>'}`}</li>`).join('');
   const near = ending(N.accounts, N.now), dates = (N.plan?.dates || []).filter(d => d.when && dayOf(d.when, N.now) >= 0 && !(d.timed && d.when < N.now)).slice(0, 4);
   const head = (view, key, name, right, cls = '') => `<button class="hd" data-v="${view}"><kbd>${key}</kbd>${name}<span class="${cls}">${right}</span></button>`;
   return `${N.agents.length ? `<section>${head('fleet', 'A', t('fleet'), bad ? `${bad} ${t('stuck')}` : `${run} ${t('working')}`, bad ? 's-bad' : '')}<ul>${team}</ul>${N.agents.length > 7 ? `<p>${t('moreAgents', {n: N.agents.length - 7})}</p>` : ''}</section>` : ''}
-  ${N.accounts.length ? `<section>${head('quota', 'Q', t('quotaName'), '')}<ul>${quota}</ul>${near ? `<p class="s-you">${esc(near)}</p>` : ''}</section>` : ''}
+  ${N.accounts.length ? `<section>${head('quota', 'Q', t('quotaName'), `<i>${t('limit:session')}</i><i>${t('limit:week')}</i>`, 'pcs')}<ul>${quota}</ul>${near ? `<p class="s-you">${esc(near)}</p>` : ''}</section>` : ''}
   <section>${head('dates', 'D', t('dates'), '')}${dates.length ? `<ul class="when">${dates.map(d => `<li><small>${dayOf(d.when, N.now) ? esc(cap(dayName(d.when, N.now))) : d.timed ? hm(d.when) : t('today')}</small><span>${esc(d.title)}</span></li>`).join('')}</ul>` : `<p>${t('noNext')}</p>`}</section>`;
 }

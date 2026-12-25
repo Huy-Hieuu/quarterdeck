@@ -43,6 +43,15 @@ export function ending(list, now) { // the resets that end within a day, in one 
   const near = list.filter(a => soon(a, now)), at = Math.min(...near.map(a => a.expires)), first = near.filter(a => a.expires === at), n = first.reduce((s, a) => s + a.expiring, 0);
   return n ? `${count(n)} ${t(n === 1 ? 'expires' : 'expireMany')} ${wday(at)} ${day(at)} ${hm(at)}${left(at, now)} · ${first.map(a => a.name).join(', ')}` : '';
 }
+// the limits of an account, as in internal/say/facts.go
+export function limits(a) {
+  if (!a.known || a.noLogin) return [];
+  const out = ['session', 'week'].filter(k => a[k]).map(k => ({key: k, ...a[k]}));
+  if (!out.some(l => l.left <= a.left)) out.push({key: 'other', left: a.left, refill: a.refill});
+  return out.map(l => ({...l, name: t('limit:' + l.key), tight: !!a.low && l.left <= a.left}));
+}
+export const both = a => limits(a).map(l => `${l.name} ${l.left}%`).join(', ');
+export const full = (l, now) => l.left >= 100 ? t('full') : l.refill > now ? t('fullAt', {t: when(l.refill, now, false)}) : '';
 // in sight are the accounts with a reset that ends within a day, then those that run dry
 const rank = (a, now) => soon(a, now) ? 0 : a.low ? 1 : a.noLogin ? 3 : 2;
 export const ranked = (list, now) => list.length > 4 ? [...list].sort((a, b) => rank(a, now) - rank(b, now)) : list;

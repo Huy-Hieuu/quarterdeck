@@ -257,18 +257,34 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 		}
 	}
 	plan.Sort(dates.Dates)
+	limit := func(left int, refill time.Time) *model.Limit {
+		l := &model.Limit{Left: left}
+		if left < 100 {
+			l.Refill = refill.Unix()
+		}
+		return l
+	}
 	accounts := []model.Account{
-		{Name: "studio", Known: true, Left: 71, Resets: 2, Expiring: 1, Expires: now.Add(16*time.Hour).Truncate(time.Hour).Unix() - 60, Refill: clock(2, 16, 0).Unix(), Active: true, Past: past(71, .2, "112100123211001221123221")},
-		{Name: "work", Known: true, Left: 36, Resets: 3, Expiring: 2, Expires: clock(4, 0, 0).Unix(), Refill: clock(1, 11, 0).Unix(), Past: past(36, .3, "233221000123432211001122")},
-		{Name: "lab", Known: true, Left: 8, Resets: 1, Expiring: 1, Expires: clock(2, 0, 0).Unix(), Refill: clock(4, 6, 0).Unix(), Past: past(8, .5, "122344554566567677878878")},
-		{Name: "codex", Known: true, Left: 62, Refill: clock(3, 9, 0).Unix(), Past: past(62, .2, "001100022100001121000110")},
+		{Name: "studio", Known: true, Resets: 2, Expiring: 1, Expires: now.Add(16*time.Hour).Truncate(time.Hour).Unix() - 60, Session: limit(71, now.Add(140*time.Minute).Truncate(10*time.Minute)), Week: limit(88, clock(2, 16, 0)), Active: true, Past: past(71, .2, "112100123211001221123221")},
+		{Name: "work", Known: true, Resets: 3, Expiring: 2, Expires: clock(4, 0, 0).Unix(), Session: limit(100, time.Time{}), Week: limit(36, clock(1, 11, 0)), Past: past(36, .3, "233221000123432211001122")},
+		{Name: "lab", Known: true, Resets: 1, Expiring: 1, Expires: clock(2, 0, 0).Unix(), Session: limit(64, now.Add(230*time.Minute).Truncate(10*time.Minute)), Week: limit(8, clock(4, 6, 0)), Past: past(8, .5, "122344554566567677878878")},
+		{Name: "grok", Known: true, Week: limit(62, clock(3, 9, 0)), // it has no session
+			Past: past(62, .2, "001100022100001121000110")},
 		{Name: "spare", NoLogin: true},
 	}
 	for i := range accounts {
 		a := &accounts[i]
 		if used := min(reset[a.Name], a.Resets); used > 0 { // a saved reset fills it at once
-			a.Left, a.Resets, a.Expiring = 100, a.Resets-used, max(0, a.Expiring-used)
+			a.Session, a.Week = limit(100, now), limit(100, now)
+			a.Resets, a.Expiring = a.Resets-used, max(0, a.Expiring-used)
 			a.Past[len(a.Past)-1] = 100
+		}
+		if a.Known {
+			tight := a.Week
+			if a.Session != nil && a.Session.Left < tight.Left {
+				tight = a.Session
+			}
+			a.Left, a.Refill = tight.Left, tight.Refill
 		}
 	}
 	s := deck.Build(deck.Input{Now: n, Config: f.cfg, Cards: cards(f.cfg.Lang), Plan: dates, Homes: []*source.Home{first, shop, data, mobile, laptop},

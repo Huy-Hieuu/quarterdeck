@@ -180,7 +180,7 @@ func TestWatchFitsEverySize(t *testing.T) {
 	s.press("\x1b[6~\x1b[6~\x1b[6~\x1b[6~")
 	s.see("Chưa hiểu, viết lại")
 	s.press("/q")
-	s.see("codex")
+	s.see("grok")
 	s.press("\x03")
 	s.back("0")
 }

@@ -147,7 +147,7 @@ func TestOverview(t *testing.T) {
 			out, errs, ok := p.run("--demo", "--lang", lang)
 			clean(t, "overview", out)
 			rows := strings.Split(strings.TrimSuffix(out, "\n"), "\n")
-			if !ok || errs != "" || len(rows) > 22 {
+			if !ok || errs != "" || len(rows) > 28 { // up to three rows for each account
 				t.Errorf("%s %d: %d rows, ok %v, %s\n%s", lang, cols, len(rows), ok, errs, out)
 			}
 			for _, r := range rows {
@@ -253,7 +253,7 @@ func TestColourOnlyOnATerminal(t *testing.T) {
 	p := newPlace(t, nil)
 	for env, want := range map[string]bool{"A=1": true, "NO_COLOR=1": false, "TERM=dumb": false} {
 		s := terminal(t, 90, 30, append(p.env, env), "--demo")
-		s.see("codex", "status 0")
+		s.see("grok", "status 0")
 		s.back("0")
 		s.mu.Lock()
 		if got := s.vt.coloured; got != want {

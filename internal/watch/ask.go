@@ -302,6 +302,13 @@ func rowState(s string) string {
 	return agent.Idle
 }
 
+func limitRow(l *model.Limit) *agent.Limit {
+	if l == nil {
+		return nil
+	}
+	return &agent.Limit{Left: l.Left, FullAgain: stamp(l.Refill)}
+}
+
 // screenOf is what a section shows, and the row that is chosen in it.
 func (u *ui) screenOf(sec string) (s agent.Screen, chosen *agent.Row) {
 	s.Rows = []agent.Row{}
@@ -316,6 +323,7 @@ func (u *ui) screenOf(sec string) (s agent.Screen, chosen *agent.Row) {
 			if a.Known && !a.NoLogin {
 				left := a.Left
 				r.Left = &left
+				r.Session, r.Week = limitRow(a.Session), limitRow(a.Week)
 			}
 			s.Rows = append(s.Rows, r)
 		}
