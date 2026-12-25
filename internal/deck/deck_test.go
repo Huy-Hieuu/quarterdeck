@@ -495,3 +495,25 @@ func TestAnswersToRead(t *testing.T) {
 		t.Errorf("%+v", a)
 	}
 }
+
+// What an agent holds runs, and what somebody else holds waits. A subject that
+// is said again is new, also in the same words.
+func TestSubjectsInTheList(t *testing.T) {
+	home := &source.Home{Name: "first mate"}
+	row := func(j model.Job) model.Job {
+		j.ID, j.Log, j.Title = "plan", true, "Plan"
+		return Build(Input{Now: now, Homes: []*source.Home{home}, Config: config.Default(), Plan: &model.Plan{Work: []model.Job{j}}}).Plan.Work[0]
+	}
+	if j := row(model.Job{State: "others", Waits: "First mate"}); j.State != "running" || j.Waits != "" || j.Ask != nil {
+		t.Errorf("%+v", j)
+	}
+	if j := row(model.Job{State: "others", Waits: "Mia"}); j.State != "others" || j.Waits != "Mia" {
+		t.Errorf("%+v", j)
+	}
+	a := row(model.Job{State: "done", Unread: true, Says: []string{"Yes."}, Round: 5, At: 9}).Ask
+	b := row(model.Job{State: "done", Unread: true, Says: []string{"Yes."}, Round: 7}).Ask
+	c := row(model.Job{State: "done", Unread: true, Says: []string{"Yes."}, Round: 5, Next: "x"}).Ask
+	if a.Task != "plan" || a.Since != 5 || a.ID != b.ID || a.Rev == b.Rev || a.Rev != c.Rev {
+		t.Errorf("%+v %+v", a, b)
+	}
+}

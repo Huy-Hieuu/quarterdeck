@@ -227,3 +227,71 @@ func TestTomorrowWithANearDeadline(t *testing.T) {
 		t.Errorf("what is due today is not the first: %q", s.order)
 	}
 }
+
+// The bell rings once for what is broken and for what is due within two hours,
+// and never for what was there when the view opened.
+func TestOnlyTwoThingsInterrupt(t *testing.T) {
+	s := newStage(t, "en", "dem")
+	cur, due, broken := s.cur, s.clock.Add(3*time.Hour).Unix(), false
+	add := func(n *model.Snapshot) {
+		n.Asks = append(n.Asks, model.Ask{ID: "d", Rev: "d", Agent: "data", Question: "In time?", Due: due}, model.Ask{ID: "e", Rev: "e", Agent: "data", Question: "Any day?"})
+		if broken {
+			n.Asks = append(n.Asks, model.Ask{ID: "u", Rev: "u", Work: true, Unread: true, Urgent: true, Question: "The shop is down", Says: []string{"Since 14:10."}})
+		}
+	}
+	rang := func(want bool, toast string) {
+		t.Helper()
+		if s.bell != want || want && !strings.Contains(s.toast, toast) || s.cur != cur {
+			t.Errorf("bell %v, %q, %s is open", s.bell, s.toast, s.cur)
+		}
+		s.bell, s.toast = false, ""
+	}
+	s.feed(add)
+	rang(false, "")
+	s.clock = s.clock.Add(61 * time.Minute)
+	s.remind()
+	rang(true, "Decide by 17:19: In time?")
+	s.feed(add)
+	rang(false, "")
+	broken = true
+	s.feed(add)
+	rang(true, "Urgent: The shop is down")
+	s.press("down")
+	if s.order[0] != "u" {
+		t.Errorf("what is broken is not the first: %q", s.order)
+	}
+	if text := s.paint(140, 40).String(); !strings.Contains(text, " Urgent") {
+		t.Errorf("no name over it\n%s", text)
+	}
+	n := newStage(t, "en", "dem")
+	n.ui = newUI(s.opt)
+	n.ui.now, n.link, n.ctx = s.ui.now, s.link, s.ctx
+	n.feed(add)
+	if n.bell {
+		t.Error("it rings when the view opens")
+	}
+}
+
+// What was said before is under the answer, two lines of it, and all of it in
+// the record.
+func TestStoryOfASubject(t *testing.T) {
+	s := newStage(t, "en", "dem")
+	s.on(s.row("Trial restore from the new storage"))
+	text := s.paint(140, 40).String()
+	for _, want := range []string{"Now", "beside the old one", "Next", "switch off the old one", "Earlier · 3", "Second try"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("no %q\n%s", want, text)
+		}
+	}
+	if strings.Contains(text, "is ready") {
+		t.Errorf("too much\n%s", text)
+	}
+	s.press("/v")
+	if text = s.paint(140, 40).String(); !strings.Contains(text, "The new storage is ready.") || !strings.Contains(text, "All 1,204 files") {
+		t.Errorf("not all of it\n%s", text)
+	}
+	s.phoneOf(45, 60).show("closely")
+	if text = s.paint(45, 60).String(); !strings.Contains(text, "is ready.") {
+		t.Errorf("not on a phone\n%s", text)
+	}
+}

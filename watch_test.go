@@ -583,3 +583,28 @@ func TestReadAnAnswer(t *testing.T) {
 	s.press("\x03")
 	s.back("0")
 }
+
+// The log of subjects gives what waits and what is to read. The reply names the
+// subject, and the next line of the log goes on from there.
+func TestLogOfSubjects(t *testing.T) {
+	c := deliver(0)
+	c["subjects"] = "~/subjects.jsonl"
+	p := newPlace(t, c)
+	p.fleet()
+	log := `{"subject":"plan","project":"Shop","kind":"ask","title":"Which plan do we take?","options":[{"label":"The first","reply":"take the first"},{"label":"The second"}],"at":"2026-12-24T14:19:00+07:00"}` + "\n"
+	p.write("subjects.jsonl", log)
+	s := terminal(t, 140, 40, p.env, "watch")
+	s.click("Which plan do we take?")
+	s.see("The first", "The second")
+	time.Sleep(900 * time.Millisecond)
+	s.press("1")
+	s.until("the reply", func(string) bool {
+		return strings.Contains(p.read("sent"), "take the first") && strings.Contains(p.read("sent"), `"task":"plan"`)
+	})
+	p.write("subjects.jsonl", log+`{"subject":"plan","kind":"result","title":"The first plan runs","body":"All is green.","at":"2026-12-24T16:00:00+07:00"}`+"\n")
+	s.see("1 unread", "The first plan runs")
+	p.write("subjects.jsonl", log+"broken\n")
+	s.see("A line in the subject log is wrong")
+	s.press("\x03")
+	s.back("0")
+}

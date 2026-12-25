@@ -10,8 +10,10 @@ import (
 )
 
 const (
-	dueBefore = 15 * 60 // seconds before a date with a time its card opens
-	dueHour   = 9       // the hour at which a date without one is due
+	interruptBefore = 2 * time.Hour // a decision that is due this soon rings
+	interruptFor    = 12 * time.Second
+	dueBefore       = 15 * 60 // seconds before a date with a time its card opens
+	dueHour         = 9       // the hour at which a date without one is due
 )
 
 // remind turns the dates of the person whose time has come into cards. Such a
@@ -74,6 +76,33 @@ func (u *ui) remind() {
 	}
 	if u.known != nil {
 		u.arrived(false)
+	}
+	u.interrupt()
+}
+
+// interrupt rings once for the two things that may not wait to be found: what
+// is broken now, and a decision that is due within two hours. The open card
+// stays open.
+func (u *ui) interrupt() {
+	first := u.rung == nil
+	if first { // it is on the screen that just opened
+		u.rung = map[string]bool{}
+	}
+	now := u.now()
+	for _, a := range u.open() {
+		by := time.Duration(a.Due-now.Unix()) * time.Second
+		if u.rung[a.Rev] || !a.Urgent && (a.Unread || by <= 0 || by > interruptBefore) {
+			continue
+		}
+		if u.rung[a.Rev] = true; first {
+			continue
+		}
+		u.bell = true
+		if a.Urgent {
+			u.warn(u.words.T("brokeNow", "n", a.Question), interruptFor)
+		} else {
+			u.say(u.words.T("decideBy", "t", u.words.When(a.Due, now.Unix(), false), "n", a.Question), interruptFor)
+		}
 	}
 }
 

@@ -313,6 +313,8 @@ func (u *ui) status(g *grid, x, y, w int) {
 			switch src.Name {
 			case "cards":
 				down, hurt = t("cardsBad"), false
+			case "subjects":
+				down, hurt = t("subjectsBad"), false
 			case "work file":
 				down, hurt = t("workBad"), false
 			default:

@@ -136,8 +136,8 @@ func written(a *model.Ask, c card.Card) {
 }
 
 // yours makes each row of the work file that waits for the person something to
-// answer, like a decision, and each answer that was not read something to read. A row that names a decision which is here stays
-// without: nothing waits twice.
+// answer, like a decision, and each answer that was not read something to read.
+// A row that names a decision which is here stays without: nothing waits twice.
 func (b *builder) yours() {
 	if b.snap.Plan == nil {
 		return
@@ -152,6 +152,14 @@ func (b *builder) yours() {
 	seen := map[string]bool{}
 	for i := range p.Work {
 		j := &p.Work[i]
+		if j.Log && j.State == "others" { // what an agent holds is not with other people
+			switch {
+			case strings.EqualFold(j.Waits, mate) || strings.EqualFold(j.Waits, "first mate"):
+				j.State, j.Waits = "running", ""
+			case slices.ContainsFunc(b.lanes, func(l *lane) bool { return strings.EqualFold(l.name, j.Waits) }):
+				j.State, j.Mate, j.Waits = "running", j.Waits, ""
+			}
+		}
 		if j.State != "you" && !j.Unread {
 			continue
 		}
@@ -176,6 +184,10 @@ func (b *builder) yours() {
 		a.ID, a.Work, a.Carded, a.Asked = "work/"+key[:12], true, false, false
 		a.Agent, a.Name, a.Project, a.Question = mate, j.Group, j.Group, j.Title
 		a.Since, a.Mine, a.Says = j.At, j.Mine, j.Says
+		a.Stand, a.Next, a.Past, a.Urgent = j.Stand, j.Next, j.Past, j.Urgent
+		if j.Log {
+			a.Task, a.Since = j.ID, j.Round // the name under which the first mate goes on
+		}
 		if j.State == "you" {
 			a.Waits, a.Due = j.Act, j.Due
 		} else {
@@ -189,6 +201,9 @@ func (b *builder) yours() {
 			a.Rev = revision(a.ID, a.Says)
 		case len(a.Says) > 0:
 			a.Rev = revision(a.Rev, a.Says)
+		}
+		if j.Log { // asked or said again is new, also in the same words
+			a.Rev = revision(a.Rev, j.Round)
 		}
 		j.Ask = &a
 	}
