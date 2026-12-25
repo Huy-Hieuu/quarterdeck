@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -25,6 +26,7 @@ const (
 	homesEvery = 3 * time.Second
 	proofEvery = 3 * time.Second // the sessions, while one of them is on its way to another account
 	proofFor   = 3 * time.Minute
+	askedFor   = 10 * time.Minute // a session that has not taken its preset by then never got the word
 )
 
 // Feed is the real fleet.
@@ -54,6 +56,8 @@ type Feed struct {
 	cards    map[string]card.Card
 	plan     *model.Plan
 	subjects []model.Job
+	presets  []model.Preset
+	asked    map[string]asked // by the id of the session
 	health   map[string]model.Source
 	memo     deck.Memo
 	rewrites *rewriter
@@ -111,6 +115,10 @@ func (f *Feed) adapters(now bool) []adapter {
 			return func() { f.boards = v }, err
 		}},
 		{"sessions", c.Accounts.Sessions == "", sec(c.Accounts.Every), f.readSessions},
+		{"presets", !f.CanPreset(), 5 * time.Minute, func(ctx context.Context) (func(), error) {
+			v, err := source.Presets(ctx, sec(c.Accounts.Timeout))
+			return func() { f.presets = v }, err
+		}},
 	}
 }
 
@@ -161,6 +169,59 @@ func (f *Feed) Switch(ctx context.Context, s source.Switch) error {
 // CanSwitch reports whether a command is configured for that.
 func (f *Feed) CanSwitch() bool {
 	return f.cfg.Accounts.Sessions != "" && len(f.cfg.Accounts.Command) > 0
+}
+
+// CanPreset reports whether a command is configured that puts a session on a
+// preset.
+func (f *Feed) CanPreset() bool {
+	return f.cfg.Accounts.Sessions != "" && len(f.cfg.Accounts.Presets) > 0
+}
+
+// SetPreset asks an open session to take a preset of omp.
+func (f *Feed) SetPreset(ctx context.Context, x model.Session, preset string) error {
+	f.opened.Lock()
+	at, ok := f.open.Procs[x.ID]
+	f.opened.Unlock()
+	if !ok {
+		return errors.New("this session is closed")
+	}
+	_, id, _ := strings.Cut(strings.TrimSuffix(filepath.Base(at.File), ".jsonl"), "_")
+	err := source.SetPreset{Preset: preset, Session: id, File: at.File, PID: at.PID, Folder: x.Folder, Mate: x.Mate, Task: x.Task}.
+		Tell(ctx, f.cfg.Accounts.Presets, time.Duration(f.cfg.Accounts.Timeout)*time.Second)
+	if err != nil {
+		return err
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.asked == nil {
+		f.asked = map[string]asked{}
+	}
+	f.switched = time.Now()
+	f.asked[x.ID] = asked{preset, f.switched}
+	return nil
+}
+
+// asked is the preset a session was told to take.
+type asked struct {
+	preset string
+	at     time.Time
+}
+
+// told are the sessions, with the presets they have not taken yet. The caller
+// holds the lock.
+func (f *Feed) told(now time.Time) []model.Session {
+	if len(f.asked) == 0 || f.sessions == nil {
+		return f.sessions
+	}
+	list := slices.Clone(f.sessions)
+	for i := range list {
+		if a, ok := f.asked[list[i].ID]; ok && a.preset != list[i].Preset && now.Sub(a.at) < askedFor {
+			list[i].Asked = a.preset
+		} else {
+			delete(f.asked, list[i].ID)
+		}
+	}
+	return list
 }
 
 // ReadSessions reads the sessions now.
@@ -368,7 +429,7 @@ func (f *Feed) Snapshot(now time.Time) *model.Snapshot {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	in := deck.Input{Now: now.Unix(), Config: f.cfg, Homes: f.homes, Blocks: f.blocks, Boards: f.boards,
-		Accounts: append([]model.Account(nil), f.accounts...), Sessions: f.sessions, Choices: f.choices, Frictions: f.friction, Cards: f.cards, Memo: &f.memo}
+		Accounts: append([]model.Account(nil), f.accounts...), Sessions: f.told(now), Presets: f.presets, Choices: f.choices, Frictions: f.friction, Cards: f.cards, Memo: &f.memo}
 	if f.rewrites != nil {
 		in.Rewrite = f.rewrites.get
 	}
@@ -377,7 +438,7 @@ func (f *Feed) Snapshot(now time.Time) *model.Snapshot {
 		in.Plan = &p
 	}
 	s := deck.Build(in)
-	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish", "sessions", "friction log", "cards", "work file", "subjects"} {
+	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish", "sessions", "presets", "friction log", "cards", "work file", "subjects"} {
 		if h, ok := f.health[name]; ok {
 			s.Sources = append(s.Sources, h)
 		} else if name == "Rex" || name == "quota" || name == "Lavish" {

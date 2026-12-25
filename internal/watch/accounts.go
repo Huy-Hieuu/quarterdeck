@@ -31,6 +31,8 @@ type moving struct {
 	to       string // the account, "" follows the default
 	sure     bool   // an account was picked, a yes runs it
 	by       string // key or chat
+	session  string // its id, when one was chosen
+	preset   string // it takes this preset, and no other account
 }
 
 // withSessions reports that the open sessions are known, so that the page of
@@ -129,6 +131,12 @@ func (u *ui) along() (out []*model.Session) {
 	m := u.going
 	for i := range u.snap.Sessions {
 		x := &u.snap.Sessions[i]
+		if m.preset != "" { // omp keeps a preset for each session, not for its folder
+			if x.ID == m.session {
+				out = append(out, x)
+			}
+			continue
+		}
 		if x.Provider == m.provider && (len(m.folders) == 0 && !x.Own || slices.Contains(m.folders, x.Folder)) {
 			out = append(out, x)
 		}
@@ -139,6 +147,9 @@ func (u *ui) along() (out []*model.Session) {
 // targets are the accounts a switch can go to, and for a folder with its own
 // choice the way back to the default, as an account without an id.
 func (u *ui) targets() (out []model.Account) {
+	if !u.snap.Can.Switch {
+		return nil
+	}
 	for _, a := range u.accounts(0) {
 		if a.Provider == u.going.provider && a.ID != "" {
 			out = append(out, a)
@@ -148,6 +159,15 @@ func (u *ui) targets() (out []model.Account) {
 		out = append(out, model.Account{Name: u.words.T("accFollow")})
 	}
 	return out
+}
+
+// presets are the sets of models the chosen session can take. They stand
+// below the accounts.
+func (u *ui) presets() []model.Preset {
+	if !u.snap.Can.Preset || u.going.session == "" {
+		return nil
+	}
+	return u.snap.Presets
 }
 
 // cannot says why no session can be moved to an account, "" when it can.
@@ -225,7 +245,7 @@ func (u *ui) accountsKey(name string) bool {
 	if m := u.going; m != nil {
 		switch name {
 		case "down":
-			m.row = min(m.row+1, len(u.targets())-1)
+			m.row = max(0, min(m.row+1, len(u.targets())+len(u.presets())-1))
 		case "up":
 			m.row = max(m.row-1, 0)
 		case "enter":
@@ -278,7 +298,7 @@ func (u *ui) accountsKey(name string) bool {
 func (u *ui) openSession(i int) {
 	list := u.accountList()
 	a := &list[u.accountAt(list)]
-	if !u.snap.Can.Switch {
+	if !u.snap.Can.Switch && (!u.snap.Can.Preset || len(u.snap.Presets) == 0) {
 		u.say(u.words.T("accReadOnly"), toastFor)
 		return
 	}
@@ -291,18 +311,22 @@ func (u *ui) openSession(i int) {
 	}
 	if of := u.sessionsOf(a); i >= 0 && i < len(of) {
 		x := of[i]
-		u.going = &moving{folders: []string{x.Folder}, provider: x.Provider, by: "key"}
+		u.going = &moving{folders: []string{x.Folder}, provider: x.Provider, by: "key", session: x.ID}
 		// The first one that would change something is lit.
 		u.going.row = max(0, slices.IndexFunc(u.targets(), func(a model.Account) bool { return a.ID != x.Account && u.cannot(&a) == "" }))
 	}
 }
 
 func (u *ui) moveTo(i int) {
-	list := u.targets()
-	if i < 0 || i >= len(list) {
+	list, sets := u.targets(), u.presets()
+	if i < 0 || i >= len(list)+len(sets) {
 		return
 	}
 	u.going.row = i
+	if i >= len(list) {
+		u.going.preset, u.going.sure = sets[i-len(list)].Name, true
+		return
+	}
 	if why := u.cannot(&list[i]); why != "" {
 		u.warn(list[i].Name+": "+why, toastFor)
 		return
@@ -313,7 +337,7 @@ func (u *ui) moveTo(i int) {
 // moveBack takes one step back.
 func (u *ui) moveBack() {
 	if m := u.going; m.sure && m.by == "key" && len(m.folders) > 0 {
-		m.sure, m.to = false, ""
+		m.sure, m.to, m.preset = false, "", ""
 		return
 	}
 	u.going = nil
@@ -325,19 +349,25 @@ func (u *ui) moveNow() {
 	if u.busy || m == nil || !m.sure {
 		return
 	}
+	if m.preset != "" {
+		what := u.moveWhat() + " → " + m.preset
+		u.going = nil
+		u.switches("preset", map[string]any{"id": m.session, "preset": m.preset}, func() { u.say(u.words.T("accSet")+": "+what, toastFor) })
+		return
+	}
 	what := u.moveWhat() + " → " + u.targetName()
 	u.going = nil
-	u.switches(map[string]any{"folders": m.folders, "account": m.to, "kind": m.by}, func() {
+	u.switches("switch", map[string]any{"folders": m.folders, "account": m.to, "kind": m.by}, func() {
 		u.done = &receipt{what: u.words.T("accSet"), text: what, back: func() {
-			u.switches(map[string]any{"event": "undo"}, func() { u.backTo("") })
+			u.switches("switch", map[string]any{"event": "undo"}, func() { u.backTo("") })
 		}}
 		u.play(undoing, "")
 	})
 }
 
-func (u *ui) switches(body map[string]any, then func()) {
+func (u *ui) switches(path string, body map[string]any, then func()) {
 	no := new(struct{ Err string })
-	u.send("switch", body, no, func(status int) {
+	u.send(path, body, no, func(status int) {
 		switch {
 		case status == 204:
 			then()
@@ -415,6 +445,9 @@ func (u *ui) proposeMove(s *asked, v *agent.Move) {
 // moveWord says how far a session is on its way to another account.
 func (u *ui) moveWord(x *model.Session) (string, color) {
 	t := u.words.T
+	if x.Asked != "" {
+		return t("accMoving", "n", x.Asked), u.p.You
+	}
 	if x.Want != "" && x.Want != x.Account {
 		to := u.accountName(x.Want)
 		if a := u.accountBy(x.Want); a != nil && u.cannot(a) != "" {
@@ -429,6 +462,11 @@ func (u *ui) moveWord(x *model.Session) (string, color) {
 		return t("accMoved", "t", say.HM(x.Moved)), u.p.Done
 	}
 	return "", 0
+}
+
+// modelWords names a model, how much it thinks, and the preset both came from.
+func modelWords(parts ...string) string {
+	return strings.Join(slices.DeleteFunc(parts, func(s string) bool { return s == "" }), " · ")
 }
 
 // accountsPage draws the accounts and the sessions, side by side when there is
@@ -620,6 +658,9 @@ func (u *ui) sessionPane(g *grid, x, y, w, h int, a *model.Account) {
 		if s.Own {
 			about = strings.TrimPrefix(about+" · "+t("accOwn"), " · ")
 		}
+		if s := modelWords(s.Model, s.Level, s.Preset); s != "" {
+			about = strings.TrimPrefix(about+" · "+s, " · ")
+		}
 		if about != "" {
 			under = append(under, line{text: cut(about, w-2), ink: p.Mut})
 		}
@@ -676,6 +717,9 @@ func (u *ui) movePane(g *grid, x, y, w, h int) {
 		for _, s := range list[:min(len(list), most)] {
 			out = append(out, piece{1, func(g *grid, y int) {
 				right, name := u.accountName(s.Account), s.Name
+				if m.preset != "" {
+					right = modelWords(s.Model, s.Level, s.Preset)
+				}
 				if n := len(s.Subs); n > 0 {
 					name += " · " + t("accSubs", "n", num(n))
 				}
@@ -700,8 +744,12 @@ func (u *ui) movePane(g *grid, x, y, w, h int) {
 		if len(m.folders) == 0 {
 			title = t("accSureDefault", "a", u.targetName())
 		}
+		how := t("accHow")
+		if m.preset != "" {
+			title, how = t("accSurePreset", "a", m.preset), t("accHowPreset")
+		}
 		head := []piece{u.text(title, w, p.You, bold), gap(1)}
-		foot := []piece{gap(1), u.text(t("accHow"), w, p.Mut, 0), gap(1), {1, func(g *grid, y int) {
+		foot := []piece{gap(1), u.text(how, w, p.Mut, 0), gap(1), {1, func(g *grid, y int) {
 			xx := 1
 			for _, k := range []struct {
 				key, word string
@@ -727,7 +775,11 @@ func (u *ui) movePane(g *grid, x, y, w, h int) {
 		u.column(g, x, y+rows(head), w, min(room, rows(body)), body)
 		return
 	}
-	out := append([]piece{u.text(t("accWhere"), w, p.Ink, bold), gap(1)}, names(4)...)
+	ask := t("accWhere")
+	if !u.snap.Can.Switch {
+		ask = t("accPreset")
+	}
+	out := append([]piece{u.text(ask, w, p.Ink, bold), gap(1)}, names(4)...)
 	out = append(out, gap(1))
 	n, top, end := rows(out), 0, 0
 	for i, a := range u.targets() {
@@ -755,6 +807,26 @@ func (u *ui) movePane(g *grid, x, y, w, h int) {
 			if why != "" {
 				g.Text(e, y+1, cut(why, w-e), p.You, l)
 			}
+		}})
+	}
+	for k, s := range u.presets() {
+		i := len(u.targets()) + k
+		if k == 0 && i > 0 {
+			out, n = append(out, gap(1), u.text(t("accPreset"), w, p.Ink, bold)), n+2
+		}
+		if m.row == i {
+			top, end = n, n+1
+		}
+		n++
+		out = append(out, piece{1, func(g *grid, y int) {
+			l := u.ground(g, y, w, 1, m.row == i, true, "to:"+num(i), func() { u.moveTo(i) })
+			right := modelWords(s.Model, s.Level, "")
+			if slices.ContainsFunc(list, func(x *model.Session) bool { return x.ID == m.session && x.Preset == s.Name }) {
+				right += " · " + t("accNow")
+			}
+			e := g.Text(1, y, num(i+1)+"  ", p.Key, look{Zn: l.Zn, At: bold})
+			g.Right(w+1, y, right, p.Mut, l)
+			g.Text(e, y, cut(s.Name, w-wd(right)-e), p.Ink, l)
 		}})
 	}
 	if m.row == 0 {

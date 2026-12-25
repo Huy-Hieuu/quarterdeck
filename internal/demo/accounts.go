@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"maps"
+	"slices"
 	"time"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
@@ -59,6 +60,11 @@ func (f *Fleet) sessions(now time.Time) ([]model.Session, source.Choices) {
 			f.uses[o.folder] = is
 		}
 		x := model.Session{ID: o.folder[len("/demo/"):], Folder: o.folder, Name: o.name, Mate: o.mate, Provider: "claude", Account: is.id, Moved: is.at, At: now.Unix() - int64(o.idle)*60}
+		x.Model, x.Level = "opus-5", "high"
+		if name := f.on[x.ID]; name != "" {
+			i := slices.IndexFunc(presets, func(p model.Preset) bool { return p.Name == name })
+			x.Model, x.Level, x.Preset = presets[i].Model, presets[i].Level, name
+		}
 		if o.task != "" {
 			x.Task = o.mate + "/" + o.task
 		}
@@ -74,6 +80,22 @@ func (f *Fleet) sessions(now time.Time) ([]model.Session, source.Choices) {
 type use struct {
 	id string
 	at int64
+}
+
+var presets = []model.Preset{{Name: "light", Model: "haiku-5", Level: "low"}, {Name: "normal", Model: "sonnet-5", Level: "medium"}, {Name: "deep", Model: "opus-5", Level: "high"}}
+
+// CanPreset is always true as well.
+func (f *Fleet) CanPreset() bool { return true }
+
+// SetPreset puts an invented session on a preset, which it takes at once.
+func (f *Fleet) SetPreset(_ context.Context, x model.Session, preset string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.on == nil {
+		f.on = map[string]string{}
+	}
+	f.on[x.ID] = preset
+	return nil
 }
 
 // CanSwitch is always true: nothing real changes.

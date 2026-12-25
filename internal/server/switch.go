@@ -33,7 +33,29 @@ func (h *Hub) move(w http.ResponseWriter, event string, folders []string, accoun
 		http.Error(w, "not possible now", http.StatusConflict)
 		return
 	}
-	if err := f.Switch(h.ctx, s); err != nil {
+	h.switched(w, f, f.Switch(h.ctx, s))
+}
+
+// preset puts one session on a preset, both as they are on the screen.
+func (h *Hub) preset(w http.ResponseWriter, id, name string) {
+	f, ok := h.feed.(Switcher)
+	h.mu.Lock()
+	snap := h.snap
+	h.mu.Unlock()
+	i := -1
+	if ok && snap != nil && f.CanPreset() && slices.ContainsFunc(snap.Presets, func(p model.Preset) bool { return p.Name == name }) {
+		i = slices.IndexFunc(snap.Sessions, func(x model.Session) bool { return x.ID == id })
+	}
+	if i < 0 {
+		http.Error(w, "not possible now", http.StatusConflict)
+		return
+	}
+	h.switched(w, f, f.SetPreset(h.ctx, snap.Sessions[i], name))
+}
+
+// switched answers how it went, and looks at the sessions again.
+func (h *Hub) switched(w http.ResponseWriter, f Switcher, err error) {
+	if err != nil {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusConflict)
 		json.NewEncoder(w).Encode(map[string]string{"err": err.Error()})

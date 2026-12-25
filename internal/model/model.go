@@ -37,6 +37,7 @@ type Snapshot struct {
 	Done     []Finished `json:"done"`
 	Accounts []Account  `json:"accounts"`
 	Sessions []Session  `json:"sessions,omitzero"` // the open sessions, when they are read
+	Presets  []Preset   `json:"presets,omitempty"` // the named sets of models of omp
 	Week     Week       `json:"week"`
 	Away     *Away      `json:"away,omitempty"`
 	Marks    []string   `json:"marks,omitempty"` // alerts put off or handled
@@ -72,6 +73,7 @@ func list[T any](v []T) []T {
 // Can says which optional commands are configured.
 type Can struct {
 	Switch  bool `json:"switch,omitempty"` // move sessions to another account
+	Preset  bool `json:"preset,omitempty"` // put a session on a preset of omp
 	Ask     bool `json:"ask"`
 	Deliver bool `json:"deliver"`
 	Undo    int  `json:"undo"`    // seconds before a reply is delivered
@@ -306,7 +308,18 @@ type Session struct {
 	Own      bool      `json:"own,omitempty"`     // its folder has its own choice
 	At       int64     `json:"at"`                // the last time it wrote something
 	Moved    int64     `json:"moved,omitempty"`   // when it got this account in place of another
+	Model    string    `json:"model,omitempty"`   // the model it uses
+	Level    string    `json:"level,omitempty"`   // and how much it thinks
+	Preset   string    `json:"preset,omitempty"`  // the preset it is on
+	Asked    string    `json:"asked,omitempty"`   // the preset it was told to take, until it wrote that down
 	Subs     []Session `json:"subs,omitempty"`    // what it started inside itself
+}
+
+// Preset is a named set of models of omp.
+type Preset struct {
+	Name  string `json:"name"`
+	Model string `json:"model,omitempty"` // the one that talks
+	Level string `json:"level,omitempty"`
 }
 
 // Week is the seven-day page.

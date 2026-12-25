@@ -39,6 +39,7 @@ type Input struct {
 	Accounts  []model.Account
 	Sessions  []model.Session
 	Choices   source.Choices
+	Presets   []model.Preset
 	Frictions []model.Repeat
 	Cards     map[string]card.Card // by the id of the decision; nil: no folder is configured
 	Plan      *model.Plan

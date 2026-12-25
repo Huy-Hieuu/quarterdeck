@@ -5,17 +5,17 @@
  │ Phiên ■■■■■■■■■■  64%  đầy 18:00      │  1 reset                                            │
  │ Tuần  ■■■■■■■■■■   8%  đầy 06:00 T2   │                                                     │
  │                                       │  ○ data                                  nghỉ 1 giờ │
- │▎studio ★                      4 việc  │                                                     │
- │▎Phiên ■■■■■■■■■■ 100%  đang đầy       │  ● first mate                             đang chạy │
- │▎Tuần  ■■■■■■■■■■ 100%  đang đầy       │    ↳ 1 agent phụ: Link check                        │
- │                                       │                                                     │
- │ work                          2 việc  │  ● Release notes                          đang chạy │
- │ Phiên ■■■■■■■■■■ 100%  đang đầy       │    first mate                                       │
- │ Tuần  ■■■■■■■■■■  36%  đầy 11:00 mai  │                                                     │
- │                                       │  ○ shop-api                            nghỉ 25 phút │
+ │▎studio ★                      4 việc  │    opus-5 · high                                    │
+ │▎Phiên ■■■■■■■■■■ 100%  đang đầy       │                                                     │
+ │▎Tuần  ■■■■■■■■■■ 100%  đang đầy       │  ● first mate                             đang chạy │
+ │                                       │    opus-5 · high                                    │
+ │ work                          2 việc  │    ↳ 1 agent phụ: Link check                        │
+ │ Phiên ■■■■■■■■■■ 100%  đang đầy       │                                                     │
+ │ Tuần  ■■■■■■■■■■  36%  đầy 11:00 mai  │  ● Release notes                          đang chạy │
+ │                                       │    first mate · opus-5 · high                       │
  │ grok                                  │                                                     │
- │ Tuần  ■■■■■■■■■■  62%  đầy 09:00 CN   │                                                     │
- │                                       │                                                     │
+ │ Tuần  ■■■■■■■■■■  62%  đầy 09:00 CN   │  ○ shop-api                            nghỉ 25 phút │
+ │                                       │    opus-5 · high                                    │
  │ spare                                 │                                                     │
  │ cần /login                            │                                                     │
  │                                       │                                                     │

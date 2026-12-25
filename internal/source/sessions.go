@@ -30,15 +30,23 @@ import (
 // file since the last look is read.
 type Sessions struct {
 	Dir   string
+	Procs map[string]Proc // of the last look, by the id of the session
 	files map[string]*sessionFile
 }
 
+// Proc is where a session runs.
+type Proc struct {
+	File string
+	PID  int
+}
+
 type sessionFile struct {
-	info       os.FileInfo
-	at         int64 // read up to here, always the start of a line
-	title, cwd string
-	provider   string
-	pins       map[string]sessionPin // the last one of each provider
+	info                 os.FileInfo
+	at                   int64 // read up to here, always the start of a line
+	title, cwd           string
+	provider             string
+	model, level, preset string
+	pins                 map[string]sessionPin // the last one of each provider
 }
 
 type sessionPin struct {
@@ -55,7 +63,8 @@ func (s *Sessions) Read(ctx context.Context, timeout time.Duration) ([]model.Ses
 	if s.files == nil {
 		s.files = map[string]*sessionFile{}
 	}
-	maps.DeleteFunc(s.files, func(p string, _ *sessionFile) bool { return !paths[p] })
+	maps.DeleteFunc(s.files, func(p string, _ *sessionFile) bool { _, ok := paths[p]; return !ok })
+	s.Procs = map[string]Proc{}
 	out := []model.Session{}
 	subs := map[string][]model.Session{}
 	for _, p := range slices.Sorted(maps.Keys(paths)) {
@@ -69,13 +78,15 @@ func (s *Sessions) Read(ctx context.Context, timeout time.Duration) ([]model.Ses
 		}
 		sum := sha256.Sum256([]byte(p))
 		pin := f.pins[f.provider]
-		x := model.Session{ID: hex.EncodeToString(sum[:8]), Folder: f.cwd, Name: f.title, Provider: provider(f.provider), Account: pin.id, Moved: pin.moved, At: f.info.ModTime().Unix()}
+		x := model.Session{ID: hex.EncodeToString(sum[:8]), Folder: f.cwd, Name: f.title, Provider: provider(f.provider), Account: pin.id, Moved: pin.moved, At: f.info.ModTime().Unix(),
+			Model: shortModel(f.model), Level: f.level, Preset: f.preset}
 		top := ""
-		for up := filepath.Dir(p) + ".jsonl"; paths[up]; up = filepath.Dir(up) + ".jsonl" {
+		for up := filepath.Dir(p) + ".jsonl"; paths[up] != 0; up = filepath.Dir(up) + ".jsonl" {
 			top = up
 		}
 		if top == "" {
 			out = append(out, x)
+			s.Procs[x.ID] = Proc{p, paths[p]}
 			continue
 		}
 		x.Name = strings.TrimSuffix(filepath.Base(p), ".jsonl")
@@ -90,8 +101,9 @@ func (s *Sessions) Read(ctx context.Context, timeout time.Duration) ([]model.Ses
 	return out, nil
 }
 
-// open asks lsof which session files the omp processes hold open.
-func (s *Sessions) open(ctx context.Context, timeout time.Duration) (map[string]bool, error) {
+// open asks lsof which session files the omp processes hold open, and which
+// process does.
+func (s *Sessions) open(ctx context.Context, timeout time.Duration) (map[string]int, error) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	tool, err := exec.LookPath("lsof")
@@ -110,11 +122,18 @@ func (s *Sessions) open(ctx context.Context, timeout time.Duration) (map[string]
 	case err != nil && !errors.As(err, &no): // it also ends with 1 when it found nothing, or not everything
 		return nil, err
 	}
-	out := map[string]bool{}
+	dir := s.Dir
+	if real, err := filepath.EvalSymlinks(dir); err == nil { // lsof names the true path
+		dir = real
+	}
+	out, pid := map[string]int{}, 0
 	for l := range strings.Lines(string(b)) {
-		p, ok := strings.CutPrefix(strings.TrimSpace(l), "n"+s.Dir+string(filepath.Separator))
+		if n, ok := strings.CutPrefix(l, "p"); ok {
+			pid, _ = strconv.Atoi(strings.TrimSpace(n))
+		}
+		p, ok := strings.CutPrefix(strings.TrimSpace(l), "n"+dir+string(filepath.Separator))
 		if ok && strings.HasSuffix(p, ".jsonl") && filepath.Base(p) != "changes.jsonl" {
-			out[filepath.Join(s.Dir, p)] = true
+			out[filepath.Join(dir, p)] = pid
 		}
 	}
 	return out, nil
@@ -166,15 +185,15 @@ func (f *sessionFile) read(path string) error {
 	return nil
 }
 
-var sessionLines = [][]byte{[]byte(`{"type":"title"`), []byte(`{"type":"session"`), []byte(`{"type":"model_change"`), []byte(`{"type":"credential_pin"`)}
+var sessionLines = [][]byte{[]byte(`{"type":"title"`), []byte(`{"type":"session"`), []byte(`{"type":"model_change"`), []byte(`{"type":"credential_pin"`), []byte(`{"type":"model_preset"`), []byte(`{"type":"thinking_level_change"`)}
 
 func (f *sessionFile) line(b []byte) {
 	if !slices.ContainsFunc(sessionLines, func(p []byte) bool { return bytes.HasPrefix(b, p) }) {
 		return
 	}
 	var v struct {
-		Type, Title, Cwd, Model, Provider, Hash string
-		Timestamp                               time.Time
+		Type, Title, Cwd, Model, Provider, Hash, Preset, ThinkingLevel, Configured string
+		Timestamp                                                                  time.Time
 	}
 	if json.Unmarshal(b, &v) != nil {
 		return
@@ -187,7 +206,12 @@ func (f *sessionFile) line(b []byte) {
 		if f.title == "" {
 			f.title = v.Title
 		}
+	case "model_preset": // null when it left the preset
+		f.preset = v.Preset
+	case "thinking_level_change": // auto stays auto, whatever it picks
+		f.level = cmp.Or(v.Configured, v.ThinkingLevel)
 	case "model_change":
+		f.model = v.Model
 		if p, _, ok := strings.Cut(v.Model, "/"); ok {
 			f.provider = p
 		}

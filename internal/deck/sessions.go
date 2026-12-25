@@ -91,5 +91,5 @@ func (b *builder) sessions() {
 	slices.SortStableFunc(out, func(a, b model.Session) int {
 		return cmp.Or(cmp.Compare(a.Mate, b.Mate), cmp.Compare(a.Task, b.Task), cmp.Compare(a.Name, b.Name))
 	})
-	b.snap.Sessions = out
+	b.snap.Sessions, b.snap.Presets = out, b.Input.Presets
 }

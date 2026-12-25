@@ -7,17 +7,17 @@
      │                                         │  T6 25/12 05:59, còn 16 giờ                            │
      │ lab                             1 việc  │                                                        │
      │ Phiên ■■■■■■■■■■■■  64%  đầy 18:00      │  ○ data                                     nghỉ 1 giờ │
-     │ Tuần  ■■■■■■■■■■■■   8%  đầy 06:00 T2   │                                                        │
-     │                                         │  ● first mate                                đang chạy │
-     │ work                            2 việc  │    ↳ 1 agent phụ: Link check                           │
-     │ Phiên ■■■■■■■■■■■■ 100%  đang đầy       │                                                        │
-     │ Tuần  ■■■■■■■■■■■■  36%  đầy 11:00 mai  │  ● Release notes                             đang chạy │
-     │                                         │    first mate                                          │
-     │ grok                                    │                                                        │
-     │ Tuần  ■■■■■■■■■■■■  62%  đầy 09:00 CN   │  ○ shop-api                               nghỉ 25 phút │
+     │ Tuần  ■■■■■■■■■■■■   8%  đầy 06:00 T2   │    opus-5 · high                                       │
      │                                         │                                                        │
-     │ spare                                   │                                                        │
-     │ cần /login                              │                                                        │
+     │ work                            2 việc  │  ● first mate                                đang chạy │
+     │ Phiên ■■■■■■■■■■■■ 100%  đang đầy       │    opus-5 · high                                       │
+     │ Tuần  ■■■■■■■■■■■■  36%  đầy 11:00 mai  │    ↳ 1 agent phụ: Link check                           │
+     │                                         │                                                        │
+     │ grok                                    │  ● Release notes                             đang chạy │
+     │ Tuần  ■■■■■■■■■■■■  62%  đầy 09:00 CN   │    first mate · opus-5 · high                          │
+     │                                         │                                                        │
+     │ spare                                   │  ○ shop-api                               nghỉ 25 phút │
+     │ cần /login                              │    opus-5 · high                                       │
      │                                         │                                                        │
      │                                         │                                                        │
      │                                         │                                                        │
