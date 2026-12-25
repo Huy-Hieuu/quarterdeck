@@ -93,7 +93,7 @@ func TestWatchKeys(t *testing.T) {
 	time.Sleep(200 * time.Millisecond)
 	s.press("\x1b") // the second one clears the box
 	s.until("an empty box", func(t string) bool { return !strings.Contains(t, "q1") })
-	for keys, want := range map[string]string{"/q": "full again ", "/d": "d Dates ─", "/l": "l Work ledger ─", "/n": "n 7 days ─", "/t": "t Tasks by mate ─", "?": "take the previewed one"} {
+	for keys, want := range map[string]string{"/q": "q Accounts ─", "/d": "d Dates ─", "/l": "l Work ledger ─", "/n": "n 7 days ─", "/t": "t Tasks by mate ─", "?": "take the previewed one"} {
 		s.press(keys)
 		s.see(want)
 		s.press("\x1b")
@@ -121,7 +121,7 @@ func TestWatchTypesVietnamese(t *testing.T) {
 	s.press("/đ") // d and a mark is still the key d
 	s.see("esc đóng")
 	s.press("/q") // one page instead of the other
-	s.see("đầy lại")
+	s.see("q Account ─")
 	s.press("\x1b")
 	s.see("1-9 chọn")
 	s.press("\x03")
