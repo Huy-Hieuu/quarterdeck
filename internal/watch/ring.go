@@ -224,6 +224,10 @@ func (u *ui) rowNames() (out []string) {
 		for _, r := range u.mates().rows {
 			out = append(out, r.key)
 		}
+	case "fleet":
+		for _, r := range u.crewRows() {
+			out = append(out, r.key)
+		}
 	}
 	return out
 }

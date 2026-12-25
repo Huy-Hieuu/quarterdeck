@@ -105,6 +105,9 @@ func (u *ui) wide(g *grid) {
 			name := u.words.T("askWho")
 			if u.aboutTask() {
 				name = u.words.T("taskAbout")
+				if r := u.crewAt(); u.view == "fleet" && (r == nil || r.task == nil) {
+					name = u.words.T("fleet")
+				}
 			}
 			ax := g.Text(x+cw+4, 1, name, u.p.Mut, look{At: bold}) + 1
 			for ; ax < x+cw+3+aw; ax++ {
@@ -113,7 +116,7 @@ func (u *ui) wide(g *grid) {
 			if u.opt.Agent != nil {
 				u.askPane(g, x+cw+3, 2, aw, H-4)
 			} else {
-				u.taskDetail(g, x+cw+3, 3, aw, H-6)
+				u.detail(g, x+cw+3, 3, aw, H-6)
 			}
 		}
 	} else {
@@ -218,6 +221,31 @@ func (u *ui) cardKeys() []hint {
 			default:
 				list = []hint{list[0], {"⏎", t("accOpen"), "accounts:open", func() { u.accountsKey("enter") }}, list[1]}
 			}
+		}
+		if u.view == "fleet" && u.withCrew() {
+			if u.wipe != nil {
+				return []hint{{"y", t("clearIt"), "move:yes", u.clearNow}, {"n", t("no"), "move:no", u.back}}
+			}
+			word := t("crewUnfold")
+			switch r := u.crewAt(); {
+			case r != nil && r.task == nil && r.more == 0 && u.crewOpen(r.mate):
+				word = t("crewFold")
+			case r == nil || r.task == nil:
+			case r.task.Clear:
+				word = t("clearIt")
+			case len(r.task.Links) > 0:
+				word = t("kLink")
+			default:
+				word = ""
+			}
+			rest := list[1]
+			if list = list[:1]; word != "" {
+				list = append(list, hint{"⏎", word, "crew:enter", func() { u.crewEnter(max(u.sel, 0)) }})
+			}
+			if len(u.clearable("")) > 0 {
+				list = append(list, hint{"/k", t("clearIt"), "crew:clear", u.clearRow})
+			}
+			list = append(list, rest)
 		}
 		if u.proposal() != nil {
 			list = append([]hint{{"y", t("yes"), "yes", func() { u.confirm(true) }}, {"n", t("no"), "no", func() { u.confirm(false) }}}, list...)

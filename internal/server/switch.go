@@ -53,12 +53,17 @@ func (h *Hub) preset(w http.ResponseWriter, id, name string) {
 	h.switched(w, f, f.SetPreset(h.ctx, snap.Sessions[i], name))
 }
 
+// refuse says why a command did not do it.
+func (h *Hub) refuse(w http.ResponseWriter, err error) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusConflict)
+	json.NewEncoder(w).Encode(map[string]string{"err": err.Error()})
+}
+
 // switched answers how it went, and looks at the sessions again.
 func (h *Hub) switched(w http.ResponseWriter, f Switcher, err error) {
 	if err != nil {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusConflict)
-		json.NewEncoder(w).Encode(map[string]string{"err": err.Error()})
+		h.refuse(w, err)
 		return
 	}
 	f.ReadSessions(h.ctx)
