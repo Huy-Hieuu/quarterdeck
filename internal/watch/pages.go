@@ -52,6 +52,10 @@ func (u *ui) page(g *grid, x, y, w, h int) {
 	case "notes":
 		u.notesPage(g, ix, y+2, iw, room)
 	case "fleet":
+		if u.withCrew() {
+			u.crewPage(g, ix, y+2, iw, room)
+			break
+		}
 		if len(u.snap.Agents) == 0 {
 			g.Text(ix, y+2, cut(t("noFleet"), iw), p.Mut, look{})
 			break
@@ -1306,6 +1310,10 @@ func (u *ui) keysPage(g *grid) {
 		{"/t", "tasksTitle", order('t')}, {"/a", "fleet", order('a')}, {"/q", "quotaName", order('q')}, {"/d", "dates", order('d')}, {"/l", "kLedger", order('l')},
 		{"/n", "week", order('n')}, {"/i", "notesName", order('i')}, {"/+  /e", "kAdd", order('+')}, {"/o", "kLink", order('o')}, {"/m", "kNew", order('m')},
 		{"/g", "kTheme2", order('g')}, {"/r", "kReload", order('r')}, {"Esc", "kLeave", nil}, {"Ctrl-C", "kQuit", named("ctrl-c")}}
+	if u.view == "fleet" && u.withCrew() {
+		i := slices.IndexFunc(list, func(k row) bool { return k.word == "tasksTitle" })
+		list = slices.Insert(list, i, row{"/k", "crewClearKey", order('k')})
+	}
 	if u.snap.Can.Forward {
 		i := slices.IndexFunc(list, func(k row) bool { return k.word == "kFinalKey" })
 		list = slices.Insert(list, i, row{"/h", "kAgain", order('h')})

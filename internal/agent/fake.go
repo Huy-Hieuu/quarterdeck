@@ -406,8 +406,15 @@ func nextDay(now time.Time, day time.Weekday) time.Time {
 
 func (t *teller) team(q string, rows []Row) {
 	t.looks("reading the team", "đang xem đội")
+	if has(q, "don ", "clear") {
+		t.clears(q, rows)
+		return
+	}
 	var free, busy []string
 	for _, r := range rows {
+		if r.Kind != "mate" {
+			continue
+		}
 		if r.State == Running {
 			busy = append(busy, r.Title)
 		} else if r.State != Stuck {
@@ -427,6 +434,29 @@ func (t *teller) team(q string, rows []Row) {
 		return
 	}
 	t.says("Free now: "+t.list(free)+".", "Đang rảnh: "+t.list(free)+".")
+}
+
+// clears answers what can be cleared, or names it so that it is cleared after
+// a yes: of the mates that are named, else all there is.
+func (t *teller) clears(q string, rows []Row) {
+	named := false
+	for _, r := range rows {
+		named = named || r.Kind == "mate" && strings.Contains(q, strings.ToLower(r.Title))
+	}
+	var keys, titles []string
+	for _, r := range rows {
+		if r.Clearable && (!named || strings.Contains(q, strings.ToLower(r.Mate))) {
+			keys, titles = append(keys, r.Key), append(titles, quote(r.Title))
+		}
+	}
+	switch {
+	case len(keys) == 0:
+		t.says("Nothing there is safe to clear yet.", "Chưa có việc nào dọn được ở đó.")
+	case has(q, "nao", "which"):
+		t.says("Safe to clear: "+t.list(titles)+".", "Dọn được: "+t.list(titles)+".")
+	default:
+		t.send(Event{Type: Clears, Tasks: keys})
+	}
 }
 
 func (t *teller) home(rows []Row) {

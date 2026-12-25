@@ -42,6 +42,10 @@ func (u *ui) fire() {
 			u.moveNow()
 		case m != nil && m.sure:
 			u.moveBack()
+		case u.wipe != nil && yes:
+			u.clearNow()
+		case u.wipe != nil:
+			u.wipe, u.down = nil, 0
 		default:
 			u.confirm(yes)
 		}
@@ -182,7 +186,7 @@ func (u *ui) typed(k tty.Key) {
 		case u.going != nil && !u.going.sure && r >= '1' && r <= '9':
 			u.moveTo(int(r - '1'))
 			return
-		case (r == 'y' || r == 'n') && (u.proposal() != nil || u.going != nil && u.going.sure):
+		case (r == 'y' || r == 'n') && (u.proposal() != nil || u.going != nil && u.going.sure || u.wipe != nil):
 			u.armed = k.Rune
 			u.play(arming, "")
 			return
@@ -252,7 +256,7 @@ func (u *ui) orders() [][]order {
 	a := u.current()
 	card := (u.view == "" || u.view == "pic") && a != nil
 	page := func(v string) func() { return func() { u.toSection(v) } }
-	return [][]order{{
+	rows := [][]order{{
 		{'s', low("homeName"), page(""), false},
 		{'a', low("fleet"), u.toFleet, false},
 		{'t', low("tasksName"), func() { u.toggle("tasks") }, false},
@@ -280,6 +284,10 @@ func (u *ui) orders() [][]order {
 		{'>', t("kWide"), func() { u.widen(1) }, u.narrow},
 		{'?', t("kKeys"), func() { u.help = true }, false},
 	}}
+	if u.view == "fleet" && u.withCrew() {
+		rows[1] = append(rows[1], order{'k', t("clearIt"), u.clearRow, len(u.clearable("")) == 0})
+	}
+	return rows
 }
 
 // command runs the key after "/". An unknown one does nothing.

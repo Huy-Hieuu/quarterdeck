@@ -20,6 +20,8 @@ type Row struct {
 
 	card.Context          // of a decision
 	Choices      []Choice `json:"choices,omitempty"`
+	Clearable    bool     `json:"clearable,omitempty"` // a task: it is safe to clear
+	Why          string   `json:"why,omitempty"`       // and why it is, or is not
 
 	Account string `json:"account,omitempty"` // the key of the account a session uses
 	Default bool   `json:"default,omitempty"` // sessions without a choice of their own use this account

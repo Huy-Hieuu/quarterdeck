@@ -223,6 +223,9 @@ func (h *Hub) overlay(s *model.Snapshot) {
 	if f, ok := h.feed.(Switcher); ok {
 		s.Can.Switch, s.Can.Preset = f.CanSwitch(), f.CanPreset()
 	}
+	if f, ok := h.feed.(Clearer); ok {
+		s.Can.Clear = f.CanClear()
+	}
 	if h.send != nil {
 		s.Can.Undo = h.cfg.Deliver.Undo
 	}

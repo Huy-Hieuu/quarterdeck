@@ -366,13 +366,19 @@ func (u *ui) moveNow() {
 }
 
 func (u *ui) switches(path string, body map[string]any, then func()) {
+	u.tells(path, body, u.words.T("accNot"), then)
+}
+
+// tells runs one of the person's commands. When it refuses, its reason is
+// shown after not.
+func (u *ui) tells(path string, body map[string]any, not string, then func()) {
 	no := new(struct{ Err string })
 	u.send(path, body, no, func(status int) {
 		switch {
 		case status == 204:
 			then()
 		case no.Err != "":
-			u.warn(u.words.T("accNot")+": "+cell.Clean(no.Err), 2*toastFor)
+			u.warn(not+": "+cell.Clean(no.Err), 2*toastFor)
 		default:
 			u.problem("net")
 		}
@@ -706,6 +712,49 @@ func (u *ui) sessionPane(g *grid, x, y, w, h int, a *model.Account) {
 	u.column(g, x, y, w, h, out)
 }
 
+// sure is a question before something happens: what it is about by name, how it
+// goes, and the word for a yes.
+type sure struct {
+	title, how, yes string
+	names           []piece
+	do, back        func()
+}
+
+func rowsOf(list []piece) (n int) {
+	for _, k := range list {
+		n += k.rows
+	}
+	return n
+}
+
+// surePane asks it. Every name is there to be read, with the wheel when it has
+// to be. The question and its answers stay where they are.
+func (u *ui) surePane(g *grid, x, y, w, h int, s sure) {
+	p := u.p
+	head := []piece{u.text(s.title, w, p.You, bold), gap(1)}
+	foot := []piece{gap(1), u.text(s.how, w, p.Mut, 0), gap(1), {1, func(g *grid, y int) {
+		xx := 1
+		for _, k := range []struct {
+			key, word string
+			do        func()
+		}{{"y", s.yes, s.do}, {"n", u.words.T("no"), s.back}} {
+			z := u.zone("move:"+k.key, k.do)
+			g.Zone(xx-1, y, wd(k.word)+4, 1, z)
+			xx = g.Text(xx, y, k.key, p.Key, look{At: bold, Zn: z}) + 1
+			xx = g.Text(xx, y, k.word, p.Ink, look{At: under0(u.hot(z)), Zn: z}) + 3
+		}
+	}}}
+	room := max(1, h-rowsOf(head)-rowsOf(foot))
+	at := y + rowsOf(head) + min(room, rowsOf(s.names))
+	down := u.down
+	u.down = 0
+	u.column(g, x, y, w, rowsOf(head), head)
+	u.down = 0
+	u.column(g, x, at, w, h-(at-y), foot)
+	u.down = down
+	u.column(g, x, y+rowsOf(head), w, min(room, rowsOf(s.names)), s.names)
+}
+
 // movePane asks where to, and then shows every session that moves and waits
 // for a yes.
 func (u *ui) movePane(g *grid, x, y, w, h int) {
@@ -733,12 +782,6 @@ func (u *ui) movePane(g *grid, x, y, w, h int) {
 		}
 		return out
 	}
-	rows := func(list []piece) (n int) {
-		for _, k := range list {
-			n += k.rows
-		}
-		return n
-	}
 	if m.sure {
 		title := t("accSure", "n", num(len(list)), "a", u.targetName())
 		if len(m.folders) == 0 {
@@ -748,31 +791,7 @@ func (u *ui) movePane(g *grid, x, y, w, h int) {
 		if m.preset != "" {
 			title, how = t("accSurePreset", "a", m.preset), t("accHowPreset")
 		}
-		head := []piece{u.text(title, w, p.You, bold), gap(1)}
-		foot := []piece{gap(1), u.text(how, w, p.Mut, 0), gap(1), {1, func(g *grid, y int) {
-			xx := 1
-			for _, k := range []struct {
-				key, word string
-				do        func()
-			}{{"y", t("accYes"), u.moveNow}, {"n", t("no"), u.moveBack}} {
-				z := u.zone("move:"+k.key, k.do)
-				g.Zone(xx-1, y, wd(k.word)+4, 1, z)
-				xx = g.Text(xx, y, k.key, p.Key, look{At: bold, Zn: z}) + 1
-				xx = g.Text(xx, y, k.word, p.Ink, look{At: under0(u.hot(z)), Zn: z}) + 3
-			}
-		}}}
-		// Every name is there to be read, with the wheel when it has to be. The
-		// question and its answers stay where they are.
-		room := max(1, h-rows(head)-rows(foot))
-		body := names(1 << 10)
-		at := y + rows(head) + min(room, rows(body))
-		down := u.down
-		u.down = 0
-		u.column(g, x, y, w, rows(head), head)
-		u.down = 0
-		u.column(g, x, at, w, h-(at-y), foot)
-		u.down = down
-		u.column(g, x, y+rows(head), w, min(room, rows(body)), body)
+		u.surePane(g, x, y, w, h, sure{title, how, t("accYes"), names(1 << 10), u.moveNow, u.moveBack})
 		return
 	}
 	ask := t("accWhere")
@@ -781,7 +800,7 @@ func (u *ui) movePane(g *grid, x, y, w, h int) {
 	}
 	out := append([]piece{u.text(ask, w, p.Ink, bold), gap(1)}, names(4)...)
 	out = append(out, gap(1))
-	n, top, end := rows(out), 0, 0
+	n, top, end := rowsOf(out), 0, 0
 	for i, a := range u.targets() {
 		why, right := u.cannot(&a), ""
 		switch {

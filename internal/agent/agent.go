@@ -47,6 +47,7 @@ const (
 	Action  = "action"  // a proposal: Say is what the person agrees to, Do comes back after a yes
 	Refresh = "refresh" // it changed something: read Section again and mark the row Mark
 	Moves   = "move"    // a proposal too: sessions go to another account. quarterdeck shows which ones, and moves them after a yes
+	Clears  = "clear"   // the same for tasks that are done: quarterdeck names them, and their mates clear them after a yes
 	Done    = "done"
 	Failed  = "error" // Text says why, in the words of the person
 )
@@ -60,6 +61,7 @@ type Event struct {
 	Section string          `json:"section,omitempty"`
 	Mark    string          `json:"mark,omitempty"`
 	Move    *Move           `json:"move,omitempty"`
+	Tasks   []string        `json:"tasks,omitempty"` // what to clear, by the keys of the rows
 }
 
 // Move names what goes where, with the keys of rows on the page of the accounts.
