@@ -121,12 +121,13 @@ type luggage struct {
 	Checked                     int64
 	Panes                       state.Panes
 	Trail                       []spot
+	Folds                       map[string]bool
 }
 
 func (u *ui) pack() *luggage {
 	l := &luggage{Snap: u.snap, Cur: u.cur, View: u.view, Order: u.order, Heads: u.heads, All: u.all, Stay: u.stay, Agent: u.agent, Sel: u.sel, Down: u.down, Seen: u.seen, Scroll: u.scroll,
 		Typing: u.typing, Target: u.target, Text: string(u.field.text), At: u.field.at, Final: u.final, Rev: u.rev, Base: u.base, Date: u.editDate,
-		Drafts: u.drafts, Finals: u.finals, Answered: u.answered, Undone: u.undone, Checked: u.checked, Panes: u.panes, Trail: u.trail}
+		Drafts: u.drafts, Finals: u.finals, Answered: u.answered, Undone: u.undone, Checked: u.checked, Panes: u.panes, Trail: u.trail, Folds: u.folds}
 	if !u.auto {
 		l.Theme = u.p.ID
 	}
@@ -157,7 +158,7 @@ func (u *ui) unpack(l *luggage) {
 	for _, c := range l.Past {
 		u.past = append(u.past, choice{c[0], c[1], c[2]})
 	}
-	u.checked, u.panes = l.Checked, l.Panes
+	u.checked, u.panes, u.folds = l.Checked, l.Panes, l.Folds
 	if l.Snap == nil {
 		return
 	}

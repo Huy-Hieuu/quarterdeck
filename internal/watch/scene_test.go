@@ -54,7 +54,7 @@ func newStage(t *testing.T, lang, theme string) *stage {
 // feed gives the view a new snapshot of the demo.
 func (s *stage) feed(change func(*model.Snapshot)) {
 	snap := s.fleet.Snapshot(s.clock)
-	snap.Can.Ask, snap.Can.Forward, snap.Can.Switch, snap.Can.Preset = true, true, true, true
+	snap.Can.Ask, snap.Can.Forward, snap.Can.Switch, snap.Can.Preset, snap.Can.Clear = true, true, true, true, true
 	if change != nil {
 		change(snap)
 	}
@@ -227,7 +227,8 @@ var scenes = map[string]func(*stage){
 	"dates": func(s *stage) { s.press("/d", "down") },
 	"add":   func(s *stage) { s.press("/+"); s.write("họp với Mia thứ 6 21h") },
 	"work":  func(s *stage) { s.press("/l", "down") },
-	"team":  func(s *stage) { s.press("/a") },
+	"team":  func(s *stage) { s.press("/a", "down", "down") },
+	"clear": func(s *stage) { s.press("/a", "/k") },
 	"mates": func(s *stage) { s.press("/t", "down", "down", "down") },
 	"mate": func(s *stage) {
 		s.asks().press("/t")

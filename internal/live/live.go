@@ -26,7 +26,9 @@ const (
 	homesEvery = 3 * time.Second
 	proofEvery = 3 * time.Second // the sessions, while one of them is on its way to another account
 	proofFor   = 3 * time.Minute
-	askedFor   = 10 * time.Minute // a session that has not taken its preset by then never got the word
+
+	clearsEvery = 15 * time.Second // the team, while a mate clears a task
+	askedFor    = 10 * time.Minute // a session that has not taken its preset by then never got the word
 )
 
 // Feed is the real fleet.
@@ -43,6 +45,7 @@ type Feed struct {
 	open     source.Sessions
 	opened   sync.Mutex // held while the sessions and the choices are read or changed
 	switched time.Time  // the last switch, guarded by mu
+	teaming  sync.Mutex // held while the team command runs
 
 	mu       sync.Mutex
 	homes    []*source.Home
@@ -58,6 +61,7 @@ type Feed struct {
 	subjects []model.Job
 	presets  []model.Preset
 	asked    map[string]asked // by the id of the session
+	team     []model.Crew
 	health   map[string]model.Source
 	memo     deck.Memo
 	rewrites *rewriter
@@ -119,7 +123,32 @@ func (f *Feed) adapters(now bool) []adapter {
 			v, err := source.Presets(ctx, sec(c.Accounts.Timeout))
 			return func() { f.presets = v }, err
 		}},
+		{"team", !f.CanClear(), sec(c.Team.Every), func(ctx context.Context) (func(), error) {
+			f.teaming.Lock()
+			defer f.teaming.Unlock()
+			v, err := source.Team(ctx, c.Team.Command, nil, sec(c.Team.Timeout))
+			return func() { f.team = v }, err
+		}},
 	}
+}
+
+// CanClear reports whether a command is configured that knows the tasks of the
+// mates.
+func (f *Feed) CanClear() bool { return len(f.cfg.Team.Command) > 0 }
+
+// Clear asks the mates to clear tasks that are done. The command checks each
+// one again before it does.
+func (f *Feed) Clear(ctx context.Context, tasks []string) error {
+	f.teaming.Lock()
+	defer f.teaming.Unlock()
+	v, err := source.Team(ctx, f.cfg.Team.Command, tasks, time.Duration(f.cfg.Team.Timeout)*time.Second)
+	if err != nil {
+		return err
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.team = v
+	return nil
 }
 
 // readSessions finds the open sessions, and what the settings ask for.
@@ -239,6 +268,11 @@ func (f *Feed) wait(a adapter) time.Duration {
 	defer f.mu.Unlock()
 	if a.name == "sessions" && time.Since(f.switched) < proofFor {
 		return min(proofEvery, a.every)
+	}
+	if a.name == "team" && slices.ContainsFunc(f.team, func(m model.Crew) bool {
+		return slices.ContainsFunc(m.Tasks, func(t model.CrewTask) bool { return t.State == model.CrewClearing })
+	}) {
+		return min(clearsEvery, a.every)
 	}
 	return a.every
 }
@@ -438,7 +472,8 @@ func (f *Feed) Snapshot(now time.Time) *model.Snapshot {
 		in.Plan = &p
 	}
 	s := deck.Build(in)
-	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish", "sessions", "presets", "friction log", "cards", "work file", "subjects"} {
+	s.Team = f.team
+	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish", "sessions", "presets", "team", "friction log", "cards", "work file", "subjects"} {
 		if h, ok := f.health[name]; ok {
 			s.Sources = append(s.Sources, h)
 		} else if name == "Rex" || name == "quota" || name == "Lavish" {

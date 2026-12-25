@@ -71,7 +71,7 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 		ID, Text, Key, Event, Rev, Raw, Kind string
 		Until                                int64
 		Account, Preset                      string
-		Folders                              []string
+		Folders, Tasks                       []string
 	}
 	post := func(path string, f func(http.ResponseWriter, *http.Request, body)) {
 		mux.HandleFunc("POST "+path, func(w http.ResponseWriter, r *http.Request) {
@@ -147,6 +147,7 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 	post("/api/switch", func(w http.ResponseWriter, r *http.Request, b body) { h.move(w, b.Event, b.Folders, b.Account, b.Kind) })
 	post("/api/find", func(w http.ResponseWriter, r *http.Request, b body) { h.lookFor(w, b.Text[:min(len(b.Text), 200)]) })
 	post("/api/preset", func(w http.ResponseWriter, r *http.Request, b body) { h.preset(w, b.ID, b.Preset) })
+	post("/api/clear", func(w http.ResponseWriter, r *http.Request, b body) { h.clearTasks(w, b.Tasks) })
 	if d, ok := h.feed.(DemoSwitch); ok {
 		post("/api/demo", func(w http.ResponseWriter, r *http.Request, b body) {
 			h.mu.Lock()

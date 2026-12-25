@@ -106,6 +106,10 @@ func (u *ui) heard(s *asked, e agent.Event) {
 		if e.Move != nil && s.did == "" {
 			u.proposeMove(s, e.Move)
 		}
+	case agent.Clears:
+		if s.did == "" {
+			u.proposeClear(s, e.Tasks)
+		}
 	case agent.Refresh:
 		u.changed(e.Section, e.Mark)
 	case agent.Failed:
@@ -242,6 +246,10 @@ func (u *ui) toMarked() {
 			}
 		}
 	case "fleet":
+		if u.withCrew() {
+			u.toCrew(key)
+			break
+		}
 		for i, a := range u.snap.Agents {
 			if a.Name == key {
 				u.agent = i
@@ -372,6 +380,9 @@ func (u *ui) screenOf(sec string) (s agent.Screen, chosen *agent.Row) {
 			s.Rows = append(s.Rows, agent.Row{Key: n, Kind: "mate", Title: n, State: agent.Idle})
 		}
 		pick = u.agent
+		if u.withCrew() {
+			s.Rows, pick = u.crewScreen(s.Rows)
+		}
 	case "tasks": // every piece of work, also what the page folds away
 		at := u.mateRowAt()
 		for _, r := range u.mates().all {
@@ -431,7 +442,7 @@ func (u *ui) screenOf(sec string) (s agent.Screen, chosen *agent.Row) {
 // askWidth is the room the talk takes beside a page, 0 when it stands at the
 // foot of the page instead.
 func (u *ui) askWidth(W int) int {
-	if u.narrow || W < tabsFrom || !u.asksHere() && u.view != "tasks" { // the tasks say there what the chosen row is about
+	if u.narrow || W < tabsFrom || !u.asksHere() && !u.rowsSay() {
 		return 0
 	}
 	return max(38, min(W/3, 54))
@@ -454,6 +465,9 @@ func (u *ui) askBox(bg, base color) answerBox {
 		ink: p.Mut, bg: bg, base: base}
 	if sec == "quota" && u.withSessions() && u.snap.Can.Switch {
 		b.hint = t("askHint:accounts")
+	}
+	if sec == "team" && u.withCrew() {
+		b.hint = t("askHint:crew")
 	}
 	if b.hint == "askHint:"+sec {
 		b.hint = t("askHint")
@@ -572,6 +586,9 @@ func (u *ui) yesNo(w int) piece {
 
 // askChips are questions that work in this section: a press asks one.
 func (u *ui) askChips(sec string) []string {
+	if sec == "team" && u.withCrew() {
+		sec = "crew"
+	}
 	s := u.words.T("askChips:" + sec)
 	if s == "" || s == "askChips:"+sec {
 		return nil
@@ -624,7 +641,7 @@ func (u *ui) askPane(g *grid, x, y, w, h int) {
 			chips = nil
 		}
 		if u.aboutTask() { // before the first question the pane says what the chosen row is about
-			room -= u.taskDetail(g, x, y+1, w, room-len(chips)-3) + 1
+			room -= u.detail(g, x, y+1, w, room-len(chips)-3) + 1
 		}
 		if room < len(chips)+1 {
 			return

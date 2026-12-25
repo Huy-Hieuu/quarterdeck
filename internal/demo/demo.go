@@ -39,6 +39,7 @@ type Fleet struct {
 	on       map[string]string // the presets that were picked, by session
 	asked    time.Time         // when the screen first knew of the last switch
 	changed  func()
+	cleared  map[string]time.Time // the tasks a mate was asked to clear, and when
 }
 
 // answer is what the owner of a decision says, and when.
@@ -115,6 +116,7 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 	outage, question, finished := !extra["outage"].IsZero(), !extra["question"].IsZero(), !extra["finished"].IsZero()
 	moved, reset := maps.Clone(f.moved), maps.Clone(f.reset)
 	sessions, choices := f.sessions(now)
+	crew := f.crew(now)
 	f.mu.Unlock()
 
 	n := now.Unix()
@@ -313,7 +315,7 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 			s.Asks[i].Chips = append(s.Asks[i].Chips, x.q)
 		}
 	}
-	s.Demo = mode
+	s.Demo, s.Team = mode, crew
 	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish"} {
 		s.Sources = append(s.Sources, model.Source{Name: name, State: "ok", At: n, Note: "invented"})
 	}

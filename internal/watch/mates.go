@@ -301,10 +301,21 @@ func btoi(b bool) int {
 	return 0
 }
 
-// aboutTask reports that the pane beside the tasks says what the chosen row
+// rowsSay reports a page whose chosen row has more to say than fits in it.
+func (u *ui) rowsSay() bool { return u.view == "tasks" || u.view == "fleet" && u.withCrew() }
+
+// aboutTask reports that the pane beside such a page says what the chosen row
 // is about: there is no talk with the agent in it yet.
 func (u *ui) aboutTask() bool {
-	return u.view == "tasks" && u.askBeside && len(u.asks["tasks"]) == 0 && u.running == nil
+	return u.rowsSay() && u.askBeside && len(u.asks[u.section()]) == 0 && u.running == nil
+}
+
+// detail is what the pane says then. It returns the rows it took.
+func (u *ui) detail(g *grid, x, y, w, h int) int {
+	if u.view == "fleet" {
+		return u.crewDetail(g, x, y, w, h)
+	}
+	return u.taskDetail(g, x, y, w, h)
 }
 
 // mateRowAt is the chosen row of the tasks.

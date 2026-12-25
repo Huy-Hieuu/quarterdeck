@@ -78,6 +78,12 @@ type Config struct {
 		Timeout  int      `json:"timeout_seconds,omitempty"`
 	} `json:"accounts,omitzero"`
 
+	Team struct {
+		Command []string `json:"command"` // reads the tasks of every mate, and asks for those that are done to be cleared
+		Every   int      `json:"every_seconds,omitempty"`
+		Timeout int      `json:"timeout_seconds,omitempty"`
+	} `json:"team,omitzero"`
+
 	Lavish struct {
 		Off     bool     `json:"off"`
 		Command []string `json:"command"`
@@ -197,6 +203,10 @@ func (c *Config) fill() {
 		c.Accounts.Sessions = filepath.Clean(Expand(c.Accounts.Sessions))
 		def(&c.Accounts.Every, 20)
 		def(&c.Accounts.Timeout, 20)
+	}
+	if len(c.Team.Command) > 0 {
+		def(&c.Team.Every, 60)
+		def(&c.Team.Timeout, 60)
 	}
 	def(&c.Lavish.Every, 60)
 	def(&c.Lavish.Timeout, 10)

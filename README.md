@@ -88,6 +88,8 @@ When there is none, it reads the sources first, which can take a few seconds, an
 - **The tasks of each mate** (`/t`) are one short group for every mate: what truly runs now, what is stuck, what waits for you, and what was done today or this week, three rows of each.
   What is parked or waits for somebody else is one folded line.
   `Enter` opens one mate in full, and the right side says what the chosen row is about.
+- **Every task of the team** (`/a`), once you set up [`team`](#tasks-of-the-team): each mate folds and opens, with what it does, what waits and for whom, and what is done.
+  `/k` clears what is done and safe, after a `y` to the list of names.
 - **Which work uses which account** stands on the page of the accounts (`/q`), and a session goes to another one with two keys and a `y`, once you set up [`accounts`](#accounts-and-sessions).
 - **How long an account lasts** is an estimate from the last hours: "empty in 6 h" on its row, and the agent answers with the same time and when the account is full again.
 - **A saved reset that ends** within a day is named above the card, with the time that is left.
@@ -253,6 +255,7 @@ A running view reads a changed config when you press `r`.
 | `work` | file with [dates and work](#dates-and-work) | |
 | `subjects` | log with [what is said about each subject](#the-log-of-subjects) | |
 | `accounts` | [open sessions and which account each one uses](#accounts-and-sessions) | off |
+| `team` | [every task your mates hold, and which can be cleared](#tasks-of-the-team) | off |
 | `trusted_link_hosts` | hosts you know, such as your own Git server; a link to any other host shows the host next to its label | `github.com`, always trusted |
 
 ### Your own commands
@@ -385,6 +388,47 @@ A request that runs ends with the old model.
 The row says "moving" until the session itself has written the new preset down.
 omp also starts new sessions on the last preset that was picked; a command that does not want this puts `modelPreset` back afterwards.
 
+### Tasks of the team
+
+`team` lets the page of the team (`/a`) show every task of every mate, in three groups: what it does now, what waits and for whom, and what is done and safe to clear.
+Without it the page has one row per mate.
+
+```json
+"team": { "command": ["/path/to/your/team-tasks"], "every_seconds": 60, "timeout_seconds": 60 }
+```
+
+quarterdeck runs the command in the background, and the screen never waits for it.
+It gets `{"do":"read"}` on its input and prints:
+
+```json
+{"mates": [{"name": "shop-api", "tasks": [
+  {"id": "shop-api/order-index", "title": "Smaller search index", "state": "done",
+   "waits": "", "note": "Merged and live since this morning.", "at": 1790000000,
+   "links": [{"label": "#207", "url": "https://git.example.com/shop/pull/207"}],
+   "clear": true, "why": "merged, and the copy holds no other work"}
+]}]}
+```
+
+| Field | Meaning |
+|---|---|
+| `state` | `doing`, `waiting`, `done` or `clearing` |
+| `waits` | for whom or what a task waits: `reviewer`, `CI`, `you`; more than one with ` · ` between them |
+| `clear`, `why` | whether it is safe to clear, and the reason for a yes or a no |
+| `at` | when the task last changed, in seconds since 1970 |
+| `old`, `down` | on a mate: when its last good answer was read, and that it never answered |
+
+The command decides what is safe, so let it prove that: everything merged, nothing unsaved, no open question, no step left.
+`/k` clears the chosen task, or on the name of a mate everything of it that is done. In the chat, "clear all that is done" does the same.
+You see the names first, and only a `y` starts the command with this on its input:
+
+```json
+{"do": "clear", "tasks": ["shop-api/order-index"]}
+```
+
+quarterdeck deletes nothing itself: the command checks again, asks the mate that owns the task and prints the same list as before.
+When it refuses, it writes why to its error output and ends with an exit code other than 0, and that reason is shown.
+A task it calls `clearing` says so until the list no longer has it.
+
 ### Ask your own agent
 
 With an `agent` command the team, the tasks, the quota, the dates and the ledger of the live view have a box, and so has the home screen when no decision is open.
@@ -407,7 +451,7 @@ quarterdeck starts the command once for each question and gives it this as JSON 
 ```
 
 `section` is `home`, `team`, `tasks`, `quota`, `dates`, `work`, `week` or `notes`.
-`selected` is the chosen row and `screen` has the rows of the section, each with a `key`, a `kind`, a `title` and what the row has: `state`, `mate`, `waits`, `since`, `when`, `who`, `link`.
+`selected` is the chosen row and `screen` has the rows of the section, each with a `key`, a `kind`, a `title` and what the row has: `state`, `mate`, `waits`, `since`, `when`, `who`, `link`, and on a task of the team `clearable` and `why`.
 The tasks send every piece of work, also what the page folds away.
 An account has `session` and `week`, the two limits apart, and `left_percent` is the tightest of them; a limit the account does not have is left out.
 With [`accounts`](#accounts-and-sessions) the quota also has rows of the kind `session`, each with the `account` it uses.
@@ -421,6 +465,7 @@ The command writes one JSON object on each line:
 | `{"type":"status","text":"reading the quota"}` | what it looks at now, shown as one quiet line |
 | `{"type":"text","text":"About one hour."}` | a piece of the answer; the pieces are joined as they come |
 | `{"type":"action","say":"Use 1 saved reset of lab. It cannot be taken back.","do":{...}}` | a proposal: the view shows `say` and waits for `y` or `n` |
+| `{"type":"clear","tasks":["shop-api/order-index"]}` | a proposal to clear tasks, with the `key` of rows that have `"clearable":true`: the view lists their names, waits for `y` and runs the [`team` command](#tasks-of-the-team) |
 | `{"type":"move","move":{"account":"lab","sessions":["shop"]}}` | a proposal on the page of the accounts, with the `key` of its rows: the view lists what moves, waits for `y` and runs the [`accounts` command](#accounts-and-sessions); `"default":true` in place of `sessions` changes the default |
 | `{"type":"refresh","section":"quota","mark":"lab"}` | it changed something: the view reads again and marks the row with this `key` |
 | `{"type":"error","text":"The quota cannot be read."}` | why it could not answer |
@@ -655,6 +700,7 @@ quarterdeck never makes up options.
 - It never writes to a firstmate home and never starts, stops or steers an agent.
 - It never uses a saved reset, and never signs in or out.
   Which account a session uses changes only after your `y`, through the [`accounts` command](#accounts-and-sessions) you configured.
+- It never clears a task itself: the [`team` command](#tasks-of-the-team) you configured is asked to, only for tasks it called safe, and only after your `y`.
 - It never listens on the network: `serve` and `watch` open a port on 127.0.0.1 only, with a check of the host, the origin and a fresh token on every change.
 - It never prints a control code from a record: colors, cursor moves and links that hide in the text of an agent are removed.
 - It never sends a reply or calls a model unless you configured the command for it.

@@ -39,6 +39,21 @@ func ask(id string, f func(*model.Ask)) model.Ask {
 	return a
 }
 
+// A terminal nobody knows is not the work of the first mate.
+func TestATerminalIsNoTaskOfAMate(t *testing.T) {
+	block := source.Block{Session: "chat", ID: "1", State: "working", Title: "Something else", Updated: time.Unix(now, 0)}
+	with := Input{Now: now, Config: config.Default(), Homes: []*source.Home{{Name: "first mate"}}, Blocks: []source.Block{block}}
+	for _, a := range Build(with).Agents {
+		if a.Task != "" {
+			t.Errorf("%s: %q", a.Name, a.Task)
+		}
+	}
+	with.Homes = nil
+	if len(Build(with).Agents) == 0 {
+		t.Error("without a home the terminals are all there is")
+	}
+}
+
 func ids(list []model.Ask) string {
 	var s []string
 	for _, a := range list {

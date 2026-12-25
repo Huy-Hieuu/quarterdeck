@@ -48,6 +48,36 @@ type Snapshot struct {
 	Cards    bool       `json:"cards,omitempty"`   // a card folder is read: what has no card and is not new stays folded
 	Plan     *Plan      `json:"plan,omitempty"`    // dates to come and the work file
 	Board    []Lane     `json:"board,omitempty"`   // the work of each mate, from its own backlog
+	Team     []Crew     `json:"team,omitzero"`     // every task the mates hold, when a team command says so
+}
+
+// The states of a CrewTask.
+const (
+	CrewDoing    = "doing"
+	CrewWaiting  = "waiting"
+	CrewDone     = "done"
+	CrewClearing = "clearing" // its mate was asked to clear it
+)
+
+// Crew is one mate and every task it holds, as the team command says it.
+type Crew struct {
+	Name  string     `json:"name"`
+	Old   int64      `json:"old,omitempty"`  // when this was read, when the mate does not answer now
+	Down  bool       `json:"down,omitempty"` // it never answered
+	Tasks []CrewTask `json:"tasks"`
+}
+
+// CrewTask is one task of a mate.
+type CrewTask struct {
+	ID    string       `json:"id"` // mate/task
+	Title string       `json:"title"`
+	State string       `json:"state"`
+	Waits string       `json:"waits,omitempty"` // for whom or what
+	Note  string       `json:"note,omitempty"`  // the last words of the mate
+	At    int64        `json:"at,omitempty"`    // and when it said them
+	Links []words.Link `json:"links,omitempty"`
+	Clear bool         `json:"clear,omitempty"` // it is proven that nothing is lost with it
+	Why   string       `json:"why,omitempty"`   // why it can or cannot be cleared
 }
 
 // MarshalJSON writes an empty list as [], never as null: the pages loop over
@@ -74,6 +104,7 @@ func list[T any](v []T) []T {
 type Can struct {
 	Switch  bool `json:"switch,omitempty"` // move sessions to another account
 	Preset  bool `json:"preset,omitempty"` // put a session on a preset of omp
+	Clear   bool `json:"clear,omitempty"`  // ask the mates to clear tasks that are done
 	Ask     bool `json:"ask"`
 	Deliver bool `json:"deliver"`
 	Undo    int  `json:"undo"`    // seconds before a reply is delivered

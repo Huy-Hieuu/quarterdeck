@@ -1,35 +1,35 @@
 ╭─ Đội ──────────────────────────── ✕ đóng ─╮
 │                                           │
-│▎● first mate  Release notes      đang làm │
-│▎  └─ Writing the last section of the rel… │
-│▎     Để Say in plain words what changed…  │
-│▎     ━━━━ ━━━━ Làm ━━━━ ━━━━ ━━━━         │
-│▎                                          │
-│ ● shop-api    Order search       đang làm │
-│   └─ Fixing one result in the wrong order │
-│ ○ data        Invoice export     đang chờ │
-│   └─ The tax office opens its test syste… │
-│ ◆ mobile      Store beta          đợi bạn │
-│   └─ The upload on the store needs your…  │
-│ ○ laptop-2    Photos             đang chờ │
-│   └─ Nine photos have no product, the li… │
+│ 11 việc: 1 đang làm, 7 đang chờ.         ▐│
+│ Dọn được 3.                              ▐│
+│                                          ▐│
+│ ▾ shop-api ──────────────── ● 1  ○ 2  ✓ 2▐│
+│   ĐANG LÀM                               ▐│
+│   ● Tìm kiếm đơn hàng              8 phút▐│
+│   ĐANG CHỜ                               ▐│
+│   ○ Hoàn tiền trên staging          2 giờ▐│
+│     ngân hàng                            ▐│
+│   ○ Danh sách đơn nhanh hơn         6 giờ▐│
+│     reviewer                             ▐│
+│   XONG - DỌN ĐƯỢC                        ▐│
+│   ✓ Index tìm kiếm nhỏ hơn          2 giờ │
+│     dọn được                              │
+│   ✓ Bỏ các endpoint không dùng     1 ngày │
+│     dọn được                              │
 │                                           │
+│ ▸ data ────────────────────────────── ○ 3 │
 │                                           │
-│                                           │
-│    ⢀⢀⣤⣤⡀    ⢠⣤⣀      6 giờ qua            │
-│ ⢠⣶⣴⣾⣾⣿⣿⣷⣤⣤⣶⣴⣾⣿⣿⣦⣶⣶⣶  đông nhất 4 agent    │
 │                                           │
 │                          ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
 │                            ai đang rảnh   │
-│                            ↳ first mate   │
 │                          ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
 │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄            │
 │   Đang rảnh: data, mobile và              │
 │   laptop-2.                               │
 │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀            │
 │                                           │
-│╭─ Hỏi về first mate ─────────────────────╮│
-││ Ai đang rảnh? Ai đang kẹt?              ││
+│╭─ Hỏi ───────────────────────────────────╮│
+││ Việc nào dọn được? Dọn hết việc đã…     ││
 │╰─────────────────────────────────────────╯│
 ╰───────────────────────────────────────────╯
       Giữ rồi trượt, hoặc chạm một cái
