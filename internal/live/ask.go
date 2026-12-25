@@ -42,7 +42,7 @@ func fence() (open, end string) {
 }
 
 func askPrompt(a model.Ask, q, lang string) string {
-	record := map[string]any{"project": cmp.Or(a.Project, "nobody said it"), "task": cmp.Or(a.Title, a.Name), "agent": a.Agent, "question": a.Question, "about": a.What, "waits": a.Waits,
+	record := map[string]any{"project": cmp.Or(a.Project, "nobody said it"), "task": cmp.Or(a.Title, a.Name), "agent": a.Agent, "question": a.Question, "about": strings.TrimSpace(a.About + "\n" + a.What), "why the person decides": a.Needs, "without a decision": a.Wait, "why recommended": a.Because, "not checked": a.Unsure, "waits": a.Waits,
 		"options": a.Options, "recommendation": a.Recommend, "links": a.Links, "text": a.Raw,
 		"since": time.Unix(a.Since, 0).Format("2006-01-02 15:04")}
 	if name, text := report(a.Home, a.Path); text != "" {
@@ -149,8 +149,8 @@ func (d Deliverer) Deliver(ctx context.Context, a model.Ask, x model.Answer) err
 	if x.Kind != "" { // skip or rewrite
 		in["kind"] = x.Kind
 	}
-	if a.Context != "" { // what was said before the decision
-		in["context"] = a.Context
+	if a.Talk != "" { // what was said before the decision
+		in["context"] = a.Talk
 	}
 	return hand(ctx, d.Cmd, in)
 }

@@ -150,7 +150,7 @@ func TestWatchPointer(t *testing.T) {
 
 	s = terminal(t, 45, 38, p.env, "watch", "--demo")
 	s.see("7 waiting for you", "Switch the backups")
-	s.press(strings.Repeat("\x1b[<65;20;20M", 12)) // the wheel, down to the end of the card
+	s.press(strings.Repeat("\x1b[<65;20;20M", 40)) // the wheel, down to the end of the card
 	s.click("Later")
 	s.see("Tomorrow morning")
 	time.Sleep(time.Second)

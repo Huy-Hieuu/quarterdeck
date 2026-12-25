@@ -50,6 +50,9 @@ func (b *builder) ask(h *source.Home, a model.Ask) {
 	out.Rev = revision(out.Raw, out.Question, out.Options)
 	if out.Carded { // the words the person read; the record under them may go on
 		out.Was, out.Rev = out.Rev, revision(out.Question, out.What, out.Waits, out.Options, out.Flow)
+		if out.Context != (card.Context{}) { // a card without it counts as before
+			out.Rev = revision(out.Rev, out.Context)
+		}
 	}
 	try("project of "+a.ID, func() { b.belongs(h, &out, c) })
 	clear := out.Asked && len(out.Options) > 0 && (out.Carded || b.Cards == nil)
@@ -117,6 +120,7 @@ func (b *builder) cardOf(id string) (card.Card, bool) {
 func written(a *model.Ask, c card.Card) {
 	a.ID = c.ID // the id the first mate knows its card by
 	a.Carded, a.Pic, a.Flow, a.Facts, a.Fold = true, c.Pic, c.Now, c.Facts, ""
+	a.Context = c.Context
 	if c.Question != "" {
 		a.Question, a.Asked, a.Cut = c.Question, true, false
 	}
@@ -131,7 +135,7 @@ func written(a *model.Ask, c card.Card) {
 	}
 	a.Options, a.Recommend = nil, ""
 	for _, o := range c.Options {
-		a.Options = append(a.Options, model.Option{Label: o.Label, Detail: o.Why, Reply: o.Reply, Rec: o.Recommended, Flow: o.Flow, End: o.End, Facts: o.Facts})
+		a.Options = append(a.Options, model.Option{Label: o.Label, Detail: o.Why, Reply: o.Reply, Rec: o.Recommended, Flow: o.Flow, End: o.End, Facts: o.Facts, Effect: o.Effect})
 	}
 }
 
@@ -201,6 +205,9 @@ func (b *builder) yours() {
 			a.Rev = revision(a.ID, a.Says)
 		case len(a.Says) > 0:
 			a.Rev = revision(a.Rev, a.Says)
+		}
+		if !a.Unread && a.Context != (card.Context{}) {
+			a.Rev = revision(a.Rev, a.Context)
 		}
 		if j.Log { // asked or said again is new, also in the same words
 			a.Rev = revision(a.Rev, j.Round)

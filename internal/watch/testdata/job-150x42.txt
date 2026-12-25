@@ -5,15 +5,15 @@
                                       Dana Cakes                                                                           ● first mate Relea… studio
  Storage                              Gửi Mia hợp đồng đã ký                                                               ● shop-api Order sea… work
    Chuyển bản sao lưu san… 19 giờ     Bạn cần làm: ký trang 3 rồi gửi lại                                                  ○ data Invoice export  lab
-   Xoá ba database thử đã… 2 ngày     ↗ git.example.com/offers/contract                                                    ◆ mobile Store beta
-                                    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   ○ laptop-2 Photos
- Dana Cakes
-   Gửi báo giá cho Dana?  35 phút     1   Đã làm xong                                                                      q Quota
-▎  Gửi Mia hợp đồng đã ký  1 ngày         first mate lo tiếp                                                               studio       □ 25/12 05:59
-                                                                                                                           Phiên ■■■■■  71% 16:30
- Shop App                             2   Để mai                                                                           Tuần  ■■■■■  88% 16:00 T7
-   Khi nào bạn tải bản be… 3 ngày         Hỏi lại lúc 08:00
-                                                                                                                           lab          □ 26/12 00:00
+   Xoá ba database thử đã… 2 ngày     Thẻ này còn thiếu bối cảnh                                                           ◆ mobile Store beta
+                                      ↗ git.example.com/offers/contract                                                    ○ laptop-2 Photos
+ Dana Cakes                         ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+   Gửi báo giá cho Dana?  35 phút                                                                                          q Quota
+▎  Gửi Mia hợp đồng đã ký  1 ngày     1   Đã làm xong                                                                      studio       □ 25/12 05:59
+                                          first mate lo tiếp                                                               Phiên ■■■■■  71% 16:30
+ Shop App                                                                                                                  Tuần  ■■■■■  88% 16:00 T7
+   Khi nào bạn tải bản be… 3 ngày     2   Để mai
+                                          Hỏi lại lúc 08:00                                                                lab          □ 26/12 00:00
  Corner Shop                                                                                                               Phiên ■■■■■  64% 18:00
    Ai được dùng tìm kiếm đ… 2 giờ                                                                                          Tuần  ■■■■■   8% 06:00 T2
    Ảnh nào mở đầu trang cử… 5 giờ

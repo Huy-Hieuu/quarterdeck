@@ -2,6 +2,10 @@
   "id": "mobile/store-beta",
   "question": "Khi nào bạn tải bản beta lên store?",
   "why": "Bản build đã ký xong. Bước tải lên cần tài khoản của bạn, agent không làm thay được.",
+  "about": "Bản beta là bản app đầu tiên mà người ngoài đội dùng thử được. Bản build đã ký xong, và 20 người đang chờ thử. Store xem mỗi bản mới khoảng một ngày rồi mới cho lên.",
+  "needs": "Chỉ tài khoản store của bạn mới tải lên được, và nó hỏi mã trên điện thoại của bạn.",
+  "wait": "20 người thử chưa có gì để dùng. Mình đã hẹn họ trong tuần này.",
+  "because": "Tải lên mất 20 phút, và làm sáng mai vẫn kịp trong tuần này.",
   "options": [
     {
       "label": "Bây giờ",
@@ -15,7 +19,11 @@
       "end": {
         "text": "Có thể ra sáng mai",
         "tone": "good"
-      }
+      },
+      "does": "Hướng dẫn mở ra ngay, bạn đăng nhập rồi bấm tải lên.",
+      "gain": "Ngày mai người thử dùng được",
+      "lose": "Mất 20 phút của bạn ngay bây giờ",
+      "undo": "Rút bản build được, nhưng số phiên bản thì không dùng lại được"
     },
     {
       "label": "Sáng mai",
@@ -31,7 +39,11 @@
       "end": {
         "text": "Ra muộn hơn 1 ngày",
         "tone": "warn"
-      }
+      },
+      "does": "Agent hỏi lại bạn sau 09:00 sáng mai.",
+      "gain": "Tối nay không phải làm gì",
+      "lose": "Người thử bắt đầu muộn một ngày",
+      "undo": "Hôm nay đổi ý vẫn tải lên được"
     }
   ],
   "link": "https://example.com/store-guide"

@@ -313,6 +313,13 @@ func limitRow(l *model.Limit) *agent.Limit {
 	return &agent.Limit{Left: l.Left, FullAgain: stamp(l.Refill)}
 }
 
+func choices(a *model.Ask) (out []agent.Choice) {
+	for _, o := range a.Options {
+		out = append(out, agent.Choice{Label: o.Label, Recommended: o.Rec, Effect: o.Effect})
+	}
+	return out
+}
+
 // screenOf is what a section shows, and the row that is chosen in it.
 func (u *ui) screenOf(sec string) (s agent.Screen, chosen *agent.Row) {
 	s.Rows = []agent.Row{}
@@ -390,6 +397,7 @@ func (u *ui) screenOf(sec string) (s agent.Screen, chosen *agent.Row) {
 			}
 			x := agent.Row{Key: r.title, Kind: "job", Title: r.title, State: rowState(r.state), Now: r.under, Link: r.link}
 			if r.ask != nil && !r.ask.Unread {
+				x.Context, x.Choices = r.ask.Context, choices(r.ask)
 				x.Key, x.Kind, x.Mate = r.ask.ID, "decision", r.ask.Agent
 			}
 			s.Rows = append(s.Rows, x)
@@ -398,7 +406,7 @@ func (u *ui) screenOf(sec string) (s agent.Screen, chosen *agent.Row) {
 	default:
 		for i, a := range u.open() {
 			name, _ := u.project(a)
-			r := agent.Row{Key: a.ID, Kind: "decision", Title: a.Question, State: agent.ForYou, Mate: a.Agent, Group: name, Now: a.What, Since: stamp(a.Since)}
+			r := agent.Row{Key: a.ID, Kind: "decision", Title: a.Question, State: agent.ForYou, Mate: a.Agent, Group: name, Now: a.What, Since: stamp(a.Since), Context: a.Context, Choices: choices(a)}
 			if a.Unread {
 				r.Kind, r.State, r.Now = "job", agent.Unread, strings.Join(a.Says, " ")
 			}

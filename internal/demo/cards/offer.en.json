@@ -2,6 +2,11 @@
   "id": "first mate/offer-dana",
   "question": "Send the offer to Dana?",
   "why": "Dana runs three bakeries and wants an order page for her cakes. She decides before the weekend.",
+  "about": "Dana runs three bakeries and takes cake orders by phone. She wants a page where people order and pay, and she got one other offer already. Ours says $1,900 and four weeks, on two pages.",
+  "needs": "It goes out in your name and fixes a price.",
+  "wait": "Dana decides before the weekend, and without an offer she takes the other one.",
+  "because": "It answers all that Dana asked for, and it reaches her in time.",
+  "unsure": "We do not know the price of the other offer.",
   "options": [
     {
       "label": "Send",
@@ -16,7 +21,11 @@
       "end": {
         "text": "Before the weekend",
         "tone": "good"
-      }
+      },
+      "does": "The agent sends the PDF to Dana from your mailbox within a minute.",
+      "gain": "She has it before she decides",
+      "lose": "The price and the four weeks are fixed",
+      "undo": "A sent offer cannot be taken back, only corrected"
     },
     {
       "label": "Start later",
@@ -31,7 +40,11 @@
       "end": {
         "text": "A week later",
         "tone": "warn"
-      }
+      },
+      "does": "The agent moves the start by one week and shows you the new PDF.",
+      "gain": "A calmer start for you",
+      "lose": "She may not get it before the weekend",
+      "undo": "The first PDF is kept"
     },
     {
       "label": "Read it first",
@@ -44,7 +57,11 @@
       ],
       "end": {
         "text": "Nothing leaves today"
-      }
+      },
+      "does": "The PDF opens here. Nothing is sent.",
+      "gain": "You see every word first",
+      "lose": "It waits until you come back to it",
+      "undo": "Nothing to undo"
     }
   ],
   "link": "https://example.com/offer-dana",

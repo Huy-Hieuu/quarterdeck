@@ -4,14 +4,21 @@
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
    Dana Cakes · Offer for Dana              ▐
    Gửi báo giá cho Dana?                    ▐
-   Dana có ba tiệm bánh và muốn một trang   ▐
-   đặt bánh. Cô ấy quyết trước cuối tuần.   ▐
-   ↗ example.com/offer-dana                 ▐
- ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
                                             ▐
-  1 Gửi nên chọn                            ▐
- ╭─────────────╮  ╭─────────────────╮       ▐
- │ Gửi báo giá │─▸│ Dana đọc 2 ngày │       ▐
+   Bối cảnh                                 ▐
+   Dana có ba tiệm bánh và đang nhận đặt    ▐
+   bánh qua điện thoại. Cô ấy muốn một
+   trang để khách đặt và trả tiền, và đã
+   có một báo giá của bên khác. Báo giá
+   của mình là 1.900 USD, làm bốn tuần,
+   dài hai trang.
+   Báo giá đi dưới tên bạn và chốt luôn
+   mức giá.
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+
+  1 Gửi nên chọn
+ ╭─────────────╮  ╭─────────────────╮
+ │ Gửi báo giá │─▸│ Dana đọc 2 ngày │
  ╰─────────────╯  ╰─────────────────╯
    ┏━━━━━━━━━━━━━━━━┓
  ─▸┃ Bắt đầu tuần 2 ┃
@@ -19,14 +26,7 @@
   ✓ Kịp trước cuối tuần
 
   2 Lùi ngày bắt đầu
- ┏━━━━━━━━━━━━━━━━━━━━┓  ╭─────────────╮
- ┃ Sửa ngày trong PDF ┃─▸│ Gửi báo giá │
- ┗━━━━━━━━━━━━━━━━━━━━┛  ╰─────────────╯
-   ╭─────────────────╮  ┏━━━━━━━━━━━━━━━━┓
- ─▸│ Dana đọc 2 ngày │─▸┃ Bắt đầu tuần 3 ┃
-   ╰─────────────────╯  ┗━━━━━━━━━━━━━━━━┛
-  ▲ Trễ một tuần
-
+                                   còn nữa ↓
   1 Gửi   2 Lùi ngà…   3 Đọc trư…   /c Chốt
  ╭─ Nhắn first mate ───────────────────────╮
  │ Lời của bạn tới thẳng first mate. Chư…  │

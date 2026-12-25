@@ -21,6 +21,24 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/words"
 )
 
+// Context is what the person has to know to decide without asking back. Each
+// part is one or more full sentences.
+type Context struct {
+	About   string `json:"about,omitempty"`   // what the thing is, how it is today, one example
+	Needs   string `json:"needs,omitempty"`   // why the person and not the agent
+	Wait    string `json:"wait,omitempty"`    // what happens without a decision
+	Because string `json:"because,omitempty"` // why the recommended choice is
+	Unsure  string `json:"unsure,omitempty"`  // what was not checked
+}
+
+// Effect is what follows from one choice.
+type Effect struct {
+	Does string `json:"does,omitempty"` // what happens right after it, and who does it
+	Gain string `json:"gain,omitempty"`
+	Lose string `json:"lose,omitempty"`
+	Undo string `json:"undo,omitempty"` // whether it can be changed back
+}
+
 // Card is one decision in plain words. Every part but the id may be missing.
 type Card struct {
 	ID       string
@@ -33,6 +51,7 @@ type Card struct {
 	Pic      *Pic
 	Now      []string // how it works today, step by step
 	Facts    []string // what the choices are compared by, at most three: cost, time, risk
+	Context
 }
 
 // Option is one choice.
@@ -42,6 +61,7 @@ type Option struct {
 	Flow              []string // how it works with this choice
 	End               *End     // what comes of it
 	Facts             []string // one value for each fact of the card
+	Effect
 }
 
 const (
@@ -67,7 +87,9 @@ func Parse(b []byte) (c Card, picture, err error) {
 			Flow        json.RawMessage `json:"flow"`
 			End         json.RawMessage `json:"end"`
 			Facts       json.RawMessage `json:"facts"`
+			Effect
 		} `json:"options"`
+		Context
 		Now   json.RawMessage `json:"now"`
 		Facts json.RawMessage `json:"facts"`
 		Link  string          `json:"link"`
@@ -84,13 +106,15 @@ func Parse(b []byte) (c Card, picture, err error) {
 	}
 	c.Project, c.Topic = short(r.Project, 40), short(r.Topic, 60)
 	c.Question, c.Why = short(r.Question, 400), short(r.Why, 1200)
+	c.Context = Context{short(r.About, 1000), short(r.Needs, 600), short(r.Wait, 600), short(r.Because, 600), short(r.Unsure, 600)}
 	if len(r.Options) > most {
 		return c, nil, fmt.Errorf("%d options, the keys go to %d", len(r.Options), most)
 	}
 	var steps, ends, values []json.RawMessage
 	for i, o := range r.Options {
 		steps, ends, values = append(steps, o.Flow), append(ends, o.End), append(values, o.Facts)
-		x := Option{Label: short(o.Label, 80), Why: short(o.Why, 400), Reply: short(o.Reply, 2000), Recommended: o.Recommended}
+		x := Option{Label: short(o.Label, 80), Why: short(o.Why, 400), Reply: short(o.Reply, 2000), Recommended: o.Recommended,
+			Effect: Effect{short(o.Does, 600), short(o.Gain, 200), short(o.Lose, 200), short(o.Undo, 200)}}
 		if x.Label == "" {
 			return c, nil, fmt.Errorf("option %d has no label", i+1)
 		}
@@ -163,11 +187,13 @@ func short(s string, n int) string { return cell.Cut(cell.Clean(s), n) }
 
 // The guide: what still reads at one glance, on a phone too.
 const (
-	guideQuestion = 60
+	guideQuestion = 110 // two rows
 	guideWhy      = 160
 	guideProject  = 20
 	guideTopic    = 28
-	guideLabel    = 18
+	guideSentence = 160
+	guideEffect   = 90
+	guideLabel    = 40
 	guideDetail   = 48
 	guideSmall    = 12
 	guideSay      = 32
@@ -207,6 +233,27 @@ func check(b []byte, lanes bool) string {
 	long("topic", c.Topic, guideTopic)
 	long("question", c.Question, guideQuestion)
 	long("why", c.Why, guideWhy)
+	need := func(what, s string) {
+		if s == "" && len(c.Options) > 1 {
+			out = append(out, what+" is missing: without it the person has to ask back")
+		}
+	}
+	said := func(what, s string, most int) {
+		list := sentences(s)
+		if most > 0 && len(list) > most {
+			out = append(out, fmt.Sprintf("%s has %d sentences, at most %d", what, len(list), most))
+		}
+		for _, x := range list {
+			long("a sentence of "+what, x, guideSentence)
+		}
+	}
+	need("about", c.About)
+	need("wait", c.Wait)
+	said("about", c.About, 4)
+	said("needs", c.Needs, 2)
+	said("wait", c.Wait, 0)
+	said("because", c.Because, 2)
+	said("unsure", c.Unsure, 0)
 	if n := len(c.Options); n < 2 || n > 3 {
 		out = append(out, fmt.Sprintf("%d options, 2 or 3 are best", n))
 	}
@@ -215,8 +262,17 @@ func check(b []byte, lanes bool) string {
 		long(fmt.Sprintf("label of option %d", i+1), o.Label, guideLabel)
 		long(fmt.Sprintf("why of option %d", i+1), o.Why, guideDetail)
 		if o.Recommended {
-			rec++
+			if rec++; rec == 1 {
+				need("because", c.Because)
+			}
 		}
+		of := fmt.Sprintf(" of option %d", i+1)
+		need("gain"+of, o.Gain)
+		need("lose"+of, o.Lose)
+		said("does"+of, o.Does, 0)
+		long("gain"+of, o.Gain, guideEffect)
+		long("lose"+of, o.Lose, guideEffect)
+		long("undo"+of, o.Undo, guideEffect)
 	}
 	if rec > 1 {
 		out = append(out, "more than one option is recommended")
@@ -247,6 +303,22 @@ func check(b []byte, lanes bool) string {
 		p.check(long, func(s string) { out = append(out, "pic: "+s) })
 	}
 	return strings.Join(out, "; ")
+}
+
+// sentences cuts a text where a sentence ends: a sign and a space after it, so
+// a number or the name of a file is not cut.
+func sentences(s string) (out []string) {
+	for s = strings.TrimSpace(s); s != ""; {
+		end := len(s)
+		for i := range len(s) - 1 {
+			if strings.IndexByte(".?!", s[i]) >= 0 && s[i+1] == ' ' {
+				end = i + 1
+				break
+			}
+		}
+		out, s = append(out, s[:end]), strings.TrimSpace(s[end:])
+	}
+	return out
 }
 
 func (p *Pic) check(long func(string, string, int), say func(string)) {

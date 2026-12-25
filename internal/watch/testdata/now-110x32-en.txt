@@ -3,27 +3,27 @@
              ◆ data · waits 19 h                                                            1 / 7▐
              ┃ Storage · Backups                                                                 ▐
              ┃ Switch the backups to the new storage on PROD?                                    ▐
-             ┃ Every night a copy of all data is saved. The new storage costs half, and a full   ▐
-             ┃ restore from it worked.                                                           ▐
-             ┃ ↗ git.example.com/data/pull/91                                                    ▐
-                                                                                                 ▐
-               Now                         1 Switch recommended        2 Not now                 ▐
-                         App                         App                         App             ▐
-                   ▾ Nightly copy              ▾ Nightly copy              ▾ Nightly copy        ▐
-              ╭────────────▾───────────╮  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓ ▐
-              │       Old store        │  ┃       New store        ┃  ┃   Old and new store    ┃ ▐
-              ╰────────────────────────╯  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛ ▐
-                                               ✓ Half the price           ▲ You pay for both     ▐
-                                                                                                 ▐
-               Cost                              $40 a month                 $120 a month        ▐
-               Time                                1 night                   1 more week         ▐
-               Risk                                  low                         low             ▐
-                                                                                                 ▐
-             ▎[1]  Switch                                                           recommended  ▐
-             ▎     Starts tonight. The old copies stay for 30 days.                              ▐
-                                                                                                 ▐
-              [2]  Not now                                                                       ▐
-                   Both run side by side, asked again in a week.
+             ┃                                                                                   ▐
+             ┃ Background                                                                        ▐
+             ┃ Every night a copy of all shop data is saved, so that a broken disk loses one     ▐
+             ┃ day at most. Today it goes to the old storage for $80 a month. Last week we       ▐
+             ┃ brought back 40 orders from the new storage as a test, and all of them were       ▐
+             ┃ right.                                                                            ▐
+             ┃ The agent may not change PROD or a paid contract by itself.                       ▐
+
+               Now                         1 Switch recommended        2 Not now
+                         App                         App                         App
+                   ▾ Nightly copy              ▾ Nightly copy              ▾ Nightly copy
+              ╭────────────▾───────────╮  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓
+              │       Old store        │  ┃       New store        ┃  ┃   Old and new store    ┃
+              ╰────────────────────────╯  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛
+                                               ✓ Half the price           ▲ You pay for both
+
+               Cost                              $40 a month                 $120 a month
+               Time                                1 night                   1 more week
+               Risk                                  low                         low
+                                                                                           more ↓
+              1 Switch   2 Not now   /c Decide
              ╭─ Write to data ──────────────────────────────────────────────────────────────────╮
              │ It goes straight to data. Nothing is decided yet.                                │
              ╰──────────────────────────────────────────────────────────────────────────────────╯

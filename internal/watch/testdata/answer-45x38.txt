@@ -7,27 +7,27 @@
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
    Storage · Old test databases             ▐
    Xoá ba database thử đã cũ?               ▐
-   Từ mùa xuân không ai mở chúng, và ổ đĩa  ▐
-   sắp đầy.                                 ▐
- ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
                                             ▐
-  Hiện tại   1 Xoá   2 Cho xem trước        ▐
- Ổ đĩa   ■■■■■■■■■■■■■■   92%               ▐
- Bản sao ■■■■■■■■■■■■■■   35%               ▐
-                                            ▐
-                                            ▐
- ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
- ▎ 1   Xoá                        nên chọn  ▐
- ▎     Trống thêm 40 GB, bản sao cuối giữ   ▐
- ▎     một tháng.                           ▐
- ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
- ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
-   2   Cho xem trước                        ▐
-       Mở danh sách kèm lần dùng cuối.      ▐
+   Bối cảnh                                 ▐
+   Ba database này tạo hồi mùa xuân để thử  ▐
+   xuất hoá đơn. Bên trong là hoá đơn bịa,  ▐
+   không có dữ liệu khách. Từ tháng 5       ▐
+   không ai mở, mà chúng chiếm 40 GB trên
+   ổ đĩa đã đầy 92%.
+   Agent không bao giờ được tự xoá dữ
+   liệu.
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
-   /c  Chốt bằng lời của bạn
+  Hiện tại   1 Xoá   2 Cho xem trước
+ Ổ đĩa   ■■■■■■■■■■■■■■   92%
+ Bản sao ■■■■■■■■■■■■■■   35%
 
+
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ ▎ 1   Xoá                        nên chọn
+ ▎     Agent lưu một bản sao cuối rồi xoá
+                                   còn nữa ↓
+  1 Xoá   2 Cho xem trư…   /c Chốt
  ╭─ Nhắn data ─────────────────────────────╮
  │ Lời của bạn tới thẳng data. Chưa chốt…  │
  ╰─────────────────────────────────────────╯

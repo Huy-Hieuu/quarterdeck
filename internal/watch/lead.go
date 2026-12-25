@@ -148,6 +148,10 @@ func (u *ui) typed(k tty.Key) {
 		return
 	}
 	key := u.boxKey()
+	if k.Rune == ' ' && u.view == "" && u.armed == 0 && u.current() != nil { // no message begins with it
+		u.wheel(10)
+		return
+	}
 	if first := u.armed; first != 0 { // "yes" was the first letter of a word
 		u.armed = 0
 		u.stop(arming)

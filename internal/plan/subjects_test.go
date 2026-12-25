@@ -60,3 +60,14 @@ func TestJoinSubjects(t *testing.T) {
 		t.Error("without a work file")
 	}
 }
+
+// A question of the log has the fields of a card, and they go with it.
+func TestSubjectHasContext(t *testing.T) {
+	out, bad := Subjects([]byte(`{"subject":"a","kind":"ask","title":"Move?","about":"We move.","wait":"It costs.","options":[{"label":"Yes","gain":"Cheap"},{"label":"No"}]}
+{"subject":"b","kind":"ask","title":"Move?","about":"Old."}
+{"subject":"b","kind":"ask","title":"And now?"}
+`), now.Location())
+	if bad != 0 || len(out) != 2 || out[0].Own.About != "We move." || out[0].Own.Wait != "It costs." || out[0].Own.Options[0].Gain != "Cheap" || out[1].Own.About != "" {
+		t.Fatalf("%d bad, %+v", bad, out)
+	}
+}

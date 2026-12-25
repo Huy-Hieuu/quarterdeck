@@ -2,6 +2,10 @@
   "id": "mobile/store-beta",
   "question": "When will you upload the beta to the store?",
   "why": "The build is signed. The upload needs your own account, so the agent cannot do it.",
+  "about": "The beta is the first version of the app that people outside the team can try. The signed build is ready, and 20 testers wait for it. The store looks at each new build for about a day before it lets it in.",
+  "needs": "Only your own store account may upload, and it asks for your phone.",
+  "wait": "The testers get nothing. The test was promised for this week.",
+  "because": "The upload takes 20 minutes, and tomorrow morning is early enough for this week.",
   "options": [
     {
       "label": "Now",
@@ -15,7 +19,11 @@
       "end": {
         "text": "Out tomorrow",
         "tone": "good"
-      }
+      },
+      "does": "The guide opens now, and you sign in and press upload.",
+      "gain": "The testers can start tomorrow",
+      "lose": "20 minutes of your time now",
+      "undo": "A build can be withdrawn, but not its version number"
     },
     {
       "label": "Tomorrow morning",
@@ -31,7 +39,11 @@
       "end": {
         "text": "Out a day later",
         "tone": "warn"
-      }
+      },
+      "does": "The agent asks you again tomorrow after 09:00.",
+      "gain": "No work this evening",
+      "lose": "The testers start one day later",
+      "undo": "You can still upload today"
     }
   ],
   "link": "https://example.com/store-guide"

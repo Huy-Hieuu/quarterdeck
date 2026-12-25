@@ -2,6 +2,11 @@
   "id": "first mate/offer-dana",
   "question": "Gửi báo giá cho Dana?",
   "why": "Dana có ba tiệm bánh và muốn một trang đặt bánh. Cô ấy quyết trước cuối tuần.",
+  "about": "Dana có ba tiệm bánh và đang nhận đặt bánh qua điện thoại. Cô ấy muốn một trang để khách đặt và trả tiền, và đã có một báo giá của bên khác. Báo giá của mình là 1.900 USD, làm bốn tuần, dài hai trang.",
+  "needs": "Báo giá đi dưới tên bạn và chốt luôn mức giá.",
+  "wait": "Dana quyết trước cuối tuần. Không có báo giá của mình thì cô ấy chọn bên kia.",
+  "because": "Báo giá trả lời đủ những gì Dana hỏi, và tới tay cô ấy kịp lúc.",
+  "unsure": "Chưa biết bên kia báo giá bao nhiêu.",
   "options": [
     {
       "label": "Gửi",
@@ -16,7 +21,11 @@
       "end": {
         "text": "Kịp trước cuối tuần",
         "tone": "good"
-      }
+      },
+      "does": "Agent gửi PDF cho Dana từ hộp thư của bạn trong một phút.",
+      "gain": "Dana có báo giá trước khi quyết",
+      "lose": "Giá và thời hạn bốn tuần coi như đã chốt",
+      "undo": "Gửi rồi không lấy lại được, chỉ gửi bản sửa"
     },
     {
       "label": "Lùi ngày bắt đầu",
@@ -31,7 +40,11 @@
       "end": {
         "text": "Trễ một tuần",
         "tone": "warn"
-      }
+      },
+      "does": "Agent lùi ngày bắt đầu một tuần rồi cho bạn xem PDF mới.",
+      "gain": "Bạn đỡ gấp lúc bắt đầu",
+      "lose": "Có thể không kịp trước cuối tuần",
+      "undo": "Vẫn giữ PDF đầu tiên"
     },
     {
       "label": "Đọc trước",
@@ -44,7 +57,11 @@
       ],
       "end": {
         "text": "Chưa gửi gì hôm nay"
-      }
+      },
+      "does": "PDF mở ra ở đây, chưa gửi gì.",
+      "gain": "Bạn đọc hết trước khi gửi",
+      "lose": "Việc này chờ tới khi bạn quay lại",
+      "undo": "Không có gì phải đổi lại"
     }
   ],
   "link": "https://example.com/offer-dana",

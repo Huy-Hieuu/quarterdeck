@@ -64,8 +64,10 @@ func TestRingSlide(t *testing.T) {
 	s.see("╭─ Tasks by mate", "Release notes", "Work ledger")
 	s.until("no hint", func(t string) bool { return !strings.Contains(t, "Hold and slide") })
 	slide("Read")
-	s.see("╭─ Read closely", "Choices")
-	s.pull(20, 25, 20, 6) // a page scrolls with a finger
+	s.see("╭─ Read closely", "Background")
+	for range 6 { // a page scrolls with a finger
+		s.pull(20, 28, 20, 4)
+	}
 	s.see("RECOMMEND: Switch")
 	slide("Quota")
 	s.see("╭─ Accounts", "studio")

@@ -119,7 +119,7 @@ type Ask struct {
 	Chips     []string     `json:"chips,omitempty"`
 	Answer    *Answer      `json:"answer,omitempty"`
 	Thread    []Turn       `json:"thread,omitempty"`
-	Context   string       `json:"context,omitempty"` // the talk in one line, it goes along with the reply
+	Talk      string       `json:"context,omitempty"` // the talk in one line, it goes along with the reply
 	Carded    bool         `json:"card,omitempty"`    // the words and the picture are from a card file
 	Work      bool         `json:"work,omitempty"`    // a row of the work file, not a decision of an agent
 	Unread    bool         `json:"unread,omitempty"`  // nothing to decide: an answer the person has not read
@@ -130,8 +130,9 @@ type Ask struct {
 	Past      []Past       `json:"past,omitempty"`    // what was said about it before
 	Urgent    bool         `json:"urgent,omitempty"`  // it may interrupt: something is broken
 	Pic       *card.Pic    `json:"pic,omitempty"`
-	Flow      []string     `json:"now,omitempty"`   // how it works today, step by step
-	Facts     []string     `json:"facts,omitempty"` // what the choices are compared by: cost, time, risk
+	card.Context
+	Flow  []string `json:"now,omitempty"`   // how it works today, step by step
+	Facts []string `json:"facts,omitempty"` // what the choices are compared by: cost, time, risk
 
 	Rev    string `json:"rev"` // changes when the words the person reads change
 	Was    string `json:"-"`   // the same as an older version counted it
@@ -161,6 +162,7 @@ type Option struct {
 	Rec    bool      `json:"rec,omitempty"`
 	Why    string    `json:"why,omitempty"`
 	Input  bool      `json:"input,omitempty"`
+	card.Effect
 }
 
 // Answer is what the person chose.

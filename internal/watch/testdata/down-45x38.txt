@@ -5,13 +5,18 @@
    Storage · Backups                        ▐
    Chuyển bản sao lưu sang kho mới trên     ▐
    PROD?                                    ▐
-   Mỗi đêm một bản sao toàn bộ dữ liệu      ▐
-   được lưu lại. Kho mới rẻ bằng nửa, và    ▐
-   một lần khôi phục thử từ đó đã chạy      ▐
-   được.                                    ▐
-   ↗ git.example.com/data/pull/91           ▐
- ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
                                             ▐
+   Bối cảnh                                 ▐
+   Mỗi đêm toàn bộ dữ liệu cửa hàng được
+   sao lưu một bản, để hỏng ổ đĩa thì mất
+   nhiều nhất một ngày. Hiện bản sao nằm ở
+   kho cũ, giá 80 $ một tháng. Tuần trước
+   chúng tôi lấy lại thử 40 đơn hàng từ
+   kho mới, và cả 40 đơn đều đúng.
+   Agent không được tự đổi PROD hay hợp
+   đồng trả tiền.
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+
   Hiện tại
  ╭─────╮  ╭─────────────────╮  ╭────────╮
  │ App │─▸│ Sao lưu mỗi đêm │─▸│ Kho cũ │
@@ -21,12 +26,7 @@
  ╭─────╮  ╭─────────────────╮  ┏━━━━━━━━━┓
  │ App │─▸│ Sao lưu mỗi đêm │─▸┃ Kho mới ┃
  ╰─────╯  ╰─────────────────╯  ┗━━━━━━━━━┛
-  ✓ Rẻ bằng nửa
-
-  2 Chưa
- ╭─────╮  ╭─────────────────╮
- │ App │─▸│ Sao lưu mỗi đêm │
-
+                                   còn nữa ↓
   1 Chuyển   2 Chưa   /c Chốt
  ╭─ Nhắn data ─────────────────────────────╮
  │ Lời của bạn tới thẳng data. Chưa chốt…  │

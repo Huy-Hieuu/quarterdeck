@@ -2,17 +2,29 @@
   "id": "data/old-databases",
   "question": "Delete three old test databases?",
   "why": "Nobody has opened them since spring, and the disk is almost full.",
+  "about": "Three databases were made in spring to try out the invoice export. They hold invented invoices, no data of customers. Nobody has opened them since May, and they fill 40 GB of a disk that is 92% full.",
+  "needs": "Deleting data is never done by an agent alone.",
+  "wait": "The disk is full in about two weeks, and then the nightly export stops.",
+  "because": "Nothing uses them, and a last copy stays for a month.",
   "options": [
     {
       "label": "Delete",
       "why": "Frees 40 GB. A last copy stays for a month.",
       "recommended": true,
-      "reply": "delete"
+      "reply": "delete",
+      "does": "The agent saves a last copy and deletes all three today.",
+      "gain": "40 GB free, enough for about six months",
+      "lose": "The three databases are gone from the list",
+      "undo": "Possible for 30 days from the copy, in about an hour"
     },
     {
       "label": "Show me first",
       "why": "Opens the list with the last use of each.",
-      "reply": "show me first"
+      "reply": "show me first",
+      "does": "The agent opens a list with the size and the last use of each.",
+      "gain": "You see for yourself what is in them",
+      "lose": "The disk stays almost full until you decide",
+      "undo": "Nothing to undo"
     }
   ],
   "pic": {

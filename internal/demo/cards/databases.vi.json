@@ -2,17 +2,29 @@
   "id": "data/old-databases",
   "question": "Xoá ba database thử đã cũ?",
   "why": "Từ mùa xuân không ai mở chúng, và ổ đĩa sắp đầy.",
+  "about": "Ba database này tạo hồi mùa xuân để thử xuất hoá đơn. Bên trong là hoá đơn bịa, không có dữ liệu khách. Từ tháng 5 không ai mở, mà chúng chiếm 40 GB trên ổ đĩa đã đầy 92%.",
+  "needs": "Agent không bao giờ được tự xoá dữ liệu.",
+  "wait": "Khoảng hai tuần nữa ổ đĩa đầy, và việc xuất hoá đơn mỗi đêm sẽ dừng.",
+  "because": "Không gì còn dùng chúng, và bản sao cuối được giữ thêm một tháng.",
   "options": [
     {
       "label": "Xoá",
       "why": "Trống thêm 40 GB, bản sao cuối giữ một tháng.",
       "recommended": true,
-      "reply": "delete"
+      "reply": "delete",
+      "does": "Agent lưu một bản sao cuối rồi xoá cả ba trong hôm nay.",
+      "gain": "Trống 40 GB, đủ dùng khoảng sáu tháng",
+      "lose": "Ba database không còn trong danh sách",
+      "undo": "Được trong 30 ngày, lấy lại từ bản sao mất khoảng một giờ"
     },
     {
       "label": "Cho xem trước",
       "why": "Mở danh sách kèm lần dùng cuối.",
-      "reply": "show me first"
+      "reply": "show me first",
+      "does": "Agent mở danh sách kèm dung lượng và lần dùng cuối.",
+      "gain": "Bạn tự xem bên trong có gì",
+      "lose": "Ổ đĩa vẫn gần đầy cho tới khi bạn quyết",
+      "undo": "Không có gì phải đổi lại"
     }
   ],
   "pic": {

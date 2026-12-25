@@ -7,11 +7,11 @@
  │  Tab        xem trước từng lựa chọn t…  │▐
  │  ⏎          chọn cái đang xem           │▐
  │  ← →        thẻ trước, thẻ sau          │▐
- │  ↑ ↓        dòng trước, dòng sau        │▐
- │  ⌫          hoàn tác                    │▐
- │  y  n       trả lời đề nghị của trợ lý  │▐
- │  /          mọi lệnh trong một bảng     │▐
- │  /v         phóng to hình, hoặc bản g…  │▐
+ │  ↑ ↓        dòng trước, dòng sau        │
+ │  ⌫          hoàn tác                    │
+ │  y  n       trả lời đề nghị của trợ lý  │
+ │  /          mọi lệnh trong một bảng     │
+ │  /v         phóng to hình, hoặc bản g…  │
  │  /0         để sau                      │
  │  /h         gửi lại lời chưa tới        │
  │  /c         chốt bằng lời của bạn       │
