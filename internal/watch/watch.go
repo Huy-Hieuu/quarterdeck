@@ -190,6 +190,8 @@ type ui struct {
 	among     int                 // the chosen row beside the accounts, or -1
 	going     *moving             // a switch to another account that waits for the person
 	mateOpen  string              // the mate whose tasks show every row, "" for the short groups of all
+	folds     map[string]bool     // the mates of the team page the person opened or closed
+	wipe      []string            // the tasks that are cleared after a yes
 	outOf     string              // the box that was left with Esc while words stand in it
 	askBeside bool                // the talk with the agent stands beside the page, not in it
 	footH     int                 // rows of the foot of a phone
@@ -536,6 +538,9 @@ func (u *ui) update(s *model.Snapshot) {
 		u.ways(a)
 	}
 	again := u.keepSession()
+	if u.view == "fleet" {
+		again = u.keepCrew()
+	}
 	u.snap, u.offline, u.dated, u.mated = s, false, nil, nil
 	again()
 	u.toMarked()
@@ -841,7 +846,7 @@ func (u *ui) showOnly(view string) {
 		u.mateOpen, u.mated = "", nil
 	}
 	u.view, u.sel, u.down, u.putOff, u.agent, u.final = view, -1, 0, false, -1, ""
-	u.among, u.going = -1, nil
+	u.among, u.going, u.wipe = -1, nil, nil
 }
 
 func (u *ui) toggle(view string) {
@@ -863,7 +868,7 @@ func (u *ui) leavePage() {
 
 func (u *ui) toFleet() {
 	u.toggle("fleet")
-	if u.view != "fleet" {
+	if u.view != "fleet" || u.withCrew() {
 		return
 	}
 	for i, a := range u.snap.Agents {
@@ -885,6 +890,8 @@ func (u *ui) step(by int) {
 		n = len(u.rows())
 	case "tasks":
 		n = len(u.mates().rows)
+	case "fleet":
+		n = len(u.crewRows())
 	case "quota":
 		n = len(u.accounts(0))
 	}
@@ -1069,6 +1076,9 @@ func (u *ui) workKey(name string) bool {
 }
 
 func (u *ui) fleetKey(name string) bool {
+	if u.withCrew() {
+		return u.crewKey(name)
+	}
 	switch name {
 	case "down":
 		u.agent = min(u.agent+1, len(u.snap.Agents)-1)
@@ -1124,6 +1134,8 @@ func (u *ui) back() {
 		u.toMate("")
 	case u.going != nil:
 		u.moveBack()
+	case u.wipe != nil:
+		u.wipe, u.down = nil, 0
 	case u.among >= 0:
 		u.among, u.down = -1, 0
 	case u.view != "":

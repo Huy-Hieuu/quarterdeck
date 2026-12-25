@@ -80,7 +80,9 @@ func (u *ui) pointer(name string, x, y int) bool {
 
 func (u *ui) wheel(by int) {
 	switch {
-	case u.view == "work" || u.view == "read" || u.view == "tasks" || u.view == "notes" || u.view == "closely":
+	case u.wipe != nil: // the names of what is cleared
+		u.down = max(0, u.down+by)
+	case u.view == "work" || u.view == "read" || u.view == "tasks" || u.view == "notes" || u.view == "closely" || u.view == "fleet" && u.withCrew():
 		u.sel, u.down = -1, max(u.down+by, 0)
 	case u.view == "quota" && u.withSessions():
 		switch {

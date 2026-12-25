@@ -52,7 +52,6 @@ type builder struct {
 	from   int64
 	blocks map[string]source.Block
 	byName map[string]source.Block // fm-<task> records
-	used   map[string]bool
 	snap   *model.Snapshot
 	lanes  []*lane
 	other  map[string]string // another name of a decision to the id on its card
@@ -82,7 +81,7 @@ func Build(in Input) *model.Snapshot {
 	in.Memo.sentences.turn()
 	in.Memo.records.turn()
 	b := &builder{Input: in, from: in.Now - int64(in.Config.Hours)*hour,
-		blocks: map[string]source.Block{}, byName: map[string]source.Block{}, used: map[string]bool{}}
+		blocks: map[string]source.Block{}, byName: map[string]source.Block{}}
 	b.snap = &model.Snapshot{Lang: in.Config.Lang, Now: in.Now, From: b.from,
 		Sources: []model.Source{}, Asks: []model.Ask{}, Tasks: []model.Task{}, Agents: []model.Agent{},
 		Done: []model.Finished{}, Accounts: in.Accounts, Cards: in.Cards != nil, Plan: in.Plan}
@@ -130,9 +129,6 @@ func (b *builder) alive(bs source.Busy, block, id string) (known, on bool) {
 	x, ok := b.blocks[block]
 	if !ok {
 		x, ok = b.byName["fm-"+id]
-	}
-	if ok {
-		b.used[x.ID] = true
 	}
 	switch {
 	case bs.Known && b.Now-bs.At < 12*hour:
@@ -468,29 +464,27 @@ func step(l *words.Line) int {
 
 var titleNoise = regexp.MustCompile(`^[^\p{L}\p{N}]*(?:π\s*\S*\s*)?[^\p{L}\p{N}]*(?:[A-Z]{3,}: )?`)
 
-// terminals adds Rex terminals that belong to no known task.
+// terminals shows the Rex terminals when there is no home to read. With homes
+// their records say who works on what: a terminal that none of them names is
+// the person's own, and nobody's work.
 func (b *builder) terminals() {
+	if len(b.Homes) > 0 {
+		return
+	}
 	for _, x := range b.Blocks {
-		if b.used[x.ID] || x.Title == "" || x.State == "idle" {
+		title := strings.TrimSpace(titleNoise.ReplaceAllString(x.Title, ""))
+		if title == "" || x.State == "idle" {
 			continue
 		}
 		var l *lane
-		if len(b.Homes) == 0 {
-			for _, o := range b.lanes {
-				if o.name == x.Session {
-					l = o
-				}
+		for _, o := range b.lanes {
+			if o.name == x.Session {
+				l = o
 			}
-			if l == nil {
-				l = &lane{name: x.Session}
-				b.lanes = append(b.lanes, l)
-			}
-		} else {
-			l = b.lanes[0]
 		}
-		title := strings.TrimSpace(titleNoise.ReplaceAllString(x.Title, ""))
-		if title == "" {
-			continue
+		if l == nil {
+			l = &lane{name: x.Session}
+			b.lanes = append(b.lanes, l)
 		}
 		at := x.Updated.Unix()
 		m := &model.Task{ID: "rex/" + x.ID, Agent: l.name, Name: words.Short(title), Now: words.Tidy(title), At: at, Step: -1, From: "rex"}

@@ -12,6 +12,11 @@
     "command": ["quarterdeck", "fake-agent"],
     "timeout_seconds": 120
   },
+  "team": {
+    "command": ["~/bin/team-tasks"],
+    "every_seconds": 60,
+    "timeout_seconds": 60
+  },
   "repeats": [
     {
       "name": "Registry down",

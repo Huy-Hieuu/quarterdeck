@@ -1,26 +1,27 @@
  quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   Đội   Việc   Account   Lịch   Sổ việc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
  ╭─ /a Đội ───────────────────────────────────────────────────────────────────────── esc đóng ─╮    Trợ lý ──────────────────────────────────────────
  │                                                                                             │
- │▎● first mate  Release notes                                               studio · đang làm │
- │▎  └─ Writing the last section of the release notes           ─────       ────             ▐ │
- │▎     Để Say in plain words what changed this week                                           │
- │▎     ━━━━ ━━━━ Làm ━━━━ ━━━━ ━━━━                                                           │
- │▎                                                                                            │
- │ ● shop-api    Order search                                                  work · đang làm │
- │   └─ Fixing one result in the wrong order                    ─  ─  ─    ──╱╱╱╱╱╱╱         ▐ │
- │ ○ data        Invoice export                                                 lab · đang chờ │
- │   └─ The tax office opens its test system from 07:30 to 08…  ────────    ╱╱╱╱╱╱╱╱    ╌╌╌╌╌╌ │
- │ ◆ mobile      Store beta                                                            đợi bạn │
- │   └─ The upload on the store needs your own account          ──           ───── Store beta  │
- │ ○ laptop-2    Photos                                                               đang chờ │
- │   └─ Nine photos have no product, the list is with the cli…  ──────────────   ─    ───╌╌╌╌╌ │
+ │ 11 việc: 1 đang làm, 7 đang chờ. Dọn được 3.                                                │
  │                                                                                             │
+ │ ▾ shop-api ──────────────────────────────────────────────── ● 1 đang làm  ○ 2 chờ  ✓ 2 xong │
+ │   ĐANG LÀM                                                                                  │
+ │   ● Tìm kiếm đơn hàng                                                                8 phút │
+ │   ĐANG CHỜ                                                                                  │
+ │   ○ Hoàn tiền trên staging                                                ngân hàng   2 giờ │
+ │   ○ Danh sách đơn nhanh hơn                                               reviewer    6 giờ │
+ │   XONG - DỌN ĐƯỢC                                                                           │
+ │   ✓ Index tìm kiếm nhỏ hơn                                                dọn được    2 giờ │
+ │   ✓ Bỏ các endpoint không dùng                                            dọn được   1 ngày │
  │                                                                                             │
+ │ ▸ data ──────────────────────────────────────────────────────────────────────────── ○ 3 chờ │
  │                                                                                             │
+ │ ▾ mobile ──────────────────────────────────────────────────────────────── ○ 1 chờ  ✓ 1 xong │
+ │   ĐANG CHỜ                                                                                  │
+ │   ○ Gửi bản beta lên kho ứng dụng                                         bạn         2 giờ │
+ │   XONG - DỌN ĐƯỢC                                                                           │
+ │   ✓ Icon cho nền tối                                                      dọn được    5 giờ │
  │                                                                                             │
- │                                                                                             │
- │                                                                                             │
- │                                                                                             │
+ │ ▸ laptop-2 ──────────────────────────────────────────────────────────────────────── ○ 1 chờ │
  │                                                                                             │
  │                                                                                             │
  │                                                                                             │
@@ -29,14 +30,13 @@
  │                                                                                             │
  │                                                                                             │                                    ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
  │                                                                                             │                                      ai đang rảnh
- │                                                                                             │                                      ↳ first mate
  │                                                                                             │                                    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
  │                                                                                             │    ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
  │                                                                                             │      Đang rảnh: data, mobile và laptop-2.
  │                                                                                             │    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
  │                                                                                             │
- │                                                                                             │   ╭─ Hỏi về first mate ────────────────────────────╮
- │             ⢀⣀  ⢀⣀⣀⣤⣤⣤⣤⣤⣤⣄⣀                  ⢀⣤⣤⣤⣤⣤⣀⣀⣀⡀                6 giờ qua            │   │ Ai đang rảnh? Ai đang kẹt?                     │
- │ ⣀⢠⣤⣤⣶⣶⣦⣤⣤⣴⣶⣶⣾⣿⣶⣶⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣤⣤⣤⢠⣤⣤⣤⣤⣶⣶⣶⣶⣦⣤⣴⣶⣶⣾⣿⣿⣿⣿⣿⣿⣿⣿⣷⣶⣶⣤⣴⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶  đông nhất 4 agent    │   ╰────────────────────────────────────────────────╯
+ │                                                                                             │   ╭─ Hỏi ──────────────────────────────────────────╮
+ │                                                                                             │   │ Việc nào dọn được? Dọn hết việc đã xong        │
+ │                                                                                             │   ╰────────────────────────────────────────────────╯
  ╰─────────────────────────────────────────────────────────────────────────────────────────────╯
- a-z hỏi   ↑ ↓ dòng   ← → mục   / lệnh   ? phím   Esc quay lại
+ a-z hỏi   ↑ ↓ dòng   ⏎ mở   /k dọn   ← → mục   / lệnh   ? phím   Esc quay lại
