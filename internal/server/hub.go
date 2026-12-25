@@ -15,6 +15,7 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/plan"
 	"github.com/Huy-Hieuu/quarterdeck/internal/say"
+	"github.com/Huy-Hieuu/quarterdeck/internal/source"
 	"github.com/Huy-Hieuu/quarterdeck/internal/state"
 )
 
@@ -39,6 +40,13 @@ type Deliverer interface {
 // was said up to it.
 type Forwarder interface {
 	Forward(ctx context.Context, a model.Ask, t model.Turn, talk string) error
+}
+
+// Switcher is a feed that can move sessions to another account.
+type Switcher interface {
+	CanSwitch() bool
+	Switch(ctx context.Context, s source.Switch) error
+	ReadSessions(ctx context.Context)
 }
 
 const (
@@ -210,6 +218,9 @@ func (h *Hub) Publish() {
 func (h *Hub) overlay(s *model.Snapshot) {
 	s.Run, s.Config = h.run, h.key
 	s.Can = model.Can{Ask: h.ask != nil, Deliver: h.send != nil, Forward: h.fwd != nil}
+	if f, ok := h.feed.(Switcher); ok {
+		s.Can.Switch = f.CanSwitch()
+	}
 	if h.send != nil {
 		s.Can.Undo = h.cfg.Deliver.Undo
 	}

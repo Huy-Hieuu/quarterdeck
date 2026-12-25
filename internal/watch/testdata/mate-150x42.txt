@@ -1,9 +1,9 @@
- quarterdeck   ◆ 7 đợi bạn   Đội   Việc   Quota   Lịch   Sổ việc   ✕ 1 kẹt   còn lại ổn                                             kiểm 14:17  14:19
+ quarterdeck   ◆ 7 đợi bạn   Đội   Việc   Account   Lịch   Sổ việc   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
  ╭─ /t Việc theo từng mate ───────────────────────────────────────────────────────── esc đóng ─╮    Việc đang chọn ──────────────────────────────────
  │                                                                                             │
  │ ← tất cả mate                                                                               │    Tìm kiếm đơn
  │                                                                                             │    ● đang làm
- │ first mate ────────────────────────────────────────────────────────────────── ● 2  ◆ 3  ✓ 3 │    first mate
+ │ first mate · studio ───────────────────────────────────────────────────────── ● 2  ◆ 3  ✓ 3 │    first mate
  │  đang làm  ● Ghi chú phát hành                                                     Bản beta │
  │▎           ● Tìm kiếm đơn                                                          Cửa hàng │    lời cuối tìm ra một đơn cũ trong một giây
  │  đợi bạn   ◆ Ảnh nào mở đầu trang cửa hàng?                                     Corner Shop │

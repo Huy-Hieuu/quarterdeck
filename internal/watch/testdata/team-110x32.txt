@@ -1,14 +1,14 @@
  quarterdeck   ◆ 7 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
      ╭─ /a Đội ────────────────────────────────────────────────────────────────────────────── esc đóng ─╮
      │                                                                                                  │
-     │▎● first mate  Release notes                                                             đang làm │
+     │▎● first mate  Release notes                                                    studio · đang làm │
      │▎  └─ Writing the last section of the release notes                ─────       ────             ▐ │
      │▎     Để Say in plain words what changed this week                                                │
      │▎     ━━━━ ━━━━ Làm ━━━━ ━━━━ ━━━━                                                                │
      │▎                                                                                                 │
-     │ ● shop-api    Order search                                                              đang làm │
+     │ ● shop-api    Order search                                                       work · đang làm │
      │   └─ Fixing one result in the wrong order                         ─  ─  ─    ──╱╱╱╱╱╱╱         ▐ │
-     │ ○ data        Invoice export                                                            đang chờ │
+     │ ○ data        Invoice export                                                      lab · đang chờ │
      │   └─ The tax office opens its test system from 07:30 to 08:30 #…  ────────    ╱╱╱╱╱╱╱╱    ╌╌╌╌╌╌ │
      │ ◆ mobile      Store beta                                                                 đợi bạn │
      │   └─ The upload on the store needs your own account               ──           ───── Store beta  │

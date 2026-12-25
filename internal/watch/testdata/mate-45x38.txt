@@ -2,7 +2,7 @@
 │                                           │
 │ ← tất cả mate                             │
 │                                           │
-│ first mate ──────────────── ● 2  ◆ 3  ✓ 3 │
+│ first mate · studio ─────── ● 2  ◆ 3  ✓ 3 │
 │  đang làm                                 │
 │   ● Ghi chú phát hành            Bản beta │
 │▎  ● Tìm kiếm đơn                 Cửa hàng │

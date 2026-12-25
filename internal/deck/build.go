@@ -37,6 +37,8 @@ type Input struct {
 	Blocks    []source.Block
 	Boards    []source.Board
 	Accounts  []model.Account
+	Sessions  []model.Session
+	Choices   source.Choices
 	Frictions []model.Repeat
 	Cards     map[string]card.Card // by the id of the decision; nil: no folder is configured
 	Plan      *model.Plan
@@ -101,6 +103,7 @@ func Build(in Input) *model.Snapshot {
 	b.yours()
 	b.finish()
 	b.week()
+	b.sessions()
 	return b.snap
 }
 

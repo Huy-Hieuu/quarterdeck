@@ -36,7 +36,15 @@ const (
 func (u *ui) fire() {
 	if r := u.armed; r != 0 {
 		u.armed = 0
-		u.confirm(bare(r) == 'y')
+		yes := bare(r) == 'y'
+		switch m := u.going; {
+		case m != nil && m.sure && yes:
+			u.moveNow()
+		case m != nil && m.sure:
+			u.moveBack()
+		default:
+			u.confirm(yes)
+		}
 	}
 }
 
@@ -167,7 +175,10 @@ func (u *ui) typed(k tty.Key) {
 		case r == ' ':
 			u.wheel(10)
 			return
-		case (r == 'y' || r == 'n') && u.proposal() != nil:
+		case u.going != nil && !u.going.sure && r >= '1' && r <= '9':
+			u.moveTo(int(r - '1'))
+			return
+		case (r == 'y' || r == 'n') && (u.proposal() != nil || u.going != nil && u.going.sure):
 			u.armed = k.Rune
 			u.play(arming, "")
 			return

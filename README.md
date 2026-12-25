@@ -88,6 +88,7 @@ When there is none, it reads the sources first, which can take a few seconds, an
 - **The tasks of each mate** (`/t`) are one short group for every mate: what truly runs now, what is stuck, what waits for you, and what was done today or this week, three rows of each.
   What is parked or waits for somebody else is one folded line.
   `Enter` opens one mate in full, and the right side says what the chosen row is about.
+- **Which work uses which account** stands on the page of the accounts (`/q`), and a session goes to another one with two keys and a `y`, once you set up [`accounts`](#accounts-and-sessions).
 - **How long an account lasts** is an estimate from the last hours: "empty in 6 h" on its row, and the agent answers with the same time and when the account is full again.
 - **A saved reset that ends** within a day is named above the card, with the time that is left.
 - **Dates** (`/d`) are yours, those of your agents and the ends of saved resets that matter.
@@ -241,6 +242,7 @@ A running view reads a changed config when you press `r`.
 | `friction_log` | Markdown table with the causes of repeated problems | |
 | `cards` | folder with [decision cards](#decision-cards) | |
 | `work` | file with [dates and work](#dates-and-work) | |
+| `accounts` | [open sessions and which account each one uses](#accounts-and-sessions) | off |
 | `trusted_link_hosts` | hosts you know, such as your own Git server; a link to any other host shows the host next to its label | `github.com`, always trusted |
 
 ### Your own commands
@@ -306,6 +308,47 @@ The answer shows in the talk within a few seconds, and when you look at another 
 It decides nothing: the choices stay as they are.
 The first answer to a message stays, and a file for any other id is left alone.
 
+### Accounts and sessions
+
+With `accounts` the quota page (`/q`) becomes the page of your accounts: on the left what is left of each one and how many sessions use it, beside it those sessions by the name of their work.
+Every mate and task then shows the account it uses.
+
+```json
+"accounts": {
+  "sessions": "~/.omp/agent/sessions",
+  "command": ["~/bin/switch-account"]
+}
+```
+
+`sessions` is the folder with the session files of omp.
+quarterdeck asks `lsof` which of them are open and reads only what was added since the last look, every `every_seconds` (20).
+Sessions of other tools or other computers are not shown.
+
+Without `command` the page only shows.
+With it, `Enter` on an account opens its sessions, `Enter` on a session asks for another account, and the first row makes the account the default.
+A session without a choice of its own follows the default.
+Before anything changes the page lists every session that moves and waits for `y`.
+You can also write it, such as `move all of shop-api to lab`, when your [`agent`](#ask-your-own-agent) knows the line `move`.
+
+No session is restarted: it takes the new account with its next request, so the row says "moving", or "moves when it goes on" while it is idle.
+"Moved" stands there only when the session itself has written down the new account.
+An account that needs a login or has no quota left cannot be picked, and its row says why.
+
+The command gets one of these as JSON on its input:
+
+| `do` | With | Means |
+| --- | --- | --- |
+| `read` | `folders` | say which accounts these folders ask for |
+| `set` | `folders`, `account`, `by` | these folders use this account; an empty `account` lets them follow the default again; no `folders` changes the default |
+| `undo` | | take the last change back |
+
+`accounts` is always there: the accounts omp is signed in to, each with `id`, `provider`, `email` and `org`.
+`by` is `key` or `chat`.
+The answer is how it stands afterwards, by `id`: `{"default": ["<id>"], "folders": {"/home/me/shop": ["<id>"]}}`.
+With another exit code nothing counts as changed, and the first line of the error output is shown.
+In omp a choice is `auth.accountPolicies` in the config of the user or in `.omp/config.yml` of a folder, so sessions in one folder always move together.
+The command writes that file, and it should keep a log: quarterdeck itself writes nothing.
+
 ### Ask your own agent
 
 With an `agent` command the team, the tasks, the quota, the dates and the ledger of the live view have a box, and so has the home screen when no decision is open.
@@ -331,7 +374,8 @@ quarterdeck starts the command once for each question and gives it this as JSON 
 `selected` is the chosen row and `screen` has the rows of the section, each with a `key`, a `kind`, a `title` and what the row has: `state`, `mate`, `waits`, `since`, `when`, `who`, `link`.
 The tasks send every piece of work, also what the page folds away.
 An account has `session` and `week`, the two limits apart, and `left_percent` is the tightest of them; a limit the account does not have is left out.
-It also has `estimate`, a sentence that says how long it lasts at the speed of the last hours, and `runs_out`, the moment of it, when it runs out before it is full again.
+With [`accounts`](#accounts-and-sessions) the quota also has rows of the kind `session`, each with the `account` it uses.
+An account also has `estimate`, a sentence that says how long it lasts at the speed of the last hours, and `runs_out`, the moment of it, when it runs out before it is full again.
 `talk` is the end of the conversation in this section.
 
 The command writes one JSON object on each line:
@@ -341,6 +385,7 @@ The command writes one JSON object on each line:
 | `{"type":"status","text":"reading the quota"}` | what it looks at now, shown as one quiet line |
 | `{"type":"text","text":"About one hour."}` | a piece of the answer; the pieces are joined as they come |
 | `{"type":"action","say":"Use 1 saved reset of lab. It cannot be taken back.","do":{...}}` | a proposal: the view shows `say` and waits for `y` or `n` |
+| `{"type":"move","move":{"account":"lab","sessions":["shop"]}}` | a proposal on the page of the accounts, with the `key` of its rows: the view lists what moves, waits for `y` and runs the [`accounts` command](#accounts-and-sessions); `"default":true` in place of `sessions` changes the default |
 | `{"type":"refresh","section":"quota","mark":"lab"}` | it changed something: the view reads again and marks the row with this `key` |
 | `{"type":"error","text":"The quota cannot be read."}` | why it could not answer |
 | `{"type":"done"}` | the end |
@@ -493,6 +538,7 @@ When one is missing or slow, quarterdeck says so and the rest keeps working.
 | [firstmate](https://github.com/kunchenguid/firstmate) homes | agents, tasks, decisions, effectiveness | files in the home, read only | 3 seconds |
 | Rex | whether a terminal is really working | `rex` command | 3 minutes |
 | `omp usage` and `quota-axi` | quota, saved resets and when they end | both commands, merged | 5 minutes |
+| omp session files | which session uses which account | `lsof` and the new lines of the open files | 20 seconds |
 | [Lavish](https://github.com/kunchenguid/lavish-axi) boards | comments that no agent has read | `lavish-axi` command | 1 minute |
 | [cards](#decision-cards) and [work](#dates-and-work) | plain words, pictures, dates, what is done | files, read only | 3 seconds |
 
@@ -503,7 +549,8 @@ quarterdeck never makes up options.
 ## What it never does
 
 - It never writes to a firstmate home and never starts, stops or steers an agent.
-- It never uses a saved reset or changes an account.
+- It never uses a saved reset, and never signs in or out.
+  Which account a session uses changes only after your `y`, through the [`accounts` command](#accounts-and-sessions) you configured.
 - It never listens on the network: `serve` and `watch` open a port on 127.0.0.1 only, with a check of the host, the origin and a fresh token on every change.
 - It never prints a control code from a record: colors, cursor moves and links that hide in the text of an agent are removed.
 - It never sends a reply or calls a model unless you configured the command for it.

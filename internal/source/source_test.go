@@ -392,12 +392,12 @@ func TestQuotaKeepsTheLimitsApart(t *testing.T) {
 
 func TestQuotaWithOneTool(t *testing.T) {
 	o := QuotaOptions{Omp: []string{"quarterdeck-no-such-tool"}, Axi: []string{"echo", axiJSON}, Timeout: 5 * time.Second}
-	acc, err := Quota(context.Background(), o)
+	acc, _, err := Quota(context.Background(), o)
 	if err != nil || len(acc) != 2 {
 		t.Fatalf("%+v, %v", acc, err)
 	}
 	o.Axi = o.Omp
-	if _, err := Quota(context.Background(), o); !errors.Is(err, ErrMissing) {
+	if _, _, err := Quota(context.Background(), o); !errors.Is(err, ErrMissing) {
 		t.Fatalf("no tool at all: %v", err)
 	}
 }

@@ -70,6 +70,13 @@ type Config struct {
 		Hide     []string          `json:"hide"`
 	} `json:"quota"`
 
+	Accounts struct {
+		Sessions string   `json:"sessions,omitempty"` // folder with the session files of omp, "": they are not read
+		Command  []string `json:"command,omitempty"`  // reads and changes which account a folder uses
+		Every    int      `json:"every_seconds,omitempty"`
+		Timeout  int      `json:"timeout_seconds,omitempty"`
+	} `json:"accounts,omitzero"`
+
 	Lavish struct {
 		Off     bool     `json:"off"`
 		Command []string `json:"command"`
@@ -182,6 +189,11 @@ func (c *Config) fill() {
 	}
 	if c.Quota.QuotaAxi == nil {
 		c.Quota.QuotaAxi = []string{"quota-axi", "--json", "--max-age", "5m"}
+	}
+	if c.Accounts.Sessions != "" {
+		c.Accounts.Sessions = filepath.Clean(Expand(c.Accounts.Sessions))
+		def(&c.Accounts.Every, 20)
+		def(&c.Accounts.Timeout, 20)
 	}
 	def(&c.Lavish.Every, 60)
 	def(&c.Lavish.Timeout, 10)

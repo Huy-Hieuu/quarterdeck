@@ -1,10 +1,10 @@
- quarterdeck   ◆ 7 đợi bạn   Đội   Việc   Quota   Lịch   Sổ việc   ✕ 1 kẹt   còn lại ổn                                             kiểm 14:17  14:19
+ quarterdeck   ◆ 7 đợi bạn   Đội   Việc   Account   Lịch   Sổ việc   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
 
                                     ◆ first mate · trước 17:00 T7                                                  4 / 7
  ↑↓ Đợi bạn                         ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   a Đội           2 đang làm
-                                      Dana Cakes                                                                           ● first mate Release notes
- Storage                              Gửi Lan hợp đồng đã ký                                                               ● shop-api Order search
-   Chuyển bản sao lưu san… 19 giờ     Bạn cần làm: ký trang 3 rồi gửi lại                                                  ○ data Invoice export
+                                      Dana Cakes                                                                           ● first mate Relea… studio
+ Storage                              Gửi Lan hợp đồng đã ký                                                               ● shop-api Order sea… work
+   Chuyển bản sao lưu san… 19 giờ     Bạn cần làm: ký trang 3 rồi gửi lại                                                  ○ data Invoice export  lab
    Xoá ba database thử đã… 2 ngày     ↗ git.example.com/offers/contract                                                    ◆ mobile Store beta
                                     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   ○ laptop-2 Photos
  Dana Cakes

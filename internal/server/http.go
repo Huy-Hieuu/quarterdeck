@@ -70,6 +70,8 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 	type body struct {
 		ID, Text, Key, Event, Rev, Raw, Kind string
 		Until                                int64
+		Account                              string
+		Folders                              []string
 	}
 	post := func(path string, f func(http.ResponseWriter, *http.Request, body)) {
 		mux.HandleFunc("POST "+path, func(w http.ResponseWriter, r *http.Request) {
@@ -142,6 +144,7 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 	post("/api/forward", func(w http.ResponseWriter, r *http.Request, b body) { reply(w, h.forwardAgain(b.ID, b.Key)) })
 	post("/api/seen", func(w http.ResponseWriter, r *http.Request, b body) { reply(w, h.seen(b.ID)) })
 	post("/api/dates", func(w http.ResponseWriter, r *http.Request, b body) { h.postDate(w, b.Event, b.ID, b.Raw, b.Until) })
+	post("/api/switch", func(w http.ResponseWriter, r *http.Request, b body) { h.move(w, b.Event, b.Folders, b.Account, b.Kind) })
 	if d, ok := h.feed.(DemoSwitch); ok {
 		post("/api/demo", func(w http.ResponseWriter, r *http.Request, b body) {
 			h.mu.Lock()

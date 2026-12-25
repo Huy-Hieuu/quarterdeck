@@ -102,6 +102,10 @@ func (u *ui) heard(s *asked, e agent.Event) {
 		if e.Say = cell.Clean(e.Say); e.Say != "" && len(e.Do) > 0 && s.did == "" {
 			s.act = &e
 		}
+	case agent.Moves:
+		if e.Move != nil && s.did == "" {
+			u.proposeMove(s, e.Move)
+		}
 	case agent.Refresh:
 		u.changed(e.Section, e.Mark)
 	case agent.Failed:
@@ -325,9 +329,30 @@ func (u *ui) screenOf(sec string) (s agent.Screen, chosen *agent.Row) {
 				r.Left = &left
 				r.Session, r.Week = limitRow(a.Session), limitRow(a.Week)
 			}
+			if a.NoLogin {
+				r.Now = "login expired"
+			}
+			r.Default = a.Default
 			s.Rows = append(s.Rows, r)
 		}
-		pick = u.sel
+		if pick = u.sel; pick >= len(list) { // the row of the sessions without a known account
+			pick = -1
+		}
+		at := u.sessionAt()
+		for i := range u.snap.Sessions {
+			x := &u.snap.Sessions[i]
+			if x == at {
+				pick = len(s.Rows)
+			}
+			r := agent.Row{Key: x.ID, Kind: "session", Title: x.Name, State: agent.Idle, Mate: x.Mate, When: stamp(x.At)}
+			if u.runs(x) {
+				r.State = agent.Running
+			}
+			if a := u.accountBy(x.Account); a != nil {
+				r.Account = a.Name
+			}
+			s.Rows = append(s.Rows, r)
+		}
 	case "team":
 		for _, a := range u.snap.Agents {
 			r := agent.Row{Key: a.Name, Kind: "mate", Title: a.Name, State: rowState(a.State)}
@@ -415,6 +440,9 @@ func (u *ui) askBox(bg, base color) answerBox {
 	sec := u.section()
 	b := answerBox{zone: "askbox", start: func() { u.begin() }, name: t("askName"), hint: t("askHint:" + sec), text: newField(u.drafts["§"+sec]),
 		ink: p.Mut, bg: bg, base: base}
+	if sec == "quota" && u.withSessions() && u.snap.Can.Switch {
+		b.hint = t("askHint:accounts")
+	}
 	if b.hint == "askHint:"+sec {
 		b.hint = t("askHint")
 	}

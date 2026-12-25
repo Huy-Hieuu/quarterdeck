@@ -50,7 +50,7 @@ func Check(b []byte) (says []string, ok bool) {
 		if err := json.Unmarshal(raw, &x); err != nil {
 			says = append(says, err.Error())
 		} else if x.State == "you" && x.Options != nil {
-			if s := card.Check(asCard(raw)); s != "" {
+			if s := card.CheckRow(asCard(raw)); s != "" {
 				says = append(says, x.Title+": "+s)
 			}
 		}

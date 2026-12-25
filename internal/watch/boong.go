@@ -207,6 +207,18 @@ func (u *ui) cardKeys() []hint {
 		case u.view == "tasks":
 			list = []hint{list[0], {"⏎", t("kMate"), "mates:open", func() { u.openMate(max(u.sel, 0)) }}, list[1]}
 		}
+		if u.view == "quota" && u.withSessions() {
+			switch m := u.going; {
+			case m != nil && m.sure:
+				return []hint{{"y", t("accYes"), "move:yes", u.moveNow}, {"n", t("no"), "move:no", u.moveBack}}
+			case m != nil:
+				return []hint{list[0], {"1-9 ⏎", t("kPick"), "", nil}, {"Esc", t("goBack"), "back", u.back}}
+			case u.among >= 0:
+				list = []hint{list[0], {"⏎", t("accMove"), "move:open", func() { u.openSession(u.among) }}, {"←", t("accAll"), "accounts:back", u.back}}
+			default:
+				list = []hint{list[0], {"⏎", t("accOpen"), "accounts:open", func() { u.accountsKey("enter") }}, list[1]}
+			}
+		}
 		if u.proposal() != nil {
 			list = append([]hint{{"y", t("yes"), "yes", func() { u.confirm(true) }}, {"n", t("no"), "no", func() { u.confirm(false) }}}, list...)
 		} else if u.asksHere() {
@@ -337,7 +349,11 @@ func (u *ui) status(g *grid, x, y, w int) {
 	}
 	if tabs {
 		for _, v := range sections[1:] {
-			tab(v, t(map[string]string{"fleet": "fleet", "tasks": "tasksName", "quota": "quotaName", "dates": "dates", "work": "ledger"}[v]))
+			name := t(map[string]string{"fleet": "fleet", "tasks": "tasksName", "quota": "quotaName", "dates": "dates", "work": "ledger"}[v])
+			if v == "quota" {
+				name = u.quotaTitle()
+			}
+			tab(v, name)
 		}
 	}
 	// What arrives never takes the place of the open card. It is one badge here.
@@ -479,6 +495,9 @@ func (u *ui) agentRow(g *grid, x, y, w int, a *model.Agent, bg color, lane int, 
 	g.Text(x, y, mark, markInk, look{})
 	nw := min(11, w-16)
 	word := u.agentWord(a.State)
+	if s := cut(u.accountOf(a.Name, a.Task), 14); s != "" && w >= 50 { // the account its work uses
+		word = s + " · " + word
+	}
 	g.Text(x+2, y, cut(a.Name, nw), p.Ink, look{At: bold})
 	g.Right(x+w, y, word, ink, look{})
 	t := u.task(a.Task)

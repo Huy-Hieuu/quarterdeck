@@ -1,7 +1,7 @@
- quarterdeck   ◆ 7 đợi bạn   Đội   Việc   Quota   Lịch   Sổ việc   ✕ 1 kẹt   còn lại ổn                                             kiểm 14:17  14:19
+ quarterdeck   ◆ 7 đợi bạn   Đội   Việc   Account   Lịch   Sổ việc   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
  ╭─ /t Việc theo từng mate ───────────────────────────────────────────────────────── esc đóng ─╮    Việc đang chọn ──────────────────────────────────
  │                                                                                             │
- │ first mate ────────────────────────────────────────────────────────────────── ● 2  ◆ 3  ✓ 3 │    Ảnh nào mở đầu trang cửa hàng?
+ │ first mate · studio ───────────────────────────────────────────────────────── ● 2  ◆ 3  ✓ 3 │    Ảnh nào mở đầu trang cửa hàng?
  │  đang làm  ● Ghi chú phát hành                                                     Bản beta │    ◆ đợi bạn · 5 giờ
  │            ● Tìm kiếm đơn                                                          Cửa hàng │    first mate
  │▎ đợi bạn   ◆ Ảnh nào mở đầu trang cửa hàng?                                     Corner Shop │
@@ -12,18 +12,18 @@
  │            ✓ Sửa lỗi đăng nhập                                                           T3 │
  │            ○ đang đợi 2  ·  sắp làm 2                                                       │
  │                                                                                             │
- │ data ───────────────────────────────────────────────────────────────────────────── ◆ 2  ✓ 1 │
+ │ data · studio ──────────────────────────────────────────────────────────────────── ◆ 2  ✓ 1 │
  │  đợi bạn   ◆ Chuyển bản sao lưu sang kho mới trên PROD?                          đợi 19 giờ │
  │            ◆ Xoá ba database thử đã cũ?                                          đợi 2 ngày │
  │  hôm nay   ✓ Backups                                                                  12:09 │
  │            ○ đang đợi 1                                                                     │
  │                                                                                             │
- │ shop-api ──────────────────────────────────────────────────────────────────── ✕ 1  ◆ 1  ✓ 1 │
+ │ shop-api · studio ─────────────────────────────────────────────────────────── ✕ 1  ◆ 1  ✓ 1 │
  │  kẹt       ✕ Refunds                                                       chờ bank · 2 giờ │
  │  đợi bạn   ◆ Ai được dùng tìm kiếm đơn hàng mới trước?                            đợi 2 giờ │
  │  hôm nay   ✓ Order search: smaller index                                              12:48 │
  │                                                                                             │
- │ mobile ──────────────────────────────────────────────────────────────────────────────── ◆ 1 │
+ │ mobile · work ───────────────────────────────────────────────────────────────────────── ◆ 1 │
  │  đợi bạn   ◆ Khi nào bạn tải bản beta lên store?                                 đợi 3 ngày │
  │                                                                                             │
  │ laptop-2 ─────────────────────────────────────────────────────────────────────────────────  │

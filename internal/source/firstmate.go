@@ -53,6 +53,7 @@ type Task struct {
 	Kind      string
 	Repo      string // from the backlog row
 	Project   string // from the meta file: a folder
+	Worktree  string // from the meta file: where its agent works
 	Block     string // Rex block
 	Lines     []words.Line
 	Busy      Busy
@@ -249,6 +250,8 @@ func (f *Firstmate) home(h *Home, root *os.Root) (changed bool, err error) {
 					t.Kind = v
 				case "project":
 					t.Project = v
+				case "worktree":
+					t.Worktree = v
 				case "rex_block_id":
 					t.Block = v
 				}

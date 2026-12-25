@@ -184,6 +184,8 @@ type ui struct {
 	asks      map[string][]*asked // what the agent was asked, for each section
 	running   *asked              // the question it works on
 	marked    string              // the row it changed, until the next snapshot shows it
+	among     int                 // the chosen row beside the accounts, or -1
+	going     *moving             // a switch to another account that waits for the person
 	mateOpen  string              // the mate whose tasks show every row, "" for the short groups of all
 	outOf     string              // the box that was left with Esc while words stand in it
 	askBeside bool                // the talk with the agent stands beside the page, not in it
@@ -243,7 +245,7 @@ type ui struct {
 func newUI(o Options) *ui {
 	u := &ui{opt: o, words: say.In(o.Config.Lang), screen: &tty.Screen{Out: os.Stdout}, now: time.Now, less: o.Less, sign: fine(),
 		do: make(chan func(), 16), drafts: map[string]string{}, finals: map[string]string{}, moves: map[string]motion{},
-		fresh: map[string]bool{}, settled: map[string]bool{}, answered: map[string]int64{}, undone: map[string]model.Answer{}, agent: -1, sel: -1, seen: -1, seenNow: -1, seenBefore: -1, chosen: -1}
+		fresh: map[string]bool{}, settled: map[string]bool{}, answered: map[string]int64{}, undone: map[string]model.Answer{}, agent: -1, sel: -1, among: -1, seen: -1, seenNow: -1, seenBefore: -1, chosen: -1}
 	u.born = u.now()
 	u.panes = o.File.Panes()
 	u.ringUsed = o.File.RingUsed()
@@ -516,7 +518,9 @@ func (u *ui) update(s *model.Snapshot) {
 	for a := range s.Every() {
 		u.ways(a)
 	}
+	again := u.keepSession()
 	u.snap, u.offline, u.dated, u.mated = s, false, nil, nil
+	again()
 	u.toMarked()
 	clear(u.settled)
 	for id, at := range u.answered { // a snapshot from before the answer says nothing about it
@@ -820,6 +824,7 @@ func (u *ui) showOnly(view string) {
 		u.mateOpen, u.mated = "", nil
 	}
 	u.view, u.sel, u.down, u.putOff, u.agent, u.final = view, -1, 0, false, -1, ""
+	u.among, u.going = -1, nil
 }
 
 func (u *ui) toggle(view string) {
@@ -1057,6 +1062,9 @@ func (u *ui) fleetKey(name string) bool {
 }
 
 func (u *ui) quotaKey(name string) bool {
+	if u.withSessions() {
+		return u.accountsKey(name)
+	}
 	switch name {
 	case "down":
 		u.step(1)
@@ -1095,6 +1103,10 @@ func (u *ui) back() {
 		u.agent = -1
 	case u.view == "tasks" && u.mateOpen != "":
 		u.toMate("")
+	case u.going != nil:
+		u.moveBack()
+	case u.among >= 0:
+		u.among, u.down = -1, 0
 	case u.view != "":
 		u.leavePage()
 	case !u.narrow && len(u.trail) > 0: // it was opened from a page

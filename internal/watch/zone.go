@@ -82,6 +82,15 @@ func (u *ui) wheel(by int) {
 	switch {
 	case u.view == "work" || u.view == "read" || u.view == "tasks" || u.view == "notes" || u.view == "closely":
 		u.sel, u.down = -1, max(u.down+by, 0)
+	case u.view == "quota" && u.withSessions():
+		switch {
+		case u.going != nil && u.going.sure: // the names of what moves
+			u.down = max(0, u.down+by)
+		case by > 0:
+			u.accountsKey("down")
+		default:
+			u.accountsKey("up")
+		}
 	case u.view == "dates" || u.view == "quota":
 		u.step(sign(by))
 	case u.view == "":

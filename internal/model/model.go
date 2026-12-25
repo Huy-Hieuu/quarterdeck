@@ -36,6 +36,7 @@ type Snapshot struct {
 	Quiet    []string   `json:"quiet,omitempty"` // agents without a lane
 	Done     []Finished `json:"done"`
 	Accounts []Account  `json:"accounts"`
+	Sessions []Session  `json:"sessions,omitzero"` // the open sessions, when they are read
 	Week     Week       `json:"week"`
 	Away     *Away      `json:"away,omitempty"`
 	Marks    []string   `json:"marks,omitempty"` // alerts put off or handled
@@ -70,6 +71,7 @@ func list[T any](v []T) []T {
 
 // Can says which optional commands are configured.
 type Can struct {
+	Switch  bool `json:"switch,omitempty"` // move sessions to another account
 	Ask     bool `json:"ask"`
 	Deliver bool `json:"deliver"`
 	Undo    int  `json:"undo"`    // seconds before a reply is delivered
@@ -256,6 +258,9 @@ type Limit struct {
 
 // Account is one quota account. Left and Refill are those of its tightest limit.
 type Account struct {
+	ID       string `json:"id,omitempty"` // as the sessions name it
+	Provider string `json:"provider,omitempty"`
+	Default  bool   `json:"default,omitempty"` // sessions without a choice of their own use it
 	Name     string `json:"name"`
 	Left     int    `json:"left"`
 	Known    bool   `json:"known"`
@@ -270,6 +275,25 @@ type Account struct {
 	Use      bool   `json:"use,omitempty"`     // runs dry while it still has a reset that ends soon: use that first
 	NoLogin  bool   `json:"noLogin,omitempty"` // its login has expired, so nothing about it is known
 	Past     []int  `json:"past,omitempty"`    // what was left, one number for each ten minutes, -1: not known
+}
+
+// Usable reports whether a session can be moved to the account.
+func (a *Account) Usable() bool { return a.ID != "" && !a.NoLogin && (!a.Known || a.Left > 0) }
+
+// Session is an agent program that is open now.
+type Session struct {
+	ID       string    `json:"id"`
+	Folder   string    `json:"folder"` // sessions of one folder always move together
+	Name     string    `json:"name"`   // of its work, else its own title
+	Mate     string    `json:"mate,omitempty"`
+	Task     string    `json:"task,omitempty"`
+	Provider string    `json:"provider"`
+	Account  string    `json:"account,omitempty"` // the id of the account its last request went to
+	Want     string    `json:"want,omitempty"`    // the id of the account the settings ask for
+	Own      bool      `json:"own,omitempty"`     // its folder has its own choice
+	At       int64     `json:"at"`                // the last time it wrote something
+	Moved    int64     `json:"moved,omitempty"`   // when it got this account in place of another
+	Subs     []Session `json:"subs,omitempty"`    // what it started inside itself
 }
 
 // Week is the seven-day page.

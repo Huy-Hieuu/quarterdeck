@@ -21,7 +21,11 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/source"
 )
 
-const homesEvery = 3 * time.Second
+const (
+	homesEvery = 3 * time.Second
+	proofEvery = 3 * time.Second // the sessions, while one of them is on its way to another account
+	proofFor   = 3 * time.Minute
+)
 
 // Feed is the real fleet.
 type Feed struct {
@@ -32,11 +36,18 @@ type Feed struct {
 	folder *card.Folder
 	work   time.Time // change time of the work file that was read
 
+	open     source.Sessions
+	opened   sync.Mutex // held while the sessions and the choices are read or changed
+	switched time.Time  // the last switch, guarded by mu
+
 	mu       sync.Mutex
 	homes    []*source.Home
 	blocks   []source.Block
 	boards   []source.Board
 	accounts []model.Account
+	logins   []source.Login
+	sessions []model.Session
+	choices  source.Choices
 	friction []model.Repeat
 	cards    map[string]card.Card
 	plan     *model.Plan
@@ -47,7 +58,7 @@ type Feed struct {
 
 // New prepares the adapters of cfg. Rewrites are kept in store.
 func New(cfg *config.Config) *Feed {
-	f := &Feed{cfg: cfg, mate: source.NewFirstmate(cfg.Homes), health: map[string]model.Source{}, folder: &card.Folder{Path: cfg.Cards}}
+	f := &Feed{cfg: cfg, mate: source.NewFirstmate(cfg.Homes), health: map[string]model.Source{}, folder: &card.Folder{Path: cfg.Cards}, open: source.Sessions{Dir: cfg.Accounts.Sessions}}
 	if cfg.Rewrite.On() {
 		f.rewrites = &rewriter{cmd: cfg.Rewrite, known: map[string]string{}, queue: make(chan [2]string, 64)}
 	}
@@ -88,15 +99,84 @@ func (f *Feed) adapters(now bool) []adapter {
 			return func() { f.blocks = v }, err
 		}},
 		{"quota", c.Quota.Off, sec(c.Quota.Every), func(ctx context.Context) (func(), error) {
-			v, err := source.Quota(ctx, source.QuotaOptions{Omp: c.Quota.OmpUsage, Axi: axi,
+			v, logins, err := source.Quota(ctx, source.QuotaOptions{Omp: c.Quota.OmpUsage, Axi: axi,
 				Names: c.Quota.Names, Hide: c.Quota.Hide, Timeout: sec(c.Quota.Timeout)})
-			return func() { f.accounts = v }, err
+			return func() { f.accounts, f.logins = v, logins }, err
 		}},
 		{"Lavish", c.Lavish.Off, sec(c.Lavish.Every), func(ctx context.Context) (func(), error) {
 			v, err := source.Boards(ctx, c.Lavish.Command, sec(c.Lavish.Timeout))
 			return func() { f.boards = v }, err
 		}},
+		{"sessions", c.Accounts.Sessions == "", sec(c.Accounts.Every), f.readSessions},
 	}
+}
+
+// readSessions finds the open sessions, and what the settings ask for.
+func (f *Feed) readSessions(ctx context.Context) (func(), error) {
+	f.opened.Lock()
+	defer f.opened.Unlock()
+	limit := time.Duration(f.cfg.Accounts.Timeout) * time.Second
+	list, err := f.open.Read(ctx, limit)
+	if err != nil || len(f.cfg.Accounts.Command) == 0 {
+		return func() { f.sessions = list }, err
+	}
+	s := source.Switch{Do: "read"}
+	for _, x := range list {
+		if !slices.Contains(s.Folders, x.Folder) {
+			s.Folders = append(s.Folders, x.Folder)
+		}
+	}
+	f.mu.Lock()
+	s.Accounts = f.logins
+	f.mu.Unlock()
+	choices, err := source.Switches(ctx, f.cfg.Accounts.Command, s, limit)
+	if err != nil { // the sessions are known all the same
+		f.mu.Lock()
+		f.sessions = list
+		f.mu.Unlock()
+	}
+	return func() { f.sessions, f.choices = list, choices }, err
+}
+
+// Switch changes which account folders use, or takes the last change back. The
+// sessions follow by themselves, with their next request.
+func (f *Feed) Switch(ctx context.Context, s source.Switch) error {
+	f.opened.Lock()
+	defer f.opened.Unlock()
+	f.mu.Lock()
+	s.Accounts = f.logins
+	f.mu.Unlock()
+	if _, err := source.Switches(ctx, f.cfg.Accounts.Command, s, time.Duration(f.cfg.Accounts.Timeout)*time.Second); err != nil {
+		return err
+	}
+	f.mu.Lock()
+	f.switched = time.Now()
+	f.mu.Unlock()
+	return nil
+}
+
+// CanSwitch reports whether a command is configured for that.
+func (f *Feed) CanSwitch() bool {
+	return f.cfg.Accounts.Sessions != "" && len(f.cfg.Accounts.Command) > 0
+}
+
+// ReadSessions reads the sessions now.
+func (f *Feed) ReadSessions(ctx context.Context) {
+	for _, a := range f.adapters(false) {
+		if a.name == "sessions" {
+			f.read(ctx, a)
+		}
+	}
+}
+
+// wait is how long an adapter rests before it reads again.
+func (f *Feed) wait(a adapter) time.Duration {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if a.name == "sessions" && time.Since(f.switched) < proofFor {
+		return min(proofEvery, a.every)
+	}
+	return a.every
 }
 
 // Refresh reads everything once, also what a tool would answer from memory,
@@ -136,7 +216,7 @@ func (f *Feed) Start(ctx context.Context, changed func()) {
 				if f.read(ctx, a) {
 					changed()
 				}
-				if a.off || !sleep(ctx, a.every) {
+				if a.off || !sleep(ctx, f.wait(a)) {
 					return
 				}
 			}
@@ -285,7 +365,7 @@ func (f *Feed) Snapshot(now time.Time) *model.Snapshot {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	in := deck.Input{Now: now.Unix(), Config: f.cfg, Homes: f.homes, Blocks: f.blocks, Boards: f.boards,
-		Accounts: append([]model.Account(nil), f.accounts...), Frictions: f.friction, Cards: f.cards, Memo: &f.memo}
+		Accounts: append([]model.Account(nil), f.accounts...), Sessions: f.sessions, Choices: f.choices, Frictions: f.friction, Cards: f.cards, Memo: &f.memo}
 	if f.rewrites != nil {
 		in.Rewrite = f.rewrites.get
 	}
@@ -294,7 +374,7 @@ func (f *Feed) Snapshot(now time.Time) *model.Snapshot {
 		in.Plan = &p
 	}
 	s := deck.Build(in)
-	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish", "friction log", "cards", "work file"} {
+	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish", "sessions", "friction log", "cards", "work file"} {
 		if h, ok := f.health[name]; ok {
 			s.Sources = append(s.Sources, h)
 		} else if name == "Rex" || name == "quota" || name == "Lavish" {
