@@ -76,10 +76,10 @@ func TestRingSlide(t *testing.T) {
 	slide("Back")
 	s.see("Storage · Backups")
 	slide("Next")
-	s.see(offer)
+	s.see(databases)
 	slide("Reload")
 	s.until("the ring is closed", closed)
-	s.see(offer)
+	s.see(databases)
 	slide("Back")
 	s.see("Switch the backups")
 
@@ -89,7 +89,7 @@ func TestRingSlide(t *testing.T) {
 	s.mouse(32, bx, by)
 	s.up(bx, by)
 	s.until("the ring is closed", closed)
-	s.see("Switch the backups", "5 waiting for you")
+	s.see("Switch the backups", "7 waiting for you")
 	s.press("\x03")
 	s.back("0")
 }
@@ -128,7 +128,7 @@ func TestRingTap(t *testing.T) {
 	s.tap(x, y)
 	s.until("the ring is closed", closed)
 	time.Sleep(300 * time.Millisecond)
-	s.see("5 waiting for you", "Switch the backups")
+	s.see("7 waiting for you", "Switch the backups")
 
 	s.press("half a thought") // the words stay while the ring goes round
 	s.see("half a thought")

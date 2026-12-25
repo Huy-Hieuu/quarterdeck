@@ -1,16 +1,16 @@
 ╭─ Việc theo từng mate ──────────── ✕ đóng ─╮
 │                                           │
-│   ● Tìm kiếm đơn                 Cửa hàng │
+│   ○ đang đợi 2  ·  sắp làm 2              │
+│                                           │
+│ data ─────────────────────────── ◆ 2  ✓ 1 │
 │  đợi bạn                                  │
-│   ◆ Gửi báo giá cho Dana?     đợi 35 phút │
-│  hôm nay                                  │
-│   ✓ Trang thanh toán mới            12:49 │
-│  tuần này                                ▐│
-│   ✓ Khôi phục thử từ kho mới           T4▐│
-│   ✓ Sửa lỗi đăng nhập                  T3▐│
-│   ○ đang đợi 2  ·  sắp làm 2             ▐│
+│   ◆ Chuyển bản sao lưu sang…   đợi 19 giờ │
+│   ◆ Xoá ba database thử đã c…  đợi 2 ngày▐│
+│  hôm nay                                 ▐│
+│   ✓ Backups                         12:09▐│
+│   ○ đang đợi 1                           ▐│
 │                                          ▐│
-│ shop-api ────────────────── ✕ 1  ◆ 1  ✓ 1▐│
+│ shop-api ────────────────── ✕ 1  ◆ 1  ✓ 1 │
 │  kẹt                                      │
 │▎  ✕ Refunds              chờ bank · 2 giờ │
 │▎    The bank has not opened its refund    │

@@ -29,7 +29,11 @@ func (u *ui) columnWidth(w int) int {
 	if u.panes.Column > 0 {
 		n = u.panes.Column
 	}
-	return max(columnLeast, min(n, columnMost, w-4))
+	most := w - 4
+	if w >= listFrom { // the list and the team keep their room
+		most = w - 8 - listLeast - sideLeast
+	}
+	return max(columnLeast, min(n, columnMost, most))
 }
 
 // widen makes the column wider or narrower and keeps that for the next start.
@@ -524,6 +528,9 @@ func (u *ui) nextLine(g *grid, x, y, w int, o opening) bool {
 			after = append(after, a)
 		}
 	}
+	if u.listed { // they stand beside it
+		after = nil
+	}
 	if len(after)+len(rest) == 0 {
 		return false
 	}
@@ -573,7 +580,14 @@ func (u *ui) nextLine(g *grid, x, y, w int, o opening) bool {
 		xx = g.Text(xx, y, t("queue")+": ", p.Faint, look{Zn: z})
 		xx = g.Text(xx, y, cut(name+" · "+a.Question, end-xx-wd(more)), ink, look{Zn: z})
 	}
-	g.Text(xx, y, more, p.Faint, look{Zn: z})
+	if more != "" { // all of them are a page, which one touch opens
+		zm := u.zone("more", func() { u.toggle("work") })
+		mi := p.Faint
+		if u.hot(zm) {
+			mi = p.Ink
+		}
+		g.Text(xx, y, more, mi, look{Zn: zm})
+	}
 	if u.on(arriving, a.ID) {
 		g.Fade(x, y, xx-x, 1, (1-u.part(arriving))*.9)
 	}

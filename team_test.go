@@ -130,7 +130,7 @@ func TestSkipRewriteAndNotes(t *testing.T) {
 func TestWidthOfTheChat(t *testing.T) {
 	p := newPlace(t, nil)
 	p.fleet()
-	s, next := p.installed(130, 36)
+	s, next := p.installed(160, 36)
 	s.open("Ship the cart?", "1 / 2")
 	wide := func() int {
 		for _, l := range strings.Split(s.text(), "\n") {
@@ -164,7 +164,7 @@ func TestWidthOfTheChat(t *testing.T) {
 	}
 	s.press("\x03")
 	s.back("0")
-	s = terminal(t, 130, 36, p.env, "watch")
+	s = terminal(t, 160, 36, p.env, "watch")
 	s.until("the same width", func(string) bool { return wide() == before+4 })
 	s.press("\x03")
 	s.back("0")

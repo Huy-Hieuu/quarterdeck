@@ -826,13 +826,9 @@ func (u *ui) groupMark(state string) (string, color) {
 // it is the open decisions themselves, so the two can never disagree.
 func (u *ui) rows() (out []row) {
 	t, w, now := u.words.T, u.words, u.now().Unix()
-	said := map[string]bool{}
-	for _, a := range u.open() {
-		for _, o := range a.Options {
-			said[strings.TrimSpace(o.Reply)] = true
-		}
-		said[a.Question] = true
-		if u.dueOf(a) != nil {
+	open := u.open()
+	for _, a := range open {
+		if u.dueOf(a) != nil || a.Work {
 			continue
 		}
 		name, _ := u.project(a)
@@ -882,10 +878,11 @@ func (u *ui) rows() (out []row) {
 		}
 		for i := range work {
 			j := &work[i]
-			if j.State != g.state || g.state == "you" && (said[strings.TrimSpace(j.Act)] && j.Act != "" || said[j.Title]) {
+			state, ask, word, ok := u.standing(j, open)
+			if !ok || state != g.state {
 				continue
 			}
-			r := row{state: g.state, title: j.Title}
+			r := row{state: g.state, title: j.Title, ask: ask}
 			at := j.Checked
 			if at == 0 {
 				at = checked
@@ -910,6 +907,9 @@ func (u *ui) rows() (out []row) {
 				}
 				if j.At > 0 {
 					r.right = cut(r.right, 18) + " · " + t("since", "t", w.DayMonth(j.At))
+				}
+				if word != "" {
+					r.right = u.inSmall(word)
 				}
 			case "planned":
 				r.right = strings.ToLower(t("noDay"))
@@ -1015,9 +1015,14 @@ func (u *ui) openRow(r *row) {
 	case r.fold:
 		u.all, u.down = !u.all, 0
 		u.dated = nil
+		u.arrange()
 	case r.ask != nil:
+		from := u.here()
 		u.hop(r.ask.ID)
-		u.view, u.sel = "", -1
+		if !u.narrow { // Esc goes back to this row, with the decision that was opened
+			u.showOnly("")
+			from.Cur, u.trail = "", []spot{from}
+		}
 	case r.link != "":
 		u.browse(r.link)
 	}
@@ -1107,7 +1112,7 @@ func (u *ui) workPage(g *grid, x, y, w, h int) {
 			}
 			z := u.zone("work:"+num(i), func() {
 				switch {
-				case r.fold:
+				case r.fold, r.ask != nil && u.sel == i:
 					u.openRow(r)
 				case u.sel == i:
 					u.sel = -1

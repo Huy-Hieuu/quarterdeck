@@ -90,6 +90,17 @@ func upcoming(now time.Time, lang string, asking bool) *model.Plan {
 	}
 	if !asking { // the calm day: what was decided is done
 		p.Work = append(p.Work, model.Job{Title: in("Move the backups", "Chuyển bản sao lưu"), Group: copies, State: "done", At: ago(50 * time.Minute), Proof: proof("data/pull/91")})
+	} else { // what waits for the person beside the cards: one names its card, one has its own choices
+		end := func(tone, en, vi string) *card.End { return &card.End{Text: in(en, vi), Tone: tone} }
+		p.Work = append(p.Work,
+			model.Job{Title: in("Choose the backup storage", "Chọn kho sao lưu"), Group: copies, State: "you", Card: "data/move-backups"},
+			model.Job{Title: in("Which photo opens the shop page?", "Ảnh nào mở đầu trang cửa hàng?"), Group: "Corner Shop", State: "you", At: ago(5 * time.Hour), Own: &card.Card{
+				Why: in("The page is ready. Only its first photo is missing.", "Trang đã xong, chỉ còn thiếu ảnh đầu trang."),
+				Options: []card.Option{
+					{Label: in("The bread", "Ổ bánh mì"), Why: in("It is there already and loads fast.", "Có sẵn và tải nhanh."), Reply: "bread", Recommended: true, Flow: []string{in("Use the photo", "Dùng ảnh có sẵn"), in("Page goes live", "Đưa trang lên")}, End: end("good", "Live today", "Lên ngay hôm nay")},
+					{Label: in("The bakers", "Hai người thợ"), Why: in("Warmer, but it needs a new photo.", "Ấm hơn, nhưng phải chụp mới."), Reply: "bakers", Flow: []string{in("Take the photo", "Chụp ảnh mới"), in("Cut and light it", "Cắt và chỉnh sáng"), in("Page goes live", "Đưa trang lên")}, End: end("warn", "Two days later", "Chậm hai ngày")},
+				}}},
+			model.Job{Title: in("Send Lan the signed contract", "Gửi Lan hợp đồng đã ký"), Group: "Dana Cakes", State: "you", Act: in("sign page 3 and send it back", "ký trang 3 rồi gửi lại"), At: ago(26 * time.Hour), When: at(2, 17, 0), Due: at(2, 17, 0), Proof: proof("offers/contract")})
 	}
 	plan.Sort(p.Dates)
 	return p

@@ -136,7 +136,7 @@ func (f *hostile) Snapshot(time.Time) *model.Snapshot {
 			Frictions: []model.Repeat{{Name: "fric", Count: 2, Why: "fr-why", Fix: "fr-fix", State: "fr-state"}}},
 		Away: &model.Away{From: now - 9*3600, To: now - 60},
 		Plan: &model.Plan{Dates: []model.Date{{ID: "w1", Title: "d-title", When: now + 86400, Timed: true, Who: "d-who", Prep: "d-prep", Act: "d-act", Raw: "d-raw", From: "agent"}, {ID: "w2", Title: "d-some", From: "agent", Tentative: true}},
-			Work: []model.Job{{Title: "job", Group: "job-group", Waits: "job-waits", Act: "job-act", Mate: "job-mate", Proof: &words.Link{Label: "job-link", URL: "https://x.example/?job"}, State: "running"}}},
+			Work: []model.Job{{Title: "job", Group: "job-group", Waits: "job-waits", Act: "job-act", Mate: "job-mate", ID: "job-id", Card: "job-card", Proof: &words.Link{Label: "job-link", URL: "https://x.example/?job"}, State: "running"}}},
 		Board: []model.Lane{{Mate: "shop", Rows: []model.Piece{{Key: "shop/t-run", Title: "b-title", State: "run", Since: now - 900, At: now - 300}}}},
 	}
 	if f.more.Load() {

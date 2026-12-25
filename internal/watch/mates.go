@@ -112,12 +112,9 @@ func (u *ui) mates() *board {
 		return true
 	}
 	open := u.open()
-	said, asked := map[string]bool{}, map[string]bool{}
+	asked := map[string]bool{}
 	for _, a := range open {
-		for _, o := range a.Options {
-			said[strings.TrimSpace(o.Reply)] = true
-		}
-		said[a.Question], asked[a.Task] = true, a.Task != ""
+		asked[a.Task] = a.Task != ""
 	}
 	filed := false // the work file has the rows of the first mate
 	if pl := u.snap.Plan; pl != nil {
@@ -137,7 +134,12 @@ func (u *ui) mates() *board {
 			if j.Proof != nil {
 				r.link = j.Proof.URL
 			}
-			switch j.State {
+			state, ask, word, ok := u.standing(j, open)
+			if !ok {
+				continue
+			}
+			r.ask = ask
+			switch state {
 			case "running":
 				r.state, r.right = model.Run, j.Group
 			case "others":
@@ -145,10 +147,10 @@ func (u *ui) mates() *board {
 				if j.At > 0 {
 					r.right = strings.TrimPrefix(r.right+" · "+w.Span(now-j.At), " · ")
 				}
-			case "you":
-				if said[strings.TrimSpace(j.Act)] && j.Act != "" || said[j.Title] {
-					continue // the decision itself is on the page
+				if word != "" {
+					r.right = u.inSmall(word)
 				}
+			case "you":
 				r.state, r.part, r.right = model.You, partYou, j.Group
 			case "planned":
 				r.state, r.part = model.Planned, partPlanned
@@ -209,7 +211,7 @@ func (u *ui) mates() *board {
 		}
 	}
 	for _, a := range open {
-		if u.dueOf(a) != nil {
+		if u.dueOf(a) != nil || a.Work { // a row of the work file is there already
 			continue
 		}
 		r := mateRow{mate: a.Agent, key: a.ID, title: a.Question, state: model.You, part: partYou, ask: a, since: a.Since, last: a.What}

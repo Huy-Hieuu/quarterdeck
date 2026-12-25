@@ -1,6 +1,6 @@
- quarterdeck   ◆ 5 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
+ quarterdeck   ◆ 7 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
              ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
-             ◆ data · đợi 19 giờ                                                            1 / 5▐
+             ◆ data · đợi 19 giờ                                                            1 / 7▐
              ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
                Storage · Backups                                                                 ▐
                Chuyển bản sao lưu sang kho mới trên PROD?                                        ▐

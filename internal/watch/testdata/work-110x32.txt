@@ -1,17 +1,19 @@
- quarterdeck   ◆ 5 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
+ quarterdeck   ◆ 7 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
      ╭─ /l Sổ việc ────────────────────────────────────────────────────────────────────────── esc đóng ─╮
      │                                                                                                  │
      │ ● Kiểm lần cuối 14:17 · 2 phút trước                                                            ▐│
      │                                                                                                 ▐│
-     │  ◆ 5 đợi bạn   ✕ 1 kẹt   ● 2 đang chạy   ○ 2 đợi người khác   · 2 chưa làm   ✓ 3 đã xong        ▐│
+     │  ◆ 7 đợi bạn   ✕ 1 kẹt   ● 2 đang chạy   ○ 2 đợi người khác   · 2 chưa làm   ✓ 3 đã xong        ▐│
      │                                                                                                 ▐│
-     │ Đợi bạn ────────────────────────────────────────────────────────────────────────────────────── 5▐│
+     │ Đợi bạn ────────────────────────────────────────────────────────────────────────────────────── 7▐│
      │▎◆ Storage · Chuyển bản sao lưu sang kho mới trên PROD?                                đợi 19 giờ▐│
      │▎  data hỏi · ⏎ mở thẻ                                                                           ▐│
+     │ ◆ Storage · Xoá ba database thử đã cũ?                                                đợi 2 ngày▐│
      │ ◆ Dana Cakes · Gửi báo giá cho Dana?                                                 đợi 35 phút▐│
      │ ◆ Shop App · Khi nào bạn tải bản beta lên store?                                      đợi 3 ngày▐│
      │ ◆ Corner Shop · Ai được dùng tìm kiếm đơn hàng mới trước?                              đợi 2 giờ▐│
-     │ ◆ Storage · Xoá ba database thử đã cũ?                                                đợi 2 ngày▐│
+     │ ◆ Ảnh nào mở đầu trang cửa hàng?                                                     Corner Shop▐│
+     │ ◆ Gửi Lan hợp đồng đã ký                                                              Dana Cakes▐│
      │                                                                                                 ▐│
      │ Kẹt ────────────────────────────────────────────────────────────────────────────────────────── 1▐│
      │ ✕ Refunds                                                                    shop-api · chờ bank▐│
@@ -21,12 +23,10 @@
      │ ● Tìm kiếm đơn                                                                          Cửa hàng▐│
      │                                                                                                 ▐│
      │ Đợi người khác ─────────────────────────────────────────────────────────────────────────────── 2▐│
-     │ ○ Duyệt ảnh chụp màn hình                                                         Lan · từ 22/12▐│
-     │ ○ Ảnh sản phẩm mới                                                              khách · từ 21/12▐│
-     │                                                                                                 ▐│
+     │ ○ Duyệt ảnh chụp màn hình                                                         Lan · từ 22/12 │
+     │ ○ Ảnh sản phẩm mới                                                              khách · từ 21/12 │
+     │                                                                                                  │
      │ Chưa làm ───────────────────────────────────────────────────────────────────────────────────── 2 │
      │ · Tắt kho sao lưu cũ                                                                       05/01 │
-     │ · Mời 20 người thử bản beta                                                             chưa hẹn │
-     │                                                                                                  │
      ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
      ↑ ↓ dòng   ← → mục   / lệnh   ? phím   Esc quay lại
