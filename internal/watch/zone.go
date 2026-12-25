@@ -91,7 +91,7 @@ func (u *ui) wheel(by int) {
 		default:
 			u.accountsKey("up")
 		}
-	case u.view == "dates" || u.view == "quota":
+	case u.view == "dates" || u.view == "quota" || u.view == "back" || u.view == "find":
 		u.step(sign(by))
 	case u.view == "":
 		u.scroll, u.stay = max(u.scroll+by, 0), true

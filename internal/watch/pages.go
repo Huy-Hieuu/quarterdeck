@@ -14,8 +14,8 @@ import (
 // page draws one of the pages in a panel of its own.
 func (u *ui) page(g *grid, x, y, w, h int) {
 	p, t := u.p, u.words.T
-	titles := map[string]string{"quota": u.quotaTitle(), "week": t("week"), "dates": t("dates"), "work": t("ledger"), "tasks": t("tasksTitle"), "notes": t("notesName"), "fleet": t("fleet"), "closely": t("ringReadLong")}
-	keys := map[string]string{"quota": "/q", "week": "/n", "dates": "/d", "work": "/l", "notes": "/i", "fleet": "/a", "tasks": "/t"}
+	titles := map[string]string{"quota": u.quotaTitle(), "week": t("week"), "dates": t("dates"), "work": t("ledger"), "tasks": t("tasksTitle"), "notes": t("notesName"), "fleet": t("fleet"), "closely": t("ringReadLong"), "back": t("backTitle", "t", u.words.When(u.since, u.now().Unix(), false)), "find": t("findTitle")}
+	keys := map[string]string{"quota": "/q", "week": "/n", "dates": "/d", "work": "/l", "notes": "/i", "fleet": "/a", "tasks": "/t", "back": "/b", "find": "//"}
 	z := u.zone("close", func() { u.toggle(u.view) })
 	b := box{line: p.Vio, title: titles[u.view], key: keys[u.view], right: "esc " + strings.ToLower(t("close")), rightZone: z}
 	switch u.view {
@@ -49,6 +49,8 @@ func (u *ui) page(g *grid, x, y, w, h int) {
 		}
 	}
 	switch u.view {
+	case "back", "find":
+		u.foundPage(g, ix, y+2, iw, room)
 	case "notes":
 		u.notesPage(g, ix, y+2, iw, room)
 	case "fleet":
@@ -1304,7 +1306,7 @@ func (u *ui) keysPage(g *grid) {
 		{"/", "kLead", func() { u.lead = true }},
 		{"/v", "kPic", order('v')}, {"/0", "kLater", order('0')}, {"/c", "kFinalKey", order('c')}, {"/x", "kSkipKey", order('x')}, {"/w", "kRewriteKey", order('w')},
 		{"/t", "tasksTitle", order('t')}, {"/a", "fleet", order('a')}, {"/q", "quotaName", order('q')}, {"/d", "dates", order('d')}, {"/l", "kLedger", order('l')},
-		{"/n", "week", order('n')}, {"/i", "notesName", order('i')}, {"/+  /e", "kAdd", order('+')}, {"/o", "kLink", order('o')}, {"/m", "kNew", order('m')},
+		{"/n", "week", order('n')}, {"/i", "notesName", order('i')}, {"/b", "kBack", order('b')}, {"//", "kFind", order('/')}, {"/f", "kFocusKey", order('f')}, {"/+  /e", "kAdd", order('+')}, {"/o", "kLink", order('o')}, {"/m", "kNew", order('m')},
 		{"/g", "kTheme2", order('g')}, {"/r", "kReload", order('r')}, {"Esc", "kLeave", nil}, {"Ctrl-C", "kQuit", named("ctrl-c")}}
 	if u.snap.Can.Forward {
 		i := slices.IndexFunc(list, func(k row) bool { return k.word == "kFinalKey" })

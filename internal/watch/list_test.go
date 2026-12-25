@@ -2,6 +2,7 @@ package watch
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -335,5 +336,60 @@ func TestOldCardSaysWhatItLacks(t *testing.T) {
 	text := s.paint(170, 50).String()
 	if !strings.Contains(text, "This card does not give enough background yet") || strings.Contains(text, "Storage · Storage") {
 		t.Error(text)
+	}
+}
+
+// What comes in a focus is kept away and silent, and the page names it after.
+func TestFocusKeepsNewThingsAway(t *testing.T) {
+	s := newStage(t, "en", "dark")
+	from := s.now().Unix() - 60
+	snap := s.snap
+	snap.Marks = append(snap.Marks, focusMark+strconv.FormatInt(from, 10))
+	s.update(snap)
+	before := len(s.open())
+	a := snap.Asks[0]
+	a.ID, a.Rev, a.Question, a.Since, a.Urgent, a.Fold, a.Answer = "new", "new1", "Stop the press?", from+30, true, "", nil
+	snap.Asks = append(snap.Asks, a)
+	s.bell = false
+	s.update(snap)
+	text := s.paint(140, 40).String()
+	if len(s.open()) != before || s.bell || strings.Contains(text, "Stop the press?") {
+		t.Fatalf("it came through: %d of %d, bell %v", len(s.open()), before, s.bell)
+	}
+	hasAll(t, text, "· 1 kept", "· 1 cannot wait")
+	snap.Marks = nil
+	s.update(snap)
+	if len(s.open()) != before+1 || !s.bell {
+		t.Fatalf("it does not come after the focus: %d of %d, bell %v", len(s.open()), before, s.bell)
+	}
+	s.showBack()
+	hasAll(t, s.paint(140, 40).String(), "New since", "Stop the press?")
+}
+
+// The box of the search takes every key, on a phone as well.
+func TestFindOnBothScreens(t *testing.T) {
+	for _, w := range []int{45, 140} {
+		s := newStage(t, "en", "dark")
+		s.paint(w, 38)
+		s.showFind()
+		s.key(tty.Key{Rune: 'q'})
+		s.asking, s.hits = false, []model.Hit{{Title: "Old story", Lines: []string{"first line", "second line"}, Line: 1}}
+		hasAll(t, s.paint(w, 38).String(), "› q", "Old story", "second line")
+		s.key(tty.Key{Name: "down"})
+		s.key(tty.Key{Name: "enter"})
+		hasAll(t, s.paint(w, 38).String(), "first line")
+		s.key(tty.Key{Name: "esc"})
+		if s.view != "" || s.typing != "" {
+			t.Fatalf("Esc leaves %q open, typing %q", s.view, s.typing)
+		}
+	}
+}
+
+func hasAll(t *testing.T, text string, list ...string) {
+	t.Helper()
+	for _, w := range list {
+		if !strings.Contains(text, w) {
+			t.Fatalf("no %q in\n%s", w, text)
+		}
 	}
 }

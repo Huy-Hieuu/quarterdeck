@@ -4,6 +4,7 @@ import (
 	"math"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
@@ -184,6 +185,8 @@ func (u *ui) phone(g *grid) {
 func (u *ui) cardKeys() []hint {
 	t := u.words.T
 	switch {
+	case u.view == "find":
+		return []hint{{"↑ ↓", t("kRow"), "", nil}, {"⏎", t("kOpen"), "", nil}, {"Esc", t("goBack"), "back", u.back}}
 	case u.typing == "talk" && u.dueOf(u.find(u.target)) != nil:
 		return []hint{{"⏎", t("move"), "", nil}, {"Esc", t("goBack"), "", nil}}
 	case u.typing == "talk":
@@ -206,6 +209,9 @@ func (u *ui) cardKeys() []hint {
 			list[1] = hint{"←", t("allMates"), "mates:back", func() { u.toMate("") }}
 		case u.view == "tasks":
 			list = []hint{list[0], {"⏎", t("kMate"), "mates:open", func() { u.openMate(max(u.sel, 0)) }}, list[1]}
+		}
+		if u.view == "back" {
+			list[1] = hint{"⏎", t("kOpen"), "", nil}
 		}
 		if u.view == "quota" && u.withSessions() {
 			switch m := u.going; {
@@ -362,6 +368,18 @@ func (u *ui) status(g *grid, x, y, w int) {
 		}
 		x = g.Text(x, y, t("nUnread", "n", num(len(news))), ink, look{Zn: z}) + 3
 	}
+	if u.focused > 0 {
+		z := u.zone("focus", u.toggleFocus)
+		k, now := u.kept()
+		x = g.Text(x, y, "◐ "+say.HM(u.focused+int64(focusFor/time.Second)), p.Run, look{At: bold, Zn: z}) + 1
+		if k > 0 {
+			x = g.Text(x, y, t("focusKept", "n", num(k)), p.Mut, look{Zn: z}) + 1
+		}
+		if now > 0 { // it does not ring and does not say what: the screen may be shared
+			x = g.Text(x, y, t("focusNow", "n", num(now)), p.Bad, look{At: bold, Zn: z}) + 1
+		}
+		x += 2
+	}
 	if tabs {
 		for _, v := range sections[1:] {
 			name := t(map[string]string{"fleet": "fleet", "tasks": "tasksName", "quota": "quotaName", "dates": "dates", "work": "ledger"}[v])
@@ -436,6 +454,9 @@ func (u *ui) foldedWords(n int) string { return u.words.T("moreOnes", "n", num(n
 // quiet are the rows under the decisions: what is folded, and in one line what
 // the agents only told each other.
 func (u *ui) quiet() (out []quietRow) {
+	if u.missed != nil {
+		out = append(out, quietRow{"back", u.backWords(), u.showBack})
+	}
 	if n := u.folded(); n > 0 {
 		out = append(out, quietRow{"rest", u.foldedWords(n), func() { u.toggle("work") }})
 	}

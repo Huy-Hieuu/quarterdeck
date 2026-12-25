@@ -112,15 +112,23 @@ func (t *tail) print() {
 // ui is the state of the view. Only the loop touches it; work that takes time
 // runs elsewhere and hands its result back as a function in do.
 type ui struct {
-	opt    Options
-	words  *say.Words
-	screen *tty.Screen
-	link   *link
-	ctx    context.Context
-	do     chan func()
-	now    func() time.Time
-	rung   map[string]bool // what the bell rang for
-	bell   bool            // it rings with the next picture
+	opt     Options
+	words   *say.Words
+	screen  *tty.Screen
+	link    *link
+	ctx     context.Context
+	do      chan func()
+	now     func() time.Time
+	focused int64       // when the focus began that is on, else 0
+	missed  *model.Away // what came in this time was not looked at yet
+	greeted int64       // the absence that was already named
+	since   int64       // the page "back" starts here
+	query   string      // of the page "find"
+	hits    []model.Hit
+	asking  bool            // the answer is on its way
+	unfold  bool            // the chosen row shows all its lines
+	rung    map[string]bool // what the bell rang for
+	bell    bool            // it rings with the next picture
 
 	// How it looks.
 	p        *paint.Theme
@@ -413,6 +421,9 @@ func (u *ui) open() []*model.Ask {
 			cards = len(out)
 		}
 		if a.ID == u.cur && a.Fold != "closed" || a.Fold == "" || u.all && a.Fold != "closed" && a.Fold != "answered" {
+			if u.keptAway(a) {
+				continue
+			}
 			if (a.ID == u.held || a.Open() && u.answered[a.ID] == 0) && !(a.Work && slices.ContainsFunc(out[:cards], func(b *model.Ask) bool { return covers(b, a) })) {
 				out = append(out, a)
 			}
@@ -554,7 +565,9 @@ func (u *ui) update(s *model.Snapshot) {
 	}
 	u.remind()
 	if !first {
-		u.notice(was, s)
+		if u.focused == 0 {
+			u.notice(was, s)
+		}
 		u.bounced(was, s)
 	}
 	u.arrived(first)
@@ -887,6 +900,8 @@ func (u *ui) step(by int) {
 		n = len(u.mates().rows)
 	case "quota":
 		n = len(u.accounts(0))
+	case "back", "find":
+		n, u.unfold = len(u.foundRows()), false
 	}
 	u.sel = max(-1, min(u.sel+by, n-1))
 }
@@ -952,6 +967,12 @@ func (u *ui) key(k tty.Key) bool {
 			u.rue.text += string(k.Rune)
 		}
 		return true
+	case u.view == "find":
+		if u.typing == "" { // it was left by a way that ends typing
+			u.typing, u.field = "find", newField(u.query)
+		}
+		u.findKey(k)
+		return true
 	case u.typing != "":
 		u.edit(k)
 		return true
@@ -971,7 +992,7 @@ func (u *ui) key(k tty.Key) bool {
 	u.slip = slip{}
 	switch {
 	case u.view == "dates" && u.datesKey(k.Name), u.view == "work" && u.workKey(k.Name), u.view == "fleet" && u.fleetKey(k.Name),
-		u.view == "tasks" && u.tasksKey(k.Name), u.view == "quota" && u.quotaKey(k.Name):
+		u.view == "back" && u.foundKey(k.Name), u.view == "tasks" && u.tasksKey(k.Name), u.view == "quota" && u.quotaKey(k.Name):
 		return true
 	}
 	card := u.view == "" || u.view == "pic"

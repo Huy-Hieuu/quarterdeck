@@ -1,13 +1,12 @@
  ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt    14:19
- ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
- ╭─ Phím ───── chuột và chạm làm được hết ─╮▐
+ ╭─ Phím ───── chuột và chạm làm được hết ─╮
  │                                         │▐
  │  1-9        chọn                        │▐
  │  a-z        nhắn mate, hoặc hỏi trợ lý  │▐
  │  Tab        xem trước từng lựa chọn t…  │▐
  │  ⏎          chọn cái đang xem           │▐
  │  ← →        thẻ trước, thẻ sau          │▐
- │  ↑ ↓        dòng trước, dòng sau        │
+ │  ↑ ↓        dòng trước, dòng sau        │▐
  │  ⌫          hoàn tác                    │
  │  y  n       trả lời đề nghị của trợ lý  │
  │  /          mọi lệnh trong một bảng     │
@@ -24,6 +23,9 @@
  │  /l         sổ việc: xong hay chưa      │
  │  /n         7 ngày                      │
  │  /i         Ghi chú của agent           │
+ │  /b         có gì mới                   │
+ │  //         tìm                         │
+ │  /f         tập trung: giữ hết tin mớ…  │
  │  /+  /e     thêm một hẹn                │
  │  /o         mở liên kết                 │
  │  /m         đến thẻ mới                 │
@@ -33,6 +35,4 @@
  │  Ctrl-C     thoát                       │
  │                                         │
  ╰─────────────────────────────────────────╯
-                   ▛▀▀ ▀▀▖
-                   ▌  ●  ▌
                    ▝▀▀ ▀▀▘

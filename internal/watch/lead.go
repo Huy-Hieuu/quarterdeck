@@ -261,6 +261,8 @@ func (u *ui) orders() [][]order {
 		{'l', low("ledger"), func() { u.toggle("work") }, false},
 		{'n', low("week"), func() { u.toggle("week") }, false},
 		{'i', low("notesName"), func() { u.toggle("notes") }, false},
+		{'b', t("kBack"), u.showBack, false},
+		{'/', t("kFind"), u.showFind, false},
 	}, {
 		{'c', t("kOwn"), func() { u.openFinal("", "") }, !card},
 		{'x', t("kSkip"), func() { u.wayOut(model.Skip) }, !card},
@@ -275,6 +277,7 @@ func (u *ui) orders() [][]order {
 		{'+', t("kAddDate"), func() { u.writeDate(nil) }, false},
 		{'e', t("kEditDate"), u.editDateRow, u.view != "dates" || u.sel < 0},
 		{'r', t("reload"), u.reload, false},
+		{'f', t(map[bool]string{false: "kFocus", true: "kUnfocus"}[u.focused > 0]), u.toggleFocus, false},
 		{'g', t("kTheme"), u.nextTheme, false},
 		{'<', t("kNarrow"), func() { u.widen(-1) }, u.narrow},
 		{'>', t("kWide"), func() { u.widen(1) }, u.narrow},

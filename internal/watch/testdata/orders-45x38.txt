@@ -2,30 +2,30 @@
  ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
  ◆ data · đợi 19 giờ                   1 / 7▐
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
-   Storage · Backups                        ▐
-   Chuyển bản sao lưu sang kho mới trên     ▐
-   PROD?                                    ▐
-          ╭─ / ───────────── esc ─╮         ▐
-   Bối cản│ s nhà                 │         ▐
-   Mỗi đêm│ a đội                 │ được
-   sao lưu│ t việc                │hì mất
-   nhiều n│ q quota               │o nằm ở
-   kho cũ,│ d lịch                │ trước
-   chúng t│ l sổ việc             │g từ
-   kho mới│ n 7 ngày              │
-   Agent k│ i ghi chú của agent   │ hợp
-   đồng tr│ c tự viết             │
- ▀▀▀▀▀▀▀▀▀│ x bỏ qua              │▀▀▀▀▀▀▀▀▀
-          │ w viết lại            │
-  Hiện tại│ 0 để sau              │
- ╭─────╮  │ v chi tiết            │─────╮
- │ App │─▸│ o mở liên kết         │o cũ │
- ╰─────╯  │ h gửi lại             │─────╯
-          │ m mới                 │
-  1 Chuyển│ z hoàn tác            │
- ╭─────╮  │ + thêm hẹn            │━━━━━━┓
- │ App │─▸│ e sửa hẹn             │o mới ┃
- ╰─────╯  │ r tải lại             │━━━━━━┛
+   Storage╭─ / ───────────── esc ─╮         ▐
+   Chuyển │ s nhà                 │trên     ▐
+   PROD?  │ a đội                 │         ▐
+          │ t việc                │         ▐
+   Bối cản│ q quota               │         ▐
+   Mỗi đêm│ d lịch                │ được
+   sao lưu│ l sổ việc             │hì mất
+   nhiều n│ n 7 ngày              │o nằm ở
+   kho cũ,│ i ghi chú của agent   │ trước
+   chúng t│ b có gì mới           │g từ
+   kho mới│ / tìm                 │
+   Agent k│ c tự viết             │ hợp
+   đồng tr│ x bỏ qua              │
+ ▀▀▀▀▀▀▀▀▀│ w viết lại            │▀▀▀▀▀▀▀▀▀
+          │ 0 để sau              │
+  Hiện tại│ v chi tiết            │
+ ╭─────╮  │ o mở liên kết         │─────╮
+ │ App │─▸│ h gửi lại             │o cũ │
+ ╰─────╯  │ m mới                 │─────╯
+          │ z hoàn tác            │
+  1 Chuyển│ + thêm hẹn            │
+ ╭─────╮  │ e sửa hẹn             │━━━━━━┓
+ │ App │─▸│ r tải lại             │o mới ┃
+ ╰─────╯  │ f tập trung           │━━━━━━┛
           │ g màu                 │còn nữa ↓
   1 Chuyển│ < hẹp lại             │
  ╭─ Nhắn d│ > rộng ra             │────────╮
