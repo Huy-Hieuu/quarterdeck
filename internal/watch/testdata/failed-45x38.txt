@@ -3,31 +3,31 @@
  Storage · Chuyển bản sao lưu sang kho mới
  trên PROD?
  ───────────────────────────────────────────
- ▎     Bắt đầu tối nay, bản cũ giữ thêm 30
- ▎     ngày.
- ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
- ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-   2   Chưa
-       Hai kho chạy song song, hỏi lại sau
-       một tuần.
- ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+
+ Chưa rõ
+ Chưa đo lấy lại toàn bộ mất bao lâu vào
+ buổi trưa, lúc cửa hàng đông khách.
+
+ ↗ git.example.com/data/pull/91
 
    /c  Chốt bằng lời của bạn
 
    x   Bỏ qua           0   Để sau
 
-   w   Chưa hiểu, viết lại                  ▐
-                                            ▐
-                                            ▐
-                ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
-                  Dana cần trước ngày nào?  ▐
-                ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+   w   Chưa hiểu, viết lại
+
+
+                ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+                  Dana cần trước ngày nào?
+                ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
                          Đã gửi data · 14:19▐
                        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
                          Dana trả bằng gì?  ▐
                        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
   ✕ Chưa gửi được cho data ↻ gửi lại · 14:19▐
                                             ▐
+
+  1 Chuyển   2 Chưa   /c Chốt
  ╭─ Nhắn data ─────────────────────────────╮
  │ Lời của bạn tới thẳng data. Chưa chốt…  │
  ╰─────────────────────────────────────────╯

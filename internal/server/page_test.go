@@ -30,12 +30,12 @@ const payload = `~' zz-a='1' " zz-b="1"><zz-evil zz-c></zz-evil><script>zz()</sc
 
 // The codes below are written by quarterdeck itself and never come from a
 // record. Source.State and Repeat.State are not in the list: the pages must
-// hold even when one of them is a surprise. Ask.Context is on no page: it goes
+// hold even when one of them is a surprise. Ask.Talk is on no page: it goes
 // to the clipboard. What was asked, said and done before belongs to rows of the work file, and
 // only the terminal shows those as a card.
 var codes = map[string]bool{"Snapshot.Run": true, "Snapshot.Demo": true, "Snapshot.Lang": true, "Ask.Fold": true, "Ask.Rev": true, "Ask.Home": true, "Ask.Title": true,
 	"Turn.Err": true, "Turn.On": true, "Answer.State": true, "Answer.Rev": true, "Task.State": true, "Agent.State": true, "Seg.State": true, "Task.Wait": true, "Task.From": true,
-	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Was": true, "Answer.Ask": true, "Answer.Kind": true, "Pic.ID": true, "Ask.Context": true, "Ask.Mine": true, "Ask.Says": true, "Ask.Stand": true, "Ask.Next": true, "Past.Text": true, "Date.From": true, "Job.State": true, "Piece.Key": true, "Piece.State": true, "Account.ID": true, "Account.Provider": true}
+	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Was": true, "Answer.Ask": true, "Answer.Kind": true, "Pic.ID": true, "Ask.Talk": true, "Ask.Mine": true, "Context.About": true, "Context.Needs": true, "Context.Wait": true, "Context.Because": true, "Context.Unsure": true, "Effect.Does": true, "Effect.Gain": true, "Effect.Lose": true, "Effect.Undo": true, "Ask.Says": true, "Ask.Stand": true, "Ask.Next": true, "Past.Text": true, "Date.From": true, "Job.State": true, "Piece.Key": true, "Piece.State": true, "Account.ID": true, "Account.Provider": true}
 
 // poison adds the payload to every text of a snapshot and notes which fields
 // had one. Equal texts stay equal, so names still match.

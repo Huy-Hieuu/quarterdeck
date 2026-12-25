@@ -639,7 +639,7 @@ func (u *ui) bounced(was, is *model.Snapshot) {
 		if a := u.find(id); a == nil || a.Answer != nil && a.Answer.State != "failed" || a.Answer == nil && a.Rev == old.Rev {
 			continue
 		}
-		copied := withTalk(x.Text, old.Context)
+		copied := withTalk(x.Text, old.Talk)
 		if u.done != nil && u.done.about == id {
 			u.done = nil
 			u.stop(undoing)
@@ -1259,7 +1259,7 @@ func (u *ui) decide(a *model.Ask, i int, text, label, kind string) {
 	if i < 0 && kind == "" {
 		mine.final = text
 	}
-	copied := withTalk(text, a.Context)
+	copied := withTalk(text, a.Talk)
 	body := map[string]any{"id": id, "rev": a.Rev, "text": text, "kind": kind}
 	go func() {
 		var no struct{ Err string }

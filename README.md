@@ -485,14 +485,22 @@ Your first mate, or any script, writes one JSON file for each decision into the 
   "project": "Storage",
   "topic": "Backups",
   "question": "Switch the backups to the new storage?",
-  "why": "The new storage costs half, and a full restore from it worked.",
+  "about": "Every night a copy of all shop data is saved. Today it goes to the old storage for $80 a month. Last week we brought back 40 orders from the new one, and all were right.",
+  "needs": "The agent may not change a paid contract by itself.",
+  "wait": "Both storages are paid until you decide. The old contract renews on the 31st.",
+  "because": "The restore test passed, and it halves the price from the first day.",
+  "unsure": "How long a full restore takes at noon was not measured.",
   "options": [
     {
-      "label": "Switch", "why": "Starts tonight. The old copies stay for 30 days.", "recommended": true, "reply": "switch",
+      "label": "Switch", "recommended": true, "reply": "switch",
+      "does": "The agent points tonight's copy at the new storage and tells you in the morning.",
+      "gain": "Half the price", "lose": "The old storage goes away after 30 days", "undo": "Easy for 30 days: one setting",
       "flow": ["App", "Nightly copy", "New store"], "end": { "text": "Half the price", "tone": "good" }
     },
     {
-      "label": "Not now", "why": "Both run side by side, asked again in a week.", "reply": "not now",
+      "label": "Not now", "reply": "not now",
+      "does": "Nothing changes. The agent asks again in a week.",
+      "gain": "One more week to watch the new storage", "lose": "You pay for both", "undo": "Nothing to undo",
       "flow": ["App", "Nightly copy", "Both stores"], "end": { "text": "You pay for both", "tone": "warn" }
     }
   ],
@@ -508,6 +516,24 @@ After them it is the plain `repo` of the backlog row or the `project` of the tas
 When none of them names it, the card says "project unknown", never a guess.
 The name of the file does not matter, as long as it ends with `.json`.
 The words of the card replace those of the record, and the full record stays one key away.
+
+Write a card as if you ask your manager: everything needed to decide, in full sentences and plain words.
+
+| field | what it says | length |
+| --- | --- | --- |
+| `question` | what to decide | up to 110 characters |
+| `about` | what the thing is, how it is today, one real example | 1 to 4 sentences |
+| `needs` | why the person has to decide and not the agent | 1 or 2 sentences |
+| `wait` | what happens without a decision, with the date if there is one | sentences |
+| `because` | why the recommended choice is recommended | 1 or 2 sentences |
+| `unsure` | what was not checked, may be left out | sentences |
+| `does` of an option | what happens right after it is picked, and who does it | sentences |
+| `gain`, `lose`, `undo` of an option | what it gives, what it costs, whether it can be changed back | up to 90 characters |
+
+A sentence has up to 160 characters.
+The card shows all of it, and scrolls with the wheel, `PgUp`, `PgDn` and the space bar when it is higher than the screen.
+With two or more options `quarterdeck card check` wants `about`, `wait`, and `gain` and `lose` of every option, and `because` when one is recommended.
+An older card with only `why` still works and says that background is missing.
 
 The flows compare the choices, so the reader sees what each one leads to:
 
@@ -595,7 +621,7 @@ What your agents know comes from the `work` file:
 Work with the state `you` waits for you, in one list with the decisions.
 `act` says what you have to do, and `date` until when.
 `card` names the decision that stands for it (`asks[].id` of `quarterdeck --json`), so that nothing waits twice.
-`why`, `now`, `facts` and `options` are the fields of a [decision card](#decision-cards), and `quarterdeck card check` reads a work file too.
+`about`, `needs`, `wait`, `because`, `unsure`, `why`, `now`, `facts` and `options` are the fields of a [decision card](#decision-cards), and `quarterdeck card check` reads a work file too.
 Your pick goes the same way as an answer to the first mate.
 Without options there are two that always work: done, and tomorrow, which hides it until 08:00 unless it is due before that.
 `unread` with one to four short lines in `news` is an answer for you, on work in any state: it stands in a second, quiet part of the list and is not counted as a decision.
@@ -632,7 +658,8 @@ A work file is written again each time. A log only grows, so it also knows what 
 | `at` | when it was said |
 
 A line only needs `subject`, `kind`, `at` and what changed; `null` takes a value away.
-`body`, `mine`, `until`, `options`, `card` and `urgent` belong to one `ask` or `result` and are gone with the next one.
+An `ask` with `options` also takes `about`, `needs`, `wait`, `because` and `unsure` of a [decision card](#decision-cards).
+They, `body`, `mine`, `until`, `options`, `card` and `urgent` belong to one `ask` or `result` and are gone with the next one.
 A new `result` takes the place of the one you did not read, and the older one is under it as history.
 A line that is not sound is left out, and the first line of the live view says so.
 

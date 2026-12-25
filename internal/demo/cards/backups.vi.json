@@ -12,6 +12,11 @@
     "Thời gian",
     "Rủi ro"
   ],
+  "about": "Mỗi đêm toàn bộ dữ liệu cửa hàng được sao lưu một bản, để hỏng ổ đĩa thì mất nhiều nhất một ngày. Hiện bản sao nằm ở kho cũ, giá 80 $ một tháng. Tuần trước chúng tôi lấy lại thử 40 đơn hàng từ kho mới, và cả 40 đơn đều đúng.",
+  "needs": "Agent không được tự đổi PROD hay hợp đồng trả tiền.",
+  "wait": "Hai kho cùng chạy và cùng tính tiền, 120 $ một tháng. Hợp đồng kho cũ tự gia hạn thêm một năm vào ngày 31.",
+  "because": "Lần lấy lại thử đã đúng, và tiền giảm một nửa ngay từ ngày đầu.",
+  "unsure": "Chưa đo lấy lại toàn bộ mất bao lâu vào buổi trưa, lúc cửa hàng đông khách.",
   "options": [
     {
       "label": "Chuyển",
@@ -31,7 +36,11 @@
       "end": {
         "text": "Rẻ bằng nửa",
         "tone": "good"
-      }
+      },
+      "does": "Agent cho bản sao đêm nay chạy sang kho mới lúc 02:00, sáng mai báo lại bạn.",
+      "gain": "Rẻ bằng nửa, 40 $ một tháng thay vì 80 $",
+      "lose": "Kho cũ chỉ còn đọc được, và đóng sau 30 ngày",
+      "undo": "Dễ trong 30 ngày: đổi một dòng cài đặt, không mất dữ liệu"
     },
     {
       "label": "Chưa",
@@ -50,7 +59,11 @@
       "end": {
         "text": "Trả tiền cả hai kho",
         "tone": "warn"
-      }
+      },
+      "does": "Không đổi gì. Agent hỏi lại sau một tuần.",
+      "gain": "Có thêm một tuần để theo dõi kho mới",
+      "lose": "Trả tiền cả hai kho, và hợp đồng cũ có thể tự gia hạn",
+      "undo": "Không có gì phải đổi lại"
     }
   ],
   "link": "https://git.example.com/data/pull/91",

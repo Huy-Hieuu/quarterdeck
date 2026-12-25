@@ -7,6 +7,11 @@
     "Tìm kiếm cũ",
     "Đơn hàng"
   ],
+  "about": "Nhân viên và khách tìm đơn hàng cũ theo tên hoặc số đơn. Tìm kiếm cũ mất tám giây, bản mới mất một giây. Ví dụ gõ \"Lan, tháng 5\" là ra ngay cả bốn đơn.",
+  "needs": "Khách sẽ nhìn thấy thay đổi này, và agent không tự quyết thứ khách thấy.",
+  "wait": "Không có gì hỏng. Mọi người vẫn phải chờ tám giây cho mỗi lần tìm.",
+  "because": "11 người này tìm đơn cả ngày, nên có lỗi là biết ngay mà khách không thấy.",
+  "unsure": "Chưa thử với hơn 200 người dùng cùng lúc.",
   "options": [
     {
       "label": "Nhân viên",
@@ -21,7 +26,11 @@
       "end": {
         "text": "1 giây, ít rủi ro",
         "tone": "good"
-      }
+      },
+      "does": "Agent bật cho 11 nhân viên ngay hôm nay.",
+      "gain": "Họ đỡ mất giờ nhất, và báo lỗi cho mình",
+      "lose": "Khách phải chờ thêm một tuần",
+      "undo": "Một nút bật tắt, về như cũ trong một phút"
     },
     {
       "label": "Một phần khách",
@@ -35,7 +44,11 @@
       "end": {
         "text": "Lỗi thì khách thấy",
         "tone": "warn"
-      }
+      },
+      "does": "Agent bật cho một phần mười khách, chọn ngẫu nhiên.",
+      "gain": "Biết khách dùng ra sao",
+      "lose": "Có lỗi thì khách nhìn thấy",
+      "undo": "Một nút bật tắt, về như cũ trong một phút"
     },
     {
       "label": "Tất cả",
@@ -49,7 +62,11 @@
       "end": {
         "text": "Không còn bản cũ",
         "tone": "warn"
-      }
+      },
+      "does": "Agent bật cho tất cả và tắt tìm kiếm cũ.",
+      "gain": "Hôm nay ai cũng tìm nhanh hơn",
+      "lose": "Không còn bản cũ để quay về ngay",
+      "undo": "Khoảng một giờ, vì phải dựng lại chỉ mục cũ"
     }
   ],
   "link": "https://git.example.com/shop/pull/214",

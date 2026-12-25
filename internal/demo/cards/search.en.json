@@ -7,6 +7,11 @@
     "Old search",
     "Orders"
   ],
+  "about": "Staff and customers look up old orders by name or number. The old search takes eight seconds, the new one takes one. For example, \"Miller, May\" finds all four orders at once.",
+  "needs": "Customers will see it, and the agent does not decide what customers see.",
+  "wait": "Nothing breaks. Everybody goes on waiting eight seconds for each search.",
+  "because": "Eleven people search all day, so a mistake shows up fast and no customer sees it.",
+  "unsure": "It was not tried with more than 200 people at once.",
   "options": [
     {
       "label": "Staff",
@@ -21,7 +26,11 @@
       "end": {
         "text": "1 second, little risk",
         "tone": "good"
-      }
+      },
+      "does": "The agent switches it on for the eleven people of the staff today.",
+      "gain": "They save the most time, and they report mistakes",
+      "lose": "Customers wait for another week",
+      "undo": "One switch, back in a minute"
     },
     {
       "label": "Some customers",
@@ -35,7 +44,11 @@
       "end": {
         "text": "Customers see a bug",
         "tone": "warn"
-      }
+      },
+      "does": "The agent switches it on for one customer in ten, picked at random.",
+      "gain": "We learn how customers use it",
+      "lose": "A mistake is seen by customers",
+      "undo": "One switch, back in a minute"
     },
     {
       "label": "Everyone",
@@ -49,7 +62,11 @@
       "end": {
         "text": "No old search left",
         "tone": "warn"
-      }
+      },
+      "does": "The agent switches it on for all and turns the old search off.",
+      "gain": "Everybody is faster today",
+      "lose": "There is no old search to fall back on",
+      "undo": "About an hour, the old index has to be built again"
     }
   ],
   "link": "https://git.example.com/shop/pull/214",

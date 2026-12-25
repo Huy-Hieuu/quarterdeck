@@ -113,7 +113,7 @@ func (u *ui) talkColumn(g *grid, x, y, w, h int) {
 	all, from, to := u.column0(a, w, 1<<10, o, list, seen, own)
 	tall := to + 2
 	if final { // the choices are gone for now, and the picture stays as it was
-		tall += optionsHeight(w, a.Options, u.narrow, 2) + 1
+		tall += u.optionsHeight(w, a.Options, u.narrow, 2) + 1
 	}
 	if a.Flows() && tall > h-4 { // whether the box has grown or not
 		all, from, to = u.column0(a, w, 0, o, list, seen, own)
@@ -138,16 +138,22 @@ func (u *ui) talkColumn(g *grid, x, y, w, h int) {
 		}
 	}
 	place()
+	more := false // there is a free row to say that it goes on
 	if len(list) > 0 && !o.putOff && (from < at || to > at+room) && room > 2 {
 		// The choices stay in reach while their own rows are not all in sight.
 		u.optionChips(g, x, bottom-1, w, list, seen, own)
 		bottom, room = bottom-1, room-1
 		if room > 6 {
 			room-- // some air
+			more = true
 		} else if u.short && own && room > 4 {
 			u.keyRow(g, x+1, bottom-1, w-1, append(u.waysOut(), hint{"0", u.words.T("later0"), "later", u.toggleLater}))
 			room--
 		}
+		place()
+	}
+	if !more && total > room && room > 6 {
+		room, more = room-1, true
 		place()
 	}
 	if o.phase == 0 || o.phase == 3 {
@@ -193,6 +199,9 @@ func (u *ui) talkColumn(g *grid, x, y, w, h int) {
 			g.Set(x+i, y+len(head), "─", p.Line, look{Zn: z})
 		}
 	}
+	if more && at+room < total {
+		g.Right(x+w, y+room, t("moreBelow"), p.Mut, look{Zn: u.zone("below", func() { u.wheel(max(room-3, 1)) })})
+	}
 	u.thumb(g, x+w, y, room, total, at)
 }
 
@@ -233,11 +242,30 @@ func (u *ui) column0(a *model.Ask, w, lanes int, o opening, list []model.Option,
 	}
 	if len(list) > 0 {
 		most := 2
-		put(piece{optionsHeight(w, list, u.narrow, most), func(g *grid, y int) {
+		put(piece{u.optionsHeight(w, list, u.narrow, most), func(g *grid, y int) {
 			u.options(g, 1, y, w, list, u.narrow, most, o.press, seen, p.Bg)
 		}}, gap(1))
 	}
 	to = max(from, rows()-1)
+	if !o.putOff && len(list) > 0 {
+		_, after := u.context(a)
+		for _, x := range after {
+			put(u.text(x.name, w, p.Mut, bold))
+			for _, s := range x.said {
+				put(u.text(s, w, p.Ink, 0))
+			}
+			put(gap(1))
+		}
+	}
+	if a.About != "" && !o.putOff && len(a.Links) > 0 {
+		for i, l := range a.Links {
+			put(piece{1, func(g *grid, y int) {
+				z := u.zone("link:"+num(i), func() { u.browse(l.URL) })
+				g.Text(1, y, cut("↗ "+shortURL(l.URL), w), p.Run, look{Zn: z})
+			}})
+		}
+		put(gap(1))
+	}
 	switch {
 	case own && u.narrow:
 		put(piece{6, func(g *grid, y int) {
@@ -277,10 +305,20 @@ func (u *ui) openingWords(a *model.Ask, w int) piece {
 	}
 	add(a.Question, p.Ink, bold, 0)
 	for _, s := range u.story(a) {
-		add(s, p.Mut, 0, 4)
+		add(s, p.Mut, 0, 0)
+	}
+	before, _ := u.context(a)
+	for _, x := range before {
+		head = append(head, line{}, line{text: x.name, ink: p.Mut, at: bold})
+		for _, s := range x.said {
+			add(s, p.Ink, 0, 0)
+		}
+	}
+	if u.thin(a) {
+		add(u.words.T("ctxThin"), p.Mut, 0, 0)
 	}
 	link := func() {
-		if len(a.Links) > 0 {
+		if len(a.Links) > 0 && a.About == "" { // else it stands at the end
 			head = append(head, line{text: cut("↗ "+shortURL(a.Links[0].URL), w-4), ink: p.Run, name: "link", do: func() { u.browse(a.Links[0].URL) }})
 		}
 	}

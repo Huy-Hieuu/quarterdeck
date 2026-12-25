@@ -1,5 +1,7 @@
 package agent
 
+import "github.com/Huy-Hieuu/quarterdeck/internal/card"
+
 // Row is one line of a section, as the person sees it. Only what the line has
 // is set.
 type Row struct {
@@ -16,8 +18,10 @@ type Row struct {
 	Who   string `json:"who,omitempty"`
 	Link  string `json:"link,omitempty"`
 
-	Clearable bool   `json:"clearable,omitempty"` // a task: it is safe to clear
-	Why       string `json:"why,omitempty"`       // and why it is, or is not
+	card.Context          // of a decision
+	Choices      []Choice `json:"choices,omitempty"`
+	Clearable    bool     `json:"clearable,omitempty"` // a task: it is safe to clear
+	Why          string   `json:"why,omitempty"`       // and why it is, or is not
 
 	Account string `json:"account,omitempty"` // the key of the account a session uses
 	Default bool   `json:"default,omitempty"` // sessions without a choice of their own use this account
@@ -32,6 +36,13 @@ type Row struct {
 	Forecast  string `json:"forecast,omitempty"` // in the words of the screen
 	Estimate  string `json:"estimate,omitempty"` // how long it lasts at the speed of the last hours, as a sentence
 	RunsOut   string `json:"runs_out,omitempty"` // the moment of that estimate, when there is one
+}
+
+// Choice is one option of a decision.
+type Choice struct {
+	Label       string `json:"label"`
+	Recommended bool   `json:"recommended,omitempty"`
+	card.Effect
 }
 
 // Limit is one limit of an account.

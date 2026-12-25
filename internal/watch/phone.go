@@ -1,6 +1,7 @@
 package watch
 
 import (
+	"cmp"
 	"strings"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
@@ -109,7 +110,8 @@ func (u *ui) closelyPage(g *grid, x, y, w, h int) {
 	for _, s := range u.story(a) {
 		list = append(list, u.text(s, w, p.Mut, 0), gap(1))
 	}
-	for _, x := range u.told(a, 0) {
+	before, after := u.context(a)
+	for _, x := range append(before, u.told(a, 0)...) {
 		if x.name != "" {
 			list = append(list, u.head(x.name, "", w, p.Mut))
 		}
@@ -131,7 +133,13 @@ func (u *ui) closelyPage(g *grid, x, y, w, h int) {
 			ink = p.Done
 		}
 		list = append(list, u.text(label, w, ink, bold))
-		for _, s := range []string{o.Detail, o.Why} {
+		said := []string{cmp.Or(o.Does, o.Detail), o.Why}
+		for _, x := range [][2]string{{"optGain", o.Gain}, {"optLose", o.Lose}, {"optUndo", o.Undo}} {
+			if x[1] != "" {
+				said = append(said, t(x[0])+": "+x[1])
+			}
+		}
+		for _, s := range said {
 			if s != "" {
 				list = append(list, u.text(cell.Clean(s), w, p.Mut, 0))
 			}
@@ -140,6 +148,9 @@ func (u *ui) closelyPage(g *grid, x, y, w, h int) {
 			list = append(list, u.text(u.sign.arrow+" "+a.Pic.Choices[i].Say, w, p.Run, 0))
 		}
 		list = append(list, gap(1))
+	}
+	for _, x := range after {
+		list = append(list, u.head(x.name, "", w, p.Mut), u.text(x.said[0], w, p.Ink, 0), gap(1))
 	}
 	for i, l := range a.Links {
 		list = append(list, piece{2, func(g *grid, y int) {

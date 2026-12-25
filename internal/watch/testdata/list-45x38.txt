@@ -8,9 +8,14 @@
    Corner Shop · Order search               ▐
    Ai được dùng tìm kiếm đơn hàng mới       ▐
    trước?                                   ▐
-   Tìm kiếm mới trả về một đơn cũ trong     ▐
-   một giây. Bản cũ mất tám giây.           ▐
-   ↗ git.example.com/shop/pull/214          ▐
+
+   Bối cảnh
+   Nhân viên và khách tìm đơn hàng cũ theo
+   tên hoặc số đơn. Tìm kiếm cũ mất tám
+   giây, bản mới mất một giây. Ví dụ gõ
+   "Lan, tháng 5" là ra ngay cả bốn đơn.
+   Khách sẽ nhìn thấy thay đổi này, và
+   agent không tự quyết thứ khách thấy.
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
   Hiện tại
@@ -21,12 +26,7 @@
  ─▸│ Đơn hàng │
    ╰──────────╯
 
-  1 Nhân viên nên chọn
- ┏━━━━━━━━━━━━━━┓  ╭──────────────╮
- ┃ 11 nhân viên ┃─▸│ Tìm kiếm mới │
- ┗━━━━━━━━━━━━━━┛  ╰──────────────╯
-   ╭──────────╮
-
+                                   còn nữa ↓
   1 Nhân…   2 Một p…   3 Tất cả   /c Chốt
  ╭─ Nhắn shop-api ─────────────────────────╮
  │ Lời của bạn tới thẳng shop-api. Chưa…   │

@@ -1,6 +1,7 @@
 package watch
 
 import (
+	"slices"
 	"strings"
 	"time"
 
@@ -87,7 +88,11 @@ func (u *ui) story(a *model.Ask) (out []string) {
 	if a.Work && todo != "" {
 		todo = u.words.T("toDo") + ": " + todo
 	}
-	for _, s := range []string{a.What, todo} {
+	what := a.What
+	if a.About != "" { // it says the same in full
+		what = ""
+	}
+	for _, s := range []string{what, todo} {
 		if s != "" {
 			out = append(out, s)
 		}
@@ -96,6 +101,26 @@ func (u *ui) story(a *model.Ask) (out []string) {
 		out = append(out, u.words.T("suggests")+": "+a.Recommend)
 	}
 	return out
+}
+
+// context are the parts of a card that let the person decide without asking
+// back: what stands before the choices, and what after them.
+func (u *ui) context(a *model.Ask) (before, after []told) {
+	add := func(to *[]told, name string, said ...string) {
+		if said = slices.DeleteFunc(said, func(s string) bool { return s == "" }); len(said) > 0 {
+			*to = append(*to, told{name: u.words.T(name), said: said})
+		}
+	}
+	add(&before, "ctxAbout", a.About, a.Needs)
+	add(&after, "ctxBecause", a.Because)
+	add(&after, "ctxWait", a.Wait)
+	add(&after, "ctxUnsure", a.Unsure)
+	return before, after
+}
+
+// thin reports a decision whose card does not say enough to decide on.
+func (u *ui) thin(a *model.Ask) bool {
+	return len(a.Options) > 1 && a.About == "" && !a.Unread && u.dueOf(a) == nil
 }
 
 // told is what a piece of work says for itself, under the name of each part:
@@ -182,7 +207,7 @@ func (u *ui) frame(a *model.Ask) box {
 		return b
 	}
 	b.lead, b.leadInk = u.project(a)
-	if !strings.EqualFold(a.Name, a.Project) {
+	if !slices.ContainsFunc(strings.Split(a.Project, " · "), func(s string) bool { return strings.EqualFold(s, a.Name) }) { // it says so already
 		b.title = a.Name
 	}
 	b.who = a.Agent + " · "

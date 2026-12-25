@@ -12,6 +12,11 @@
     "Time",
     "Risk"
   ],
+  "about": "Every night a copy of all shop data is saved, so that a broken disk loses one day at most. Today it goes to the old storage for $80 a month. Last week we brought back 40 orders from the new storage as a test, and all of them were right.",
+  "needs": "The agent may not change PROD or a paid contract by itself.",
+  "wait": "Both storages run and are paid until you decide, $120 a month. The old contract renews on the 31st for one more year.",
+  "because": "The restore test passed, and it halves the price from the first day.",
+  "unsure": "How long a full restore takes at noon, when the shop is busy, was not measured.",
   "options": [
     {
       "label": "Switch",
@@ -31,7 +36,11 @@
       "end": {
         "text": "Half the price",
         "tone": "good"
-      }
+      },
+      "does": "The agent points tonight's copy at the new storage at 02:00 and tells you in the morning.",
+      "gain": "Half the price, $40 a month instead of $80",
+      "lose": "The old storage is read only and goes away after 30 days",
+      "undo": "Easy for 30 days: one setting, no data is lost"
     },
     {
       "label": "Not now",
@@ -50,7 +59,11 @@
       "end": {
         "text": "You pay for both",
         "tone": "warn"
-      }
+      },
+      "does": "Nothing changes. The agent asks again in a week.",
+      "gain": "One more week to watch the new storage",
+      "lose": "You pay for both, and the contract may renew",
+      "undo": "Nothing to undo"
     }
   ],
   "link": "https://git.example.com/data/pull/91",

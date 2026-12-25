@@ -164,9 +164,9 @@ func TestReadAnswers(t *testing.T) {
 // them costs the choices, never the row.
 func TestReadChoicesOfARow(t *testing.T) {
 	b := []byte(`{"work":[
-	{"id":"photo","title":"Which photo?","group":"Shop","state":"you","card":"a/b","why":"It is missing.","now":["Page","Photo"],"options":[{"label":"Bread","why":"fast","recommended":true,"flow":["Use it","Go live"],"end":{"text":"Today","tone":"good"}},{"label":"Bakers","reply":"bakers","flow":["Take it","Go live"],"end":{"text":"Later"}}]},
+	{"id":"photo","title":"Which photo?","group":"Shop","state":"you","card":"a/b","why":"It is missing.","about":"We sell bread.","wait":"The queue stays.","because":"Fast.","now":["Page","Photo"],"options":[{"label":"Bread","why":"fast","gain":"More bread","lose":"Money","recommended":true,"flow":["Use it","Go live"],"end":{"text":"Today","tone":"good"}},{"label":"Bakers","gain":"More bread","lose":"Money","reply":"bakers","flow":["Take it","Go live"],"end":{"text":"Later"}}]},
 	{"title":"Bad","state":"you","date":"2026-12-24","options":[{"why":"no label"}]},
-	{"title":"Small","state":"you","group":"Shop","options":[{"label":"Yes"},{"label":"No"}]},
+	{"title":"Small","state":"you","group":"Shop","about":"We sell bread.","wait":"The queue stays.","options":[{"label":"Yes","gain":"More bread","lose":"Money"},{"label":"No","gain":"More bread","lose":"Money"}]},
 	{"title":"Plain","state":"you","date":"2026-12-24T15:00"}]}`)
 	p, bad, err := Read(b, now.Location())
 	if err != nil || bad != 1 || len(p.Work) != 4 {

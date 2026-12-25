@@ -1,36 +1,36 @@
  ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt    14:19
  ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
- ◆ data · đợi 19 giờ                   1 / 7
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-   Storage · Backups
-   Chuyển bản sao lưu sang kho mới trên
-   PROD?
-   Mỗi đêm một bản sao toàn bộ dữ liệu
-   được lưu lại. Kho mới rẻ bằng nửa, và
-   một lần khôi phục thử từ đó đã chạy
-   được.
-   ↗ git.example.com/data/pull/91
+   Storage · Backups                        ▐
+   Chuyển bản sao lưu sang kho mới trên     ▐
+   PROD?                                    ▐
+                                            ▐
+   Bối cảnh                                 ▐
+   Mỗi đêm toàn bộ dữ liệu cửa hàng được    ▐
+   sao lưu một bản, để hỏng ổ đĩa thì mất   ▐
+   nhiều nhất một ngày. Hiện bản sao nằm ở  ▐
+   kho cũ, giá 80 $ một tháng. Tuần trước   ▐
+   chúng tôi lấy lại thử 40 đơn hàng từ     ▐
+   kho mới, và cả 40 đơn đều đúng.          ▐
+   Agent không được tự đổi PROD hay hợp     ▐
+   đồng trả tiền.                           ▐
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+                                            ▐
+ Để sau, đến khi nào?                       ▐
+                                            ▐
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+   1   Sáng mai                             ▐
+       Hỏi lại lúc 08:00                    ▐
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+   2   Tuần sau                             ▐
+       Hỏi lại ngày 31/12                   ▐
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+   3   Khi có thay đổi                      ▐
+       Hiện lại khi bản ghi đổi             ▐
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
-
- Để sau, đến khi nào?
-
- ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-   1   Sáng mai
-       Hỏi lại lúc 08:00
- ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
- ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-   2   Tuần sau
-       Hỏi lại ngày 31/12
- ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
- ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-   3   Khi có thay đổi
-       Hiện lại khi bản ghi đổi
- ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
-
-
-
-
-
+                                   còn nữa ↓
  Kế tiếp: Storage · Xoá ba database thử… +7
       Giữ rồi trượt, hoặc chạm một cái
                    ▛▀▀ ▀▀▖

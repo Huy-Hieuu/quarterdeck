@@ -289,7 +289,7 @@ func (h *Hub) overlay(s *model.Snapshot) {
 // talk puts what was said about a decision on it.
 func (h *Hub) talk(a *model.Ask, agents []model.Agent) {
 	a.Thread = h.state.Threads[a.ID]
-	a.Context = say.In(h.cfg.Lang).Context(a.Thread)
+	a.Talk = say.In(h.cfg.Lang).Context(a.Thread)
 	at := slices.IndexFunc(agents, func(x model.Agent) bool { return x.Name == a.Agent })
 	if at < 0 || agents[at].State != model.Run || len(agents[at].Segs) == 0 {
 		return

@@ -1252,7 +1252,8 @@ func (u *ui) whole(g *grid) {
 		for _, s := range u.story(a) {
 			all = append(append(all, fold(s, w, 0)...), "")
 		}
-		for _, x := range u.told(a, 0) {
+		before, after := u.context(a)
+		for _, x := range append(append(before, after...), u.told(a, 0)...) {
 			if x.name != "" {
 				all = append(all, x.name)
 			}
@@ -1263,7 +1264,7 @@ func (u *ui) whole(g *grid) {
 		}
 		for i, o := range a.Options {
 			all = append(all, fold(num(i+1)+" "+o.Label, w, 0)...)
-			for _, s := range []string{o.Detail, o.Why} {
+			for _, s := range []string{o.Detail, o.Why, o.Does, o.Gain, o.Lose, o.Undo} {
 				if s != "" {
 					all = append(all, fold(s, w, 0)...)
 				}

@@ -1,10 +1,12 @@
 package watch
 
 import (
+	"cmp"
 	"math"
 	"strconv"
 	"strings"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/card"
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/paint"
@@ -228,17 +230,52 @@ func (u *ui) keycap(g *grid, x, y int, key string, bg color, z paint.Zone) {
 }
 
 // optionRows are the words under an option.
-func optionRows(o *model.Option, w, most int) []string {
+func (u *ui) optionRows(o *model.Option, w, most int) (out []optionRow) {
 	if most == 0 {
 		return nil
 	}
-	if o.Rec && o.Why != "" {
-		return []string{cut(cell.Clean(o.Why), w-8)}
+	first := cmp.Or(o.Does, o.Detail)
+	if o.Does == "" && o.Rec && o.Why != "" {
+		first = o.Why
 	}
-	if o.Detail == "" {
-		return nil
+	if first != "" {
+		for _, s := range fold(cell.Clean(first), w-8, 0) {
+			out = append(out, optionRow{text: s})
+		}
 	}
-	return fold(cell.Clean(o.Detail), w-8, most)
+	t := u.words.T
+	parts := [3][2]string{{t("optGain"), o.Gain}, {t("optLose"), o.Lose}, {t("optUndo"), o.Undo}}
+	at := 0
+	for _, x := range parts {
+		at = max(at, wd(x[0])+2)
+	}
+	for _, x := range parts {
+		if x[1] == "" {
+			continue
+		}
+		for i, s := range fold(cell.Clean(x[1]), w-8-at, 0) {
+			r := optionRow{text: s, at: at}
+			if i == 0 {
+				r.name = x[0]
+			}
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+// optionRow is a row under a choice: words, or a name and the words beside it.
+type optionRow struct {
+	name, text string
+	at         int
+}
+
+// optionLabel is the label in full, beside the word that recommends it.
+func (u *ui) optionLabel(o *model.Option, w int) []string {
+	if o.Rec {
+		w -= wd(u.words.T("recommended")) + 2
+	}
+	return fold(cell.Clean(o.Label), w-8, 0)
 }
 
 // options draws the choices, one under the other. pad gives each half a cell
@@ -268,8 +305,8 @@ func (u *ui) options(g *grid, x, y, w int, list []model.Option, pad bool, most, 
 			}
 		}
 		l := look{Bg: bg, Zn: z}
-		rows := optionRows(o, w, most)
-		h := 1 + len(rows)
+		rows, label := u.optionRows(o, w, most), u.optionLabel(o, w)
+		h := len(label) + len(rows)
 		air := func(ch string) {
 			for j := range w {
 				if p.Flat {
@@ -303,10 +340,17 @@ func (u *ui) options(g *grid, x, y, w int, list []model.Option, pad bool, most, 
 			g.Right(x+w-2, yy, best, ink, l)
 		}
 		l.At = bold
-		g.Text(x+6, yy, cut(cell.Clean(o.Label), w-8-wd(best)-min(wd(best), 2)), ink, l)
+		for j, s := range label {
+			g.Text(x+6, yy+j, s, ink, l)
+		}
 		l.At = 0
 		for j, s := range rows {
-			g.Text(x+6, yy+1+j, s, mut, l)
+			words := mut
+			if o.Effect != (card.Effect{}) { // they are read, not glanced at
+				words = ink
+			}
+			g.Text(x+6, yy+len(label)+j, s.name, mut, l)
+			g.Text(x+6+s.at, yy+len(label)+j, s.text, words, l)
 		}
 		if looked || o.Rec && !pressed {
 			c := p.Done
@@ -328,9 +372,9 @@ func (u *ui) options(g *grid, x, y, w int, list []model.Option, pad bool, most, 
 	return yy - y
 }
 
-func optionsHeight(w int, list []model.Option, pad bool, most int) (h int) {
+func (u *ui) optionsHeight(w int, list []model.Option, pad bool, most int) (h int) {
 	for i := range list {
-		h += 1 + len(optionRows(&list[i], w, most))
+		h += len(u.optionLabel(&list[i], w)) + len(u.optionRows(&list[i], w, most))
 		switch {
 		case pad:
 			h += 2

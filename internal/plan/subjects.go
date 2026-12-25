@@ -23,7 +23,10 @@ type post struct {
 
 // These belong to one question or one answer: the next one starts without them,
 // and a note never changes them.
-var ofOne = []string{"body", "mine", "options", "card", "urgent"}
+var ofOne = append([]string{"body", "mine", "options", "card", "urgent"}, ofCard...)
+
+// ofCard are the fields a question shares with a decision card.
+var ofCard = []string{"about", "needs", "wait", "because", "unsure"}
 
 type subject struct {
 	last   map[string]json.RawMessage // of each field, its last value
@@ -117,8 +120,14 @@ func (s *subject) job(id string, loc *time.Location) model.Job {
 	switch {
 	case s.asks && mine && !s.closed:
 		j.State, j.Card, j.Own = "you", x.Card, &card.Card{}
-		if x.Options != nil {
-			row, _ := json.Marshal(map[string]any{"id": "work", "project": x.Project, "question": j.Title, "options": x.Options})
+		if x.Options != nil || s.last["about"] != nil {
+			in := map[string]any{"id": "work", "project": x.Project, "question": j.Title, "options": x.Options}
+			for _, k := range ofCard {
+				if v, ok := s.last[k]; ok {
+					in[k] = v
+				}
+			}
+			row, _ := json.Marshal(in)
 			if c, _, err := card.Parse(row); err == nil {
 				j.Own = &c
 			}

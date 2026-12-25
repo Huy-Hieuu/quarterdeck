@@ -1,26 +1,26 @@
  quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
              ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
-             ◆ data · đợi 19 giờ                                                            1 / 7
-             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-               Storage · Backups
-               Chuyển bản sao lưu sang kho mới trên PROD?
-               Mỗi đêm một bản sao toàn bộ dữ liệu được lưu lại. Kho mới rẻ bằng nửa, và một
-               lần khôi phục thử từ đó đã chạy được.
-               ↗ git.example.com/data/pull/91
-             ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
-
-               Hiện tại                    1 Chuyển nên chọn           2 Chưa
-                         App                         App                         App
-                 ▾ Sao lưu mỗi đêm           ▾ Sao lưu mỗi đêm           ▾ Sao lưu mỗi đêm
+             ◆ data · đợi 19 giờ                                                            1 / 7▐
+             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+               Storage · Backups                                                                 ▐
+               Chuyển bản sao lưu sang kho mới trên PROD?                                        ▐
+                                                                                                 ▐
+               Bối cảnh                                                                          ▐
+               Mỗi đêm toàn bộ dữ liệu cửa hàng được sao lưu một bản, để hỏng ổ đĩa thì mất      ▐
+               nhiều nhất một ngày. Hiện bản sao nằm ở kho cũ, giá 80 $ một tháng. Tuần trước    ▐
+               chúng tôi lấy lại thử 40 đơn hàng từ kho mới, và cả 40 đơn đều đúng.              ▐
+               Agent không được tự đổi PROD hay hợp đồng trả tiền.                               ▐
+             ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+                                                                                                 ▐
+               Hiện tại                    1 Chuyển nên chọn           2 Chưa                    ▐
+                         App                         App                         App             ▐
+                 ▾ Sao lưu mỗi đêm           ▾ Sao lưu mỗi đêm           ▾ Sao lưu mỗi đêm       ▐
               ╭────────────▾───────────╮  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓
               │         Kho cũ         │  ┃        Kho mới         ┃  ┃   Kho cũ và kho mới    ┃
               ╰────────────────────────╯  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛
                                                 ✓ Rẻ bằng nửa           ▲ Trả tiền cả hai kho
 
-               Chi phí                            40 $/tháng                 120 $/tháng
-               Thời gian                            1 đêm                    thêm 1 tuần
-               Rủi ro                                thấp                        thấp
-
+                                                                                        còn nữa ↓
              ┏━ Chốt ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
              ┃ Gửi ngay hôm nay, nhưng ghi rõ là giá chưa gồm tiền tên miền và tiền ảnh, và     ┃
              ┃ Dana có thể đổi ý trong vòng 14 ngày.                                            ┃

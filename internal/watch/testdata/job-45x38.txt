@@ -5,6 +5,7 @@
    Dana Cakes
    Gửi Mia hợp đồng đã ký
    Bạn cần làm: ký trang 3 rồi gửi lại
+   Thẻ này còn thiếu bối cảnh
    ↗ git.example.com/offers/contract
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
@@ -22,7 +23,6 @@
    x   Bỏ qua           0   Để sau
 
    w   Chưa hiểu, viết lại
-
 
 
 

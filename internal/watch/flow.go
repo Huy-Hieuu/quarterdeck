@@ -182,13 +182,24 @@ func (f *flow) heights(lw int) (slots []int, end int) {
 	return slots, end
 }
 
+// titles is how many rows the names of lanes that stand beside each other take:
+// a long one goes on in the next row.
+func (f *flow) titles(w int) (n int) {
+	for i := range f.lanes {
+		n = max(n, len(f.label(&f.lanes[i], w)))
+	}
+	return n
+}
+
+func (f *flow) label(l *lane, w int) []string { return fold(l.label, w-2-2*btoi(l.rec), 0) }
+
 func (f *flow) rows(w int) (n int) {
 	if lw := f.beside(w); lw > 0 {
 		slots, end := f.heights(lw)
 		for s, h := range slots {
 			n += f.slot(s, h)
 		}
-		return n + 1 + end
+		return n + f.titles(lw) + end
 	}
 	for i, l := range f.lanes {
 		_, h := f.inRow(&l, w)
@@ -231,7 +242,7 @@ func (f *flow) title(g *grid, x, y, w int, l *lane, seen int, bg color) paint.Zo
 		if p.Flat {
 			k.Bg = paint.Invert
 		}
-		g.Fill(x, y, w, 1, k.Bg, z)
+		g.Fill(x, y, w, len(f.label(l, w)), k.Bg, z)
 	case l.choice < 0:
 		k.At, ink = 0, p.Mut
 	case f.hot(z):
@@ -244,7 +255,12 @@ func (f *flow) title(g *grid, x, y, w int, l *lane, seen int, bg color) paint.Zo
 			best = "✓"
 		}
 	}
-	end := g.Text(x+1, y, cut(l.label, w-2-wd(best)-min(wd(best), 1)), ink, k)
+	end := 0
+	for i, s := range f.label(l, w) {
+		if e := g.Text(x+1, y+i, s, ink, k); i == 0 {
+			end = e
+		}
+	}
 	if best != "" {
 		c := p.Done
 		if on && p.Flat {
@@ -309,7 +325,7 @@ func (f *flow) step(g *grid, x, y, w int, words []string, rows int, own, on, ent
 func (f *flow) down(g *grid, x, y, w int, l *lane, slots []int, seen int, bg color) {
 	p, top := f.p, y
 	z := f.title(g, x, y, w, l, seen, bg)
-	y++
+	y += f.titles(w)
 	i := 0
 	for s, h := range slots {
 		switch {

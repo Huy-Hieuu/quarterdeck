@@ -12,8 +12,8 @@ import (
 	"time"
 )
 
-const good = `{"id":"shop/ovens","project":"Old Bakery","question":"Buy the second oven?","why":"The queue on Saturday is an hour long.",
-"options":[{"label":"Buy it","why":"It arrives on Tuesday.","recommended":true,"reply":"buy it","flow":["Dough","Two ovens","Shop"],"end":{"text":"Half the queue","tone":"good"}},{"label":"Not yet","flow":["Dough","One oven","Shop"]}],
+const good = `{"id":"shop/ovens","project":"Old Bakery","question":"Buy the second oven?","why":"The queue on Saturday is an hour long.","about":"We sell bread.","wait":"The queue stays.","because":"It pays for itself.",
+"options":[{"label":"Buy it","why":"It arrives on Tuesday.","recommended":true,"reply":"buy it","flow":["Dough","Two ovens","Shop"],"end":{"text":"Half the queue","tone":"good"},"gain":"More bread","lose":"Money"},{"label":"Not yet","gain":"More bread","lose":"Money","flow":["Dough","One oven","Shop"]}],
 "now":["Dough","One oven","Shop"],
 "link":"https://example.com/ovens","pic":%s}`
 
@@ -106,9 +106,9 @@ func TestBrokenCards(t *testing.T) {
 }
 
 func TestCheckNamesWhatIsTooLong(t *testing.T) {
-	in := `{"id":"a","project":"` + strings.Repeat("p", 21) + `","topic":"` + strings.Repeat("t", 29) + `","question":"` + strings.Repeat("q", 61) + `","why":"` + strings.Repeat("w", 161) + `","options":[{"label":"` + strings.Repeat("l", 19) + `","why":"` + strings.Repeat("d", 49) + `"}]}`
+	in := `{"id":"a","project":"` + strings.Repeat("p", 21) + `","topic":"` + strings.Repeat("t", 29) + `","question":"` + strings.Repeat("q", 111) + `","why":"` + strings.Repeat("w", 161) + `","options":[{"label":"` + strings.Repeat("l", 41) + `","why":"` + strings.Repeat("d", 49) + `"}]}`
 	says := Check([]byte(in))
-	for _, want := range []string{"project has 21", "topic has 29", "question has 61 characters, at most 60", "why has 161", "1 options, 2 or 3 are best", "label of option 1 has 19", "why of option 1 has 49"} {
+	for _, want := range []string{"project has 21", "topic has 29", "question has 111 characters, at most 110", "why has 161", "1 options, 2 or 3 are best", "label of option 1 has 41", "why of option 1 has 49"} {
 		if !strings.Contains(says, want) {
 			t.Errorf("no %q in %q", want, says)
 		}
@@ -117,7 +117,21 @@ func TestCheckNamesWhatIsTooLong(t *testing.T) {
 		t.Error(says)
 	}
 	// Vietnamese letters count as one, however they are written.
-	if says := Check([]byte(`{"id":"a","project":"Tiệm bánh","question":"` + strings.Repeat("ế", 59) + `?","options":[{"label":"Có","flow":["Bột","Lò mới"]},{"label":"Không","flow":["Bột","Lò cũ"]}]}`)); says != "" {
+	if says := Check([]byte(`{"id":"a","project":"Tiệm bánh","question":"` + strings.Repeat("ế", 59) + `?","about":"We sell bread.","wait":"The queue stays.","options":[{"label":"Có","gain":"More bread","lose":"Money","flow":["Bột","Lò mới"]},{"label":"Không","gain":"More bread","lose":"Money","flow":["Bột","Lò cũ"]}]}`)); says != "" {
+		t.Error(says)
+	}
+}
+
+// A choice that does not say what it gives and takes sends the person back to
+// ask, so the check names each part that is missing.
+func TestCheckNamesMissingContext(t *testing.T) {
+	says := Check([]byte(`{"id":"a","project":"P","question":"Move?","about":"One. Two. Three. Four. Five 1.5.","options":[{"label":"Yes","recommended":true,"gain":"g","does":"` + strings.Repeat("d", 161) + `"},{"label":"No","lose":"l","undo":"` + strings.Repeat("u", 91) + `"}]}`))
+	for _, want := range []string{"about has 5 sentences", "wait is missing", "because is missing", "lose of option 1 is missing", "gain of option 2 is missing", "a sentence of does of option 1 has 161", "undo of option 2 has 91"} {
+		if !strings.Contains(says, want) {
+			t.Errorf("no %q in %q", want, says)
+		}
+	}
+	if strings.Contains(says, "gain of option 1") || strings.Contains(says, "about is missing") {
 		t.Error(says)
 	}
 }
@@ -127,7 +141,7 @@ func TestCheckNamesWhatIsTooLong(t *testing.T) {
 func TestFlows(t *testing.T) {
 	const a, b = `"flow":["App","New store"],"end":{"text":"Cheap","tone":"good"}`, `"flow":["App","Old store"]`
 	card := func(now, a, b string) []byte {
-		return []byte(`{"id":"a","project":"P","question":"Move?","now":` + now + `,"options":[{"label":"Yes",` + a + `},{"label":"No",` + b + `}]}`)
+		return []byte(`{"id":"a","project":"P","question":"Move?","about":"We sell bread.","wait":"The queue stays.","now":` + now + `,"options":[{"label":"Yes","gain":"More bread","lose":"Money",` + a + `},{"label":"No","gain":"More bread","lose":"Money",` + b + `}]}`)
 	}
 	c, broken, err := Parse(card(`["App"]`, a, b))
 	if err != nil || broken != nil || len(c.Now) != 1 || c.Options[0].End.Tone != "good" || c.Options[1].Flow[1] != "Old store" {

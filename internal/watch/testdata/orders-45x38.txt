@@ -5,28 +5,28 @@
    Storage · Backups                        ▐
    Chuyển bản sao lưu sang kho mới trên     ▐
    PROD?                                    ▐
-   Mỗi đêm╭─ / ───────────── esc ─╮iệu      ▐
-   được lư│ s nhà                 │a, và    ▐
-   một lần│ a đội                 │hạy      ▐
-   được.  │ t việc                │         ▐
-   ↗ git.e│ q quota               │         ▐
- ▀▀▀▀▀▀▀▀▀│ d lịch                │▀▀▀▀▀▀▀▀▀▐
-          │ l sổ việc             │         ▐
-  Hiện tại│ n 7 ngày              │
- ╭─────╮  │ i ghi chú của agent   │─────╮
- │ App │─▸│ c tự viết             │o cũ │
- ╰─────╯  │ x bỏ qua              │─────╯
+          ╭─ / ───────────── esc ─╮         ▐
+   Bối cản│ s nhà                 │         ▐
+   Mỗi đêm│ a đội                 │ được
+   sao lưu│ t việc                │hì mất
+   nhiều n│ q quota               │o nằm ở
+   kho cũ,│ d lịch                │ trước
+   chúng t│ l sổ việc             │g từ
+   kho mới│ n 7 ngày              │
+   Agent k│ i ghi chú của agent   │ hợp
+   đồng tr│ c tự viết             │
+ ▀▀▀▀▀▀▀▀▀│ x bỏ qua              │▀▀▀▀▀▀▀▀▀
           │ w viết lại            │
-  1 Chuyển│ 0 để sau              │
- ╭─────╮  │ v chi tiết            │━━━━━━┓
- │ App │─▸│ o mở liên kết         │o mới ┃
- ╰─────╯  │ h gửi lại             │━━━━━━┛
-  ✓ Rẻ bằn│ m mới                 │
-          │ z hoàn tác            │
-  2 Chưa  │ + thêm hẹn            │
- ╭─────╮  │ e sửa hẹn             │
- │ App │─▸│ r tải lại             │
-          │ g màu                 │
+  Hiện tại│ 0 để sau              │
+ ╭─────╮  │ v chi tiết            │─────╮
+ │ App │─▸│ o mở liên kết         │o cũ │
+ ╰─────╯  │ h gửi lại             │─────╯
+          │ m mới                 │
+  1 Chuyển│ z hoàn tác            │
+ ╭─────╮  │ + thêm hẹn            │━━━━━━┓
+ │ App │─▸│ e sửa hẹn             │o mới ┃
+ ╰─────╯  │ r tải lại             │━━━━━━┛
+          │ g màu                 │còn nữa ↓
   1 Chuyển│ < hẹp lại             │
  ╭─ Nhắn d│ > rộng ra             │────────╮
  │ Lời của│ ? phím                │ chốt…  │

@@ -295,3 +295,45 @@ func TestStoryOfASubject(t *testing.T) {
 		t.Errorf("not on a phone\n%s", text)
 	}
 }
+
+// The whole card can be read on every screen: nothing of it is cut, it scrolls,
+// and the keys of the choices work before the end is reached.
+func TestCardGivesItsBackground(t *testing.T) {
+	for _, size := range [][2]int{{45, 38}, {100, 30}, {170, 50}} {
+		s := newStage(t, "en", "dark")
+		s.paint(size[0], size[1])
+		a := s.current()
+		a.Options[0].Label = "Switch all nightly copies to the new one"
+		a.Options[0].Undo = strings.Repeat("undone ", 11) + "lastundo"
+		a.About = strings.Repeat("Words about it. ", 20) + "Lastword."
+		seen, before := "", -1
+		for s.scroll != before {
+			before = s.scroll
+			seen += s.paint(size[0], size[1]).String()
+			s.wheel(4)
+			s.paint(size[0], size[1])
+		}
+		for _, want := range []string{"Background", "Lastword.", "Gain", "Lose", "lastundo", "Why this one", "If you do not decide", "Not sure yet", "was not measured", "git.example.com/data/pull/91", "more ↓"} {
+			if !strings.Contains(seen, want) {
+				t.Errorf("%v: no %q", size, want)
+			}
+		}
+		s.scroll, s.stay = 0, true
+		s.key(tty.Key{Rune: ' '})
+		s.paint(size[0], size[1])
+		if s.typing != "" || s.scroll == 0 {
+			t.Errorf("%v: a space does not scroll, typing %q", size, s.typing)
+		}
+	}
+}
+
+func TestOldCardSaysWhatItLacks(t *testing.T) {
+	s := newStage(t, "en", "dark")
+	s.paint(170, 50)
+	a := s.current()
+	a.About, a.Project, a.Name = "", "Shop · Storage", "Storage"
+	text := s.paint(170, 50).String()
+	if !strings.Contains(text, "This card does not give enough background yet") || strings.Contains(text, "Storage · Storage") {
+		t.Error(text)
+	}
+}

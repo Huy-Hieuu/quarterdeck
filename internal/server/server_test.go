@@ -557,8 +557,8 @@ func TestTheTalkGoesAlongWithTheReply(t *testing.T) {
 	s.tell("a", "When is it quiet?")
 	wait(t, "answered", func() bool { return s.thread("a")[0].A != "" })
 	s.post("/api/answer", `{"id":"a","rev":"1","text":"Ship it on Friday night"}`)
-	if a := <-got; !strings.Contains(a.Context, "me: When is it quiet? / helper: Friday night.") {
-		t.Errorf("%q", a.Context)
+	if a := <-got; !strings.Contains(a.Talk, "me: When is it quiet? / helper: Friday night.") {
+		t.Errorf("%q", a.Talk)
 	}
 	wait(t, "sent", func() bool { s.hub.Publish(); return s.answer("a").State == "sent" })
 	if x := s.answer("a"); x.Text != "Ship it on Friday night" {
