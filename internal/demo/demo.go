@@ -36,7 +36,8 @@ type Fleet struct {
 	before   []chosen       // for undo
 	uses     map[string]use // sessions that were moved, by their folder
 	switched bool
-	asked    time.Time // when the screen first knew of the last switch
+	on       map[string]string // the presets that were picked, by session
+	asked    time.Time         // when the screen first knew of the last switch
 	changed  func()
 }
 
@@ -301,7 +302,7 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 		}
 	}
 	s := deck.Build(deck.Input{Now: n, Config: f.cfg, Cards: cards(f.cfg.Lang), Plan: dates, Homes: []*source.Home{first, shop, data, mobile, laptop},
-		Accounts: accounts, Sessions: sessions, Choices: choices,
+		Accounts: accounts, Sessions: sessions, Choices: choices, Presets: presets,
 		Frictions: []model.Repeat{
 			{Name: "Tests pass, the page is broken", Count: 14, Why: "nobody opened the page", Fix: "a screenshot with every change", State: model.Run},
 			{Name: "Two agents edit one file", Count: 9, Why: "no folder has an owner", Fix: "one owner per folder", State: model.Done},

@@ -70,7 +70,7 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 	type body struct {
 		ID, Text, Key, Event, Rev, Raw, Kind string
 		Until                                int64
-		Account                              string
+		Account, Preset                      string
 		Folders                              []string
 	}
 	post := func(path string, f func(http.ResponseWriter, *http.Request, body)) {
@@ -145,6 +145,7 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 	post("/api/seen", func(w http.ResponseWriter, r *http.Request, b body) { reply(w, h.seen(b.ID)) })
 	post("/api/dates", func(w http.ResponseWriter, r *http.Request, b body) { h.postDate(w, b.Event, b.ID, b.Raw, b.Until) })
 	post("/api/switch", func(w http.ResponseWriter, r *http.Request, b body) { h.move(w, b.Event, b.Folders, b.Account, b.Kind) })
+	post("/api/preset", func(w http.ResponseWriter, r *http.Request, b body) { h.preset(w, b.ID, b.Preset) })
 	if d, ok := h.feed.(DemoSwitch); ok {
 		post("/api/demo", func(w http.ResponseWriter, r *http.Request, b body) {
 			h.mu.Lock()

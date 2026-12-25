@@ -47,6 +47,8 @@ type Switcher interface {
 	CanSwitch() bool
 	Switch(ctx context.Context, s source.Switch) error
 	ReadSessions(ctx context.Context)
+	CanPreset() bool
+	SetPreset(ctx context.Context, x model.Session, preset string) error
 }
 
 const (
@@ -219,7 +221,7 @@ func (h *Hub) overlay(s *model.Snapshot) {
 	s.Run, s.Config = h.run, h.key
 	s.Can = model.Can{Ask: h.ask != nil, Deliver: h.send != nil, Forward: h.fwd != nil}
 	if f, ok := h.feed.(Switcher); ok {
-		s.Can.Switch = f.CanSwitch()
+		s.Can.Switch, s.Can.Preset = f.CanSwitch(), f.CanPreset()
 	}
 	if h.send != nil {
 		s.Can.Undo = h.cfg.Deliver.Undo

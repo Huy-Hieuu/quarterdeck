@@ -73,6 +73,7 @@ type Config struct {
 	Accounts struct {
 		Sessions string   `json:"sessions,omitempty"` // folder with the session files of omp, "": they are not read
 		Command  []string `json:"command,omitempty"`  // reads and changes which account a folder uses
+		Presets  []string `json:"presets,omitempty"`  // puts one session on a preset of omp
 		Every    int      `json:"every_seconds,omitempty"`
 		Timeout  int      `json:"timeout_seconds,omitempty"`
 	} `json:"accounts,omitzero"`

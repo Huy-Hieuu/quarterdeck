@@ -350,6 +350,32 @@ With another exit code nothing counts as changed, and the first line of the erro
 In omp a choice is `auth.accountPolicies` in the config of the user or in `.omp/config.yml` of a folder, so sessions in one folder always move together.
 The command writes that file, and it should keep a log: quarterdeck itself writes nothing.
 
+#### Presets of models
+
+omp can keep named sets of models, its `modelPresets`.
+Every session on the page shows its model, how much it thinks, and the preset it is on.
+With a command under `presets` in `accounts`, `Enter` on a session also offers the presets, below the accounts:
+
+```json
+"accounts": {
+  "sessions": "~/.omp/agent/sessions",
+  "presets": ["~/bin/switch-preset"]
+}
+```
+
+quarterdeck reads the presets with `omp config get modelPresets --json` and writes nothing.
+After your `y` the command gets this as JSON on its input, and types `/modelpreset switch deep` in the terminal of that session:
+
+```json
+{"preset":"deep","session":"01a2abbf-158e","file":"/home/me/.omp/agent/sessions/shop/2026-12-24T10-00-00_01a2abbf-158e.jsonl","pid":4711,"folder":"/home/me/shop","mate":"shop-api","task":"shop-api/order-search"}
+```
+
+`mate` and `task` are left out when the folder belongs to none.
+Only that session changes, also when others share its folder, and it keeps the preset when it is opened again.
+A request that runs ends with the old model.
+The row says "moving" until the session itself has written the new preset down.
+omp also starts new sessions on the last preset that was picked; a command that does not want this puts `modelPreset` back afterwards.
+
 ### Ask your own agent
 
 With an `agent` command the team, the tasks, the quota, the dates and the ledger of the live view have a box, and so has the home screen when no decision is open.

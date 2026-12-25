@@ -150,3 +150,37 @@ func TestSessionsThatCannotBeRead(t *testing.T) {
 		s.show("")
 	}
 }
+
+// A preset is below the accounts, changes one session only, and takes a y.
+func TestTakeAPreset(t *testing.T) {
+	s := newStage(t, "en", "")
+	s.press("/q", "enter", "down", "enter")
+	s.wants("Which preset of models?", "light", "haiku-5 · low")
+	n := len(s.targets())
+	s.press(num(n + 3))
+	if s.names() != "first mate" || !s.going.sure || s.going.preset != "deep" {
+		t.Fatalf("%q %+v", s.names(), s.going)
+	}
+	s.wants("Take the preset deep?", "Only this session changes", "opus-5 · high", "y move")
+	s.press("left")
+	if s.going == nil || s.going.preset != "" || s.going.sure {
+		t.Errorf("one step back: %+v", s.going)
+	}
+	for range 9 {
+		s.press("down")
+	}
+	if s.going.row != n+2 {
+		t.Errorf("row %d", s.going.row)
+	}
+	s.feed(func(n *model.Snapshot) { n.Can.Switch = false })
+	if s.press("1"); s.going.preset != "light" {
+		t.Errorf("without an accounts command: %+v", s.going)
+	}
+	s.going = nil
+	s.feed(func(n *model.Snapshot) {
+		for i := range n.Sessions {
+			n.Sessions[i].Asked = "light"
+		}
+	})
+	s.wants("moving to light")
+}

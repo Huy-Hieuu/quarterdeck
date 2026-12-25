@@ -13,6 +13,7 @@ import (
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/source"
 )
 
 func TestFaithful(t *testing.T) {
@@ -128,5 +129,35 @@ func TestKnownIsReadFromTheAnswer(t *testing.T) {
 		if got := parseAnswer(in); got != want {
 			t.Errorf("%s: %+v", in, got)
 		}
+	}
+}
+
+// The command hears where the session runs. "On its way" ends when the session
+// itself has written the preset down.
+func TestSetPreset(t *testing.T) {
+	dir := t.TempDir()
+	c := config.Default()
+	c.Accounts.Sessions, c.Accounts.Timeout, c.Accounts.Presets = dir, 5, []string{"/bin/sh", "-c", "cat > " + dir + "/got"}
+	f := New(c)
+	f.sessions = []model.Session{{ID: "s", Folder: "/w"}}
+	if err := f.SetPreset(context.Background(), f.sessions[0], "deep"); err == nil {
+		t.Error("a closed session was told")
+	}
+	f.open.Procs = map[string]source.Proc{"s": {File: dir + "/x/2026-12-24T10-00-00-000Z_01a2.jsonl", PID: 7}}
+	if err := f.SetPreset(context.Background(), f.sessions[0], "deep"); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(dir + "/got")
+	for _, want := range []string{`"preset":"deep"`, `"session":"01a2"`, `"pid":7`, `"folder":"/w"`} {
+		if !strings.Contains(string(b), want) {
+			t.Errorf("no %s in %s", want, b)
+		}
+	}
+	if x := f.told(time.Now())[0]; x.Asked != "deep" || f.sessions[0].Asked != "" {
+		t.Errorf("%+v", x)
+	}
+	f.sessions = []model.Session{{ID: "s", Preset: "deep"}}
+	if x := f.told(time.Now())[0]; x.Asked != "" || len(f.asked) != 0 {
+		t.Errorf("%+v", x)
 	}
 }
