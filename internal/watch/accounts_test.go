@@ -127,3 +127,26 @@ func TestTypingDoesNotSayYes(t *testing.T) {
 		t.Error("a letter of a message moved the sessions")
 	}
 }
+
+// Sessions that were asked for and never came are named on the page, not left
+// out without a word.
+func TestSessionsThatCannotBeRead(t *testing.T) {
+	s := newStage(t, "vi", "dem")
+	for _, x := range []struct {
+		src  model.Source
+		want bool
+	}{
+		{model.Source{Name: "sessions", State: "off", Note: "missing"}, true},
+		{model.Source{Name: "sessions", State: "down"}, true},
+		{model.Source{Name: "sessions", State: "off"}, false},
+	} {
+		s.feed(func(n *model.Snapshot) { n.Sessions, n.Sources = nil, []model.Source{x.src} })
+		s.show("quota")
+		for _, w := range []int{140, 45} {
+			if text := s.paint(w, 40).String(); strings.Contains(text, "Không đọc được phiên") != x.want {
+				t.Errorf("%d %+v\n%s", w, x.src, text)
+			}
+		}
+		s.show("")
+	}
+}

@@ -259,6 +259,9 @@ func (h *Hub) overlay(s *model.Snapshot) {
 	for a := range s.Every() {
 		if a.Fold != "closed" && a.Fold != deck.Note && a.Fold != "answered" && (h.off(a, a.Rev, s.Now) || a.Was != "" && h.off(a, a.Was, s.Now)) {
 			a.Fold = "putOff"
+			if a.Unread { // it was read, and does not come back by itself
+				a.Fold = "answered"
+			}
 		}
 	}
 	deck.Rank(s.Asks, s.Now)

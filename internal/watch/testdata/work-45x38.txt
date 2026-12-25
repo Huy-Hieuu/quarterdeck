@@ -12,7 +12,7 @@
 │ ◆ Shop App · Khi nào bạn tả…   đợi 3 ngày▐│
 │ ◆ Corner Shop · Ai được dùng…   đợi 2 giờ▐│
 │ ◆ Ảnh nào mở đầu trang cửa…   Corner Shop▐│
-│ ◆ Gửi Lan hợp đồng đã ký       Dana Cakes▐│
+│ ◆ Gửi Mia hợp đồng đã ký       Dana Cakes▐│
 │                                          ▐│
 │ Kẹt ─────────────────────────────────── 1▐│
 │ ✕ Refunds                 shop-api · chờ…▐│
@@ -22,7 +22,7 @@
 │ ● Tìm kiếm đơn                   Cửa hàng▐│
 │                                          ▐│
 │ Đợi người khác ──────────────────────── 2▐│
-│ ○ Duyệt ảnh chụp màn hì…   Lan · từ 22/12▐│
+│ ○ Duyệt ảnh chụp màn hì…   Mia · từ 22/12▐│
 │ ○ Ảnh sản phẩm mới       khách · từ 21/12▐│
 │                                          ▐│
 │ Chưa làm ────────────────────────────── 2▐│

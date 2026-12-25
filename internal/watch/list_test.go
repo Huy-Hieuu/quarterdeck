@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	contract = "Send Lan the signed contract"
+	contract = "Send Mia the signed contract"
 	photo    = "Which photo opens the shop page?"
 )
 
@@ -28,7 +28,7 @@ func shows(list []string, s string) bool { return slices.Contains(list, s) }
 // the card or only says the same.
 func TestOneListWithoutTwins(t *testing.T) {
 	s := newStage(t, "en", "dem")
-	if list := s.titles(); len(list) != 7 || shows(list, "Choose the backup storage") || !shows(list, contract) || !shows(list, photo) {
+	if list := s.titles(); len(list) != 9 || shows(list, "Choose the backup storage") || !shows(list, contract) || !shows(list, photo) {
 		t.Errorf("%q", list)
 	}
 	s.feed(func(n *model.Snapshot) {
@@ -77,6 +77,45 @@ func TestTheListStaysUnderTheEye(t *testing.T) {
 	n.unpack(l)
 	if n.cur != s.cur || !slices.Equal(n.order, s.order) {
 		t.Errorf("after a restart %s is open, not %s", n.cur, s.cur)
+	}
+}
+
+// An answer to read stands under the decisions and is not one of them. Only a
+// key takes it off the list, never the walk through it.
+func TestAnswersToRead(t *testing.T) {
+	s := newStage(t, "en", "dem")
+	read := s.row("New checkout page")
+	if n := len(s.order); s.order[n-2] != read || len(only(s.open(), true)) != 2 {
+		t.Fatalf("%q", s.titles())
+	}
+	for range s.order {
+		s.press("down")
+	}
+	if len(only(s.open(), true)) != 2 {
+		t.Error("read by moving over it")
+	}
+	s.on(read)
+	text := s.paint(140, 40).String()
+	for _, want := range []string{"7 waiting for you", "2 unread", "1 / 2", "Not read yet", "You asked", "on an old phone?", "Yes. Tested on three phones", "shop/pull/204", "Write to first mate"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("no %q\n%s", want, text)
+		}
+	}
+	if strings.Contains(text, "/x") {
+		t.Errorf("nothing to skip here\n%s", text)
+	}
+	s.feed(func(n *model.Snapshot) { // only the answers are left
+		n.Asks = nil
+		for i := range n.Plan.Work {
+			if a := n.Plan.Work[i].Ask; a != nil && !a.Unread {
+				n.Plan.Work[i].Ask = nil
+			}
+		}
+	})
+	s.press("down")
+	s.wait(undoFor)
+	if text = s.paint(140, 40).String(); strings.Contains(text, "For you to decide") || !strings.Contains(text, "Not read yet") || strings.Contains(text, "waiting for you") {
+		t.Errorf("no decision is left\n%s", text)
 	}
 }
 

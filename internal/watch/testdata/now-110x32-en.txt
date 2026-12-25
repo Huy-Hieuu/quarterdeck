@@ -1,4 +1,4 @@
- quarterdeck   ◆ 7 waiting for you   ✕ 1 stuck   rest ok                                    seen 14:17  14:19
+ quarterdeck   ◆ 7 waiting for you   2 unread   ✕ 1 stuck   rest ok                         seen 14:17  14:19
              ▲ 1 reset expires Fri 25 Dec 05:59, 16 h left · studio
              ◆ data · waits 19 h                                                            1 / 7▐
              ┃ Storage · Backups                                                                 ▐
@@ -27,6 +27,6 @@
              ╭─ Write to data ──────────────────────────────────────────────────────────────────╮
              │ It goes straight to data. Nothing is decided yet.                                │
              ╰──────────────────────────────────────────────────────────────────────────────────╯
-             Up next: Storage · Delete three old te… +5   3 notes between agents, nothing for you
+             Up next: Storage · Delete three old te… +7   3 notes between agents, nothing for you
 
              1-9 pick   a-z talk   Tab preview   ← → cards   ⌫ undo   / commands   ? keys

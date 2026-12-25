@@ -136,7 +136,7 @@ func written(a *model.Ask, c card.Card) {
 }
 
 // yours makes each row of the work file that waits for the person something to
-// answer, like a decision. A row that names a decision which is here stays
+// answer, like a decision, and each answer that was not read something to read. A row that names a decision which is here stays
 // without: nothing waits twice.
 func (b *builder) yours() {
 	if b.snap.Plan == nil {
@@ -152,7 +152,7 @@ func (b *builder) yours() {
 	seen := map[string]bool{}
 	for i := range p.Work {
 		j := &p.Work[i]
-		if j.State != "you" {
+		if j.State != "you" && !j.Unread {
 			continue
 		}
 		if at := slices.IndexFunc(b.snap.Asks, func(a model.Ask) bool {
@@ -175,11 +175,21 @@ func (b *builder) yours() {
 		}
 		a.ID, a.Work, a.Carded, a.Asked = "work/"+key[:12], true, false, false
 		a.Agent, a.Name, a.Project, a.Question = mate, j.Group, j.Group, j.Title
-		a.Waits, a.Since, a.Due = j.Act, j.At, j.Due
+		a.Since, a.Mine, a.Says = j.At, j.Mine, j.Says
+		if j.State == "you" {
+			a.Waits, a.Due = j.Act, j.Due
+		} else {
+			a.Unread = true
+		}
 		if len(a.Links) == 0 && j.Proof != nil {
 			a.Links = []words.Link{*j.Proof}
 		}
-		a.Rev = revision(a.Question, a.What, a.Waits, a.Options, a.Flow, a.Due)
+		switch a.Rev = revision(a.Question, a.What, a.Waits, a.Options, a.Flow, a.Due); {
+		case a.Unread: // read is read, until it says something new
+			a.Rev = revision(a.ID, a.Says)
+		case len(a.Says) > 0:
+			a.Rev = revision(a.Rev, a.Says)
+		}
 		j.Ask = &a
 	}
 }

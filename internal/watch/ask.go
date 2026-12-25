@@ -389,7 +389,7 @@ func (u *ui) screenOf(sec string) (s agent.Screen, chosen *agent.Row) {
 				continue
 			}
 			x := agent.Row{Key: r.title, Kind: "job", Title: r.title, State: rowState(r.state), Now: r.under, Link: r.link}
-			if r.ask != nil {
+			if r.ask != nil && !r.ask.Unread {
 				x.Key, x.Kind, x.Mate = r.ask.ID, "decision", r.ask.Agent
 			}
 			s.Rows = append(s.Rows, x)
@@ -398,7 +398,11 @@ func (u *ui) screenOf(sec string) (s agent.Screen, chosen *agent.Row) {
 	default:
 		for i, a := range u.open() {
 			name, _ := u.project(a)
-			s.Rows = append(s.Rows, agent.Row{Key: a.ID, Kind: "decision", Title: a.Question, State: agent.ForYou, Mate: a.Agent, Group: name, Now: a.What, Since: stamp(a.Since)})
+			r := agent.Row{Key: a.ID, Kind: "decision", Title: a.Question, State: agent.ForYou, Mate: a.Agent, Group: name, Now: a.What, Since: stamp(a.Since)}
+			if a.Unread {
+				r.Kind, r.State, r.Now = "job", agent.Unread, strings.Join(a.Says, " ")
+			}
+			s.Rows = append(s.Rows, r)
 			if a.ID == u.cur {
 				pick = i
 			}

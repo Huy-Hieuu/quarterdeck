@@ -13,7 +13,10 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/words"
 )
 
-const maxWork = 500
+const (
+	maxWork = 500
+	maxNews = 4 // lines of an answer
+)
 
 // asCard gives a row of the work file as a card, so that one check reads both.
 func asCard(row json.RawMessage) []byte {
@@ -96,7 +99,9 @@ func Read(b []byte, loc *time.Location) (p *model.Plan, bad int, err error) {
 	}
 	for _, raw := range r.Work[:min(len(r.Work), maxWork)] {
 		var w struct {
-			ID, Title, Group, State, At, Proof, Waits, Act, Date, Checked, Mate, Card string
+			ID, Title, Group, State, At, Proof, Waits, Act, Date, Checked, Mate, Card, Ask string
+			News                                                                           []string
+			Unread                                                                         bool
 		}
 		if err := json.Unmarshal(raw, &w); err != nil {
 			return nil, 0, err
@@ -110,6 +115,13 @@ func Read(b []byte, loc *time.Location) (p *model.Plan, bad int, err error) {
 		if x.Title == "" {
 			continue
 		}
+		x.Mine = text(w.Ask)
+		for _, s := range w.News[:min(len(w.News), maxNews)] {
+			if s = text(s); s != "" {
+				x.Says = append(x.Says, s)
+			}
+		}
+		x.Unread = w.Unread && len(x.Says) > 0
 		x.At, _ = clock(w.At, loc)
 		timed := false
 		if x.When, timed = clock(w.Date, loc); x.When > 0 {

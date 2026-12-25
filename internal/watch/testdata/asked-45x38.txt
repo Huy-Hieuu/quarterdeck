@@ -1,4 +1,4 @@
- ◆ 7 đợi bạn   ✕ 1 kẹt                 14:19
+ ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt    14:19
  ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
  Storage · Chuyển bản sao lưu sang kho mới
  trên PROD?
@@ -31,7 +31,7 @@
  ╭─ Nhắn data ─────────────────────────────╮
  │ Lời của bạn tới thẳng data. Chưa chốt…  │
  ╰─────────────────────────────────────────╯
- Kế tiếp: Storage · Xoá ba database thử… +5
+ Kế tiếp: Storage · Xoá ba database thử… +7
       Giữ rồi trượt, hoặc chạm một cái
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌

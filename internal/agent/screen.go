@@ -6,7 +6,7 @@ type Row struct {
 	Key   string `json:"key"`             // names the row in a refresh
 	Kind  string `json:"kind"`            // decision, mate, task, account, session, date or job
 	Title string `json:"title"`           // the words on the screen
-	State string `json:"state,omitempty"` // running, stuck, waiting_for_you, waiting, planned, done, idle
+	State string `json:"state,omitempty"` // running, stuck, waiting_for_you, unread, waiting, planned, done, idle
 	Mate  string `json:"mate,omitempty"`  // whose it is
 	Group string `json:"group,omitempty"`
 	Now   string `json:"now,omitempty"`   // what it says now
@@ -48,6 +48,7 @@ const (
 	Running  = "running"
 	Stuck    = "stuck"
 	ForYou   = "waiting_for_you"
+	Unread   = "unread" // an answer the person has not read
 	Waiting  = "waiting"
 	Planned  = "planned"
 	Finished = "done"

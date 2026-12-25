@@ -4,8 +4,8 @@
 │  24   25   26   27   28   29   30         │
 │                                           │
 │ Hôm nay                                   │
-│▎ ● 19:30 Gọi Lan về hợp đồng    còn 5 giờ │
-│▎         Lan · Chuẩn bị: đọc lại bản nháp │
+│▎ ● 19:30 Gọi Mia về hợp đồng    còn 5 giờ │
+│▎         Mia · Chuẩn bị: đọc lại bản nháp │
 │▎         ▄▄▄▄▄▄  ▄▄▄▄▄                    │
 │▎          Xong    Sửa                     │
 │                                           │
@@ -29,7 +29,7 @@
 │                                           │
 │ ● bạn ghi  ● từ agent  ■ từ quota         │
 │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
-│ ▎ Thêm một dòng: gọi Lan thứ 6 21h        │
+│ ▎ Thêm một dòng: gọi Mia thứ 6 21h        │
 │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
 ╰───────────────────────────────────────────╯
       Giữ rồi trượt, hoặc chạm một cái

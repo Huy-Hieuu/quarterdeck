@@ -1,11 +1,11 @@
- quarterdeck   ◆ 7 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
+ quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
      ╭─ /d Lịch ───────────────────────────────────────────────────────────────────────────── esc đóng ─╮
      │                                                                                                  │
      │  Hôm nay    T6         T7         CN         T2         T3         T4                            │
      │  24 ●       25 ●■      26         27         28 ◌●      29         30 ●                          │
      │                                                                                                  │
-     │▎Hôm nay    ● 19:30  Gọi Lan về hợp đồng                                                còn 5 giờ │
-     │▎                    Lan · Chuẩn bị: đọc lại bản nháp                              ⏎ xong   / sửa │
+     │▎Hôm nay    ● 19:30  Gọi Mia về hợp đồng                                                còn 5 giờ │
+     │▎                    Mia · Chuẩn bị: đọc lại bản nháp                              ⏎ xong   / sửa │
      │                                                                                                  │
      │ Mai        ● 21:00  Chốt bảng giá mùa đông                                                       │
      │            ■   ·    Dùng reset để dành của lab                                          từ quota │
@@ -27,6 +27,6 @@
      │                                                                                                  │
      │                                                                                                  │
      │ ● bạn ghi   ● từ agent   ■ từ quota   ◌ dự kiến                                                  │
-     │ ▎ Thêm một dòng: gọi Lan thứ 6 21h                                                           /+  │
+     │ ▎ Thêm một dòng: gọi Mia thứ 6 21h                                                           /+  │
      ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
      ↑ ↓ dòng   ← → mục   / lệnh   ? phím   Esc quay lại

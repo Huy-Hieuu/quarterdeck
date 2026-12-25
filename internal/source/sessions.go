@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"io/fs"
 	"maps"
 	"os"
 	"os/exec"
@@ -93,12 +94,16 @@ func (s *Sessions) Read(ctx context.Context, timeout time.Duration) ([]model.Ses
 func (s *Sessions) open(ctx context.Context, timeout time.Duration) (map[string]bool, error) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "lsof", "-c", "omp", "-Fn")
+	tool, err := exec.LookPath("lsof")
+	if err != nil { // the PATH of an app that was not started in a shell is short
+		tool = "/usr/sbin/lsof"
+	}
+	cmd := exec.CommandContext(ctx, tool, "-c", "omp", "-Fn")
 	cmd.WaitDelay = time.Second
 	b, err := cmd.Output()
 	var no *exec.ExitError
 	switch {
-	case errors.Is(err, exec.ErrNotFound):
+	case errors.Is(err, fs.ErrNotExist):
 		return nil, ErrMissing
 	case ctx.Err() != nil:
 		return nil, ErrTimeout

@@ -415,9 +415,19 @@ func (u *ui) open() []*model.Ask {
 		if i, ok := u.at[a.ID]; ok {
 			return i
 		}
-		return len(u.at)
+		return len(u.at) + btoi(a.Unread)
 	}
 	slices.SortStableFunc(out, func(a, b *model.Ask) int { return line(a) - line(b) })
+	return out
+}
+
+// only are the answers of a list that wait to be read, or all the others.
+func only(list []*model.Ask, unread bool) (out []*model.Ask) {
+	for _, a := range list {
+		if a.Unread == unread {
+			out = append(out, a)
+		}
+	}
 	return out
 }
 
@@ -524,7 +534,7 @@ func (u *ui) update(s *model.Snapshot) {
 	u.toMarked()
 	clear(u.settled)
 	for id, at := range u.answered { // a snapshot from before the answer says nothing about it
-		if a := u.find(id); a == nil || a.Answer != nil || a.Fold == "putOff" || s.Now > at {
+		if a := u.find(id); a == nil || a.Answer != nil || a.Fold == "putOff" || a.Fold == "answered" || s.Now > at {
 			delete(u.answered, id)
 		}
 	}
@@ -967,6 +977,8 @@ func (u *ui) key(k tty.Key) bool {
 		u.look(u.seen + 1)
 	case name == "back-tab" && (card || u.view == "closely") && u.current() != nil:
 		u.look(u.seen - 1)
+	case name == "enter" && card && !u.putOff && u.current() != nil && u.current().Unread:
+		u.choose(0)
 	case name == "enter" && card && u.seen >= 0:
 		if u.now().Sub(u.typedAt) > afterPick { // not the Enter that was meant for a message
 			u.choose(u.seen)
@@ -1159,6 +1171,8 @@ func (u *ui) choose(i int) {
 		u.chooseDue(a, i)
 	case a.Options[i].Input: // only an answer once the value is typed
 		u.openFinal(a.Options[i].Reply+" ", a.Options[i].Reply)
+	case a.Unread:
+		u.away(a, 2, i)
 	case a.Work && a.Options[i].Reply == "":
 		u.away(a, 0, i)
 	default:
@@ -1170,7 +1184,7 @@ func (u *ui) choose(i int) {
 // writes its card again. It is an answer like the others, so z takes it back.
 func (u *ui) wayOut(kind string) {
 	a := u.current()
-	if a == nil || u.busy || u.final != "" || u.dueOf(a) != nil || u.now().Sub(u.picked) < afterPick || u.now().Sub(u.moved) < afterMove {
+	if a == nil || a.Unread || u.busy || u.final != "" || u.dueOf(a) != nil || u.now().Sub(u.picked) < afterPick || u.now().Sub(u.moved) < afterMove {
 		return
 	}
 	u.putOff = false
@@ -1293,11 +1307,17 @@ func (u *ui) undo() {
 	if u.busy {
 		return
 	}
-	if _, ok := u.moves[undoing]; ok && u.done != nil && u.done.back != nil {
+	if u.canBack() {
 		u.done.back()
 		return
 	}
 	u.takeBack()
+}
+
+// canBack reports that the last thing done still shows its way back.
+func (u *ui) canBack() bool {
+	_, ok := u.moves[undoing]
+	return ok && u.done != nil && u.done.back != nil
 }
 
 // backTo says that it was taken back, and opens the card again.

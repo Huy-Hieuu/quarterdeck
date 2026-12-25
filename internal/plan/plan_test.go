@@ -15,7 +15,7 @@ var now = time.Date(2026, 12, 24, 10, 40, 0, 0, time.FixedZone("test", 7*3600))
 
 func TestParse(t *testing.T) {
 	for _, c := range []struct{ lang, in, when, title string }{
-		{"vi", "gọi Lan thứ 6 21h", "2026-12-25T21:00", "Gọi Lan"},
+		{"vi", "gọi Mia thứ 6 21h", "2026-12-25T21:00", "Gọi Mia"},
 		{"vi", "họp ra mắt 28/12 9h30", "2026-12-28T09:30", "Họp ra mắt"},
 		{"vi", "mai 8h chạy bộ", "2026-12-25T08:00", "Chạy bộ"},
 		{"vi", "Mai 8h chạy bộ", "2026-12-25T08:00", "Chạy bộ"}, // a phone writes the first letter large
@@ -51,7 +51,7 @@ func TestParse(t *testing.T) {
 		}
 	}
 	// Some keyboards send an accent on its own after its letter.
-	if l := Parse("go\u0323i Lan thu\u031b\u0301 6 21h", now, "vi"); l.Title != "Go\u0323i Lan" || l.When.Format(stamp) != "2026-12-25T21:00" {
+	if l := Parse("go\u0323i Mia thu\u031b\u0301 6 21h", now, "vi"); l.Title != "Go\u0323i Mia" || l.When.Format(stamp) != "2026-12-25T21:00" {
 		t.Errorf("%+v", l)
 	}
 }
@@ -74,21 +74,21 @@ func TestBook(t *testing.T) {
 		}
 		return strings.Join(s, ", ")
 	}
-	id, err := b.Add("gọi Lan thứ 6 21h", "vi", now)
+	id, err := b.Add("gọi Mia thứ 6 21h", "vi", now)
 	if err != nil {
 		t.Fatal(err)
 	}
 	b.Add("mua hoa", "vi", now)
 	file := model.Date{ID: "w1", Title: "Launch", When: now.Add(time.Hour).Unix(), Timed: true}
-	if got := list(b, file); got != "Launch 24 11:40, Gọi Lan 25 21:00, Mua hoa -" {
+	if got := list(b, file); got != "Launch 24 11:40, Gọi Mia 25 21:00, Mua hoa -" {
 		t.Error(got)
 	}
-	d := model.Date{ID: id, Title: "Gọi Lan", Raw: "gọi Lan thứ 6 21h"}
-	if err := b.Edit(d, "gọi Lan 28/12 8h", "vi", now); err != nil {
+	d := model.Date{ID: id, Title: "Gọi Mia", Raw: "gọi Mia thứ 6 21h"}
+	if err := b.Edit(d, "gọi Mia 28/12 8h", "vi", now); err != nil {
 		t.Fatal(err)
 	}
 	b.Move(file, now.Add(2*time.Hour), now)
-	if got := list(b, file); got != "Launch 24 12:40, Gọi Lan 28 08:00, Mua hoa -" {
+	if got := list(b, file); got != "Launch 24 12:40, Gọi Mia 28 08:00, Mua hoa -" {
 		t.Error(got)
 	}
 	b.End(id, true, now)
@@ -98,7 +98,7 @@ func TestBook(t *testing.T) {
 	}
 	b.Restore(id, now)
 	b.Restore("w1", now)
-	want := "Launch 24 11:40, Gọi Lan 28 08:00, Mua hoa -"
+	want := "Launch 24 11:40, Gọi Mia 28 08:00, Mua hoa -"
 	if got := list(b, file); got != want {
 		t.Error(got)
 	}
@@ -140,6 +140,23 @@ func TestReadWork(t *testing.T) {
 	}
 	if _, _, err := Read([]byte(`[1]`), now.Location()); err == nil {
 		t.Error("a list is no work file")
+	}
+}
+
+// An answer has at most four lines, and none is nothing to read.
+func TestReadAnswers(t *testing.T) {
+	p, _, err := Read([]byte(`{"work":[
+	{"title":"Restore","state":"done","ask":"Does it\u001b[2J work?","news":["Yes.","","b","c","d"],"unread":true},
+	{"title":"Empty","state":"running","news":[" "],"unread":true},
+	{"title":"Old","state":"done","news":["Yes."]}]}`), now.Location())
+	if err != nil || len(p.Work) != 3 {
+		t.Fatalf("%+v %v", p, err)
+	}
+	if x := p.Work[0]; !x.Unread || strings.Contains(x.Mine, "\x1b") || !strings.HasPrefix(x.Mine, "Does it") || strings.Join(x.Says, "|") != "Yes.|b|c" {
+		t.Errorf("%+v", x)
+	}
+	if p.Work[1].Unread || p.Work[2].Unread {
+		t.Errorf("%+v", p.Work)
 	}
 }
 

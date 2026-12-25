@@ -1,11 +1,11 @@
- quarterdeck   ◆ 7 đợi bạn   Đội   Việc   Account   Lịch   Sổ việc   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
+ quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   Đội   Việc   Account   Lịch   Sổ việc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
  ╭─ /t Việc theo từng mate ───────────────────────────────────────────────────────── esc đóng ─╮    Trợ lý ──────────────────────────────────────────
  │                                                                                             │
  │ first mate · studio ───────────────────────────────────────────────────────── ● 2  ◆ 3  ✓ 3 │
  │  đang làm  ● Ghi chú phát hành                                                     Bản beta │
  │            ● Tìm kiếm đơn                                                          Cửa hàng │
  │  đợi bạn   ◆ Ảnh nào mở đầu trang cửa hàng?                                     Corner Shop │
- │            ◆ Gửi Lan hợp đồng đã ký                                              Dana Cakes │
+ │            ◆ Gửi Mia hợp đồng đã ký                                              Dana Cakes │
  │            ◆ Gửi báo giá cho Dana?                                              đợi 35 phút │
  │  hôm nay   ✓ Trang thanh toán mới                                                     12:49 │
  │  tuần này  ✓ Khôi phục thử từ kho mới                                                    T4 │

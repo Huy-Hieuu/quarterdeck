@@ -116,7 +116,7 @@ func Parse(text string, now time.Time, lang string) Line {
 	if vi {
 		days = dayRe
 	}
-	// "gọi Mai 15h" is a call to Mai, "gọi Lan mai 15h" is one tomorrow. A name
+	// "gọi Mai 15h" is a call to Mai, "gọi Mia mai 15h" is one tomorrow. A name
 	// is no day, but the word after it may be one. The first letter says nothing:
 	// a phone writes it large.
 	for m := days.FindSubmatchIndex(plain); m != nil && m[5]-m[4] == 3 && m[4] > 0 && src[from[m[4]]] == 'M'; m = days.FindSubmatchIndex(plain) {

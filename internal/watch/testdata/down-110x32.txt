@@ -1,4 +1,4 @@
- quarterdeck   ◆ 7 đợi bạn   ✕ 1 kẹt   ✕ quota không trả lời                                kiểm 14:17  14:19
+ quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   ✕ quota không trả lời                   kiểm 14:17  14:19
 
              ◆ data · đợi 19 giờ                                                            1 / 7▐
              ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
@@ -27,6 +27,6 @@
              ╭─ Nhắn data ──────────────────────────────────────────────────────────────────────╮
              │ Lời của bạn tới thẳng data. Chưa chốt gì cả.                                     │
              ╰──────────────────────────────────────────────────────────────────────────────────╯
-             Kế tiếp: Storage · Xoá ba database thử đã c… +5   3 ghi chú của agent, không cần bạn
+             Kế tiếp: Storage · Xoá ba database thử đã c… +7   3 ghi chú của agent, không cần bạn
 
              1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím

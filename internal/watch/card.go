@@ -141,6 +141,14 @@ func (u *ui) frame(a *model.Ask) box {
 		b.title = a.Name
 	}
 	b.who = a.Agent + " · "
+	if a.Unread {
+		b.line, b.mark, b.markInk = p.Line, "○", p.Mut
+		if a.Since > 0 {
+			b.short = w.Span(now - a.Since)
+			b.right = w.When(a.Since, now, false)
+		}
+		return b
+	}
 	if a.Since > 0 {
 		b.short = w.Span(now - a.Since)
 		b.right = w.T("waitsAge", "t", b.short)

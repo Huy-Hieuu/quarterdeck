@@ -31,10 +31,11 @@ const payload = `~' zz-a='1' " zz-b="1"><zz-evil zz-c></zz-evil><script>zz()</sc
 // The codes below are written by quarterdeck itself and never come from a
 // record. Source.State and Repeat.State are not in the list: the pages must
 // hold even when one of them is a surprise. Ask.Context is on no page: it goes
-// to the clipboard.
+// to the clipboard. Ask.Mine and Ask.Says belong to rows of the work file, and
+// only the terminal shows those as a card.
 var codes = map[string]bool{"Snapshot.Run": true, "Snapshot.Demo": true, "Snapshot.Lang": true, "Ask.Fold": true, "Ask.Rev": true, "Ask.Home": true, "Ask.Title": true,
 	"Turn.Err": true, "Turn.On": true, "Answer.State": true, "Answer.Rev": true, "Task.State": true, "Agent.State": true, "Seg.State": true, "Task.Wait": true, "Task.From": true,
-	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Was": true, "Answer.Ask": true, "Answer.Kind": true, "Pic.ID": true, "Ask.Context": true, "Date.From": true, "Job.State": true, "Piece.Key": true, "Piece.State": true, "Account.ID": true, "Account.Provider": true}
+	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Was": true, "Answer.Ask": true, "Answer.Kind": true, "Pic.ID": true, "Ask.Context": true, "Ask.Mine": true, "Ask.Says": true, "Date.From": true, "Job.State": true, "Piece.Key": true, "Piece.State": true, "Account.ID": true, "Account.Provider": true}
 
 // poison adds the payload to every text of a snapshot and notes which fields
 // had one. Equal texts stay equal, so names still match.
@@ -136,7 +137,7 @@ func (f *hostile) Snapshot(time.Time) *model.Snapshot {
 			Frictions: []model.Repeat{{Name: "fric", Count: 2, Why: "fr-why", Fix: "fr-fix", State: "fr-state"}}},
 		Away: &model.Away{From: now - 9*3600, To: now - 60},
 		Plan: &model.Plan{Dates: []model.Date{{ID: "w1", Title: "d-title", When: now + 86400, Timed: true, Who: "d-who", Prep: "d-prep", Act: "d-act", Raw: "d-raw", From: "agent"}, {ID: "w2", Title: "d-some", From: "agent", Tentative: true}},
-			Work: []model.Job{{Title: "job", Group: "job-group", Waits: "job-waits", Act: "job-act", Mate: "job-mate", ID: "job-id", Card: "job-card", Proof: &words.Link{Label: "job-link", URL: "https://x.example/?job"}, State: "running"}}},
+			Work: []model.Job{{Title: "job", Group: "job-group", Waits: "job-waits", Act: "job-act", Mate: "job-mate", Mine: "job-mine", Says: []string{"job-says"}, ID: "job-id", Card: "job-card", Proof: &words.Link{Label: "job-link", URL: "https://x.example/?job"}, State: "running"}}},
 		Board: []model.Lane{{Mate: "shop", Rows: []model.Piece{{Key: "shop/t-run", Title: "b-title", State: "run", Since: now - 900, At: now - 300}}}},
 	}
 	if f.more.Load() {
