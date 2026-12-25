@@ -20,7 +20,7 @@ func TestWritingKeepsItsBox(t *testing.T) {
 				text := s.shown.String()
 				next := "Kế tiếp"
 				if w >= listFrom {
-					next = "Đợi bạn" // the whole list
+					next = "Cần bạn quyết" // the whole list
 				}
 				for _, want := range []string{" 1 ", " 2 ", "hết", next, "┏", "┗", "Chuyển", "Chưa"} {
 					if !strings.Contains(text, want) {

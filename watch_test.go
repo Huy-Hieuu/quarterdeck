@@ -111,11 +111,11 @@ func TestWatchTypesVietnamese(t *testing.T) {
 	s.see("7 đợi bạn")
 	s.press("/+")
 	s.see("esc đóng")
-	s.press("goi\x7f\x7f\x7fgọi Lan thu\x7f\x7fhứ 6 21")
+	s.press("goi\x7f\x7f\x7fgọi Mia thu\x7f\x7fhứ 6 21")
 	s.press("h")
-	s.see("gọi Lan thứ 6 21h", "21:00 · Gọi Lan")
+	s.see("gọi Mia thứ 6 21h", "21:00 · Gọi Mia")
 	s.press("\r")
-	s.see("✓ Thêm: Gọi Lan", "21:00  Gọi Lan")
+	s.see("✓ Thêm: Gọi Mia", "21:00  Gọi Mia")
 	s.press("\x1b")
 	s.see("1-9 chọn")
 	s.press("/đ") // d and a mark is still the key d
@@ -159,7 +159,7 @@ func TestWatchPointer(t *testing.T) {
 	s.pull(22, 36, 10, 32)
 	s.see("Tasks by mate")
 	s.click("Dates")
-	s.see("Call Lan about", "close")
+	s.see("Call Mia about", "close")
 	s.press("\x03")
 	s.back("0")
 }
@@ -540,6 +540,45 @@ func TestRowsOfTheWorkFileInTheList(t *testing.T) {
 	s.back("0")
 	s = terminal(t, 140, 40, p.env, "watch")
 	s.see("6 waiting for you")
+	s.press("\x03")
+	s.back("0")
+}
+
+// An answer is read on this computer with one key, for good, until it says
+// something new. Nothing is sent for it.
+func TestReadAnAnswer(t *testing.T) {
+	c := deliver(0)
+	c["work"] = "~/work.json"
+	p := newPlace(t, c)
+	p.fleet()
+	news := func(more string) {
+		p.write("work.json", `{"work":[{"id":"restore","title":"Trial restore","state":"done","at":"2026-12-24","unread":true,"ask":"Does the restore work?","news":["Yes, in 40 minutes."`+more+`]}]}`)
+	}
+	news("")
+	s := terminal(t, 140, 40, p.env, "watch")
+	s.click("Trial restore")
+	s.see("1 unread", "Does the restore work?", "Yes, in 40 minutes.")
+	time.Sleep(900 * time.Millisecond)
+	s.press("\r")
+	gone := func(text string) bool { return !strings.Contains(text, "unread") }
+	s.until("it is read", gone)
+	s.press("/z")
+	s.see("1 unread")
+	time.Sleep(900 * time.Millisecond)
+	s.press("1")
+	s.until("it is read", gone)
+	s.press("\x03")
+	s.back("0")
+	s = terminal(t, 140, 40, p.env, "watch")
+	s.see("waiting for you")
+	if !gone(s.text()) {
+		t.Errorf("back after a restart\n%s", s.text())
+	}
+	news(`,"Twice now."`)
+	s.see("1 unread")
+	if sent := p.read("sent"); sent != "" {
+		t.Errorf("sent %s", sent)
+	}
 	s.press("\x03")
 	s.back("0")
 }

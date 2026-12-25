@@ -82,7 +82,7 @@ func (u *ui) talkColumn(g *grid, x, y, w, h int) {
 			seen = u.chosen
 		}
 	}
-	own := !final && !o.putOff && u.dueOf(a) == nil
+	own := !final && !o.putOff && u.dueOf(a) == nil && !a.Unread
 
 	// The foot: the box and what belongs to it.
 	bottom := y + h
@@ -279,6 +279,18 @@ func (u *ui) openingWords(a *model.Ask, w int) piece {
 	for _, s := range u.story(a) {
 		add(s, p.Mut, 0, 4)
 	}
+	if len(a.Says) > 0 {
+		part := func(name string, said ...string) {
+			head = append(head, line{}, line{text: name, ink: p.Mut, at: bold})
+			for _, s := range said {
+				add(s, p.Ink, 0, 0)
+			}
+		}
+		if a.Mine != "" {
+			part(u.words.T("youAsked"), a.Mine)
+		}
+		part(u.words.T("theAnswer"), a.Says...)
+	}
 	if len(a.Links) > 0 {
 		head = append(head, line{text: cut("↗ "+shortURL(a.Links[0].URL), w-4), ink: p.Run, name: "link", do: func() { u.browse(a.Links[0].URL) }})
 	}
@@ -291,7 +303,7 @@ func (u *ui) openingWords(a *model.Ask, w int) piece {
 		}
 		x = g.Text(x, y, cut(who, w/2), p.Mut, look{At: bold})
 		right := ""
-		if list := u.open(); len(list) > 1 && place(list, a.ID) >= 0 {
+		if list := only(u.open(), a.Unread); len(list) > 1 && place(list, a.ID) >= 0 {
 			right = num(place(list, a.ID)+1) + " / " + num(len(list))
 		}
 		if f.right != "" {

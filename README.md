@@ -56,7 +56,7 @@ When there is none, it reads the sources first, which can take a few seconds, an
 </picture>
 
 - **Everything that waits for you is one list** on the left: the decisions of your agents and the rows of the [work file](#dates-and-work) with the state `you`.
-  What is due within a day comes first, then project by project.
+  What is due within a day comes first, then project by project, and last the answers you have not read.
   The arrows or a click choose a line, and the middle follows at once.
   The list never moves by itself: what is new is a quiet `+1` until you move.
   An answered line stays in its place, marked, for as long as you can take it back, and the next item opens at once.
@@ -505,6 +505,8 @@ What your agents know comes from the `work` file:
   ],
   "work": [
     { "title": "Price page", "group": "Shop", "state": "done", "at": "2026-12-23", "proof": "https://git.example.com/shop/pull/12" },
+    { "id": "restore", "title": "Trial restore", "state": "done", "at": "2026-12-23", "unread": true,
+      "ask": "Can we really restore from the new storage?", "news": ["Yes, a full restore took 40 minutes."] },
     { "title": "Product photos", "state": "others", "waits": "client", "at": "2026-12-21" },
     { "title": "Sign the contract", "state": "you", "act": "sign page 3 and send it back", "date": "2026-12-29T17:00" },
     { "title": "Ship the cart", "state": "you", "card": "shop/cart" },
@@ -524,6 +526,9 @@ Work with the state `you` waits for you, in one list with the decisions.
 `why`, `now`, `facts` and `options` are the fields of a [decision card](#decision-cards), and `quarterdeck card check` reads a work file too.
 Your pick goes the same way as an answer to the first mate.
 Without options there are two that always work: done, and tomorrow, which hides it until 08:00 unless it is due before that.
+`unread` with one to four short lines in `news` is an answer for you, on work in any state: it stands in a second, quiet part of the list and is not counted as a decision.
+`ask` is your question, shown above it.
+`Enter` or `1` marks it as read, on this computer only, and new words in `news` bring it back.
 Give work an `id` when its title may change: the answer and the talk belong to the id.
 `mate` on a piece of work names the mate that does it, for the tasks of each mate; work without it belongs to the first one.
 `checked` is when somebody last looked, for the whole file or for one piece of work.

@@ -262,7 +262,10 @@ func (u *ui) away(a *model.Ask, i, pressed int) {
 	}
 	key, id := server.LaterKey(a.Rev), a.ID
 	u.hold(id, pressed)
-	label := u.putOffs()[i].Label
+	what, label := u.words.T("dismiss"), u.inSmall(u.putOffs()[i].Label)
+	if a.Unread && i == 2 { // it never comes back by itself: it is read
+		what, label = u.words.T("didRead"), a.Question
+	}
 	u.send("mark", map[string]any{"key": key, "until": until}, nil, func(status int) {
 		if status != 204 {
 			u.held = ""
@@ -273,7 +276,7 @@ func (u *ui) away(a *model.Ask, i, pressed int) {
 		if now == nil {
 			now = a
 		}
-		u.close(now, &receipt{what: u.words.T("dismiss"), text: u.inSmall(label), back: func() {
+		u.close(now, &receipt{what: what, text: label, back: func() {
 			u.send("mark", map[string]any{"key": key, "until": 0}, nil, func(int) {
 				delete(u.answered, id)
 				u.backTo(id)

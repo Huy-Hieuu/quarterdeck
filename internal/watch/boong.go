@@ -246,6 +246,10 @@ func (u *ui) cardKeys() []hint {
 	if u.listed {
 		list[3].key = "↑ ↓"
 	}
+	if u.current().Unread {
+		list[0] = hint{"⏎", t("didRead"), "didRead", func() { u.choose(0) }}
+		list = slices.Delete(list, 2, 3) // there is nothing to compare
+	}
 	if len(u.trail) > 0 {
 		list = append(list, hint{"Esc", t("goBack"), "back", u.back})
 	}
@@ -294,7 +298,8 @@ func (u *ui) drawToast(g *grid, x, y, w int) {
 func (u *ui) status(g *grid, x, y, w int) {
 	p, t, s := u.p, u.words.T, u.snap
 	list, end := u.open(), x+w
-	n, stuck, now := len(list), len(u.stuck()), u.now().Unix()
+	news := only(list, true)
+	n, stuck, now := len(list)-len(news), len(u.stuck()), u.now().Unix()
 	b := look{At: bold}
 	if w >= 60 {
 		x = g.Text(x, y, "quarterdeck", p.Ink, b) + 3
@@ -346,6 +351,14 @@ func (u *ui) status(g *grid, x, y, w int) {
 		x = g.Text(x, y, " "+t("waitYou"), p.Ink, l) + 3
 	case tabs:
 		tab("", t("homeName"))
+	}
+	if len(news) > 0 && (w >= 60 || u.countNew() == 0) { // nothing waits for it, so it is quiet
+		z := u.zone("unread", func() { u.hop(news[0].ID) })
+		ink := p.Mut
+		if u.hot(z) {
+			ink = p.Ink
+		}
+		x = g.Text(x, y, t("nUnread", "n", num(len(news))), ink, look{Zn: z}) + 3
 	}
 	if tabs {
 		for _, v := range sections[1:] {

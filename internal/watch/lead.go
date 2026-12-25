@@ -267,7 +267,7 @@ func (u *ui) orders() [][]order {
 		{'h', t("sendAgain"), u.again, !card},
 		{'m', t("newOnes"), u.toNew, u.countNew() == 0},
 	}, {
-		{'z', t("kUndo"), u.undo, len(u.past) == 0},
+		{'z', t("kUndo"), u.undo, len(u.past) == 0 && !u.canBack()},
 		{'+', t("kAddDate"), func() { u.writeDate(nil) }, false},
 		{'e', t("kEditDate"), u.editDateRow, u.view != "dates" || u.sel < 0},
 		{'r', t("reload"), u.reload, false},

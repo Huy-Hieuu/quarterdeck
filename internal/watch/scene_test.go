@@ -180,7 +180,7 @@ var scenes = map[string]func(*stage){
 	"time":    func(s *stage) { s.on("first mate/offer-dana", "tab", "tab") },
 	"bars":    func(s *stage) { s.on("data/old-databases", "tab") },
 	"picture": func(s *stage) { s.on("shop-api/order-search", "tab", "/v") },
-	"job":     func(s *stage) { s.on(s.row("Gửi Lan hợp đồng đã ký")) },
+	"job":     func(s *stage) { s.on(s.row("Gửi Mia hợp đồng đã ký")) },
 	"list": func(s *stage) { // one is answered, one is due soon, one is new
 		s.feed(func(n *model.Snapshot) { n.Plan.Work[len(n.Plan.Work)-1].Ask.Due = s.clock.Add(3 * time.Hour).Unix() })
 		s.on("mobile/store-beta")
@@ -225,7 +225,7 @@ var scenes = map[string]func(*stage){
 	"quota": func(s *stage) { s.press("/q") },
 	"week":  func(s *stage) { s.press("/n") },
 	"dates": func(s *stage) { s.press("/d", "down") },
-	"add":   func(s *stage) { s.press("/+"); s.write("họp với Lan thứ 6 21h") },
+	"add":   func(s *stage) { s.press("/+"); s.write("họp với Mia thứ 6 21h") },
 	"work":  func(s *stage) { s.press("/l", "down") },
 	"team":  func(s *stage) { s.press("/a") },
 	"mates": func(s *stage) { s.press("/t", "down", "down", "down") },

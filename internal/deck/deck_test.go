@@ -470,3 +470,28 @@ func TestRowsOfTheWorkFileWait(t *testing.T) {
 		t.Error("a row with an id is the same row under another title, with a new question")
 	}
 }
+
+// An answer is a new one only when it says something new.
+func TestAnswersToRead(t *testing.T) {
+	row := func(change func(*model.Job)) *model.Ask {
+		j := model.Job{ID: "restore", Title: "Restore", State: "done", Mine: "Does it work?", Says: []string{"Yes."}, Unread: true}
+		change(&j)
+		return Build(Input{Now: now, Config: config.Default(), Plan: &model.Plan{File: true, Work: []model.Job{j}}}).Plan.Work[0].Ask
+	}
+	was := row(func(*model.Job) {})
+	if was == nil || !was.Unread || was.Mine != "Does it work?" || len(was.Says) != 1 {
+		t.Fatalf("%+v", was)
+	}
+	if a := row(func(j *model.Job) { j.Title, j.State, j.Due = "Trial restore", "running", now+60 }); a.Rev != was.Rev || a.Due != 0 {
+		t.Errorf("it says the same: %+v", a)
+	}
+	if a := row(func(j *model.Job) { j.Says = append(j.Says, "In 40 minutes.") }); a.ID != was.ID || a.Rev == was.Rev {
+		t.Errorf("it says more: %+v", a)
+	}
+	if a := row(func(j *model.Job) { j.State = "you" }); a.Unread {
+		t.Error("a decision is a decision")
+	}
+	if a := row(func(j *model.Job) { j.Unread = false }); a != nil {
+		t.Errorf("%+v", a)
+	}
+}

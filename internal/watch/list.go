@@ -54,7 +54,8 @@ func covers(a, row *model.Ask) bool {
 }
 
 // arrange puts the list in order: what is due within a day first, then project
-// by project. Only a move of the person calls it.
+// by project, and last what is only there to be read. Only a move of the person
+// calls it.
 func (u *ui) arrange() {
 	now, waits := u.now(), u.open()
 	u.ghosts = slices.DeleteFunc(u.ghosts, func(l ghost) bool {
@@ -81,10 +82,11 @@ func (u *ui) arrange() {
 	type line struct {
 		id, group string
 		soon      int64
+		read      bool
 	}
 	lines, first := make([]line, 0, len(list)), map[string]int{}
 	for i, a := range list {
-		l := line{a.ID, u.group(a), u.soon(a)}
+		l := line{a.ID, u.group(a), u.soon(a), a.Unread}
 		if g := gone(a.ID); g >= 0 {
 			l.group, l.soon = u.ghosts[g].group, u.ghosts[g].soon
 		}
@@ -97,6 +99,9 @@ func (u *ui) arrange() {
 		lines = append(lines, l)
 	}
 	slices.SortStableFunc(lines, func(a, b line) int {
+		if a.read || b.read {
+			return btoi(a.read) - btoi(b.read)
+		}
 		if a.soon != math.MaxInt64 || b.soon != math.MaxInt64 {
 			return cmp.Compare(a.soon, b.soon)
 		}
@@ -108,6 +113,9 @@ func (u *ui) arrange() {
 		order = append(order, l.id)
 		if u.heads[l.id] = l.group; l.soon != math.MaxInt64 {
 			u.heads[l.id] = u.words.T("dueSoon")
+		}
+		if l.read {
+			u.heads[l.id] = u.words.T("listNews")
 		}
 	}
 	u.setOrder(order)
@@ -162,6 +170,8 @@ func (u *ui) went(was []*model.Ask) {
 // false when a decision on the page stands for it.
 func (u *ui) standing(j *model.Job, list []*model.Ask) (state string, a *model.Ask, word string, ok bool) {
 	switch a = j.Ask; {
+	case a != nil && a.Unread && place(list, a.ID) >= 0:
+		return j.State, a, "", true
 	case j.State != "you":
 		return j.State, nil, "", true
 	case a == nil:
@@ -183,6 +193,10 @@ func (u *ui) ways(a *model.Ask) {
 		return
 	}
 	t := u.words.T
+	if a.Unread {
+		a.Options = []model.Option{{Label: t("didRead"), Detail: t("didReadWhy")}}
+		return
+	}
 	later := model.Option{Label: t("tillMorrow"), Detail: t("off1d")}
 	if server.Stays(a, u.morning().Unix()) {
 		later.Detail = t("tooSoon")
@@ -225,8 +239,12 @@ func (u *ui) queue(g *grid, x, y, w, h int) {
 		g.Text(x, y, cut(t("calm"), w), p.Faint, look{})
 		return
 	}
+	title := t("toDecide")
+	if len(lines) > 0 && lines[0].head == t("listNews") { // nothing else waits
+		title, lines = lines[0].head, lines[1:]
+	}
 	e := g.Text(x, y, "↑↓ ", p.Key, look{At: bold})
-	g.Text(e, y, cut(capital(t("waitYou")), w-8), p.Mut, look{At: bold})
+	g.Text(e, y, cut(title, w-8), p.Mut, look{At: bold})
 	if news > 0 { // it has no line yet, because a line would move the others
 		z := u.zone("new", u.toNew)
 		s := " +" + num(news) + " "
@@ -245,11 +263,14 @@ func (u *ui) queue(g *grid, x, y, w, h int) {
 	for i, l := range lines[u.listAt:min(len(lines), u.listAt+h)] {
 		yy := y + i
 		if l.ask == nil {
-			ink := p.Faint
-			if l.head == t("dueSoon") {
+			ink, k := p.Faint, look{}
+			switch l.head {
+			case t("dueSoon"):
 				ink = p.You
+			case t("listNews"): // it begins the second part of the list
+				ink, k.At = p.Mut, bold
 			}
-			g.Text(x, yy, cut(l.head, w), ink, look{})
+			g.Text(x, yy, cut(l.head, w), ink, k)
 			continue
 		}
 		a := l.ask

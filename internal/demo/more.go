@@ -63,9 +63,9 @@ func upcoming(now time.Time, lang string, asking bool) *model.Plan {
 	}
 	// The call is always a few hours away, so that no hour of the day hides it.
 	call := now.Add(5*time.Hour + 20*time.Minute).Truncate(30 * time.Minute)
-	raw := in("call Lan ", "gọi Lan ") + call.Format("15:04")
+	raw := in("call Mia ", "gọi Mia ") + call.Format("15:04")
 	p := &model.Plan{File: true, Checked: now.Add(-2 * time.Minute).Unix(), Dates: []model.Date{
-		{ID: "w-call", When: call.Unix(), Timed: true, Title: in("Call Lan about the contract", "Gọi Lan về hợp đồng"), Who: "Lan", Prep: in("read the draft again", "đọc lại bản nháp"), From: "you", Yours: true, Raw: raw},
+		{ID: "w-call", When: call.Unix(), Timed: true, Title: in("Call Mia about the contract", "Gọi Mia về hợp đồng"), Who: "Mia", Prep: in("read the draft again", "đọc lại bản nháp"), From: "you", Yours: true, Raw: raw},
 		{ID: "w-price", When: at(1, 21, 0), Timed: true, Title: in("Agree on the winter prices", "Chốt bảng giá mùa đông"), Who: "Dana", From: "you", Yours: true},
 		{ID: "w-beta", When: at(4, 0, 0), Title: in("Last day for the beta in the store", "Hạn nộp bản beta lên store"), From: "agent", Tentative: true},
 		{ID: "w-launch", When: at(4, 9, 30), Timed: true, Title: in("Launch meeting for the beta", "Họp ra mắt bản beta"), Who: in("mobile team", "nhóm mobile"), From: "agent"},
@@ -80,13 +80,24 @@ func upcoming(now time.Time, lang string, asking bool) *model.Plan {
 	p.Work = []model.Job{
 		{Title: in("Release notes", "Ghi chú phát hành"), Group: beta, State: "running", Act: in("testers read what is new", "người thử biết bản này có gì mới")},
 		{Title: in("Order search", "Tìm kiếm đơn"), Group: shop, State: "running", Act: in("find an old order in one second", "tìm ra một đơn cũ trong một giây")},
-		{Title: in("Check the screenshots", "Duyệt ảnh chụp màn hình"), Group: beta, State: "others", Waits: "Lan", At: at(-2, 9, 0)},
+		{Title: in("Check the screenshots", "Duyệt ảnh chụp màn hình"), Group: beta, State: "others", Waits: "Mia", At: at(-2, 9, 0)},
 		{Title: in("New product photos", "Ảnh sản phẩm mới"), Group: shop, State: "others", Waits: in("the client", "khách"), At: at(-3, 9, 0)},
 		{Title: in("Switch off the old backup storage", "Tắt kho sao lưu cũ"), Group: copies, State: "planned", When: at(12, 0, 0), Waits: in("a full week on the new one", "kho mới chạy đủ một tuần")},
 		{Title: in("Invite 20 beta testers", "Mời 20 người thử bản beta"), Group: beta, State: "planned"},
 		{Title: in("New checkout page", "Trang thanh toán mới"), Group: shop, State: "done", At: ago(90 * time.Minute), Proof: proof("shop/pull/204")},
 		{Title: in("Trial restore from the new storage", "Khôi phục thử từ kho mới"), Group: copies, State: "done", At: at(-1, 15, 0), Proof: proof("data/pull/88")},
 		{Title: in("Fix the sign-in", "Sửa lỗi đăng nhập"), Group: beta, State: "done", At: at(-2, 11, 0), Proof: proof("mobile/pull/412")},
+	}
+	if asking { // two answers that nobody read
+		for i, j := range []model.Job{
+			{Mine: in("Does the new checkout work on an old phone?", "Trang thanh toán mới có chạy trên máy cũ không?"), Says: []string{
+				in("Yes. Tested on three phones from 2021.", "Có. Đã thử trên ba máy đời 2021."), in("The slowest one needs 2 seconds for the page.", "Máy chậm nhất mở trang mất 2 giây.")}},
+			{Mine: in("Can we really restore from the new storage?", "Khôi phục từ kho mới có thật sự được không?"), Says: []string{
+				in("Yes, one full restore took 40 minutes.", "Được, khôi phục trọn bộ mất 40 phút."), in("All 1,204 files were the same.", "Đủ 1.204 tệp, không tệp nào khác.")}},
+		} {
+			x := &p.Work[6+i]
+			x.Mine, x.Says, x.Unread = j.Mine, j.Says, true
+		}
 	}
 	if !asking { // the calm day: what was decided is done
 		p.Work = append(p.Work, model.Job{Title: in("Move the backups", "Chuyển bản sao lưu"), Group: copies, State: "done", At: ago(50 * time.Minute), Proof: proof("data/pull/91")})
@@ -100,7 +111,7 @@ func upcoming(now time.Time, lang string, asking bool) *model.Plan {
 					{Label: in("The bread", "Ổ bánh mì"), Why: in("It is there already and loads fast.", "Có sẵn và tải nhanh."), Reply: "bread", Recommended: true, Flow: []string{in("Use the photo", "Dùng ảnh có sẵn"), in("Page goes live", "Đưa trang lên")}, End: end("good", "Live today", "Lên ngay hôm nay")},
 					{Label: in("The bakers", "Hai người thợ"), Why: in("Warmer, but it needs a new photo.", "Ấm hơn, nhưng phải chụp mới."), Reply: "bakers", Flow: []string{in("Take the photo", "Chụp ảnh mới"), in("Cut and light it", "Cắt và chỉnh sáng"), in("Page goes live", "Đưa trang lên")}, End: end("warn", "Two days later", "Chậm hai ngày")},
 				}}},
-			model.Job{Title: in("Send Lan the signed contract", "Gửi Lan hợp đồng đã ký"), Group: "Dana Cakes", State: "you", Act: in("sign page 3 and send it back", "ký trang 3 rồi gửi lại"), At: ago(26 * time.Hour), When: at(2, 17, 0), Due: at(2, 17, 0), Proof: proof("offers/contract")})
+			model.Job{Title: in("Send Mia the signed contract", "Gửi Mia hợp đồng đã ký"), Group: "Dana Cakes", State: "you", Act: in("sign page 3 and send it back", "ký trang 3 rồi gửi lại"), At: ago(26 * time.Hour), When: at(2, 17, 0), Due: at(2, 17, 0), Proof: proof("offers/contract")})
 	}
 	plan.Sort(p.Dates)
 	return p

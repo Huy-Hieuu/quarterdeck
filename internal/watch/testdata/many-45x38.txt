@@ -31,7 +31,7 @@
  ╭─ Nhắn data ─────────────────────────────╮
  │ Lời của bạn tới thẳng data. Chưa chốt…  │
  ╰─────────────────────────────────────────╯
- Kế tiếp: Storage · Xoá ba database thử… +17
+ Kế tiếp: Storage · Xoá ba database thử… +19
       Giữ rồi trượt, hoặc chạm một cái
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌

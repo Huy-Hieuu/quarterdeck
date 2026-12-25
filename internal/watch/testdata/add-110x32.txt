@@ -1,10 +1,10 @@
- quarterdeck   ◆ 7 đợi bạn   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
+ quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
      ╭─ /d Lịch ───────────────────────────────────────────────────────────────────────────── esc đóng ─╮
      │                                                                                                  │
      │  Hôm nay    T6         T7         CN         T2         T3         T4                            │
      │  24 ●       25 ●■      26         27         28 ◌●      29         30 ●                          │
      │                                                                                                  │
-     │ Hôm nay    ● 19:30  Gọi Lan về hợp đồng                                                còn 5 giờ │
+     │ Hôm nay    ● 19:30  Gọi Mia về hợp đồng                                                còn 5 giờ │
      │                                                                                                  │
      │ Mai        ● 21:00  Chốt bảng giá mùa đông                                                       │
      │            ■   ·    Dùng reset để dành của lab                                          từ quota │
@@ -26,7 +26,7 @@
      │                                                                                                  │
      │                                                                                                  │
      │                                                                                                  │
-     │ → Mai 21:00 · Họp với Lan                                                                        │
-     │ ▎ họp với Lan thứ 6 21h                                                                   ⏎ lưu  │
+     │ → Mai 21:00 · Họp với Mia                                                                        │
+     │ ▎ họp với Mia thứ 6 21h                                                                   ⏎ lưu  │
      ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
      ⏎ lưu   Esc quay lại
