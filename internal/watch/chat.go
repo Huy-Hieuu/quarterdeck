@@ -1,7 +1,6 @@
 package watch
 
 import (
-	"math"
 	"slices"
 	"strings"
 	"time"
@@ -637,34 +636,12 @@ func (u *ui) side(g *grid, x, y, w, h int) {
 		if down {
 			right = t("unknown")
 		}
-		head("quota", "q", t("quotaName"), right, p.Mut, func() { u.toggle("quota") })
-		for _, a := range u.accounts(6) {
-			if y+1 >= end {
-				break
+		y = u.sideQuota(g, x, y, w, end, down, func(names string) {
+			if right == "" {
+				right = names
 			}
-			value, ink := num(int(math.Round(u.leftOf(&a))))+"%", p.Mut
-			switch {
-			case a.NoLogin:
-				value, ink = t("loginGone"), p.You
-			case down || !a.Known:
-				value = "?"
-			case a.Low:
-				ink = p.Amount(u.leftOf(&a) / 100)
-			}
-			g.Right(x+w, y, value, ink, look{})
-			room := w - wd(value) - 1
-			at := g.Text(x, y, cut(a.Name, room), p.Mut, look{})
-			if a.Expiring > 0 && !a.NoLogin {
-				ri, k := u.resetInk(&a)
-				if ri == p.Mut {
-					ri = p.Faint
-				}
-				if d := " " + u.sign.saved + " " + u.words.Day(a.Expires) + " " + say.HM(a.Expires); at-x+wd(d) <= room {
-					g.Text(at, y, d, ri, look{At: k})
-				}
-			}
-			y++
-		}
+			head("quota", "q", t("quotaName"), right, p.Mut, func() { u.toggle("quota") })
+		})
 		for _, s := range fold(u.words.Ending(u.snap.Accounts, now, w), w, 2) {
 			if s != "" && y+1 < end {
 				g.Text(x, y, s, p.You, look{At: bold})
@@ -699,4 +676,103 @@ func (u *ui) side(g *grid, x, y, w, h int) {
 	if n == 0 {
 		g.Text(x, y, cut(t("noNext"), w), p.Faint, look{})
 	}
+}
+
+// sideQuota has a row for each limit when there is room for that and for the
+// dates below, else both numbers in the row of the account. title draws the
+// row above, with the names of the columns when there are any.
+func (u *ui) sideQuota(g *grid, x, y, w, end int, down bool, title func(names string)) int {
+	p, t, list := u.p, u.words.T, u.accounts(6)
+	rows, odd := 1, false
+	for i := range list {
+		rows++
+		for k, l := range say.Limits(&list[i]) {
+			if l != nil && !down {
+				rows, odd = rows+1, odd || k == 2
+			}
+		}
+	}
+	tall, columns := y+rows+8 <= end, u.limitRows(w)
+	airy := y+rows+len(list)+8 <= end // one empty row between two accounts
+	// The columns of the short form, from the right edge.
+	keys, edges, edge, names := []string{"week", "session"}, []int{}, w, ""
+	if odd {
+		keys = append(keys, "other")
+	}
+	for _, k := range keys {
+		name := t("limit:" + k)
+		n := max(4, wd(name))
+		names = strings.Repeat(" ", n-wd(name)) + name + "  " + names
+		edges, edge = append(edges, edge), edge-n-2
+	}
+	if names = strings.TrimSpace(names); tall {
+		names = ""
+	}
+	title(names)
+	y++
+	for i := range list {
+		a := &list[i]
+		if y+1 >= end {
+			break
+		}
+		limits, room := say.Limits(a), w
+		right := func(s string, ink color, at paint.Attr) {
+			g.Right(x+room, y, s, ink, look{At: at})
+			room -= wd(s) + 1
+		}
+		switch {
+		case a.NoLogin:
+			right(t("loginGone"), p.You, 0)
+		case down || !a.Known:
+			right("?", p.Mut, 0)
+		case !tall:
+			for k, key := range keys {
+				for _, l := range limits {
+					if l != nil && l.Key == key {
+						s, ink, at := u.limitValue(a, l)
+						if !l.Tight {
+							ink, at = p.Mut, 0
+						}
+						g.Right(x+edges[k], y, s, ink, look{At: at})
+					}
+				}
+			}
+			room = edges[len(edges)-1] - 5
+		}
+		name := p.Mut
+		if tall {
+			name = p.Ink
+		}
+		at := g.Text(x, y, cut(a.Name, room), name, look{})
+		if a.Expiring > 0 && !a.NoLogin {
+			ink, strong := u.resetInk(a)
+			if ink == p.Mut {
+				ink = p.Faint
+			}
+			day := " " + u.sign.saved + " " + u.words.Day(a.Expires)
+			for _, d := range []string{day + " " + say.HM(a.Expires), day} {
+				if at-x+wd(d) > room {
+					continue
+				}
+				if tall {
+					at = x + room - wd(d)
+				}
+				g.Text(at, y, d, ink, look{At: strong})
+				break
+			}
+		}
+		y++
+		if tall && !down {
+			for _, l := range limits {
+				if l != nil {
+					u.limit(g, x, y, columns, a, l)
+					y++
+				}
+			}
+		}
+		if airy && i < len(list)-1 {
+			y++
+		}
+	}
+	return y
 }

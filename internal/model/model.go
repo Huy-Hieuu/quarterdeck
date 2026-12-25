@@ -246,7 +246,13 @@ type Finished struct {
 	Links []words.Link `json:"links,omitempty"`
 }
 
-// Account is one quota account.
+// Limit is one limit of an account.
+type Limit struct {
+	Left   int   `json:"left"`
+	Refill int64 `json:"refill,omitempty"` // when it is full again
+}
+
+// Account is one quota account. Left and Refill are those of its tightest limit.
 type Account struct {
 	Name     string `json:"name"`
 	Left     int    `json:"left"`
@@ -255,6 +261,8 @@ type Account struct {
 	Expiring int    `json:"expiring"` // of them, how many end first
 	Expires  int64  `json:"expires,omitempty"`
 	Refill   int64  `json:"refill,omitempty"`
+	Session  *Limit `json:"session,omitempty"` // the five hours
+	Week     *Limit `json:"week,omitempty"`    // the seven days
 	Active   bool   `json:"active,omitempty"`
 	Low      bool   `json:"low,omitempty"`     // it runs dry
 	Use      bool   `json:"use,omitempty"`     // runs dry while it still has a reset that ends soon: use that first

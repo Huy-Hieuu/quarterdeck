@@ -77,6 +77,80 @@ func Soon(a *model.Account, now int64) bool {
 	return a.Expiring > 0 && a.Expires > now && a.Expires-now < 86400
 }
 
+// Limit is one limit of an account as the screens show it.
+type Limit struct {
+	model.Limit
+	Key   string // session, week, or other
+	Tight bool   // the account runs dry, and this is the limit that does it
+}
+
+// Limits are the session, the week, and a limit that is neither but tighter
+// than both. What an account does not have is nil. The odd one takes the place
+// of a missing one, so the first two are always the ones to show side by side.
+func Limits(a *model.Account) (out [3]*Limit) {
+	if !a.Known || a.NoLogin {
+		return out
+	}
+	least := 101
+	put := func(i int, key string, l *model.Limit) {
+		if l != nil {
+			out[i], least = &Limit{*l, key, a.Low && l.Left <= a.Left}, min(least, l.Left)
+		}
+	}
+	put(0, "session", a.Session)
+	put(1, "week", a.Week)
+	if a.Left < least {
+		i := 0
+		for out[i] != nil {
+			i++
+		}
+		put(i, "other", &model.Limit{Left: a.Left, Refill: a.Refill})
+	}
+	return out
+}
+
+// LimitName is the short name of a limit.
+func (w *Words) LimitName(l *Limit) string { return w.T("limit:" + l.Key) }
+
+// Full says in a few words when a limit is full again.
+func (w *Words) Full(l *Limit, now int64) string {
+	switch {
+	case l.Left >= 100:
+		return w.T("full")
+	case l.Refill > now:
+		return w.T("fullAt", "t", w.When(l.Refill, now, false))
+	}
+	return ""
+}
+
+// Both is what every limit of an account has left, in one line.
+func (w *Words) Both(a *model.Account) string {
+	var parts []string
+	for _, l := range Limits(a) {
+		if l != nil {
+			parts = append(parts, w.LimitName(l)+" "+strconv.Itoa(l.Left)+"%")
+		}
+	}
+	return strings.Join(parts, ", ")
+}
+
+// Saved is the number of saved resets and the exact time when the first of
+// them ends, in at most room cells when that is possible.
+func (w *Words) Saved(a *model.Account, now int64, room int) (n, end string) {
+	n = w.Resets(a)
+	if a.Expiring == 0 {
+		return n, ""
+	}
+	few := w.count(a.Resets) + ","
+	day := w.Day(a.Expires) + " " + HM(a.Expires)
+	for _, s := range [][2]string{{n, w.Until(a, now)}, {few, w.Until(a, now)}, {few, day + ", " + w.Span(a.Expires-now)}, {few, day}} {
+		if n, end = s[0], s[1]; cell.Width(n)+1+cell.Width(end) <= room {
+			break
+		}
+	}
+	return n, end
+}
+
 // Resets is the number of saved resets. Until goes on with the time when the
 // first of them ends.
 func (w *Words) Resets(a *model.Account) string {

@@ -168,7 +168,7 @@ Open <http://127.0.0.1:4180/>.
   The other decisions are one line at the bottom that opens as a list.
 - **Team** has a time line with one lane per agent.
   Grey is past work, red is time lost to a block, amber is time spent waiting for you.
-- **Quota** shows what is left per account, when it is full again, and how many saved resets you have and when they end.
+- **Quota** shows what is left of the session (5 hours) and of the week per account, when each is full again, and how many saved resets you have and when they end.
 - **On a phone** the page stands in one column and has the same round button and ring as the live view.
 - **Dates** shows what is coming and what is done or not, as in the terminal.
 - **7 days** shows whether the work is split evenly and which errors keep coming back.
@@ -307,7 +307,9 @@ quarterdeck starts the command once for each question and gives it this as JSON 
 ```json
 {
   "section": "quota",
-  "selected": { "key": "lab", "kind": "account", "title": "lab", "left_percent": 8, "saved_resets": 1, "forecast": "empty in 1 h",
+  "selected": { "key": "lab", "kind": "account", "title": "lab", "left_percent": 8,
+    "session": { "left_percent": 64, "full_again": "2026-12-24T17:20:00+07:00" }, "week": { "left_percent": 8, "full_again": "2026-12-26T16:00:00+07:00" },
+    "saved_resets": 1, "forecast": "empty in 1 h",
     "estimate": "about 1 h left, at the speed of the last 3 h", "runs_out": "2026-12-24T15:20:00+07:00", "full_again": "2026-12-26T16:00:00+07:00" },
   "screen": { "rows": [{ "key": "studio", "kind": "account", "title": "studio", "left_percent": 71, "saved_resets": 2 }] },
   "talk": [{ "q": "Is a saved reset left?", "a": "Saved resets: studio 2 and lab 1." }],
@@ -320,7 +322,8 @@ quarterdeck starts the command once for each question and gives it this as JSON 
 `section` is `home`, `team`, `tasks`, `quota`, `dates`, `work`, `week` or `notes`.
 `selected` is the chosen row and `screen` has the rows of the section, each with a `key`, a `kind`, a `title` and what the row has: `state`, `mate`, `waits`, `since`, `when`, `who`, `link`.
 The tasks send every piece of work, also what the page folds away.
-An account has `estimate`, a sentence that says how long it lasts at the speed of the last hours, and `runs_out`, the moment of it, when it runs out before it is full again.
+An account has `session` and `week`, the two limits apart, and `left_percent` is the tightest of them; a limit the account does not have is left out.
+It also has `estimate`, a sentence that says how long it lasts at the speed of the last hours, and `runs_out`, the moment of it, when it runs out before it is full again.
 `talk` is the end of the conversation in this section.
 
 The command writes one JSON object on each line:

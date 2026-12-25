@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -340,6 +341,52 @@ func TestQuotaOfALoginThatExpired(t *testing.T) {
 	}
 	if len(got) != 3 || !got["old"].NoLogin || got["old"].Known || got["old"].Resets != 0 || !got["quiet"].NoLogin || got["claude"].Left != 50 {
 		t.Errorf("%+v", got)
+	}
+}
+
+// The session and the week stay apart, in the answers of both tools.
+func TestQuotaKeepsTheLimitsApart(t *testing.T) {
+	const at = 1777777000
+	omp := func(limits string) string {
+		return `{"reports":[{"provider":"anthropic","metadata":{"email":"a@example.com"},"limits":[` + limits + `]}]}`
+	}
+	axi := func(windows string) string {
+		return `{"providers":[{"provider":"claude","windows":[` + windows + `]}]}`
+	}
+	limit := func(id string, ms int64, left float64, tier string) string {
+		return fmt.Sprintf(`{"scope":{"tier":%q},"window":{"id":%q,"durationMs":%d,"resetsAt":%d},"amount":{"remainingFraction":%g}}`, tier, id, ms, int64(at)*1000, left)
+	}
+	window := func(id, kind string, left int) string {
+		return fmt.Sprintf(`{"id":%q,"kind":%q,"percentRemaining":%d,"resetsAt":%q}`, id, kind, left, time.Unix(at, 0).UTC().Format(time.RFC3339))
+	}
+	const hours, days = 5 * 3600 * 1000, 7 * 86400 * 1000
+	is := func(left int) *model.Limit { return &model.Limit{Left: left, Refill: at} }
+	for _, c := range []struct {
+		name          string
+		parse         func([]byte) ([]account, error)
+		json          string
+		session, week *model.Limit
+		left          int
+	}{
+		{"both", parseOmp, omp(limit("5h", hours, .96, "") + "," + limit("7d", days, .18, "")), is(96), is(18), 18},
+		{"both without a length", parseOmp, omp(limit("5h", 0, .2, "") + "," + limit("7d", 0, .4, "")), is(20), is(40), 20},
+		{"week only", parseOmp, omp(limit("1w", days, .8, "")), nil, is(80), 80},
+		{"the week is missing", parseOmp, omp(limit("5h", hours, .7, "") + `,{"window":{"id":"7d","durationMs":604800000},"amount":{}}`), is(70), nil, 70},
+		{"one model", parseOmp, omp(limit("5h", hours, .9, "") + "," + limit("7d", days, .6, "") + "," + limit("7d", days, .03, "big")), is(90), is(60), 60},
+		{"nothing was used", parseOmp, omp(limit("5h", hours, 1, "") + "," + limit("7d", days, .5, "")), &model.Limit{Left: 100}, is(50), 50},
+		{"a month", parseOmp, omp(limit("5h", hours, .9, "") + "," + limit("30d", 30*days/7, .05, "")), is(90), nil, 5},
+		{"axi, both", parseAxi, axi(window("five_hour", "session", 33) + "," + window("seven_day", "weekly", 44)), is(33), is(44), 33},
+		{"axi, week only", parseAxi, axi(window("weekly", "weekly", 44)), nil, is(44), 44},
+		{"axi, one model", parseAxi, axi(window("seven_day", "weekly", 44) + "," + window("model:big", "model", 1)), nil, is(44), 44},
+		{"axi, one kind of work", parseAxi, axi(window("weekly", "weekly", 44) + "," + window("code_review_weekly", "weekly", 2)), nil, is(44), 44},
+	} {
+		acc, err := c.parse([]byte(c.json))
+		if err != nil || len(acc) != 1 {
+			t.Fatalf("%s: %v, %v", c.name, acc, err)
+		}
+		if a := acc[0]; !reflect.DeepEqual(a.Session, c.session) || !reflect.DeepEqual(a.Week, c.week) || a.Left != c.left || !a.Known {
+			t.Errorf("%s: session %+v, week %+v, left %d", c.name, a.Session, a.Week, a.Left)
+		}
 	}
 }
 

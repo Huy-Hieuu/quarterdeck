@@ -151,9 +151,6 @@ func merge(omp, axi []account, o QuotaOptions) []model.Account {
 		if slices.Contains(o.Hide, a.provider) || slices.Contains(o.Hide, a.Name) || slices.Contains(o.Hide, a.email) {
 			continue
 		}
-		if a.Left >= 100 {
-			a.Refill = 0 // nothing was used, so nothing comes back
-		}
 		out = append(out, a.Account)
 	}
 	// Accounts with saved resets first, those without a login last.
@@ -179,7 +176,9 @@ func parseOmp(b []byte) ([]account, error) {
 					Tier string `json:"tier"`
 				} `json:"scope"`
 				Window struct {
-					ResetsAt int64 `json:"resetsAt"`
+					ID       string `json:"id"`
+					Duration int64  `json:"durationMs"`
+					ResetsAt int64  `json:"resetsAt"`
 				} `json:"window"`
 				Amount struct {
 					Remaining *float64 `json:"remainingFraction"`
@@ -226,7 +225,7 @@ func parseOmp(b []byte) ([]account, error) {
 			if l.Scope.Tier != "" || l.Amount.Remaining == nil {
 				continue // a limit of one model is not the limit of the account
 			}
-			a.limit(*l.Amount.Remaining*100, l.Window.ResetsAt/1000)
+			a.limit(*l.Amount.Remaining*100, l.Window.ResetsAt/1000, l.Window.Duration/1000, l.Window.ID)
 		}
 		a.Resets = r.Resets.Available
 		for _, c := range r.Resets.Credits {
@@ -251,11 +250,31 @@ func parseOmp(b []byte) ([]account, error) {
 	return out, nil
 }
 
-// limit keeps the tightest window.
-func (a *account) limit(left float64, refill int64) {
-	l := int(math.Round(left))
-	if !a.Known || l < a.Left || l == a.Left && refill > a.Refill {
-		a.Left, a.Refill, a.Known = l, refill, true
+// limit notes one limit of the whole account: the session or the week it is,
+// and the tightest of all. A limit of another length, a month for example, is
+// only seen when it is the tightest.
+func (a *account) limit(left float64, refill, seconds int64, name string) {
+	l := model.Limit{Left: int(math.Round(left)), Refill: refill}
+	if l.Left >= 100 {
+		l.Refill = 0 // nothing was used, so nothing comes back
+	}
+	tighter := func(than model.Limit) bool {
+		return l.Left < than.Left || l.Left == than.Left && l.Refill > than.Refill
+	}
+	if !a.Known || tighter(model.Limit{Left: a.Left, Refill: a.Refill}) {
+		a.Left, a.Refill, a.Known = l.Left, l.Refill, true
+	}
+	var of **model.Limit
+	switch {
+	case seconds == 5*3600, seconds == 0 && (name == "session" || name == "5h"):
+		of = &a.Session
+	case seconds == 7*86400, seconds == 0 && (name == "weekly" || name == "week" || name == "7d" || name == "1w"):
+		of = &a.Week
+	default:
+		return
+	}
+	if *of == nil || tighter(**of) {
+		*of = &l
 	}
 }
 
@@ -264,7 +283,9 @@ func parseAxi(b []byte) ([]account, error) {
 		Providers []struct {
 			Provider string `json:"provider"`
 			Windows  []struct {
+				ID       string    `json:"id"`
 				Kind     string    `json:"kind"`
+				Seconds  int64     `json:"windowSeconds"`
 				Left     *float64  `json:"percentRemaining"`
 				ResetsAt time.Time `json:"resetsAt"`
 			} `json:"windows"`
@@ -280,14 +301,14 @@ func parseAxi(b []byte) ([]account, error) {
 	for _, p := range v.Providers {
 		a := account{provider: provider(p.Provider)}
 		for _, w := range p.Windows {
-			if w.Kind == "model" || w.Left == nil {
-				continue
+			if w.Kind == "model" || strings.HasPrefix(w.ID, "code_review") || w.Left == nil {
+				continue // of one model, or of one kind of work
 			}
 			var at int64
 			if !w.ResetsAt.IsZero() {
 				at = w.ResetsAt.Unix()
 			}
-			a.limit(*w.Left, at)
+			a.limit(*w.Left, at, w.Seconds, w.Kind)
 		}
 		if !a.Known {
 			continue // not signed in

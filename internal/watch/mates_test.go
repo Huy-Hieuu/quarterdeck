@@ -212,6 +212,7 @@ func TestHowLongItLasts(t *testing.T) {
 		for i := range n.Accounts {
 			a := &n.Accounts[i]
 			a.Known, a.NoLogin, a.Low, a.Refill, a.Left, a.Past = true, false, false, 0, 60, make([]int, 72)
+			a.Session, a.Week = nil, &model.Limit{Left: 60}
 			for k := range a.Past {
 				a.Past[k] = 60 + (71-k)/2 // three points an hour
 			}

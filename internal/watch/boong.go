@@ -658,20 +658,71 @@ func (u *ui) resetInk(a *model.Account) (color, paint.Attr) {
 	return u.p.Mut, 0
 }
 
-// leftOf is what an account has left, on its way when it was filled just now.
-func (u *ui) leftOf(a *model.Account) float64 {
+// limitLeft is what is left of a limit, on its way when it was filled just now.
+func (u *ui) limitLeft(a *model.Account, l *say.Limit) float64 {
 	if u.on(refilling, a.Name) {
-		return u.refillFrom + (float64(a.Left)-u.refillFrom)*ease(u.part(refilling))
+		for _, was := range say.Limits(&u.refillFrom) {
+			if was != nil && was.Key == l.Key && was.Left < l.Left {
+				return float64(was.Left) + float64(l.Left-was.Left)*ease(u.part(refilling))
+			}
+		}
 	}
-	return float64(a.Left)
+	return float64(l.Left)
 }
 
-func (u *ui) accountMeter(g *grid, x, y, w int, a *model.Account, down bool) {
-	v, ink := u.leftOf(a), color(0)
-	if down || !a.Known {
-		v, ink = 0, u.p.Line2
+// limitValue is the number of a limit and its look. Only the one that lets the
+// account run dry has a colour.
+func (u *ui) limitValue(a *model.Account, l *say.Limit) (string, color, paint.Attr) {
+	v := u.limitLeft(a, l)
+	ink := u.p.Ink
+	if l.Tight {
+		ink = u.p.Amount(v / 100)
 	}
-	u.meter(g, x, y, w, v, ink, 0)
+	return num(int(math.Round(v))) + "%", ink, bold
+}
+
+// limitRows is how the limits stand below each other in w cells: the same
+// columns for every account.
+type limitRows struct {
+	name, bar, gap int
+	when           func(*say.Limit) string
+}
+
+func (u *ui) limitRows(w int) (r limitRows) {
+	now := u.now().Unix()
+	for i, when := range []func(*say.Limit) string{
+		func(l *say.Limit) string { return u.words.Full(l, now) },
+		func(l *say.Limit) string {
+			if l.Refill > now {
+				return u.words.When(l.Refill, now, false)
+			}
+			return u.words.Full(l, now)
+		},
+	} {
+		room := 0
+		for i := range u.snap.Accounts {
+			for _, l := range say.Limits(&u.snap.Accounts[i]) {
+				if l != nil {
+					r.name, room = max(r.name, wd(u.words.LimitName(l))), max(room, wd(when(l)))
+				}
+			}
+		}
+		r.gap, r.when = 2-i, when
+		if r.bar = max(3, w-r.name-6-r.gap-room); r.bar >= 6 {
+			break
+		}
+	}
+	return r
+}
+
+// limit draws one row of them.
+func (u *ui) limit(g *grid, x, y int, r limitRows, a *model.Account, l *say.Limit) {
+	g.Text(x, y, u.words.LimitName(l), u.p.Mut, look{})
+	x += r.name + 1
+	u.meter(g, x, y, r.bar, u.limitLeft(a, l), 0, 0)
+	s, ink, at := u.limitValue(a, l)
+	g.Right(x+r.bar+5, y, s, ink, look{At: at})
+	g.Text(x+r.bar+5+r.gap, y, r.when(l), u.p.Mut, look{})
 }
 
 func capital(s string) string {

@@ -129,7 +129,7 @@ func (f *hostile) Snapshot(time.Time) *model.Snapshot {
 		},
 		Quiet: []string{"quiet"}, Marks: []string{"mark"},
 		Done:     []model.Finished{{Agent: "shop", Task: "t-done", Name: "f-name", Text: "f-text", At: now - 500, Links: links("f-link")}},
-		Accounts: []model.Account{{Name: "acc", Known: true, Left: 5, Resets: 2, Expiring: 1, Expires: now + 86400, Refill: now + 2*86400, Active: true}, {Name: "acc2"}},
+		Accounts: []model.Account{{Name: "acc", Known: true, Left: 5, Session: &model.Limit{Left: 5, Refill: now + 3600}, Week: &model.Limit{Left: 80, Refill: now + 2*86400}, Resets: 2, Expiring: 1, Expires: now + 86400, Refill: now + 2*86400, Active: true}, {Name: "acc2"}},
 		Week: model.Week{Daily: "daily", Weekly: "weekly",
 			Effect:    []model.Effect{{Name: "eff", Done: 3, Working: 9, Blocked: 4}, {Name: "eff2", Done: 1}},
 			Repeats:   []model.Repeat{{Name: "cause", Count: 3, Why: "r-why", Fix: "r-fix", State: "run"}, {Name: "r-odd", Count: 1, State: "r-state"}},

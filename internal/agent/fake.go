@@ -209,8 +209,11 @@ func (t *teller) quota(q string, rows []Row, chosen *Row) {
 		if a.Left != nil {
 			left = strconv.Itoa(*a.Left)
 		}
-		en := a.Title + " has " + left + "% left"
-		vi := a.Title + " còn " + left + "%"
+		en, vi := left+"%", left+"%"
+		if of := t.limits(a); len(of) > 0 {
+			en, vi = strings.Join(of, " and "), strings.Join(of, " và ")
+		}
+		en, vi = a.Title+" has "+en+" left", a.Title+" còn "+vi
 		switch {
 		case a.Estimate != "":
 			en, vi = en+": "+a.Estimate, vi+": "+a.Estimate
@@ -218,7 +221,7 @@ func (t *teller) quota(q string, rows []Row, chosen *Row) {
 			en, vi = en+", "+a.Forecast, vi+", "+a.Forecast
 		}
 		en, vi = en+".", vi+"."
-		if at, err := time.Parse(time.RFC3339, a.FullAgain); err == nil && at.After(t.now) {
+		if at, err := time.Parse(time.RFC3339, a.FullAgain); err == nil && at.After(t.now) && a.Session == nil && a.Week == nil {
 			when := say.In(t.in("en", "vi")).DateWord(at.Unix(), t.now.Unix(), true)
 			en, vi = en+" Full again "+when+".", vi+" Đầy lại "+when+"."
 		}
@@ -228,6 +231,25 @@ func (t *teller) quota(q string, rows []Row, chosen *Row) {
 		}
 		t.says(en, vi)
 	}
+}
+
+// limits says what is left of the session and of the week, and when each is
+// full again.
+func (t *teller) limits(a *Row) (out []string) {
+	for _, l := range []struct {
+		*Limit
+		en, vi string
+	}{{a.Session, "of the session", "của phiên"}, {a.Week, "of the week", "của tuần"}} {
+		if l.Limit == nil {
+			continue
+		}
+		s := strconv.Itoa(l.Left) + "% " + t.in(l.en, l.vi)
+		if at, err := time.Parse(time.RFC3339, l.FullAgain); err == nil && at.After(t.now) {
+			s += " (" + t.in("full again ", "đầy lại ") + say.In(t.in("en", "vi")).DateWord(at.Unix(), t.now.Unix(), true) + ")"
+		}
+		out = append(out, s)
+	}
+	return out
 }
 
 func stateWords(state string, vi bool) string {
