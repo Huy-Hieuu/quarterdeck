@@ -49,6 +49,8 @@ type Snapshot struct {
 	Plan     *Plan      `json:"plan,omitempty"`    // dates to come and the work file
 	Board    []Lane     `json:"board,omitempty"`   // the work of each mate, from its own backlog
 	Team     []Crew     `json:"team,omitzero"`     // every task the mates hold, when a team command says so
+	Matters  []Matter   `json:"matters,omitzero"`  // what the person follows over days, when a file or a command says so
+	Pins     []Pin      `json:"pins,omitzero"`     // what the person keeps in sight on them
 }
 
 // The states of a CrewTask.
@@ -175,14 +177,17 @@ type Ask struct {
 
 // Hit is something that has the words the person looks for.
 type Hit struct {
-	ID    string   `json:"id,omitempty"` // of the decision
-	Open  bool     `json:"open,omitempty"`
-	Title string   `json:"title"`
-	Group string   `json:"group,omitempty"`
-	At    int64    `json:"at,omitempty"`
-	Lines []string `json:"lines,omitempty"`
-	Line  int      `json:"line"` // the one of them that has the words
-	Link  string   `json:"link,omitempty"`
+	ID     string   `json:"id,omitempty"`     // of the decision
+	Matter string   `json:"matter,omitempty"` // or of the matter it is in
+	Item   string   `json:"item,omitempty"`   // and of the item, when it is one
+	Kind   string   `json:"kind,omitempty"`   // what it is: card, matter, pin, or the kind of the item
+	Open   bool     `json:"open,omitempty"`
+	Title  string   `json:"title"`
+	Group  string   `json:"group,omitempty"`
+	At     int64    `json:"at,omitempty"`
+	Lines  []string `json:"lines,omitempty"`
+	Line   int      `json:"line"` // the one of them that has the words
+	Link   string   `json:"link,omitempty"`
 }
 
 // Past is an older line about a piece of work.

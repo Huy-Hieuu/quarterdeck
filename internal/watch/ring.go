@@ -295,6 +295,7 @@ func (u *ui) goBack() {
 		return
 	}
 	u.trail = u.trail[:n-1]
+	from := u.view
 	u.showOnly(s.View)
 	if place(u.open(), s.Cur) >= 0 && s.Cur != u.cur {
 		u.cur = s.Cur
@@ -304,6 +305,9 @@ func (u *ui) goBack() {
 		u.stop(turning)
 	}
 	u.scroll, u.down, u.sel, u.seen = s.Scroll, s.Down, s.Sel, s.Seen
+	if !cardView(from) {
+		u.seen = -1 // the card was off the screen: a choice that was lit before is not one Enter from being sent
+	}
 	u.mateOpen, u.mated = s.Mate, nil
 	if i := slices.Index(u.rowNames(), s.Row); i >= 0 && s.Row != "" {
 		u.sel = i
@@ -317,9 +321,18 @@ func (u *ui) goBack() {
 // hop opens another card and leaves a way back. On a wide screen a page beside
 // the card stays.
 func (u *ui) hop(id string) {
+	if !cardView(u.view) { // the card comes under the hand: the second half of a double click or a double Enter is no choice
+		u.moved = u.now()
+	}
 	if u.narrow {
 		u.mark()
 		u.showOnly("")
+	} else if u.view == "matter" {
+		u.showOnly("")
+		u.seen = -1 // Enter opened it: one more Enter does not send a choice that was looked at before
+	}
+	if !u.bad { // what was said about the place before is over
+		u.toast = ""
 	}
 	u.turnTo(id)
 	u.arrange()
@@ -422,7 +435,7 @@ func (u *ui) ringButton(g *grid, sign string) {
 // openRing draws the ring over a screen that steps back.
 func (u *ui) openRing(g *grid) {
 	p, d, items := u.p, dialOf(g.W, g.H), u.ringItems()
-	g.Fade(0, 0, g.W, g.H, .7)
+	g.Soften(0, 0, g.W, g.H, .7)
 	g.Zone(0, 0, g.W, g.H, 0) // nothing under it can be pressed
 	g.Row = -1
 	lit := u.ring.lit

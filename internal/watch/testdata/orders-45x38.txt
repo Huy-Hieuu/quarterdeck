@@ -2,35 +2,35 @@
  ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
  ◆ data · đợi 19 giờ                   1 / 7▐
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
-   Storage╭─ / ───────────── esc ─╮         ▐
-   Chuyển │ s nhà                 │trên     ▐
-   PROD?  │ a đội                 │         ▐
-          │ t việc                │         ▐
-   Bối cản│ q quota               │         ▐
-   Mỗi đêm│ d lịch                │ được
-   sao lưu│ l sổ việc             │hì mất
-   nhiều n│ n 7 ngày              │o nằm ở
-   kho cũ,│ i ghi chú của agent   │ trước
-   chúng t│ b có gì mới           │g từ
-   kho mới│ / tìm                 │
-   Agent k│ c tự viết             │ hợp
-   đồng tr│ x bỏ qua              │
- ▀▀▀▀▀▀▀▀▀│ w viết lại            │▀▀▀▀▀▀▀▀▀
-          │ 0 để sau              │
-  Hiện tại│ v chi tiết            │
- ╭─────╮  │ o mở liên kết         │─────╮
- │ App │─▸│ h gửi lại             │o cũ │
- ╰─────╯  │ m mới                 │─────╯
-          │ z hoàn tác            │
-  1 Chuyển│ + thêm hẹn            │
- ╭─────╮  │ e sửa hẹn             │━━━━━━┓
- │ App │─▸│ r tải lại             │o mới ┃
- ╰─────╯  │ f tập trung           │━━━━━━┛
-          │ g màu                 │còn nữa ↓
-  1 Chuyển│ < hẹp lại             │
- ╭─ Nhắn d│ > rộng ra             │────────╮
- │ Lời của│ ? phím                │ chốt…  │
- ╰────────╰───────────────────────╯────────╯
+   Storage · Backups                        ▐
+   Chuyển bản sao lưu sang kho mới trên     ▐
+   PROD?                                    ▐
+                                            ▐
+   Bối cảnh                                 ▐
+   Mỗi đêm toàn bộ dữ liệu cửa hàng được    ▐
+   sao lưu một bản, để hỏng ổ đĩa thì mất   ▐
+   nhiều nhất một ngày. Hiện bản sao nằm ở
+   kho cũ, giá 80 $ một tháng. Tuần trước
+   chúng tôi lấy lại thử 40 đơn hàng từ
+   kho mới, và cả 40 đơn đều đúng.
+   Agent không được tự đổi PROD hay hợp
+   đồng trả tiền.
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+
+  Hiện tại  App ▸ Sao lưu mỗi đêm ▸ Kho cũ
+  1         App ▸ Sao lưu mỗi đêm ▸ Kho mới
+ ╭─ / ─────────────────────────────── esc ─╮
+ │ s nhà              a đội và việc        │
+ │ q quota            d lịch               │
+ │ b từ lúc bạn vắng  / tìm                │
+ │ c tự viết          x bỏ qua             │
+ │ w viết lại         0 để sau             │
+ │ v chi tiết         o mở liên kết        │
+ │ h gửi lại                               │
+ │ + thêm hẹn         r tải lại            │
+ │ f tập trung        g màu                │
+ │ ? phím                                  │
+ ╰─────────────────────────────────────────╯
  Kế tiếp: Storage · Xoá ba database thử… +7
       Giữ rồi trượt, hoặc chạm một cái
                    ▛▀▀ ▀▀▖

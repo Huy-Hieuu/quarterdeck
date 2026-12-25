@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
 )
@@ -214,11 +215,70 @@ func (g *Grid) Fade(x, y, w, h int, t float64) {
 	}
 }
 
+func light(c Color) float64 {
+	part := func(shift uint) float64 {
+		v := float64(c>>shift&0xff) / 255
+		if v <= .04045 {
+			return v / 12.92
+		}
+		return math.Pow((v+.055)/1.055, 2.4)
+	}
+	return .2126*part(16) + .7152*part(8) + .0722*part(0)
+}
+
+// Contrast is how far two colours are apart for the eye, from 1 to 21, as
+// WCAG counts it. Colours that are not RGB have no number: they give 21.
+func Contrast(a, b Color) float64 {
+	if a&kindMask != kindRGB || b&kindMask != kindRGB {
+		return 21
+	}
+	x, y := light(a), light(b)
+	return (max(x, y) + .05) / (min(x, y) + .05)
+}
+
+// Soften fades like Fade, but only as far as a cell can still be read: its
+// letters keep 4.5 to 1 against their ground, and its lines 3 to 1.
+func (g *Grid) Soften(x, y, w, h int, t float64) {
+	for j := y; j < y+h; j++ {
+		for i := x; i < x+w; i++ {
+			c := g.at(i, j)
+			if c == nil || c.ch == "" || c.ch == " " {
+				continue
+			}
+			if c.fg&kindMask != kindRGB || c.bg&kindMask != kindRGB {
+				if t > .3 {
+					c.at |= Dim
+				}
+				continue
+			}
+			least := 4.5
+			if r, _ := utf8.DecodeRuneInString(c.ch); r >= 0x2500 && r <= 0x259f { // lines and blocks
+				least = 3
+			}
+			for s := t; s > 0; s -= .1 {
+				if to := Mix(c.fg, c.bg, s); Contrast(to, c.bg) >= least {
+					c.fg = to
+					break
+				}
+			}
+		}
+	}
+}
+
 // Recolour changes one ink into another where it stands on ground bg.
 func (g *Grid) Recolour(bg, from, to Color) {
 	for i := range g.cells {
 		if c := &g.cells[i]; c.bg == bg && c.fg == from {
 			c.fg = to
+		}
+	}
+}
+
+// Plain gives all that stands on one ground the same ink.
+func (g *Grid) Plain(bg, ink Color) {
+	for i := range g.cells {
+		if c := &g.cells[i]; c.bg == bg {
+			c.fg = ink
 		}
 	}
 }

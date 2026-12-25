@@ -113,7 +113,7 @@ func (u *ui) browse(url string) {
 // its cells. Ids and replies go back to the server and stay as they are.
 func tidy(s *model.Snapshot) { clean(reflect.ValueOf(s).Elem()) }
 
-var kept = map[string]bool{"ID": true, "Rev": true, "Base": true, "Reply": true, "Task": true, "URL": true, "Marks": true, "Path": true, "Pic": true}
+var kept = map[string]bool{"ID": true, "Rev": true, "Base": true, "Reply": true, "Task": true, "URL": true, "Marks": true, "Path": true, "Pic": true, "Body": true, "Match": true}
 
 func clean(v reflect.Value) {
 	switch v.Kind() {

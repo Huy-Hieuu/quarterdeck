@@ -3,6 +3,7 @@
 package state
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -24,7 +25,30 @@ type State struct {
 	Marks    map[string]int64        `json:"marks,omitempty"` // alert to the time it may speak again, -1 for never
 	Rewrites map[string]string       `json:"rewrites,omitempty"`
 	Quota    []Sample                `json:"quota,omitempty"` // the last hours, oldest first
+
+	// What belongs to the matters has a file of its own. An older version
+	// that writes state.json knows nothing of it and so takes nothing away.
+	Seen  map[string]int64 `json:"-"` // matter to the change of it the person saw last
+	Pins  []model.Pin      `json:"-"`
+	Ticks map[string]Tick  `json:"-"` // matter and item to when the person ticked it off
+	file  []byte           // that file as it was read or written last
 }
+
+// Tick is an item of a matter that the person ticked off, with the words it
+// had then: an item that says something else later is a new one.
+type Tick struct {
+	At   int64  `json:"at"`
+	Text string `json:"text"`
+}
+
+// kept is the content of the file of the matters.
+type kept struct {
+	Seen  map[string]int64 `json:"seen,omitempty"`
+	Pins  []model.Pin      `json:"pins,omitempty"`
+	Ticks map[string]Tick  `json:"ticks,omitempty"`
+}
+
+const matters = "matters.json"
 
 // Sample is what each account had left at one moment.
 type Sample struct {
@@ -51,6 +75,21 @@ func (f File) Load() (*State, error) {
 				return nil, err
 			}
 		}
+		// A broken file of the matters costs the pins, not the answers. It is
+		// put aside, so that what the person pinned by hand can be found again.
+		var k kept
+		name := filepath.Join(f.Dir, matters)
+		switch b, err := os.ReadFile(name); {
+		case errors.Is(err, fs.ErrNotExist):
+		case err != nil:
+			return nil, err
+		case json.Unmarshal(b, &k) != nil:
+			if err := os.Rename(name, name+".broken"); err != nil {
+				return nil, err
+			}
+		default:
+			s.Seen, s.Pins, s.Ticks, s.file = k.Seen, k.Pins, k.Ticks, b
+		}
 	}
 	if s.Answers == nil {
 		s.Answers = map[string]model.Answer{}
@@ -63,6 +102,12 @@ func (f File) Load() (*State, error) {
 	}
 	if s.Rewrites == nil {
 		s.Rewrites = map[string]string{}
+	}
+	if s.Seen == nil {
+		s.Seen = map[string]int64{}
+	}
+	if s.Ticks == nil {
+		s.Ticks = map[string]Tick{}
 	}
 	return s, nil
 }
@@ -103,7 +148,18 @@ func (f File) Save(s *State) error {
 	if err != nil {
 		return err
 	}
-	return f.write("state.json", b)
+	if err := f.write("state.json", b); err != nil {
+		return err
+	}
+	k, err := json.MarshalIndent(kept{s.Seen, s.Pins, s.Ticks}, "", " ")
+	if err != nil || bytes.Equal(k, s.file) || s.file == nil && len(s.Seen)+len(s.Pins)+len(s.Ticks) == 0 {
+		return err
+	}
+	if err := f.write(matters, k); err != nil {
+		return err
+	}
+	s.file = k
+	return nil
 }
 
 // Dates is the file of the dates the person adds, "" in memory.

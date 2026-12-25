@@ -44,8 +44,9 @@ cat > "$HOME/clip"
 func newPlace(t *testing.T, config map[string]any) *place {
 	t.Helper()
 	p := &place{T: t, dir: t.TempDir()}
+	// Most tests are about a fleet that names no matters: it has to work as it always did, also in the demo.
 	p.env = []string{"HOME=" + p.dir, "PATH=" + filepath.Join(p.dir, "bin") + ":/usr/bin:/bin:/usr/sbin:/sbin", "TERM=xterm-256color", "DISPLAY=:99",
-		"QUARTERDECK_TEST_PID=" + filepath.Join(p.dir, "pid"), "GORACE=halt_on_error=1"}
+		"QUARTERDECK_TEST_PID=" + filepath.Join(p.dir, "pid"), "GORACE=halt_on_error=1", demoEnv + "=cards"}
 	for _, n := range []string{"pbcopy", "xclip"} {
 		p.write("bin/"+n, tools)
 		os.Chmod(filepath.Join(p.dir, "bin", n), 0o700)

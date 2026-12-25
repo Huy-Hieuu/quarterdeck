@@ -1,0 +1,30 @@
+ quarterdeck   ◆ 7 đợi bạn  +1 việc trong các mạch   ● 1 mạch có tin mới   ✕ 1 kẹt            14:19
+ ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
+ ‹ Corner Shop · Mia: “Ký xong tôi gửi lại hợp đồng ngay.”                                      Esc
+ ◆ shop-api · đợi 2 giờ                                                                       2 / 7▐
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+   Corner Shop · Order search                                                                      ▐
+   Ai được dùng tìm kiếm đơn hàng mới trước?                                                       ▐
+                                                                                                   ▐
+   Bối cảnh                                                                                        ▐
+   Nhân viên và khách tìm đơn hàng cũ theo tên hoặc số đơn. Tìm kiếm cũ mất tám giây, bản mới mất  ▐
+   một giây. Ví dụ gõ "Lan, tháng 5" là ra ngay cả bốn đơn.                                        ▐
+   Khách sẽ nhìn thấy thay đổi này, và agent không tự quyết thứ khách thấy.
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+
+  Hiện tại  Người tìm ▸ Tìm kiếm cũ ▸ Đơn hàng
+  1         11 nhân viên ▸ Tìm kiếm mới ▸ Đơn hàng                             ✓ 1 giây, ít rủi ro
+  2         1/10 khách ▸ Tìm kiếm mới ▸ Đơn hàng                              ▲ Lỗi thì khách thấy
+  3         Tất cả ▸ Tìm kiếm mới ▸ Đơn hàng                                    ▲ Không còn bản cũ
+
+ ▎ 1   Nhân viên                                                                         nên chọn
+ ▎     Agent bật cho 11 nhân viên ngay hôm nay.
+ ▎     Được     Họ đỡ mất giờ nhất, và báo lỗi cho mình
+                                                                                    PgDn đọc tiếp ↓
+  1 Nhân viên   2 Một phần khách   3 Tất cả   /c Chốt
+ ╭─ Nhắn shop-api ────────────────────────────────────────────────────────────────────────────────╮
+ │ Lời của bạn tới thẳng shop-api. Chưa chốt gì cả.                                               │
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
+ Kế tiếp: Corner Shop · Ảnh nào mở đầu trang cửa hàng? +7        3 ghi chú của agent, không cần bạn
+
+ 1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím   Esc về mạch

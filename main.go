@@ -98,6 +98,9 @@ type app struct {
 	made          *demo.Fleet
 }
 
+// demoEnv set to "cards" shows the demo as a config without matters looks.
+const demoEnv = "QUARTERDECK_DEMO"
+
 func run(args []string) error {
 	a := app{}
 	fl := flag.NewFlagSet("quarterdeck", flag.ContinueOnError)
@@ -172,6 +175,9 @@ func run(args []string) error {
 		if a.file.Dir = *dir; a.file.Dir == "" {
 			a.file.Dir = config.StateDir()
 		}
+	}
+	if a.demo && os.Getenv(demoEnv) == "cards" {
+		a.cfg.Matters.Off = true
 	}
 	if a.port > 0 {
 		a.cfg.Port = a.port

@@ -1,32 +1,32 @@
  quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
-             ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
-             ◆ data · đợi 19 giờ                                                            1 / 7▐
-             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
-               Storage · Backups                                                                 ▐
-        ╭─ Phím ──────────────────────────────────────────────────────── chuột và chạm làm được hết ─╮
-        │                                                                                            │
-        │  1-9        chọn                                /q         Quota                           │
-        │  a-z        nhắn mate, hoặc hỏi trợ lý          /d         Lịch                            │
-        │  Tab        xem trước từng lựa chọn trên…       /l         sổ việc: xong hay chưa          │
-        │  ⏎          chọn cái đang xem                   /n         7 ngày                          │
-        │  ← →        thẻ trước, thẻ sau                  /i         Ghi chú của agent               │
-        │  ↑ ↓        dòng trước, dòng sau                /b         có gì mới                       │
-        │  ⌫          hoàn tác                            //         tìm                             │
-        │  y  n       trả lời đề nghị của trợ lý          /f         tập trung: giữ hết tin mới tr…  │
-        │  /          mọi lệnh trong một bảng             /+  /e     thêm một hẹn                    │
-        │  /v         phóng to hình, hoặc bản ghi         /o         mở liên kết                     │
-        │  /0         để sau                              /m         đến thẻ mới                     │
-        │  /h         gửi lại lời chưa tới                /g         đổi màu                         │
-        │  /c         chốt bằng lời của bạn               /r         tải lại, và lên bản mới         │
-        │  /x         bỏ qua: first mate tự xử lý         /<  />     khung chat hẹp lại, rộng ra     │
-        │  /w         chưa hiểu: nhờ viết lại thẻ         Esc        đóng, rồi rời terminal          │
-        │  /t         Việc theo từng mate                 Ctrl-C     thoát                           │
-        │  /a         Đội                                                                            │
-        │                                                                                            │
-        ╰────────────────────────────────────────────────────────────────────────────────────────────╯
-             ╭─ Nhắn data ──────────────────────────────────────────────────────────────────────╮
-             │ Lời của bạn tới thẳng data. Chưa chốt gì cả.                                     │
-             ╰──────────────────────────────────────────────────────────────────────────────────╯
-             Kế tiếp: Storage · Xoá ba database thử đã c… +7   3 ghi chú của agent, không cần bạn
+                                 ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
+  ↑↓ Cần bạn quyết             │ ◆ data · đợi 19 giờ                                                    1 / 7▐
+                               │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+ ╭─ Phím ────────────────────────────────────────────────────────────────────── chuột và chạm làm được hết ─╮
+ │                                                                                                          │
+ │  Trên thẻ quyết định                                  Trang khác                                         │
+ │  1-9        chọn                                      /a         đội và việc: theo agent, theo mate, sổ  │
+ │  a-z        nhắn mate, hoặc hỏi trợ lý                           việc, 7 ngày, ghi chú                   │
+ │  Tab        xem trước từng lựa chọn trên hình         /q         quota                                   │
+ │  ⏎          chọn cái đang xem                         /d         lịch                                    │
+ │  ← →        thẻ trước, thẻ sau                        /+  /e     thêm một hẹn                            │
+ │  ⌫  /z      hoàn tác                                  /b         từ lúc bạn vắng                         │
+ │  PgDn PgUp  đọc tiếp, đọc lại                         //         tìm                                     │
+ │  y  n       trả lời đề nghị của trợ lý                /          mọi lệnh trong một bảng                 │
+ │  /v         phóng to hình, hoặc bản ghi                                                                  │
+ │  /0         để sau                                    Màn hình                                           │
+ │  /h         gửi lại lời chưa tới                      /<  />     phần giữa hẹp lại, rộng ra              │
+ │  /c         chốt bằng lời của bạn                     /[  /]     ẩn, hiện danh sách và cột bên           │
+ │  /x         bỏ qua: first mate tự xử lý               /|         độ rộng thường                          │
+ │  /w         chưa hiểu: nhờ viết lại thẻ               /f         tập trung: giữ hết tin mới trong 2 giờ  │
+ │  /o         mở liên kết                               /g         đổi màu                                 │
+ │  /m         đến thẻ mới                               /r         tải lại, và lên bản mới                 │
+ │                                                       Esc        đóng cái đang mở                        │
+ │                                                       Ctrl-C     thoát                                   │
+ │                                                                                                          │
+ ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+    Trang thanh toán mới 2 giờ │ │ Lời của bạn tới thẳng data. Chưa chốt gì cả.                             │
+    Khôi phục thử từ    23 giờ │ ╰──────────────────────────────────────────────────────────────────────────╯
+    kho mới                    │                                           3 ghi chú của agent, không cần bạn
 
-             1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím
+                                 1-9 chọn   a-z trao đổi   Tab xem trước   ↑ ↓ thẻ   / lệnh   ? phím

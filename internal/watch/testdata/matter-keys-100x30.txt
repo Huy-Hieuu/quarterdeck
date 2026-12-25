@@ -1,0 +1,30 @@
+ ╭─ Phím ──────────────────────────────────────────────────────────── chuột và chạm làm được hết ─╮
+ │                                                                                                │
+ │  Mạch việc                                       /x         bỏ qua: first mate tự xử lý        │
+ │  /s         tổng quan các mạch việc              /w         chưa hiểu: nhờ viết lại thẻ        │
+ │  ↑ ↓        dòng trước, dòng sau                 /o         mở liên kết                        │
+ │  →  ⏎       vào trang, mở dòng                   /m         đến thẻ mới                        │
+ │  Esc        lùi một bước: dòng, mạch, tổng                                                     │
+ │             quan                                 Trang khác                                    │
+ │  /p         ghim dòng đang chọn, hoặc ghi một    /a         đội và việc: theo agent, theo      │
+ │             dòng                                            mate, sổ việc, 7 ngày, ghi chú     │
+ │  /y         chép dòng đang chọn                  /q         quota                              │
+ │  /x         dòng đang chọn đã xong, hoặc chưa    /d         lịch                               │
+ │             xong                                 /+  /e     thêm một hẹn                       │
+ │  /u         đã xem hết các mạch: bỏ dấu tin      /b         từ lúc bạn vắng                    │
+ │             mới                                  //         tìm                                │
+ │                                                  /          mọi lệnh trong một bảng            │
+ │  Trên thẻ quyết định                                                                           │
+ │  1-9        chọn                                 Màn hình                                      │
+ │  a-z        nhắn mate, hoặc hỏi trợ lý           /<  />     phần giữa hẹp lại, rộng ra         │
+ │  Tab        xem trước từng lựa chọn trên hình    /[  /]     ẩn, hiện danh sách và cột bên      │
+ │  ⏎          chọn cái đang xem                    /|         độ rộng thường                     │
+ │  ← →        thẻ trước, thẻ sau                   /f         tập trung: giữ hết tin mới trong   │
+ │  ⌫  /z      hoàn tác                                        2 giờ                              │
+ │  PgDn PgUp  đọc tiếp, đọc lại                    /g         đổi màu                            │
+ │  y  n       trả lời đề nghị của trợ lý           /r         tải lại, và lên bản mới            │
+ │  /v         phóng to hình, hoặc bản ghi          Esc        đóng cái đang mở                   │
+ │  /0         để sau                               Ctrl-C     thoát                              │
+ │  /h         gửi lại lời chưa tới                                                               │
+ │                                                                                 còn nữa ↓  ↑ ↓ │
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────╯

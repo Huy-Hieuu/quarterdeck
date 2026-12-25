@@ -32,7 +32,36 @@ func (u *ui) page(g *grid, x, y, w, h int) {
 	if u.hot(z) {
 		b.rightInk = p.Ink
 	}
+	// The pages of the team and its work are one place: each names the others
+	// and the key that opens it, so that no key has to be known by heart.
+	names := []string{t("fleet"), t("tasksName"), t("ledger"), t("week"), t("notesName")}
+	var whole []string
+	for i, name := range names {
+		whole = append(whole, keys[family[i]]+" "+name)
+	}
+	kin := slices.Contains(family, u.view) && !u.narrow && w >= wd(strings.Join(whole, " · "))+22
+	if kin {
+		b.title, b.key = strings.Join(whole, " · "), ""
+	}
 	u.box(g, x, y, w, h, b)
+	if kin {
+		at := x + 3
+		for i, name := range names {
+			view := family[i]
+			z := u.zone("kin:"+view, func() { u.toSection(view) })
+			l, ink := look{Bg: p.Bg, Zn: z}, p.Mut
+			switch {
+			case view == u.view:
+				l.At, ink = bold, p.Ink
+			case u.hot(z):
+				ink = p.Ink
+			}
+			at = g.Text(at, y, keys[view]+" ", p.Key, l)
+			if at = g.Text(at, y, name, ink, l); i < len(names)-1 {
+				at = g.Text(at, y, " · ", p.Faint, look{Bg: p.Bg})
+			}
+		}
+	}
 	if u.narrow {
 		g.Zone(x+w-12, y, 12, 2, z)
 	}
@@ -1229,6 +1258,9 @@ func (u *ui) whole(g *grid) {
 		return
 	}
 	w := min(g.W-4, 88)
+	if a.Flows() && u.view == "pic" {
+		w = min(g.W-4, 110)
+	}
 	x := (g.W - w) / 2
 	z := u.zone("picx", func() { u.show("") })
 	b := u.frame(a)
@@ -1286,6 +1318,21 @@ func (u *ui) whole(g *grid) {
 		return
 	}
 	seen := u.seenIn(a)
+	if a.Flows() { // each choice as a lane of boxes, with the facts under them
+		f := u.flowOf(a)
+		f.tight = f.beside(w) == 0
+		tight := f.tight
+		list := []piece{{f.rows(w), func(d *grid, y int) {
+			f.tight = tight
+			f.draw(d, 1, y, w, seen, p.Bg)
+		}}}
+		if k, ok := u.facts(a, w, !f.tight); ok {
+			list = append(list, gap(1), k)
+		}
+		u.column(g, x, y, w, g.H-y-4, list)
+		u.optionChips(g, x, g.H-3, w, a.Options, seen, false)
+		return
+	}
 	if sz := u.fit(a, w, g.H-y-5, false); sz.form != "short" {
 		u.picture(g, a, seen, p.Bg).draw(x, y, w, a, sz)
 	} else {
@@ -1305,43 +1352,109 @@ func (u *ui) keysPage(g *grid) {
 	}
 	named := func(n string) func() { return func() { u.key(tty.Key{Name: n}) } }
 	order := func(r rune) func() { return func() { u.command(r) } }
-	list := []row{{"1-9", "kPick", nil}, {"a-z", "kType", nil}, {"Tab", "kTry", named("tab")}, {"⏎", "kTake", nil},
-		{"← →", "kCards", named("right")}, {"↑ ↓", "kRows", nil}, {"⌫", "kUndo", order('z')}, {"y  n", "kYesNo", nil},
-		{"/", "kLead", func() { u.lead = true }},
+	// The keys stand in groups by where they work. A row without keys names a group.
+	card := []row{{"", "hCard", nil}, {"1-9", "kPick", nil}, {"a-z", "kType", nil}, {"Tab", "kTry", named("tab")}, {"⏎", "kTake", nil},
+		{"← →", "kCards", named("right")}, {"⌫  /z", "kUndo", order('z')}, {"PgDn PgUp", "kScroll", nil}, {"y  n", "kYesNo", nil},
 		{"/v", "kPic", order('v')}, {"/0", "kLater", order('0')}, {"/c", "kFinalKey", order('c')}, {"/x", "kSkipKey", order('x')}, {"/w", "kRewriteKey", order('w')},
-		{"/t", "tasksTitle", order('t')}, {"/a", "fleet", order('a')}, {"/q", "quotaName", order('q')}, {"/d", "dates", order('d')}, {"/l", "kLedger", order('l')},
-		{"/n", "week", order('n')}, {"/i", "notesName", order('i')}, {"/b", "kBack", order('b')}, {"//", "kFind", order('/')}, {"/f", "kFocusKey", order('f')}, {"/+  /e", "kAdd", order('+')}, {"/o", "kLink", order('o')}, {"/m", "kNew", order('m')},
-		{"/g", "kTheme2", order('g')}, {"/r", "kReload", order('r')}, {"Esc", "kLeave", nil}, {"Ctrl-C", "kQuit", named("ctrl-c")}}
-	if u.view == "fleet" && u.withCrew() {
-		i := slices.IndexFunc(list, func(k row) bool { return k.word == "tasksTitle" })
-		list = slices.Insert(list, i, row{"/k", "crewClearKey", order('k')})
-	}
+		{"/o", "kLink", order('o')}, {"/m", "kNew", order('m')}}
 	if u.snap.Can.Forward {
-		i := slices.IndexFunc(list, func(k row) bool { return k.word == "kFinalKey" })
-		list = slices.Insert(list, i, row{"/h", "kAgain", order('h')})
+		i := slices.IndexFunc(card, func(k row) bool { return k.word == "kFinalKey" })
+		card = slices.Insert(card, i, row{"/h", "kAgain", order('h')})
 	}
+	var matter []row
+	if len(u.matters()) > 0 {
+		matter = []row{{"", "hMatter", nil}, {"/s", "kMatters", order('s')}, {"↑ ↓", "kRows", nil}, {"→  ⏎", "kInto", nil}, {"Esc", "kUp", nil},
+			{"/p", "kPinKey", order('p')}, {"/y", "kCopyKey", order('y')}, {"/x", "kTickKey", order('x')}, {"/u", "kSeeAllKey", order('u')}}
+	}
+	places := []row{{"", "hPlaces", nil}, {"/a", "kWorkKey", order('a')}, {"/q", "quotaName", order('q')}, {"/d", "dates", order('d')}, {"/+  /e", "kAdd", order('+')},
+		{"/b", "kBack", order('b')}, {"//", "kFind", order('/')}, {"/", "kLead", func() { u.lead = true }}}
+	if u.view == "fleet" && u.withCrew() {
+		places = slices.Insert(places, 2, row{"/k", "crewClearKey", order('k')})
+	}
+	screen := []row{{"", "hScreen", nil}}
 	if !u.narrow { // a phone has one width
-		list = slices.Insert(list, len(list)-2, row{"/<  />", "kColumn", order('>')})
+		screen = append(screen, row{"/<  />", "kColumn", order('>')}, row{"/[  /]", "kFoldKey", order('[')}, row{"/|", "kUsual", order('|')})
 	}
-	w, h, high := min(g.W-2, 54), min(g.H, len(list)+4), len(list)
-	if h < len(list)+4 && !u.narrow { // side by side
-		high = (len(list) + 1) / 2
-		w, h = 94, high+4
+	screen = append(screen, row{"/f", "kFocusKey", order('f')}, row{"/g", "kTheme2", order('g')}, row{"/r", "kReload", order('r')}, row{"Esc", "kLeave", nil}, row{"Ctrl-C", "kQuit", named("ctrl-c")})
+	groups := [][]row{card, matter, places, screen}
+	if u.view == "matter" { // the keys of the page in sight come first
+		groups[0], groups[1] = matter, card
 	}
+
+	// The box is as wide as its longest line, where the screen has the room.
+	// On a narrower one the words take a second line: none is cut.
+	const keysW = 13
+	col, n := 0, 0
+	for _, list := range groups {
+		for _, k := range list {
+			col = max(col, keysW+wd(t(k.word))+3)
+		}
+		n += len(list) + btoi(len(list) > 0)
+	}
+	cols := 1
+	if !u.narrow {
+		cols = max(1, min(3, (g.W-4)/min(col, 46)))
+		if n+3 <= g.H-2 && g.W < 140 { // one column is enough
+			cols = 1
+		}
+	}
+	cw := min(col, (g.W-4)/cols)
+	type put struct {
+		row
+		lines []string
+	}
+	var all []put
+	total := 0
+	for _, list := range groups {
+		for _, k := range list {
+			r := put{row: k, lines: fold(small(t(k.word)), max(8, cw-keysW-2), 2)}
+			if k.keys == "" {
+				r.lines = []string{t(k.word)}
+			}
+			all = append(all, r)
+			total += len(r.lines) + btoi(k.keys == "")
+		}
+	}
+	high := (total + cols - 1) / cols
+	// Fill the columns: a group name never stands last in one.
+	type spot struct{ c, y int }
+	at := make([]spot, len(all))
+	c, yy, tallest := 0, 0, 0
+	for i, r := range all {
+		head := r.keys == ""
+		need := len(r.lines)
+		if head {
+			need += 2 + btoi(yy > 0)
+		}
+		if c < cols-1 && yy > 0 && yy+need > high+btoi(head) {
+			c, yy = c+1, 0
+		}
+		if head && yy > 0 {
+			yy++
+		}
+		at[i] = spot{c, yy}
+		yy += len(r.lines)
+		tallest = max(tallest, yy)
+	}
+	w, h := min(g.W-2, cols*cw+2), min(g.H, tallest+4)
 	x, y := (g.W-w)/2, max(0, (g.H-h)/2)
+	room := h - 4
+	u.helpAt = max(0, min(u.helpAt, tallest-room))
 	z := u.zone("shut", func() { u.help = false })
-	g.Fade(0, 0, g.W, g.H, .6)
+	g.Soften(0, 0, g.W, g.H, .6)
+	g.Fill(0, y, g.W, h, p.Bg, z) // nothing of what is behind stands beside the box
+	g.Fill(x, y, w, h, p.Panel, z)
 	g.Zone(0, 0, g.W, g.H, z)
-	g.Zone(x, y, w, h, z)
 	b := box{bg: p.Panel, line: p.BVio, title: capital(t("kKeys")), right: t("kMouse"), short: t("kTouch"), rightInk: p.Faint}
 	u.box(g, x, y, w, h, b)
-	for i, k := range list {
-		x, i, w := x+i/high*(w/2), i%high, w
-		if high < len(list) {
-			w /= 2
+	for i, k := range all {
+		x, row := x+1+at[i].c*cw, at[i].y-u.helpAt
+		if row < 0 || row+len(k.lines) > room {
+			continue
 		}
-		if i+3 >= h {
-			break
+		if k.keys == "" {
+			g.Text(x+2, y+2+row, cut(k.lines[0], cw-3), p.Ink, look{At: bold, Bg: p.Panel})
+			continue
 		}
 		ink := p.Mut
 		if k.do != nil {
@@ -1349,13 +1462,18 @@ func (u *ui) keysPage(g *grid) {
 				u.help = false
 				k.do()
 			})
-			g.Zone(x+1, y+2+i, w-2, 1, z)
+			g.Zone(x, y+2+row, cw-1, len(k.lines), z)
 			if u.hot(z) {
 				ink = p.Ink
 			}
 		}
-		g.Text(x+3, y+2+i, k.keys, p.Key, look{At: bold})
-		g.Text(x+14, y+2+i, cut(t(k.word), w-17), ink, look{})
+		g.Text(x+2, y+2+row, k.keys, p.Key, look{At: bold, Bg: p.Panel})
+		for j, s := range k.lines {
+			g.Text(x+keysW, y+2+row+j, s, ink, look{Bg: p.Panel})
+		}
+	}
+	if tallest > room { // it goes on: the arrows move it
+		g.Right(x+w-2, y+h-2, t("moreBelow")+"  ↑ ↓", p.Faint, look{Bg: p.Panel})
 	}
 	g.Row = -1
 }

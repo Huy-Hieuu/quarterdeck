@@ -30,7 +30,7 @@ type lane struct {
 
 // flow is the lanes of one card with their steps in slots.
 type flow struct {
-	tight bool // the screen is low
+	tight bool // the card has no room for the boxes: one row for each lane
 	*ui
 	lanes  []lane
 	shared []bool // the slot holds a step that all choices have
@@ -159,14 +159,8 @@ func (f *flow) own(l *lane, i int) bool {
 	return true
 }
 
-// slot is how many rows a step with h rows of words takes. On a low screen
-// what the choices share is only its words, so the boxes are what differs.
-func (f *flow) slot(s, h int) int {
-	if f.tight && f.shared[s] {
-		return h
-	}
-	return h + 2
-}
+// slot is how many rows a step with h rows of words takes.
+func (f *flow) slot(s, h int) int { return h + 2 }
 
 // heights are the rows of words in each slot, and of the ends.
 func (f *flow) heights(lw int) (slots []int, end int) {
@@ -194,6 +188,13 @@ func (f *flow) titles(w int) (n int) {
 func (f *flow) label(l *lane, w int) []string { return fold(l.label, w-2-2*btoi(l.rec), 0) }
 
 func (f *flow) rows(w int) (n int) {
+	if f.tight {
+		for i := range f.lanes {
+			rows, beside := f.inLine(&f.lanes[i], w)
+			n += len(rows) + btoi(!beside)
+		}
+		return n
+	}
 	if lw := f.beside(w); lw > 0 {
 		slots, end := f.heights(lw)
 		for s, h := range slots {
@@ -211,6 +212,12 @@ func (f *flow) rows(w int) (n int) {
 }
 
 func (f *flow) draw(g *grid, x, y, w int, seen int, bg color) {
+	if f.tight {
+		for i := range f.lanes {
+			y += f.line(g, x, y, w, &f.lanes[i], seen, bg)
+		}
+		return
+	}
 	if lw := f.beside(w); lw > 0 {
 		slots, _ := f.heights(lw)
 		x += (w - len(f.lanes)*lw - (len(f.lanes)-1)*laneAir) / 2
@@ -224,16 +231,110 @@ func (f *flow) draw(g *grid, x, y, w int, seen int, bg color) {
 	}
 }
 
-// title names a lane. A press shows it alone, it never picks.
-func (f *flow) title(g *grid, x, y, w int, l *lane, seen int, bg color) paint.Zone {
+// nameW is the width of the first cells of a short lane: the key of a choice,
+// or the word for today.
+func (f *flow) nameW() int {
+	n := 1
+	for _, l := range f.lanes {
+		if l.choice < 0 {
+			n = max(n, min(wd(l.label), 10))
+		}
+	}
+	return n
+}
+
+// inLine breaks the steps of a lane into rows of a short lane w cells wide,
+// and reports whether its end has room at the right of the last one.
+func (f *flow) inLine(l *lane, w int) (rows [][]int, beside bool) {
+	w -= f.nameW() + 4
+	x := 0
+	rows = [][]int{nil}
+	for i, s := range l.steps {
+		n := min(wd(s), w-2)
+		if i > 0 && x+3+n > w {
+			rows, x = append(rows, nil), 2
+		} else if i > 0 {
+			x += 3
+		}
+		rows[len(rows)-1] = append(rows[len(rows)-1], i)
+		x += n
+	}
+	return rows, l.end == nil || x+3+2+wd(l.end.Text) <= w
+}
+
+// line draws a lane in as few rows as its words need: its key, its steps
+// joined by arrows, and its end at the right. The names of the choices are
+// under the picture and are not said twice. What only this choice does is
+// bright.
+func (f *flow) line(g *grid, x, y, w int, l *lane, seen int, bg color) int {
 	p := f.p
-	z := f.zone("lane:"+num(l.choice+1), func() {
+	z := f.pick(l)
+	rows, beside := f.inLine(l, w)
+	n := len(rows) + btoi(!beside)
+	on := seen >= 0 && seen == l.choice
+	k := look{Bg: bg, Zn: z}
+	if on {
+		if k.Bg = p.Sel; p.Flat {
+			k.Bg = paint.Invert
+		}
+	}
+	g.Fill(x, y, w, n, k.Bg, z)
+	name, ink := num(l.choice+1), p.Key
+	if l.choice < 0 {
+		name, ink = cut(l.label, f.nameW()), p.Mut
+	}
+	g.Text(x+1, y, name, ink, look{Bg: k.Bg, Zn: z, At: bold})
+	from := x + 1 + f.nameW() + 2
+	room := x + w - 1 - from
+	for r, list := range rows {
+		at := from
+		for j, i := range list {
+			if j > 0 {
+				at++
+			}
+			if j > 0 || r > 0 {
+				at = g.Text(at, y+r, f.sign.right+" ", p.Faint, k)
+			}
+			ink, s := p.Mut, k
+			if f.own(l, i) && l.choice >= 0 || on {
+				ink = p.Ink
+			}
+			if f.own(l, i) && l.choice >= 0 {
+				s.At = bold
+			}
+			at = g.Text(at, y+r, cut(l.steps[i], room-2), ink, s)
+		}
+	}
+	if l.end != nil {
+		sign, ink := f.ends(l)
+		k.At = bold
+		if text := sign + " " + l.end.Text; beside {
+			g.Right(x+w-1, y+n-1, text, ink, k)
+		} else {
+			g.Text(from, y+n-1, cut(text, room), ink, k)
+		}
+	}
+	if seen >= 0 && !on {
+		g.Soften(x, y, w, n, dimBy)
+	}
+	return n
+}
+
+// pick is the place of a lane that a press shows alone. It never picks.
+func (f *flow) pick(l *lane) paint.Zone {
+	return f.zone("lane:"+num(l.choice+1), func() {
 		if f.seen == l.choice {
 			f.look(len(f.lanes) + 9)
 		} else {
 			f.look(l.choice)
 		}
 	})
+}
+
+// title names a lane. A press shows it alone, it never picks.
+func (f *flow) title(g *grid, x, y, w int, l *lane, seen int, bg color) paint.Zone {
+	p := f.p
+	z := f.pick(l)
 	k, ink := look{Bg: bg, Zn: z, At: bold}, p.Ink
 	on := seen >= 0 && seen == l.choice
 	switch {
@@ -331,21 +432,6 @@ func (f *flow) down(g *grid, x, y, w int, l *lane, slots []int, seen int, bg col
 		switch {
 		case i < len(l.steps) && l.at[i] == s:
 			own := f.own(l, i)
-			if f.tight && f.shared[s] {
-				ink := p.Mut
-				if seen >= 0 && seen == l.choice {
-					ink = p.Ink
-				}
-				for j, r := range fold(l.steps[i], w-4, 2) {
-					at := x + (w-wd(r))/2
-					if j == 0 && i > 0 {
-						g.Text(at-2, y, f.sign.down, p.Mut, look{Bg: bg, Zn: z})
-					}
-					g.Text(at, y+j, r, ink, look{Bg: bg, Zn: z})
-				}
-				i++
-				break
-			}
 			f.step(g, x, y, w, fold(l.steps[i], w-4, 2), h, own, seen >= 0 && seen == l.choice, i > 0, i < len(l.steps)-1 || l.end != nil, bg, z)
 			i++
 		case i > 0 && (i < len(l.steps) || l.end != nil): // the way passes by a step of another lane
@@ -367,9 +453,13 @@ func (f *flow) down(g *grid, x, y, w int, l *lane, slots []int, seen int, bg col
 		y += 2
 	}
 	if seen >= 0 && seen != l.choice {
-		g.Fade(x, top, w, y-top, .55)
+		g.Soften(x, top, w, y-top, dimBy)
 	}
 }
+
+// dimBy is how far what is not chosen steps back. Every letter of it can
+// still be read: the choices are there to be compared.
+const dimBy = .55
 
 type spotOf struct {
 	x, y, w int
@@ -418,7 +508,7 @@ func (f *flow) across(g *grid, x, y, w int, l *lane, seen int, bg color) int {
 		g.Text(x+3, y+rows-1, cut(l.end.Text, w-4), ink, look{Bg: bg, At: bold, Zn: z})
 	}
 	if seen >= 0 && seen != l.choice {
-		g.Fade(x, y, w, rows, .55)
+		g.Soften(x, y, w, rows, dimBy)
 	}
 	return rows
 }
@@ -426,7 +516,7 @@ func (f *flow) across(g *grid, x, y, w int, l *lane, seen int, bg color) int {
 // facts is the small table of a card: what each choice costs, how long it
 // takes, what can go wrong. A value stands under the lane of its choice when
 // the lanes stand beside each other, and only what differs is bright.
-func (u *ui) facts(a *model.Ask, w int) (piece, bool) {
+func (u *ui) facts(a *model.Ask, w int, boxes bool) (piece, bool) {
 	if len(a.Facts) == 0 || w < 24 {
 		return piece{}, false
 	}
@@ -442,7 +532,7 @@ func (u *ui) facts(a *model.Ask, w int) (piece, bool) {
 	}
 	if a.Flows() {
 		f := u.flowOf(a)
-		if lw := f.beside(w); lw > 0 {
+		if lw := f.beside(w); lw > 0 && boxes { // under lanes that are drawn as boxes
 			x := 1 + (w-len(f.lanes)*lw-(len(f.lanes)-1)*laneAir)/2
 			for i, l := range f.lanes {
 				if l.choice >= 0 {
@@ -531,12 +621,17 @@ func (u *ui) facts(a *model.Ask, w int) (piece, bool) {
 func pictured(a *model.Ask) bool { return a.Pic != nil || a.Flows() }
 
 // drawn is the picture of a decision as rows of a column: its flows, or
-// without them the picture of the card.
+// without them the picture of the card. On the card a flow is one row for
+// each choice, so that all choices stay in sight; /v shows it as boxes.
 func (u *ui) drawn(a *model.Ask, w, room, seen int, bg color) (piece, bool) {
 	if a.Flows() {
 		f := u.flowOf(a)
-		f.tight = f.rows(w) > room
-		return piece{f.rows(w), func(g *grid, y int) { f.draw(g, 1, y, w, seen, bg) }}, true
+		f.tight = true
+		rows := f.rows(w)
+		return piece{rows, func(g *grid, y int) {
+			f.tight = true
+			f.draw(g, 1, y, w, seen, bg)
+		}}, true
 	}
 	if a.Pic == nil {
 		return piece{}, false

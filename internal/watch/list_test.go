@@ -314,7 +314,7 @@ func TestCardGivesItsBackground(t *testing.T) {
 			s.wheel(4)
 			s.paint(size[0], size[1])
 		}
-		for _, want := range []string{"Background", "Lastword.", "Gain", "Lose", "lastundo", "Why this one", "If you do not decide", "Not sure yet", "was not measured", "git.example.com/data/pull/91", "more ↓"} {
+		for _, want := range []string{"Background", "Lastword.", "Gain", "Lose", "lastundo", "Why this one", "If you do not decide", "Not sure yet", "not measured.", "git.example.com/data/pull/91", "more ↓"} {
 			if !strings.Contains(seen, want) {
 				t.Errorf("%v: no %q", size, want)
 			}

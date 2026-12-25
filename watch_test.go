@@ -133,6 +133,7 @@ func TestWatchPointer(t *testing.T) {
 	p := newPlace(t, nil)
 	s := terminal(t, 110, 32, p.env, "watch", "--demo")
 	s.open(backups, "1 / 7")
+	s.press("/[") // without the list one line says what is next
 	s.click("Up next: Storage")
 	s.open(databases, "2 / 7")
 	time.Sleep(900 * time.Millisecond)
@@ -591,7 +592,8 @@ func TestLogOfSubjects(t *testing.T) {
 	c["subjects"] = "~/subjects.jsonl"
 	p := newPlace(t, c)
 	p.fleet()
-	log := `{"subject":"plan","project":"Shop","kind":"ask","title":"Which plan do we take?","options":[{"label":"The first","reply":"take the first"},{"label":"The second"}],"at":"2026-12-24T14:19:00+07:00"}` + "\n"
+	// An hour ago, whatever the day is: the age of the row must not decide whether its name fits on one line.
+	log := `{"subject":"plan","project":"Shop","kind":"ask","title":"Which plan do we take?","options":[{"label":"The first","reply":"take the first"},{"label":"The second"}],"at":"` + time.Now().Add(-time.Hour).Format(time.RFC3339) + `"}` + "\n"
 	p.write("subjects.jsonl", log)
 	s := terminal(t, 140, 40, p.env, "watch")
 	s.click("Which plan do we take?")
@@ -601,7 +603,7 @@ func TestLogOfSubjects(t *testing.T) {
 	s.until("the reply", func(string) bool {
 		return strings.Contains(p.read("sent"), "take the first") && strings.Contains(p.read("sent"), `"task":"plan"`)
 	})
-	p.write("subjects.jsonl", log+`{"subject":"plan","kind":"result","title":"The first plan runs","body":"All is green.","at":"2026-12-24T16:00:00+07:00"}`+"\n")
+	p.write("subjects.jsonl", log+`{"subject":"plan","kind":"result","title":"The first plan runs","body":"All is green.","at":"`+time.Now().Format(time.RFC3339)+`"}`+"\n")
 	s.see("1 unread", "The first plan runs")
 	p.write("subjects.jsonl", log+"broken\n")
 	s.see("A line in the subject log is wrong")

@@ -161,3 +161,60 @@ func TestSetPreset(t *testing.T) {
 		t.Errorf("%+v", x)
 	}
 }
+
+// A file of matters that is not there yet, goes away or breaks takes nothing
+// from the screen: what was read stays, and its row says what is wrong.
+func TestMattersFileStates(t *testing.T) {
+	c := config.Default()
+	path := filepath.Join(t.TempDir(), "matters.json")
+	c.Matters.File = path
+	f := New(c)
+	look := func() (int, string) {
+		f.RefreshDecisions()
+		s := f.Snapshot(time.Now())
+		for _, x := range s.Sources {
+			if x.Name == "matters" {
+				return len(s.Matters), x.State + " " + x.Note
+			}
+		}
+		return len(s.Matters), "no row"
+	}
+	write := func(text string) {
+		if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n, row := look(); n != 0 || row != "down "+model.NoMatters {
+		t.Fatalf("before the file is written: %d, %q", n, row)
+	}
+	write(`{"matters": [{"id": "a", "title": "A"}, {"id": "b", "title": "B", "items": [{"kind": "said"}]}]}`)
+	if n, row := look(); n != 2 || !strings.Contains(row, "cannot use 1") {
+		t.Fatalf("a file with one bad item: %d, %q", n, row)
+	}
+	write(`{"matters": [{"id": "a", "title": "A"}`)
+	if n, row := look(); n != 2 || !strings.HasPrefix(row, "down ") || row == "down "+model.NoMatters {
+		t.Fatalf("a broken file: %d, %q", n, row)
+	}
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	if n, row := look(); n != 2 || row != "down "+model.NoMatters {
+		t.Fatalf("the file is gone: %d, %q", n, row)
+	}
+	write(`{"matters": [{"id": "a", "title": "A"}]}`)
+	if n, row := look(); n != 1 || row != "ok " {
+		t.Fatalf("a good file again: %d, %q", n, row)
+	}
+	// A writer that fails politely takes nothing away: valid JSON without
+	// the list, or a list of which nothing can be used.
+	for _, polite := range []string{`{}`, `null`, `{"error": "no token"}`, `{"matter": [{"id": "a", "title": "A"}]}`, `{"matters": null}`, `{"matters": [{"title": "no id"}]}`} {
+		write(polite)
+		if n, row := look(); n != 1 || !strings.HasPrefix(row, "down ") {
+			t.Errorf("%s: %d matters, %q", polite, n, row)
+		}
+	}
+	write(`{"matters": []}`) // only this says that there are none
+	if n, row := look(); n != 0 || row != "ok " {
+		t.Fatalf("an empty list: %d, %q", n, row)
+	}
+}

@@ -123,7 +123,7 @@ func TestRingTap(t *testing.T) {
 	s.tap(2, 2)
 	s.until("the ring is closed", closed)
 
-	x, y := s.spot("1 Switch recommended") // over a choice a tap only closes the ring
+	x, y := s.spot("Half the price") // over the lane of a choice a tap only closes the ring
 	time.Sleep(time.Second)
 	s.tap(bx, by)
 	s.see("✕ ⢈⡇")

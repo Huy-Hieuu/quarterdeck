@@ -40,6 +40,7 @@ type Fleet struct {
 	asked    time.Time         // when the screen first knew of the last switch
 	changed  func()
 	cleared  map[string]time.Time // the tasks a mate was asked to clear, and when
+	born     time.Time            // the first picture: what was said to the person does not get younger
 }
 
 // answer is what the owner of a decision says, and when.
@@ -112,7 +113,10 @@ func (f *Fleet) Play(event string) bool {
 // Snapshot builds the picture for now.
 func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 	f.mu.Lock()
-	mode, extra := f.mode, f.extra
+	if f.born.IsZero() {
+		f.born = now
+	}
+	mode, extra, born := f.mode, f.extra, f.born
 	outage, question, finished := !extra["outage"].IsZero(), !extra["question"].IsZero(), !extra["finished"].IsZero()
 	moved, reset := maps.Clone(f.moved), maps.Clone(f.reset)
 	sessions, choices := f.sessions(now)
@@ -316,6 +320,9 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 		}
 	}
 	s.Demo, s.Team = mode, crew
+	if !f.cfg.Matters.Off {
+		s.Matters = matters(born, f.cfg.Lang, mode == "calm")
+	}
 	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish"} {
 		s.Sources = append(s.Sources, model.Source{Name: name, State: "ok", At: n, Note: "invented"})
 	}

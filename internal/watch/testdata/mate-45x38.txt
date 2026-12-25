@@ -10,7 +10,7 @@
 │▎    một giây                              │
 │  đợi bạn                                  │
 │   ◆ Ảnh nào mở đầu trang cử…  Corner Shop │
-│   ◆ Gửi Mia hợp đồng đã ký     Dana Cakes │
+│   ◆ Gửi Mia hợp đồng đã ký    Corner Shop │
 │   ◆ Gửi báo giá cho Dana?     đợi 35 phút │
 │  đang đợi                                 │
 │   ○ Duyệt ảnh chụp màn hình  Mia · 2 ngày │

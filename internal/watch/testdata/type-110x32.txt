@@ -1,32 +1,32 @@
  quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
-             ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
-             ◆ data · đợi 19 giờ                                                            1 / 7▐
-             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
-               Storage · Backups                                                                 ▐
-               Chuyển bản sao lưu sang kho mới trên PROD?                                        ▐
-                                                                                                 ▐
-               Bối cảnh                                                                          ▐
-               Mỗi đêm toàn bộ dữ liệu cửa hàng được sao lưu một bản, để hỏng ổ đĩa thì mất      ▐
-               nhiều nhất một ngày. Hiện bản sao nằm ở kho cũ, giá 80 $ một tháng. Tuần trước    ▐
-               chúng tôi lấy lại thử 40 đơn hàng từ kho mới, và cả 40 đơn đều đúng.              ▐
-               Agent không được tự đổi PROD hay hợp đồng trả tiền.                               ▐
-             ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+                                 ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
+  ↑↓ Cần bạn quyết             │ ◆ data · đợi 19 giờ                                                    1 / 7▐
+                               │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+  Storage                      │   Storage · Backups                                                         ▐
+ ▎  Chuyển bản sao lưu  19 giờ │   Chuyển bản sao lưu sang kho mới trên PROD?                                ▐
+ ▎  sang kho mới trên PROD?    │                                                                             ▐
+    Xoá ba database thử 2 ngày │   Bối cảnh                                                                  ▐
+    đã cũ?                     │   Mỗi đêm toàn bộ dữ liệu cửa hàng được sao lưu một bản, để hỏng ổ đĩa thì  ▐
+                               │   mất nhiều nhất một ngày. Hiện bản sao nằm ở kho cũ, giá 80 $ một tháng.   ▐
+  Dana Cakes                   │   Tuần trước chúng tôi lấy lại thử 40 đơn hàng từ kho mới, và cả 40 đơn     ▐
+    Gửi báo giá cho    35 phút │   đều đúng.                                                                 ▐
+    Dana?                      │   Agent không được tự đổi PROD hay hợp đồng trả tiền.
+                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+  Shop App                     │
+    Khi nào bạn tải bản 3 ngày ┃  Hiện tại  App ▸ Sao lưu mỗi đêm ▸ Kho cũ
+    beta lên store?            ┃  1         App ▸ Sao lưu mỗi đêm ▸ Kho mới                    ✓ Rẻ bằng nửa
+                               ┃  2         App ▸ Sao lưu mỗi đêm ▸ Kho cũ và kho mới
+  Corner Shop                  │            ▲ Trả tiền cả hai kho
+    Ai được dùng tìm     2 giờ │
+    kiếm đơn hàng mới trước?   │            1 Chuyển                  2 Chưa
+    Ảnh nào mở đầu trang 5 giờ │ Chi phí    40 $/tháng                120 $/tháng
+    cửa hàng?                  │ Thời gian  1 đêm                     thêm 1 tuần
+    Gửi Mia hợp đồng đã 1 ngày │ Rủi ro     thấp                      thấp
+    ký                         │                                                              PgDn đọc tiếp ↓
+                               │  1 Chuyển   2 Chưa   /c Chốt
+  Chưa đọc                     │ ┏━ Nhắn data ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+    Trang thanh toán mới 2 giờ │ ┃ Có rủi ro gì không?                                                      ┃
+    Khôi phục thử từ    23 giờ │ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ⏎ gửi   Esc ━┛
+    kho mới                    │                                           3 ghi chú của agent, không cần bạn
 
-               Hiện tại                    1 Chuyển nên chọn           2 Chưa
-                         App                         App                         App
-                 ▾ Sao lưu mỗi đêm           ▾ Sao lưu mỗi đêm           ▾ Sao lưu mỗi đêm
-              ╭────────────▾───────────╮  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓  ┏━━━━━━━━━━━━▾━━━━━━━━━━━┓
-              │         Kho cũ         │  ┃        Kho mới         ┃  ┃   Kho cũ và kho mới    ┃
-              ╰────────────────────────╯  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛
-                                                ✓ Rẻ bằng nửa           ▲ Trả tiền cả hai kho
-
-               Chi phí                            40 $/tháng                 120 $/tháng
-               Thời gian                            1 đêm                    thêm 1 tuần
-                                                                                        còn nữa ↓
-              1 Chuyển   2 Chưa   /c Chốt
-             ┏━ Nhắn data ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-             ┃ Có rủi ro gì không?                                                              ┃
-             ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ⏎ gửi   Esc ━┛
-             Kế tiếp: Storage · Xoá ba database thử đã c… +7   3 ghi chú của agent, không cần bạn
-
-             ⏎ gửi   Esc chọn
+                                 ⏎ gửi   Esc về lựa chọn

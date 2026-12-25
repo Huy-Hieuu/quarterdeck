@@ -28,5 +28,6 @@
   ],
   "friction_log": "~/firstmate/data/friction-log.md",
   "cards": "~/firstmate/data/decision-cards",
+  "matters": { "file": "~/firstmate/data/matters.json" },
   "work": "~/firstmate/data/my-work.json"
 }

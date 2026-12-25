@@ -70,7 +70,7 @@ func find(s *model.Snapshot, answers map[string]model.Answer, text string) []mod
 	known := map[string]bool{}
 	for a := range s.Every() {
 		known[a.ID] = true
-		x := model.Hit{ID: a.ID, Title: a.Question, Group: a.Project, At: a.Since, Open: a.Open() && a.Fold != "closed" && a.Fold != "answered"}
+		x := model.Hit{ID: a.ID, Kind: "card", Title: a.Question, Group: a.Project, At: a.Since, Open: a.Open() && a.Fold != "closed" && a.Fold != "answered"}
 		if len(a.Links) > 0 {
 			x.Link = a.Links[0].URL
 		}
@@ -97,7 +97,7 @@ func find(s *model.Snapshot, answers map[string]model.Answer, text string) []mod
 		}
 		for i := range s.Plan.Dates {
 			d := &s.Plan.Dates[i]
-			add(model.Hit{Title: d.Title, Group: d.Who, At: d.When}, d.Prep, d.Act)
+			add(model.Hit{Kind: model.ItemDate, Title: d.Title, Group: d.Who, At: d.When}, d.Prep, d.Act)
 		}
 	}
 	for i := range s.Done {
@@ -107,6 +107,22 @@ func find(s *model.Snapshot, answers map[string]model.Answer, text string) []mod
 			x.Link = d.Links[0].URL
 		}
 		add(x, d.Text)
+	}
+	there := map[string]string{} // an item that is in the file, to the name of its matter
+	for i := range s.Matters {
+		m := &s.Matters[i]
+		add(model.Hit{Matter: m.ID, Kind: "matter", Title: m.Title, Group: m.Group, At: m.At}, m.With, m.Now, m.Next)
+		for k := range m.Items { // also what is over: an old thing is what one looks for
+			x := &m.Items[k]
+			add(model.Hit{Matter: m.ID, Item: x.ID, Kind: x.Kind, Title: x.Text, Group: m.Title, At: x.At, Open: x.Waits(), Link: x.URL}, x.Who, x.Body, x.Due)
+			there[tickKey(m.ID, x.ID)] = m.Title
+		}
+		there[m.ID] = m.Title
+	}
+	for _, p := range s.Pins { // a pin of an item that is still there is found as that item
+		if _, ok := there[tickKey(p.Matter, p.Item)]; !ok || p.Item == "" {
+			add(model.Hit{Matter: p.Matter, Item: p.Item, Kind: "pin", Title: p.Text, Group: there[p.Matter], At: max(p.Was, p.At), Link: p.URL}, p.Body)
+		}
 	}
 	for id, a := range answers { // to a question that is gone
 		if !known[id] && a.Ask != "" {

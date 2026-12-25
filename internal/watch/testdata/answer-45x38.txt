@@ -27,7 +27,7 @@
  ▎ 1   Xoá                        nên chọn
  ▎     Agent lưu một bản sao cuối rồi xoá
                                    còn nữa ↓
-  1 Xoá   2 Cho xem trư…   /c Chốt
+  1 Xoá   2 Cho xem trước   /c Chốt
  ╭─ Nhắn data ─────────────────────────────╮
  │ Lời của bạn tới thẳng data. Chưa chốt…  │
  ╰─────────────────────────────────────────╯

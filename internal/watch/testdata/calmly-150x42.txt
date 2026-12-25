@@ -1,42 +1,42 @@
- quarterdeck   Nhà   Đội   Việc   Account   Lịch   Sổ việc   ✕ 1 kẹt   còn lại ổn                                                   kiểm 14:17  14:19
+ quarterdeck   ✕ 1 kẹt   còn lại ổn                                                                                                 kiểm 14:17  14:19
 
+  Không còn gì đợi bạn         │                                                                                     │ a Đội               2 đang làm
+                               │                                                                                     │ ● first mate            studio
+                               │                                                                                     │   Release notes
+                               │                                                                                     │ ● shop-api Order search   work
+                               │                                                                                     │ ○ data Invoice export      lab
+                               │                                                                                     │ ○ mobile Store beta
+                               │                                                                                     │ ○ laptop-2 Photos
+                               │                                                                                     │
+                               │ Tiếp theo  Gọi Mia về hợp đồng, 19:30                                               │ q Quota
+                               │                                                                                     │ studio           □ 25/12 05:59
+                               │                                                                                     │ Phiên ■■■■■■■■■  71% 16:30
+                               │                                                                                     │ Tuần  ■■■■■■■■■  88% 16:00 T7
+                               │                                                                                     │
+                               │                                                                                     │ lab              □ 26/12 00:00
+                               │                                                                                     │ Phiên ■■■■■■■■■  64% 18:00
+                               │                                                                                     │ Tuần  ■■■■■■■■■   8% 06:00 T2
+                               │                                                                                     │
+                               │                                                                                     │ work             □ 28/12 00:00
+                               ┃                                                                                     ┃ Phiên ■■■■■■■■■ 100% đang đầy
+                               ┃                                                                                     ┃ Tuần  ■■■■■■■■■  36% 11:00 mai
+                               ┃                                                                                     ┃
+                               │                                                                                     │ grok
+                               │                                                                                     │ Tuần  ■■■■■■■■■  62% 09:00 CN
+                               │                                                                                     │
+                               │                                                                                     │ spare      hết phiên đăng nhập
+                               │                                                                                     │ 1 reset hết 05:59, còn 16 giờ
+                               │                                                                                     │ · studio
+                               │                                                                                     │
+                               │                                                                   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │ d Lịch
+                               │                                                                     hôm nay có gì   │ 19:30 Gọi Mia về hợp đồng
+                               │                                                                   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ Mai   Chốt bảng giá mùa đông
+                               │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                                            │ Mai   Dùng reset để dành của
+                               │   Không có gì đợi bạn.                                                              │       lab
+                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                            │ T2 28/12 Hạn nộp bản beta lên
+                               │                                                                                     │       store
+                               │╭─ Hỏi ─────────────────────────────────────────────────────────────────────────────╮│
+                               ││ Hỏi gì cũng được: quota, việc, lịch, đội                                          ││
+                               │╰───────────────────────────────────────────────────────────────────────────────────╯│
 
- Không còn gì đợi bạn                                                                                                      a Đội           2 đang làm
-                                                                                                                           ● first mate Relea… studio
-                                                                                                                           ● shop-api Order sea… work
-                                                                                                                           ○ data Invoice export  lab
-                                                                                                                           ○ mobile Store beta
-                                                                                                                           ○ laptop-2 Photos
-
-                                    Tiếp theo  Gọi Mia về hợp đồng, 19:30                                                  q Quota
-                                                                                                                           studio       □ 25/12 05:59
-                                                                                                                           Phiên ■■■■■  71% 16:30
-                                                                                                                           Tuần  ■■■■■  88% 16:00 T7
-
-                                                                                                                           lab          □ 26/12 00:00
-                                                                                                                           Phiên ■■■■■  64% 18:00
-                                                                                                                           Tuần  ■■■■■   8% 06:00 T2
-
-                                                                                                                           work         □ 28/12 00:00
-                                                                                                                           Phiên ■■■■■ 100% đang đầy
-                                                                                                                           Tuần  ■■■■■  36% 11:00 mai
-
-                                                                                                                           grok
-                                                                                                                           Tuần  ■■■■■  62% 09:00 CN
-
-                                                                                                                           spare  hết phiên đăng nhập
-                                                                                                                           1 reset hết 05:59, còn 16
-                                                                                                                           giờ · studio
-
-                                                                                                       ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   d Lịch
-                                                                                                         hôm nay có gì     19:30     Gọi Mia về hợp…
-                                                                                                       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   Mai       Chốt bảng giá m…
-                                    ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                                               Mai       Dùng reset để d…
-                                      Không có gì đợi bạn.                                                                 T2 28/12  Hạn nộp bản bet…
-                                    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
-
-                                   ╭─ Hỏi ──────────────────────────────────────────────────────────────────────────────╮
-                                   │ Hỏi gì cũng được: quota, việc, lịch, đội                                           │
-                                   ╰────────────────────────────────────────────────────────────────────────────────────╯
-
-                                    a-z hỏi   ← → mục   / lệnh   ? phím
+                                 a-z hỏi   ← → mục   / lệnh   ? phím

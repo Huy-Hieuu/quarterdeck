@@ -1,32 +1,32 @@
  quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
-             ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
-             Storage · Chuyển bản sao lưu sang kho mới trên PROD?
-             ────────────────────────────────────────────────────────────────────────────────────
-             Lần lấy lại thử đã đúng, và tiền giảm một nửa ngay từ ngày đầu.
+                                 ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
+  ↑↓ Cần bạn quyết             │ Storage · Chuyển bản sao lưu sang kho mới trên PROD?
+                               │ ────────────────────────────────────────────────────────────────────────────
+  Storage                      │ Lần lấy lại thử đã đúng, và tiền giảm một nửa ngay từ ngày đầu.
+ ▎  Chuyển bản sao lưu  19 giờ │
+ ▎  sang kho mới trên PROD?    │ Nếu chưa quyết
+    Xoá ba database thử 2 ngày │ Hai kho cùng chạy và cùng tính tiền, 120 $ một tháng. Hợp đồng kho cũ tự gia
+    đã cũ?                     │ hạn thêm một năm vào ngày 31.
+                               │
+  Dana Cakes                   │ Chưa rõ
+    Gửi báo giá cho    35 phút │ Chưa đo lấy lại toàn bộ mất bao lâu vào buổi trưa, lúc cửa hàng đông khách.
+    Dana?                      │
+                               │ ↗ git.example.com/data/pull/91
+  Shop App                     │
+    Khi nào bạn tải bản 3 ngày ┃
+    beta lên store?            ┃                                                 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+                               ┃                                                   Dana cần trước ngày nào?  ▐
+  Corner Shop                  │                                                 ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+    Ai được dùng tìm     2 giờ │                                                        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+    kiếm đơn hàng mới trước?   │                                                          Dana trả bằng gì?  ▐
+    Ảnh nào mở đầu trang 5 giờ │                                                        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+    cửa hàng?                  │                                                          Đã gửi data · 14:19▐
+    Gửi Mia hợp đồng đã 1 ngày │                                                                             ▐
+    ký                         │
+                               │  1 Chuyển   2 Chưa   /c Chốt
+  Chưa đọc                     │ ╭─ Nhắn data ──────────────────────────────────────────────────────────────╮
+    Trang thanh toán mới 2 giờ │ │ Lời của bạn tới thẳng data. Chưa chốt gì cả.                             │
+    Khôi phục thử từ    23 giờ │ ╰──────────────────────────────────────────────────────────────────────────╯
+    kho mới                    │                                           3 ghi chú của agent, không cần bạn
 
-             Nếu chưa quyết
-             Hai kho cùng chạy và cùng tính tiền, 120 $ một tháng. Hợp đồng kho cũ tự gia hạn
-             thêm một năm vào ngày 31.
-
-             Chưa rõ
-             Chưa đo lấy lại toàn bộ mất bao lâu vào buổi trưa, lúc cửa hàng đông khách.
-
-             ↗ git.example.com/data/pull/91
-
-
-                                                                     ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
-                                                                       Dana cần trước ngày nào?  ▐
-                                                                     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
-                                                                            ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
-                                                                              Dana trả bằng gì?  ▐
-                                                                            ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
-                                                                              Đã gửi data · 14:19▐
-                                                                                                 ▐
-
-              1 Chuyển   2 Chưa   /c Chốt
-             ╭─ Nhắn data ──────────────────────────────────────────────────────────────────────╮
-             │ Lời của bạn tới thẳng data. Chưa chốt gì cả.                                     │
-             ╰──────────────────────────────────────────────────────────────────────────────────╯
-             Kế tiếp: Storage · Xoá ba database thử đã c… +7   3 ghi chú của agent, không cần bạn
-
-             1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím
+                                 1-9 chọn   a-z trao đổi   Tab xem trước   ↑ ↓ thẻ   / lệnh   ? phím

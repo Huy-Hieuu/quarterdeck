@@ -24,10 +24,11 @@ import (
 const evil = `</script><img src=x onerror=alert(1)>`
 
 type feed struct {
-	mu   sync.Mutex
-	rev  string
-	bad  bool
-	edit func(a, b *model.Ask)
+	mu      sync.Mutex
+	rev     string
+	bad     bool
+	edit    func(a, b *model.Ask)
+	matters []model.Matter
 }
 
 func (f *feed) Start(context.Context, func()) {}
@@ -44,7 +45,13 @@ func (f *feed) Snapshot(now time.Time) *model.Snapshot {
 	if f.edit != nil {
 		f.edit(&a, &b)
 	}
-	return &model.Snapshot{Now: now.Unix(), Asks: []model.Ask{a, b}}
+	return &model.Snapshot{Now: now.Unix(), Asks: []model.Ask{a, b}, Matters: slices.Clone(f.matters)}
+}
+
+func (f *feed) follow(list ...model.Matter) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.matters = list
 }
 
 func (f *feed) set(edit func(a, b *model.Ask)) {

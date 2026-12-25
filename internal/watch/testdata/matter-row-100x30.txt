@@ -1,0 +1,30 @@
+ quarterdeck   ◆ 7 đợi bạn  +1 việc trong các mạch   ● 1 mạch có tin mới   ✕ 1 kẹt            14:19
+
+ ‹ ◆ Dana Cakes · Khách hàng · Dana                                                đổi 6 phút trước
+ ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+ Dana đã chọn sáu ảnh bánh cho trang đặt bánh. Còn thiếu giờ mở cửa của tiệm thứ ba.              ▐
+ → Gửi câu trả lời về ảnh, rồi hỏi giờ mở cửa của tiệm thứ ba.                                    ▐
+                                                                                                  ▐
+ Đợi bạn 2                                                                                        ▐
+ ◆ Gửi báo giá cho Dana?                                                     35 phút · quyết định ▐
+▎◆ Bản nháp, chưa gửi Câu trả lời Dana về ảnh                                              6 phút ▐
+▎  Cảm ơn Dana. Bánh chanh đã đứng đầu trang.                                                     ▐
+▎                                                                                                 ▐
+▎  Năm bánh còn lại theo đúng thứ tự chị gửi, tên bánh nằm ngay dưới mỗi ảnh.                     ▐
+▎                                                                                                 ▐
+▎  Còn thiếu một điều: tiệm bên sông mở cửa giờ nào vào Chủ nhật?                                 ▐
+                                                                                                  ▐
+ + Ghi một dòng của bạn cho mạch này                                                              ▐
+                                                                                                  ▐
+ Vừa nói                                                                                          ▐
+▎‹ Dana “Bánh chanh đứng đầu nhé, khách hỏi nó nhiều nhất.”                                8 phút ▐
+▎› bạn Hỏi ảnh nào đứng đầu trang đặt bánh                                              ✓ 20 phút
+▎‹ Dana “Đây là sáu tấm ảnh. Bánh óc chó là món mới mùa đông này.”                        33 phút
+
+ Đã chốt
+▎✓ Bánh chanh là ảnh đầu trang.                                                            7 phút
+▎✓ Trang đặt bánh chỉ hiện sáu loại bánh, không phải cả danh sách.                        41 phút
+                                                                                          còn nữa ↓
+
+ ↑ ↓ dòng   ⏎ thu gọn   /x xong   /p ghim   /y chép   Esc Tổng quan   / lệnh   ? phím

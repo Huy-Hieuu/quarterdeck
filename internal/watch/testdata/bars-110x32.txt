@@ -1,32 +1,32 @@
  quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
-             ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
-             ◆ data · đợi 2 ngày                                                            2 / 7▐
-             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
-               Storage · Old test databases                                                      ▐
-               Xoá ba database thử đã cũ?                                                        ▐
-                                                                                                 ▐
-               Bối cảnh                                                                          ▐
-               Ba database này tạo hồi mùa xuân để thử xuất hoá đơn. Bên trong là hoá đơn bịa,   ▐
-               không có dữ liệu khách. Từ tháng 5 không ai mở, mà chúng chiếm 40 GB trên ổ đĩa   ▐
-               đã đầy 92%.                                                                       ▐
-               Agent không bao giờ được tự xoá dữ liệu.                                          ▐
-             ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
-                                                                                                 ▐
-              Hiện tại   1 Xoá   2 Cho xem trước                                    Tab xem trước▐
-             Ổ đĩa   ■■■■■■■■■■■■■■■■■■■■■■■■■■■■   92%                                          ▐
-             Bản sao ■■■■■■■■■■■■■■■■■■■■■■■■■■■■   35%
+                                 ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
+  ↑↓ Cần bạn quyết             │ ◆ data · đợi 2 ngày                                                    2 / 7▐
+                               │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+  Storage                      │   Storage · Old test databases                                              ▐
+    Chuyển bản sao lưu  19 giờ │   Xoá ba database thử đã cũ?                                                ▐
+    sang kho mới trên PROD?    │                                                                             ▐
+ ▎  Xoá ba database thử 2 ngày │   Bối cảnh                                                                  ▐
+ ▎  đã cũ?                     │   Ba database này tạo hồi mùa xuân để thử xuất hoá đơn. Bên trong là hoá    ▐
+                               │   đơn bịa, không có dữ liệu khách. Từ tháng 5 không ai mở, mà chúng chiếm   ▐
+  Dana Cakes                   │   40 GB trên ổ đĩa đã đầy 92%.                                              ▐
+    Gửi báo giá cho    35 phút │   Agent không bao giờ được tự xoá dữ liệu.                                  ▐
+    Dana?                      │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+                               │                                                                             ▐
+  Shop App                     │  Hiện tại   1 Xoá   2 Cho xem trước                            Tab xem trước▐
+    Khi nào bạn tải bản 3 ngày ┃ Ổ đĩa   ■■■■■■■■■■■■■■■■■■■■■■■■■■■■   92%                                  ▐
+    beta lên store?            ┃ Bản sao ■■■■■■■■■■■■■■■■■■■■■■■■■■■■   35%
+                               ┃
+  Corner Shop                  │ ▎ 1   Xoá                                                         nên chọn
+    Ai được dùng tìm     2 giờ │ ▎     Agent lưu một bản sao cuối rồi xoá cả ba trong hôm nay.
+    kiếm đơn hàng mới trước?   │ ▎     Được     Trống 40 GB, đủ dùng khoảng sáu tháng
+    Ảnh nào mở đầu trang 5 giờ │ ▎     Mất      Ba database không còn trong danh sách
+    cửa hàng?                  │ ▎     Đổi lại  Được trong 30 ngày, lấy lại từ bản sao mất khoảng một giờ
+    Gửi Mia hợp đồng đã 1 ngày │
+    ký                         │                                                              PgDn đọc tiếp ↓
+                               │  1 Xoá   2 Cho xem trước   /c Chốt
+  Chưa đọc                     │ ╭─ Nhắn data ──────────────────────────────────────────────────────────────╮
+    Trang thanh toán mới 2 giờ │ │ Lời của bạn tới thẳng data. Chưa chốt gì cả.                             │
+    Khôi phục thử từ    23 giờ │ ╰──────────────────────────────────────────────────────────────────────────╯
+    kho mới                    │                                           3 ghi chú của agent, không cần bạn
 
-             ▎ 1   Xoá                                                                 nên chọn
-             ▎     Agent lưu một bản sao cuối rồi xoá cả ba trong hôm nay.
-             ▎     Được     Trống 40 GB, đủ dùng khoảng sáu tháng
-             ▎     Mất      Ba database không còn trong danh sách
-             ▎     Đổi lại  Được trong 30 ngày, lấy lại từ bản sao mất khoảng một giờ
-
-                                                                                        còn nữa ↓
-              1 Xoá   2 Cho xem trư…   /c Chốt
-             ╭─ Nhắn data ──────────────────────────────────────────────────────────────────────╮
-             │ Lời của bạn tới thẳng data. Chưa chốt gì cả.                                     │
-             ╰──────────────────────────────────────────────────────────────────────────────────╯
-             Kế tiếp: Dana Cakes · Gửi báo giá cho Dana? +7    3 ghi chú của agent, không cần bạn
-
-             1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím
+                                 1-9 chọn   a-z trao đổi   Tab xem trước   ↑ ↓ thẻ   / lệnh   ? phím

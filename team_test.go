@@ -81,12 +81,12 @@ func TestATalkWithTheOwner(t *testing.T) {
 	s.open("Ship the cart?", "/ 2")
 	in = sent(4)
 	p.write("replies/"+in["question_id"]+".json", `{"question_id": "`+in["question_id"]+`", "answer": "Mia drives."}`)
-	s.see("first mate answered")
+	s.see("● Open the shop?") // the list is beside the card at this width: the mark is on its line
 	s.press("\x1b[B")
 	s.see("Mia drives.")
 	s.press("\x1b[A")
 	s.open("Ship the cart?", "/ 2")
-	s.until("no mark any more", func(t string) bool { return !strings.Contains(t, "first mate answered") })
+	s.until("no mark any more", func(t string) bool { return !strings.Contains(t, "● Open the shop?") })
 	s.press("\x03")
 	s.back("0")
 }
@@ -122,6 +122,7 @@ func TestSkipRewriteAndNotes(t *testing.T) {
 		t.Errorf("sent %q", got)
 	}
 	s.until("nothing to decide", func(t string) bool { return !strings.Contains(t, "waiting for you") })
+	s.see("✓ Sent: Skipped") // before that ctrl-c asks first
 	s.press("\x03")
 	s.back("0")
 }

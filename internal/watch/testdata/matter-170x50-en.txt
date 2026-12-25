@@ -1,0 +1,50 @@
+ quarterdeck   ◆ 7 waiting for you  +1 to do in the matters   ● 2 with news   2 unread   ✕ 1 stuck   rest ok                                            seen 14:17  14:19
+
+  ↑↓ Matters                     │ ◆ Dana Cakes · Clients · Dana                                                   changed 6 min ago │ a Team                   2 working
+                                 │ ───────────────────────────────────────────────────────────────────────────────────────────────── │ ● first mate Release notes  studio
+  ≡ Overview                 ● 2 │                                                                                                   │ ● shop-api Order search       work
+                                 │ Dana chose six cake photos for the order page. The opening hours of her third shop are still      │ ○ data Invoice export          lab
+ ▎● Dana Cakes          2  6 min │ missing.                                                                                          │ ◆ mobile Store beta
+  ● Corner Shop        3  58 min │ → Send the answer about the photos, then ask for the hours of the third shop.                     │ ○ laptop-2 Photos
+  ◆ Shop App              1  2 h │                                                                                                   │
+  ◆ Storage              2  19 h │ Waiting for you 2                                                                                 │ q Quota
+  ○ Norling                  5 h │ ◆ Send the offer to Dana?                                                     35 min · decision   │ studio              □ 25 Dec 05:59
+  ○ 3 quiet                      │▎◆ Draft, not sent Answer to Dana about the photos                                         6 min   │ Session ■■■■■■■■···  71% 16:30
+                                 │▎  Thank you, Dana. The lemon cake is at the top now.                                              │ Week    ■■■■■■■■■■·  88% 16:00 Sat
+  Not read yet                   │▎                                                                                                  │
+    New checkout page        2 h │▎  The other five follow in the order you sent them, and each one has its name under the photo.    │ lab                 □ 26 Dec 00:00
+    Trial restore from the  23 h │▎  … all of it                                                                                     │ Session ■■■■■■■····  64% 18:00
+    new storage                  │                                                                                                   │ Week    ■··········   8% 06:00 Mon
+                                 │ + Write a line of your own for this matter                                                        │
+                                 │                                                                                                   │ work                □ 28 Dec 00:00
+                                 │ Said last                                                                                         │ Session ■■■■■■■■■■■ 100% full
+                                 │▎‹ Dana “The lemon cake goes first, it is the one people ask for.”                         8 min   │ Week    ■■■■·······  36% 11:00 tmr
+                                 │▎› you Asked which photo comes first on the order page                                  ✓ 20 min   │
+                                 │▎‹ Dana “Here are the six photos. The walnut cake is new this winter.”                    33 min   │ grok
+                                 │                                                                                                   │ Week    ■■■■■■■····  62% 09:00 Sun
+                                 ┃ Decided                                                                                           ┃
+                                 ┃▎✓ The lemon cake is the first photo.                                                      7 min   ┃ spare                login expired
+                                 ┃▎✓ The order page shows six cakes, not the whole list.                                    41 min   ┃ 1 reset expires 05:59, 16 h left ·
+                                 │                                                                                                   │ studio
+                                 │ Waiting for others                                                                                │
+                                 │ ◌ Dana sends the opening hours of the shop by the river                                  2 days   │ d Dates
+                                 │ ◌ Dana takes a new photo of the walnut cake in daylight                                  49 min   │ 19:30 Call Mia about the contract
+                                 │                                                                                                   │ Tomorrow Agree on the winter
+                                 │ Keep in mind                                                                                      │       prices
+                                 │ ▪ Thursday Dana's winter cakes go on sale                                                         │ Tomorrow Use a saved reset of lab
+                                 │ ↗ the order page as Dana saw it                                                 git.example.com   │ 28 Dec Last day for the beta in
+                                 │                                                                                                   │       the store
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+
+                                   ↑ ↓ list   → read   /p note   / commands   ? keys
