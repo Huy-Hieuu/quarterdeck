@@ -42,6 +42,7 @@ type mateRow struct {
 	under, right     string
 	waits, last      string // what it waits for, and its last words
 	link             string
+	account          string // the one its open session uses
 	state            string // run, bad, wait, you, done or planned
 	part             int
 	since, at        int64
@@ -173,6 +174,7 @@ func (u *ui) mates() *board {
 		}
 		for _, p := range l.Rows {
 			r := mateRow{mate: l.Mate, key: p.Key, title: p.Title, since: p.Since, at: p.At, state: p.State}
+			r.account = u.accountOf(l.Mate, p.Key)
 			k := u.task(p.Key)
 			if k != nil {
 				r.under, r.last, r.waits = k.Now, k.Now, k.Label
@@ -452,6 +454,9 @@ func (u *ui) matesPage(g *grid, x, y, w, h int) {
 			})
 			g.Zone(0, y, w+2, 1, z)
 			e := g.Text(1, y, cut(l.name, w-rx-4), p.Ink, look{At: bold | under0(u.hot(z) && u.mateOpen == ""), Zn: z})
+			if s := u.accountOf(l.name, ""); s != "" && w-rx-4-e > 6 {
+				e = g.Text(e, y, cut(" · "+s, w-rx-4-e), p.Mut, look{Zn: z})
+			}
 			for i := e + 1; i < w-rx; i++ {
 				g.Set(i, y, "─", p.Line, look{Zn: z})
 			}
@@ -526,6 +531,9 @@ func (u *ui) matesPage(g *grid, x, y, w, h int) {
 					at = bold
 				}
 				right := cut(r.right, max(0, min(max(w/3, 26), w-tx-18)))
+				if r.account != "" {
+					right = strings.TrimSuffix(cut(r.account, 14)+" · "+right, " · ")
+				}
 				g.Text(tx, y, mark, mi, look{})
 				g.Text(tx+2, y, cut(r.title, w-tx-2-wd(right)-1), ti, look{At: at})
 				ri := p.Mut
@@ -603,7 +611,7 @@ func (u *ui) taskDetail(g *grid, x, y, w, h int) int {
 		list = append(list, row{label: mark, text: cut(state, w-4), ink: mi, in: 2})
 		say("", r.mate, p.Mut, 1)
 		list = append(list, row{})
-		lw := max(wd(t("dWaits")), wd(t("dLast")), wd(t("dLink")))
+		lw := max(wd(t("dWaits")), wd(t("dLast")), wd(t("dLink")), wd(t("dAccount")))
 		pad := func(s string) string { return s + strings.Repeat(" ", lw-wd(s)) }
 		if r.waits != "" && r.state != model.Done && r.state != model.Run {
 			say(pad(t("dWaits")), r.waits, p.Ink, 2)
@@ -614,6 +622,9 @@ func (u *ui) taskDetail(g *grid, x, y, w, h int) int {
 			say("", r.last, p.Ink, 6)
 		default:
 			say(pad(t("dLast")), r.last, p.Ink, 5)
+		}
+		if r.account != "" {
+			say(pad(t("dAccount")), r.account, p.Ink, 1)
 		}
 		if r.link != "" {
 			say(pad(t("dLink")), "↗ "+cut(shortURL(r.link), w-5-lw), p.Run, 1)

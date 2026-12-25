@@ -68,7 +68,7 @@ func TestRingSlide(t *testing.T) {
 	s.pull(20, 25, 20, 6) // a page scrolls with a finger
 	s.see("RECOMMEND: Switch")
 	slide("Quota")
-	s.see("╭─ Quota", "studio")
+	s.see("╭─ Accounts", "studio")
 	slide("Back")
 	s.see("╭─ Read closely", "RECOMMEND: Switch") // and it is where it was
 	slide("Back")
@@ -105,7 +105,7 @@ func TestRingTap(t *testing.T) {
 	s.tap(bx, by) // tap, tap
 	s.see("✕ ⢈⡇")
 	s.tap(at["Quota"][0], at["Quota"][1])
-	s.see("╭─ Quota")
+	s.see("╭─ Accounts")
 	s.mouse(0, bx, by) // a press and a release, and nothing between them
 	s.up(at["Back"][0], at["Back"][1])
 	s.see("Storage · Backups")
@@ -159,7 +159,7 @@ func TestRingOtherSize(t *testing.T) {
 	s.up(22, 20)
 	x, y := s.spot("Quota")
 	s.tap(x, y)
-	s.see("╭─ Quota")
+	s.see("╭─ Accounts")
 	s.tap(20, 22)
 	s.see("✕ ⢈⡇")
 	s.resize(110, 32) // no ring beside the lanes

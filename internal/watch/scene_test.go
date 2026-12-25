@@ -54,7 +54,7 @@ func newStage(t *testing.T, lang, theme string) *stage {
 // feed gives the view a new snapshot of the demo.
 func (s *stage) feed(change func(*model.Snapshot)) {
 	snap := s.fleet.Snapshot(s.clock)
-	snap.Can.Ask, snap.Can.Forward = true, true
+	snap.Can.Ask, snap.Can.Forward, snap.Can.Switch = true, true, true
 	if change != nil {
 		change(snap)
 	}

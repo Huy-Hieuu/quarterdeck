@@ -149,9 +149,10 @@ func TestReadChoicesOfARow(t *testing.T) {
 	b := []byte(`{"work":[
 	{"id":"photo","title":"Which photo?","group":"Shop","state":"you","card":"a/b","why":"It is missing.","now":["Page","Photo"],"options":[{"label":"Bread","why":"fast","recommended":true,"flow":["Use it","Go live"],"end":{"text":"Today","tone":"good"}},{"label":"Bakers","reply":"bakers","flow":["Take it","Go live"],"end":{"text":"Later"}}]},
 	{"title":"Bad","state":"you","date":"2026-12-24","options":[{"why":"no label"}]},
+	{"title":"Small","state":"you","group":"Shop","options":[{"label":"Yes"},{"label":"No"}]},
 	{"title":"Plain","state":"you","date":"2026-12-24T15:00"}]}`)
 	p, bad, err := Read(b, now.Location())
-	if err != nil || bad != 1 || len(p.Work) != 3 {
+	if err != nil || bad != 1 || len(p.Work) != 4 {
 		t.Fatalf("%v, %d bad, %+v", err, bad, p)
 	}
 	x := p.Work[0]
@@ -161,7 +162,7 @@ func TestReadChoicesOfARow(t *testing.T) {
 	if x := p.Work[1]; x.Own != nil || x.Due-x.When != 86400-1 {
 		t.Errorf("%+v", x)
 	}
-	if x := p.Work[2]; x.Due != x.When {
+	if x := p.Work[3]; x.Due != x.When {
 		t.Errorf("%+v", x)
 	}
 	if says, ok := Check(b); !ok || len(says) != 1 || !strings.Contains(says[0], "Bad: option 1 has no label") {

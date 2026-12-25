@@ -1,10 +1,10 @@
- quarterdeck   Nhà   Đội   Việc   Quota   Lịch   Sổ việc   ✕ 1 kẹt   còn lại ổn                                                     kiểm 14:17  14:19
+ quarterdeck   Nhà   Đội   Việc   Account   Lịch   Sổ việc   ✕ 1 kẹt   còn lại ổn                                                   kiểm 14:17  14:19
 
 
  Không còn gì đợi bạn                                                                                                      a Đội           2 đang làm
-                                                                                                                           ● first mate Release notes
-                                                                                                                           ● shop-api Order search
-                                                                                                                           ○ data Invoice export
+                                                                                                                           ● first mate Relea… studio
+                                                                                                                           ● shop-api Order sea… work
+                                                                                                                           ○ data Invoice export  lab
                                                                                                                            ○ mobile Store beta
                                                                                                                            ○ laptop-2 Photos
 

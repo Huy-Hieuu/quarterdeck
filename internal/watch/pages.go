@@ -14,7 +14,7 @@ import (
 // page draws one of the pages in a panel of its own.
 func (u *ui) page(g *grid, x, y, w, h int) {
 	p, t := u.p, u.words.T
-	titles := map[string]string{"quota": t("quotaName"), "week": t("week"), "dates": t("dates"), "work": t("ledger"), "tasks": t("tasksTitle"), "notes": t("notesName"), "fleet": t("fleet"), "closely": t("ringReadLong")}
+	titles := map[string]string{"quota": u.quotaTitle(), "week": t("week"), "dates": t("dates"), "work": t("ledger"), "tasks": t("tasksTitle"), "notes": t("notesName"), "fleet": t("fleet"), "closely": t("ringReadLong")}
 	keys := map[string]string{"quota": "/q", "week": "/n", "dates": "/d", "work": "/l", "notes": "/i", "fleet": "/a", "tasks": "/t"}
 	z := u.zone("close", func() { u.toggle(u.view) })
 	b := box{line: p.Vio, title: titles[u.view], key: keys[u.view], right: "esc " + strings.ToLower(t("close")), rightZone: z}
@@ -62,7 +62,9 @@ func (u *ui) page(g *grid, x, y, w, h int) {
 	case "closely":
 		u.closelyPage(g, ix, y+2, iw, room)
 	case "quota":
-		if u.narrow {
+		if u.withSessions() {
+			u.accountsPage(g, ix, y+2, iw, room)
+		} else if u.narrow {
 			u.quotaColumn(g, ix, y+2, iw, room)
 		} else {
 			u.quotaPage(g, ix, y+2, iw, room)
@@ -96,7 +98,9 @@ func (u *ui) notesPage(g *grid, x, y, w, h int) {
 
 // receiptHere reports whether the last receipt stands on the page of dates, next
 // to the date it is about, and not above the open card.
-func (u *ui) receiptHere() bool { return u.view == "dates" && u.done != nil && u.done.about == "" }
+func (u *ui) receiptHere() bool {
+	return (u.view == "dates" || u.view == "quota") && u.done != nil && u.done.about == ""
+}
 
 // taken is how much of an account each slice of the last twelve hours took,
 // 0 to 1, in n slices.

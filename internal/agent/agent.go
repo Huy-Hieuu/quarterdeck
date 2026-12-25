@@ -46,6 +46,7 @@ const (
 	Status  = "status"  // what it looks at now
 	Action  = "action"  // a proposal: Say is what the person agrees to, Do comes back after a yes
 	Refresh = "refresh" // it changed something: read Section again and mark the row Mark
+	Moves   = "move"    // a proposal too: sessions go to another account. quarterdeck shows which ones, and moves them after a yes
 	Done    = "done"
 	Failed  = "error" // Text says why, in the words of the person
 )
@@ -58,6 +59,14 @@ type Event struct {
 	Do      json.RawMessage `json:"do,omitempty"`
 	Section string          `json:"section,omitempty"`
 	Mark    string          `json:"mark,omitempty"`
+	Move    *Move           `json:"move,omitempty"`
+}
+
+// Move names what goes where, with the keys of rows on the page of the accounts.
+type Move struct {
+	Account  string   `json:"account,omitempty"`  // "": the sessions follow the default again
+	Sessions []string `json:"sessions,omitempty"` // those of the same folder go with them, they share the choice
+	Default  bool     `json:"default,omitempty"`  // instead of sessions: the account becomes the default
 }
 
 // Agent answers a request piece by piece. each is called in order, and never

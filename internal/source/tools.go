@@ -66,7 +66,7 @@ type QuotaOptions struct {
 }
 
 // Quota reads both quota tools and merges them. It never spends a reset.
-func Quota(ctx context.Context, o QuotaOptions) ([]model.Account, error) {
+func Quota(ctx context.Context, o QuotaOptions) ([]model.Account, []Login, error) {
 	type answer struct {
 		acc []account
 		err error
@@ -88,16 +88,23 @@ func Quota(ctx context.Context, o QuotaOptions) ([]model.Account, error) {
 	a, b := <-omp, <-axi
 	if a.err != nil && b.err != nil {
 		if errors.Is(a.err, ErrMissing) {
-			return nil, b.err
+			return nil, nil, b.err
 		}
-		return nil, a.err
+		return nil, nil, a.err
 	}
-	return merge(a.acc, b.acc, o), nil
+	var logins []Login
+	for _, x := range a.acc {
+		if !x.NoLogin && !slices.ContainsFunc(logins, func(l Login) bool { return l.ID == x.ID }) {
+			logins = append(logins, x.login)
+		}
+	}
+	return merge(a.acc, b.acc, o), logins, nil
 }
 
 type account struct {
 	model.Account
 	provider, email string
+	login           Login
 }
 
 var providerName = map[string]string{
@@ -185,9 +192,11 @@ func parseOmp(b []byte) ([]account, error) {
 				} `json:"amount"`
 			} `json:"limits"`
 			Metadata struct {
-				Email string `json:"email"`
-				Org   string `json:"orgId"`
-				ID    int64  `json:"credentialId"`
+				Account string `json:"accountId"`
+				Email   string `json:"email"`
+				Org     string `json:"orgId"`
+				Project string `json:"projectId"`
+				ID      int64  `json:"credentialId"`
 			} `json:"metadata"`
 			Resets struct {
 				Available int `json:"availableCount"`
@@ -201,8 +210,10 @@ func parseOmp(b []byte) ([]account, error) {
 		Gone []struct {
 			ID       int64  `json:"id"`
 			Provider string `json:"provider"`
+			Account  string `json:"accountId"`
 			Email    string `json:"email"`
 			Org      string `json:"orgId"`
+			Project  string `json:"projectId"`
 		} `json:"disabledCredentials"`
 	}
 	if err := json.Unmarshal(b, &v); err != nil {
@@ -220,7 +231,10 @@ func parseOmp(b []byte) ([]account, error) {
 			continue
 		}
 		have[who{r.Provider, r.Metadata.Email, r.Metadata.Org}] = true
-		a := account{provider: provider(r.Provider), email: r.Metadata.Email}
+		m := r.Metadata
+		a := account{provider: provider(r.Provider), email: m.Email}
+		a.ID, a.Provider = pinID(r.Provider, m.Account, m.Email, m.Org, m.Project), a.provider
+		a.login = Login{ID: a.ID, Provider: r.Provider, Email: m.Email, Org: m.Org}
 		for _, l := range r.Limits {
 			if l.Scope.Tier != "" || l.Amount.Remaining == nil {
 				continue // a limit of one model is not the limit of the account
@@ -244,7 +258,7 @@ func parseOmp(b []byte) ([]account, error) {
 	for _, g := range v.Gone {
 		if k := (who{g.Provider, g.Email, g.Org}); g.Email == "" || !have[k] { // else the person signed in again
 			have[k] = true
-			out = append(out, account{Account: model.Account{NoLogin: true}, provider: provider(g.Provider), email: g.Email})
+			out = append(out, account{Account: model.Account{ID: pinID(g.Provider, g.Account, g.Email, g.Org, g.Project), Provider: provider(g.Provider), NoLogin: true}, provider: provider(g.Provider), email: g.Email})
 		}
 	}
 	return out, nil

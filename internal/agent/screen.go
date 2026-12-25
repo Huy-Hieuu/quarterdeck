@@ -4,7 +4,7 @@ package agent
 // is set.
 type Row struct {
 	Key   string `json:"key"`             // names the row in a refresh
-	Kind  string `json:"kind"`            // decision, mate, task, account, date or job
+	Kind  string `json:"kind"`            // decision, mate, task, account, session, date or job
 	Title string `json:"title"`           // the words on the screen
 	State string `json:"state,omitempty"` // running, stuck, waiting_for_you, waiting, planned, done, idle
 	Mate  string `json:"mate,omitempty"`  // whose it is
@@ -15,6 +15,9 @@ type Row struct {
 	When  string `json:"when,omitempty"`
 	Who   string `json:"who,omitempty"`
 	Link  string `json:"link,omitempty"`
+
+	Account string `json:"account,omitempty"` // the key of the account a session uses
+	Default bool   `json:"default,omitempty"` // sessions without a choice of their own use this account
 
 	// An account.
 	Left      *int   `json:"left_percent,omitempty"` // of its tightest limit, like full_again and what is said below

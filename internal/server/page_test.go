@@ -34,7 +34,7 @@ const payload = `~' zz-a='1' " zz-b="1"><zz-evil zz-c></zz-evil><script>zz()</sc
 // to the clipboard.
 var codes = map[string]bool{"Snapshot.Run": true, "Snapshot.Demo": true, "Snapshot.Lang": true, "Ask.Fold": true, "Ask.Rev": true, "Ask.Home": true, "Ask.Title": true,
 	"Turn.Err": true, "Turn.On": true, "Answer.State": true, "Answer.Rev": true, "Task.State": true, "Agent.State": true, "Seg.State": true, "Task.Wait": true, "Task.From": true,
-	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Was": true, "Answer.Ask": true, "Answer.Kind": true, "Pic.ID": true, "Ask.Context": true, "Date.From": true, "Job.State": true, "Piece.Key": true, "Piece.State": true}
+	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Was": true, "Answer.Ask": true, "Answer.Kind": true, "Pic.ID": true, "Ask.Context": true, "Date.From": true, "Job.State": true, "Piece.Key": true, "Piece.State": true, "Account.ID": true, "Account.Provider": true}
 
 // poison adds the payload to every text of a snapshot and notes which fields
 // had one. Equal texts stay equal, so names still match.

@@ -175,6 +175,9 @@ func (t *teller) quota(q string, rows []Row, chosen *Row) {
 		t.says("No account is on the screen.", "Không có tài khoản nào trên màn hình.")
 		return
 	}
+	if !has(q, "reset") && t.sessions(q, rows, chosen) {
+		return
+	}
 	switch {
 	case has(q, "reset") && has(q, "cho minh", "dung", "use", "giup", "spend", "ngay", "now", "for me", "reset it", "please"):
 		if a.Resets == 0 {
@@ -231,6 +234,61 @@ func (t *teller) quota(q string, rows []Row, chosen *Row) {
 		}
 		t.says(en, vi)
 	}
+}
+
+// sessions answers what is about the open sessions: which of them use an
+// account, and which go to another one. It only names rows, the yes and the
+// list of what moves are on the screen.
+func (t *teller) sessions(q string, rows []Row, chosen *Row) bool {
+	name := func(r *Row) string { return say.Bare(strings.ToLower(r.Title)) }
+	var to *Row
+	at := -1
+	for i := range rows { // the account that is named last is where it goes
+		if r := &rows[i]; r.Kind == "account" {
+			if k := strings.LastIndex(q, name(r)); k > at {
+				to, at = r, k
+			}
+		}
+	}
+	switch {
+	case to == nil:
+		return false
+	case has(q, "mac dinh", "default"):
+		t.send(Event{Type: Moves, Move: &Move{Account: to.Key, Default: true}})
+		return true
+	case !has(q, "chuyen", "sang ", "move", "switch"):
+		if !has(q, "viec nao", "phien nao", "xai", "which") {
+			return false
+		}
+		var with []string
+		for _, r := range rows {
+			if r.Kind == "session" && r.Account == to.Key {
+				with = append(with, r.Title)
+			}
+		}
+		if len(with) == 0 {
+			t.says("No open session uses "+to.Title+".", "Chưa có phiên nào dùng "+to.Title+".")
+			return true
+		}
+		t.says(to.Title+" is used by "+t.list(with)+".", "Đang dùng "+to.Title+": "+t.list(with)+".")
+		return true
+	}
+	var ids []string
+	for i := range rows {
+		r := &rows[i]
+		if r.Kind == "session" && (has(q, "tat ca", "moi viec", "everything", "all ") || strings.Contains(q[:at], name(r)) || r.Mate != "" && strings.Contains(q[:at], strings.ToLower(r.Mate))) {
+			ids = append(ids, r.Key)
+		}
+	}
+	if ids == nil && chosen != nil && chosen.Kind == "session" {
+		ids = []string{chosen.Key}
+	}
+	if ids == nil {
+		t.says("Which work? Name it, or say everything.", "Việc nào? Nói tên việc, hoặc nói tất cả.")
+		return true
+	}
+	t.send(Event{Type: Moves, Move: &Move{Account: to.Key, Sessions: ids}})
+	return true
 }
 
 // limits says what is left of the session and of the week, and when each is

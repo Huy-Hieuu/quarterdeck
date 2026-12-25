@@ -31,6 +31,13 @@ type Fleet struct {
 	said  map[string]answer       // to a message, by its id
 	moved map[string]time.Weekday // dates the invented agent moved, by their id
 	reset map[string]int          // saved resets it used, by account
+
+	choice   chosen
+	before   []chosen       // for undo
+	uses     map[string]use // sessions that were moved, by their folder
+	switched bool
+	asked    time.Time // when the screen first knew of the last switch
+	changed  func()
 }
 
 // answer is what the owner of a decision says, and when.
@@ -50,7 +57,7 @@ func New(cfg *config.Config) *Fleet {
 	}
 	cfg.TrustedLinkHosts = []string{"git.example.com", "example.com"}
 	cfg.Daily, cfg.Weekly = "20:00", "Fri 16:00"
-	return &Fleet{cfg: cfg, mode: "normal", extra: map[string]time.Time{}, moved: map[string]time.Weekday{}, reset: map[string]int{}}
+	return &Fleet{cfg: cfg, mode: "normal", extra: map[string]time.Time{}, moved: map[string]time.Weekday{}, reset: map[string]int{}, choice: begin(), uses: map[string]use{}}
 }
 
 // Apply does what the invented agent was told to do, and reports whether
@@ -75,8 +82,12 @@ func (f *Fleet) Apply(act, key, arg string) bool {
 	return true
 }
 
-// Start has nothing to read.
-func (f *Fleet) Start(context.Context, func()) {}
+// Start has nothing to read. A switch calls changed when a session took it.
+func (f *Fleet) Start(_ context.Context, changed func()) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.changed = changed
+}
 
 // Play switches the situation, or lets one thing happen.
 func (f *Fleet) Play(event string) bool {
@@ -102,6 +113,7 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 	mode, extra := f.mode, f.extra
 	outage, question, finished := !extra["outage"].IsZero(), !extra["question"].IsZero(), !extra["finished"].IsZero()
 	moved, reset := maps.Clone(f.moved), maps.Clone(f.reset)
+	sessions, choices := f.sessions(now)
 	f.mu.Unlock()
 
 	n := now.Unix()
@@ -272,6 +284,7 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 			Past: past(62, .2, "001100022100001121000110")},
 		{Name: "spare", NoLogin: true},
 	}
+	named(accounts)
 	for i := range accounts {
 		a := &accounts[i]
 		if used := min(reset[a.Name], a.Resets); used > 0 { // a saved reset fills it at once
@@ -288,7 +301,7 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 		}
 	}
 	s := deck.Build(deck.Input{Now: n, Config: f.cfg, Cards: cards(f.cfg.Lang), Plan: dates, Homes: []*source.Home{first, shop, data, mobile, laptop},
-		Accounts: accounts,
+		Accounts: accounts, Sessions: sessions, Choices: choices,
 		Frictions: []model.Repeat{
 			{Name: "Tests pass, the page is broken", Count: 14, Why: "nobody opened the page", Fix: "a screenshot with every change", State: model.Run},
 			{Name: "Two agents edit one file", Count: 9, Why: "no folder has an owner", Fix: "one owner per folder", State: model.Done},

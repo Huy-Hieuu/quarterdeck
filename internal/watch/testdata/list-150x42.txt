@@ -1,10 +1,10 @@
- quarterdeck   ◆ 7 đợi bạn   Đội   Việc   Quota   Lịch   Sổ việc   ✕ 1 kẹt   còn lại ổn                                             kiểm 14:17  14:19
+ quarterdeck   ◆ 7 đợi bạn   Đội   Việc   Account   Lịch   Sổ việc   ✕ 1 kẹt   còn lại ổn                                           kiểm 14:17  14:19
 
                                     ✓ Đã chọn: Bây giờ                                                            ↶ ⌫ 6s
  ↑↓ Đợi bạn                   +1    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━─────────────────────   a Đội           2 đang làm
-                                                                                                                           ● first mate Release notes
- Trong 24 giờ                       ◆ shop-api · đợi 2 giờ                                                         5 / 7   ● shop-api Order search
-   Gửi Lan hợp đồng đã ký   3 giờ   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   ○ data Invoice export
+                                                                                                                           ● first mate Relea… studio
+ Trong 24 giờ                       ◆ shop-api · đợi 2 giờ                                                         5 / 7   ● shop-api Order sea… work
+   Gửi Lan hợp đồng đã ký   3 giờ   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   ○ data Invoice export  lab
                                       Corner Shop · Order search                                                           ◆ mobile Store beta
  Storage                              Ai được dùng tìm kiếm đơn hàng mới trước?                                            ○ laptop-2 Photos
    Chuyển bản sao lưu san… 19 giờ     Tìm kiếm mới trả về một đơn cũ trong một giây. Bản cũ mất tám giây.

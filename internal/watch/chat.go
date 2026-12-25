@@ -636,9 +636,13 @@ func (u *ui) side(g *grid, x, y, w, h int) {
 				ink = u.breathInk(p.Bg)
 			}
 			g.Text(x, y, mark, ink, look{})
-			at := g.Text(x+2, y, cut(a.Name, w/2), p.Mut, look{})
+			at, right := g.Text(x+2, y, cut(a.Name, w/2), p.Mut, look{}), x+w
+			if s := cut(u.accountOf(a.Name, a.Task), 12); s != "" {
+				g.Right(right, y, s, p.Mut, look{})
+				right -= wd(s) + 1
+			}
 			if k := u.task(a.Task); k != nil {
-				g.Text(at, y, cut(" "+k.Name, x+w-at), p.Faint, look{})
+				g.Text(at, y, cut(" "+k.Name, right-at), p.Faint, look{})
 			}
 			y++
 		}

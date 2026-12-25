@@ -228,6 +228,9 @@ func TestHowLongItLasts(t *testing.T) {
 	}
 	got := map[bool]string{}
 	for _, r := range rows.Rows {
+		if r.Kind != "account" {
+			continue
+		}
 		got[r.RunsOut != ""] = r.Estimate
 	}
 	if want := "khoảng 20 giờ nữa, theo tốc độ 3 giờ qua"; got[true] != want {

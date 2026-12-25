@@ -177,7 +177,13 @@ const (
 )
 
 // Check says in one line what is wrong with a file, "" when it is fine.
-func Check(b []byte) string {
+func Check(b []byte) string { return check(b, true) }
+
+// CheckRow is Check for a row of the work file. A small question needs no lanes
+// to compare, so a row without them is fine.
+func CheckRow(b []byte) string { return check(b, false) }
+
+func check(b []byte, lanes bool) string {
 	c, picture, err := Parse(b)
 	if err != nil {
 		return err.Error()
@@ -234,7 +240,7 @@ func Check(b []byte) string {
 	for i, s := range c.Facts {
 		long(fmt.Sprintf("fact %d", i+1), s, guideFact)
 	}
-	if picture == nil && len(c.Options) > 1 && !flows {
+	if lanes && picture == nil && len(c.Options) > 1 && !flows {
 		out = append(out, `no option has a flow: give each 2 to 5 short steps, "flow": ["step", "step"], so the person can compare them`)
 	}
 	if p := c.Pic; p != nil {
