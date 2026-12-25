@@ -93,6 +93,12 @@ When there is none, it reads the sources first, which can take a few seconds, an
 - **Which work uses which account** stands on the page of the accounts (`/q`), and a session goes to another one with two keys and a `y`, once you set up [`accounts`](#accounts-and-sessions).
 - **How long an account lasts** is an estimate from the last hours: "empty in 6 h" on its row, and the agent answers with the same time and when the account is full again.
 - **A saved reset that ends** within a day is named above the card, with the time that is left.
+- **Back from a break**: one line says what came while you were away, and `/b` lists it: to decide, to read, done.
+- **Focus** (`/f`) keeps what is new out of the list, without a sound, for two hours or until `/f` again.
+  The first line only counts it, and names how many of them cannot wait.
+  All your open screens agree, and what was kept away comes after it, with the same list as `/b`.
+- **Find** (`//`) looks while you type, with or without accents, in decisions, work, dates, your answers and what was done.
+  What still waits for you comes first, `Enter` opens it, and shows the full text of anything older.
 - **Dates** (`/d`) are yours, those of your agents and the ends of saved resets that matter.
   Press `/+` and type one line, such as `call Ana friday 9pm`; you see how it was read before you save it.
   When a date with a time arrives, it becomes a card.
@@ -133,6 +139,9 @@ Mouse and touch do everything the keys do.
 | `/+` `/e` | add a date, change the chosen one |
 | `/s` `/a` `/t` `/q` `/d` `/l` `/n` | home, team, tasks of each mate, quota, dates, work ledger, 7 days |
 | `/i` | notes between agents |
+| `/b` | what came since you were away, or today |
+| `/f` | focus: what is new waits for 2 hours, again to end it |
+| `//` | find words in decisions, work, dates and answers |
 | `/o` | open the link |
 | `/m` | go to the new decision |
 | `/g` | other colors |

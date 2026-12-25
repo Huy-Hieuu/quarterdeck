@@ -145,6 +145,7 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 	post("/api/seen", func(w http.ResponseWriter, r *http.Request, b body) { reply(w, h.seen(b.ID)) })
 	post("/api/dates", func(w http.ResponseWriter, r *http.Request, b body) { h.postDate(w, b.Event, b.ID, b.Raw, b.Until) })
 	post("/api/switch", func(w http.ResponseWriter, r *http.Request, b body) { h.move(w, b.Event, b.Folders, b.Account, b.Kind) })
+	post("/api/find", func(w http.ResponseWriter, r *http.Request, b body) { h.lookFor(w, b.Text[:min(len(b.Text), 200)]) })
 	post("/api/preset", func(w http.ResponseWriter, r *http.Request, b body) { h.preset(w, b.ID, b.Preset) })
 	post("/api/clear", func(w http.ResponseWriter, r *http.Request, b body) { h.clearTasks(w, b.Tasks) })
 	if d, ok := h.feed.(DemoSwitch); ok {

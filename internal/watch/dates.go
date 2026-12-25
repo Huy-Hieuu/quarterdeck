@@ -77,6 +77,7 @@ func (u *ui) remind() {
 	if u.known != nil {
 		u.arrived(false)
 	}
+	u.refocus()
 	u.interrupt()
 }
 
@@ -90,8 +91,7 @@ func (u *ui) interrupt() {
 	}
 	now := u.now()
 	for _, a := range u.open() {
-		by := time.Duration(a.Due-now.Unix()) * time.Second
-		if u.rung[a.Rev] || !a.Urgent && (a.Unread || by <= 0 || by > interruptBefore) {
+		if u.rung[a.Rev] || !u.cannotWait(a) || u.focused > 0 && !first { // after the focus it rings
 			continue
 		}
 		if u.rung[a.Rev] = true; first {

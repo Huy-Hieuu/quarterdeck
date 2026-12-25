@@ -19,14 +19,14 @@
               │         Kho cũ         │  ┃        Kho mới         ┃  ┃   Kho cũ và kho mới    ┃
               ╰────────────────────────╯  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛  ┗━━━━━━━━━━━━┳━━━━━━━━━━━┛
                                                 ✓ Rẻ bằng nửa           ▲ Trả tiền cả hai kho
-
-               Chi phí                            40 $/tháng                 120 $/tháng
            ╭─ / ──────────────────────────────────────────────────────────────────────────── esc ─╮
            │ s nhà                a đội                t việc               q quota               │
            │ d lịch               l sổ việc            n 7 ngày             i ghi chú của agent   │
+           │ b có gì mới          / tìm                                                           │
            │ c tự viết            x bỏ qua             w viết lại           0 để sau              │
            │ v chi tiết           o mở liên kết        h gửi lại            m mới                 │
            │ z hoàn tác           + thêm hẹn           e sửa hẹn            r tải lại             │
-           │ g màu                < hẹp lại            > rộng ra            ? phím                │
+           │ f tập trung          g màu                < hẹp lại            > rộng ra             │
+           │ ? phím                                                                               │
            ╰──────────────────────────────────────────────────────────────────────────────────────╯
              1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím

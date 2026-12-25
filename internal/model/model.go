@@ -173,6 +173,18 @@ type Ask struct {
 	Title  string `json:"-"` // of its task, in full
 }
 
+// Hit is something that has the words the person looks for.
+type Hit struct {
+	ID    string   `json:"id,omitempty"` // of the decision
+	Open  bool     `json:"open,omitempty"`
+	Title string   `json:"title"`
+	Group string   `json:"group,omitempty"`
+	At    int64    `json:"at,omitempty"`
+	Lines []string `json:"lines,omitempty"`
+	Line  int      `json:"line"` // the one of them that has the words
+	Link  string   `json:"link,omitempty"`
+}
+
 // Past is an older line about a piece of work.
 type Past struct {
 	At   int64  `json:"at,omitempty"`
