@@ -460,11 +460,11 @@ func (u *ui) asksHere() bool {
 }
 
 // askBox is the box of the agent in this section.
-func (u *ui) askBox(bg, base color) answerBox {
-	p, t := u.p, u.words.T
+func (u *ui) askBox(p *paint.Theme) answerBox {
+	t := u.words.T
 	sec, key := u.section(), u.askKey()
 	b := answerBox{zone: "askbox", start: func() { u.begin() }, name: t("askName"), hint: t("askHint:" + sec), text: newField(u.drafts["§"+key]),
-		ink: p.Mut, bg: bg, base: base}
+		ink: p.Mut, bg: p.Panel, base: p.Bg}
 	if u.typing == "pin" { // words of the person, kept on the matter
 		b.name, b.hint = t("pinName"), t("pinHint")
 		if m := u.matterBy(u.target); m != nil {
@@ -617,7 +617,8 @@ func (u *ui) askRows(w, room int) int {
 	if room < 8 {
 		return min(room, 1)
 	}
-	b := u.askBox(0, 0)
+	b := u.askBox(u.p) // it may build the page, so before the colours are others
+	defer u.inChat()()
 	rows, _, _ := b.text.rows(w - 5)
 	n := max(1, min(len(rows), boxGrows, room/4)) + 2
 	talk := 0
@@ -625,41 +626,63 @@ func (u *ui) askRows(w, room int) int {
 		talk += k.rows
 	}
 	if talk > 0 {
-		talk = min(talk+1, max(room/2-n, 3))
+		talk = min(talk+2, max(room/2-n+1, 4)) // the line above it, and air above the box
 	}
 	return n + talk
 }
 
 // askPane draws the talk with the agent: the box at the bottom, and above it
-// what was asked, the last words in sight.
-func (u *ui) askPane(g *grid, x, y, w, h int) {
+// what was asked, the last words in sight. It has a ground of its own from
+// column from to column to, with a line where the page ends.
+func (u *ui) askPane(g *grid, x, y, w, h, from, to int) {
 	if h < 1 || w < 16 {
 		return
 	}
-	p, sec := u.p, u.section()
-	b := u.askBox(p.Panel, p.Bg)
+	b := u.askBox(u.chatTheme())
+	defer u.inChat()()
+	p, sec, end := u.p, u.section(), y+h
+	ground := func(top int, line bool) {
+		if u.askBeside { // a column of its own
+			top, line = y, false
+		}
+		g.Fill(from, top, to-from, end-top, p.Bg, 0)
+		for i := from; line && i < to; i++ {
+			g.Set(i, top, "─", p.Box, look{Bg: p.Bg})
+		}
+	}
 	bottom := y + h
 	if h < 5 && (h < 3 || u.view != "matter") { // the page of a matter is where one talks: its box is whole
 		bottom--
+		ground(bottom, false)
 		u.input(g, x, bottom, w, b.line())
 		return
 	}
 	rows, _, _ := b.text.rows(w - 5)
 	n := max(1, min(len(rows), boxGrows, (h-3)/2))
 	bottom -= n + 2
-	b.draw(u, g, x, bottom, w, n)
 	list := u.askTalk(u.askKey(), w-2)
 	room := bottom - y
+	box := func(top int, line bool) {
+		ground(top, line)
+		b.draw(u, g, x, bottom, w, n)
+	}
 	if len(list) == 0 {
 		chips := u.askChips(sec)
 		if u.running != nil || len(b.text.text) > 0 {
 			chips = nil
 		}
-		if u.aboutTask() { // before the first question the pane says what the chosen row is about
-			room -= u.detail(g, x, y+1, w, room-len(chips)-3) + 1
-		}
 		if room < len(chips)+1 {
-			return
+			chips = nil
+		}
+		if len(chips) > 0 {
+			box(bottom-len(chips)-1, true)
+		} else {
+			box(bottom, false)
+		}
+		if u.aboutTask() { // before the first question the pane says what the chosen row is about
+			if room -= u.detail(g, x, y+1, w, room-len(chips)-3) + 1; room < len(chips)+1 {
+				return
+			}
 		}
 		for i, c := range chips { // one under the other, the last one next to the box
 			z := u.zone("ask:"+num(i), func() { u.askAgent(c) })
@@ -673,15 +696,16 @@ func (u *ui) askPane(g *grid, x, y, w, h int) {
 		}
 		return
 	}
-	if room > 3 { // a row of air above the box
+	total, line := 0, btoi(room > 2 && !u.askBeside)
+	for _, k := range list {
+		total += k.rows
+	}
+	if room -= line; room > 3 { // a row of air above the box
 		room--
 	}
 	if room < 1 {
+		box(bottom, false)
 		return
-	}
-	total := 0
-	for _, k := range list {
-		total += k.rows
 	}
 	for len(list) > 1 && total > room { // what is older goes, piece by piece: half a bubble says nothing
 		total -= list[0].rows
@@ -695,11 +719,14 @@ func (u *ui) askPane(g *grid, x, y, w, h int) {
 	if total < room {
 		yy = room - total
 	}
+	skip := max(yy, 0)
+	box(y+skip, line > 0)
+	y += line
 	for _, k := range list {
 		if yy+k.rows > 0 && yy < room && k.draw != nil {
 			k.draw(d, yy)
 		}
 		yy += k.rows
 	}
-	g.Blit(d, x, y, 0, room)
+	g.Blit(d, x, y+skip, skip, room-skip)
 }

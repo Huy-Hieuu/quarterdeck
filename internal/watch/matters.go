@@ -1852,7 +1852,8 @@ func (u *ui) matterColumn(g *grid, x, y, w, h int) {
 		chips = 0
 	}
 	if n := box + chips; box > 0 {
-		u.askPane(g, x, top+room+foot-n, w, n)
+		from, to := u.middleOf(g.W)
+		u.askPane(g, x, top+room+foot-n, w, n, from, to)
 		room -= n + 1
 	}
 	if foot > 0 {

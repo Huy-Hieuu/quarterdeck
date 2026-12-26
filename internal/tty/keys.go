@@ -2,6 +2,8 @@ package tty
 
 import (
 	"bytes"
+	"strconv"
+	"strings"
 	"unicode/utf8"
 )
 
@@ -11,6 +13,23 @@ type Key struct {
 	Name  string // or a key without one: up, enter, esc, ctrl-c
 	Paste string // or pasted text
 	X, Y  int    // the cell of press, release, move, drag and wheel, from 0. The column of place
+	Seen  uint32 // of colour: what the terminal shows for number X, 0 to 15, or for Ink or Ground
+}
+
+// The numbers of the terminal's own ink and ground, after its sixteen colours.
+const (
+	Ink    = 16
+	Ground = 17
+)
+
+// AskColours asks the terminal what its own colours are. A terminal that knows
+// answers with a colour key for each one.
+func AskColours() string {
+	s := "\x1b]10;?\x1b\\\x1b]11;?\x1b\\"
+	for _, i := range []string{"1", "2", "3", "4", "5", "8"} { // those that a theme uses
+		s += "\x1b]4;" + i + ";?\x1b\\"
+	}
+	return s
 }
 
 // Keys cuts the input into keys.
@@ -50,7 +69,9 @@ func (k *Keys) Feed(b []byte) (out []Key) {
 
 // Open reports whether the input ends in the middle of a key. After a moment
 // without more input Flush takes it for what it is: often the Esc key.
-func (k *Keys) Open() bool { return len(k.buf) > 0 && !bytes.HasPrefix(k.buf, pasteStart) }
+func (k *Keys) Open() bool {
+	return len(k.buf) > 0 && !bytes.HasPrefix(k.buf, pasteStart) && !says(k.buf)
+}
 
 // Flush ends an open key.
 func (k *Keys) Flush() (out []Key) {
@@ -116,6 +137,31 @@ func escape(b []byte) (Key, int) {
 			return Key{}, len(b)
 		}
 		return Key{}, 0
+	case ']':
+		if len(b) == 2 {
+			return Key{}, 0
+		}
+		if b[2] < '0' || b[2] > '9' { // Alt with ]
+			return Key{}, 2
+		}
+		for i := 2; i < len(b); i++ {
+			if b[i] == 0x07 {
+				return colour(string(b[2:i])), i + 1
+			}
+			if b[i] == 0x1b {
+				if i+1 == len(b) {
+					return Key{}, 0
+				}
+				if b[i+1] == '\\' {
+					return colour(string(b[2:i])), i + 2
+				}
+				return Key{}, i
+			}
+		}
+		if len(b) > 64 {
+			return Key{}, len(b)
+		}
+		return Key{}, 0
 	case 'O':
 		if len(b) < 3 {
 			return Key{}, 0
@@ -127,6 +173,53 @@ func escape(b []byte) (Key, int) {
 	}
 	_, n := utf8.DecodeRune(b[1:]) // Alt with a character does nothing
 	return Key{}, 1 + n
+}
+
+// says reports whether b starts like an answer about a colour. Its rest may
+// come late, and must not be taken for typed keys.
+func says(b []byte) bool {
+	for _, s := range []string{"\x1b]4;", "\x1b]10;", "\x1b]11;"} {
+		if bytes.HasPrefix(b, []byte(s)) {
+			return true
+		}
+	}
+	return false
+}
+
+// colour reads 10;rgb:rrrr/gggg/bbbb for the ink, 11 for the ground, and
+// 4;n;rgb:... for one of the sixteen. Each part has one to four digits.
+func colour(s string) Key {
+	k := Key{Name: "colour"}
+	what, rgb, ok := strings.Cut(s, ";rgb:")
+	switch n, isOne := strings.CutPrefix(what, "4;"); {
+	case !ok:
+		return Key{}
+	case what == "10":
+		k.X = Ink
+	case what == "11":
+		k.X = Ground
+	case isOne:
+		i, err := strconv.Atoi(n)
+		if err != nil || i < 0 || i > 15 {
+			return Key{}
+		}
+		k.X = i
+	default:
+		return Key{}
+	}
+	parts := strings.Split(rgb, "/")
+	if len(parts) != 3 {
+		return Key{}
+	}
+	for _, p := range parts {
+		v, err := strconv.ParseUint(p, 16, 16)
+		if err != nil {
+			return Key{}
+		}
+		most := uint64(1)<<(4*len(p)) - 1
+		k.Seen = k.Seen<<8 | uint32((v*255+most/2)/most)
+	}
+	return k
 }
 
 // numbers reads what carries numbers: the pointer, <button;column;rowM or m,

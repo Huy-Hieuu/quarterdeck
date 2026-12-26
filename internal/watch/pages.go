@@ -72,7 +72,7 @@ func (u *ui) page(g *grid, x, y, w, h int) {
 	ix, iw := x+2, w-4
 	if u.asksHere() && !u.askBeside && !(u.view == "dates" && u.typing == "date") { // the talk with the agent, at the foot
 		n := u.askRows(iw, room)
-		u.askPane(g, ix-1, y+2+room-n, iw+2, n)
+		u.askPane(g, ix-1, y+2+room-n, iw+2, n, x+1, x+w-1)
 		if room -= n; n > 1 {
 			room--
 		}

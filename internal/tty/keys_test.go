@@ -2,6 +2,7 @@ package tty
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -20,6 +21,27 @@ func TestKeys(t *testing.T) {
 		if got = append(got, k.Flush()...); !reflect.DeepEqual(got, want) {
 			t.Errorf("in steps of %d:\ngot  %+v\nwant %+v", step, got, want)
 		}
+	}
+}
+
+// What the terminal says about its colours is never typed text, also when it
+// comes in pieces with a pause between them.
+func TestColours(t *testing.T) {
+	const in = "\x1b]11;rgb:0101/1616/2727\x1b\\\x1b]10;rgb:ff/80/0\x07\x1b]4;12;rgb:8282/aaaa/ffff\x07\x1b]4;99;rgb:0/0/0\x07\x1b]4;1;?\x07\x1b]x1"
+	want := []Key{{Name: "colour", X: Ground, Seen: 0x011627}, {Name: "colour", X: Ink, Seen: 0xff8000}, {Name: "colour", X: 12, Seen: 0x82aaff}, {Rune: 'x'}, {Rune: '1'}}
+	for cut := range len(in) {
+		var k Keys
+		got := k.Feed([]byte(in[:cut]))
+		if says(k.buf) {
+			got = append(got, k.Flush()...)
+		}
+		if got = append(got, k.Feed([]byte(in[cut:]))...); !reflect.DeepEqual(got, want) {
+			t.Fatalf("cut at %d:\ngot  %+v\nwant %+v", cut, got, want)
+		}
+	}
+	var k Keys
+	if got := k.Feed([]byte("\x1b]11;" + strings.Repeat("9", 80) + "\x07")); len(got) > 1 {
+		t.Errorf("a long one gives %+v", got)
 	}
 }
 

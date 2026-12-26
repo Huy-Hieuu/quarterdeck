@@ -1,22 +1,22 @@
 ╭─ Việc theo từng mate ──────────── ✕ đóng ─╮
 │                                           │
-│   ○ đang đợi 2  ·  sắp làm 2              │
 │                                           │
 │ data · studio ────────────────── ◆ 2  ✓ 1 │
 │  đợi bạn                                  │
 │   ◆ Chuyển bản sao lưu sang…   đợi 19 giờ │
-│   ◆ Xoá ba database thử đã c…  đợi 2 ngày▐│
+│   ◆ Xoá ba database thử đã c…  đợi 2 ngày │
 │  hôm nay                                 ▐│
 │   ✓ Backups                         12:09▐│
 │   ○ đang đợi 1                           ▐│
 │                                          ▐│
-│ shop-api · studio ───────── ✕ 1  ◆ 1  ✓ 1 │
+│ shop-api · studio ───────── ✕ 1  ◆ 1  ✓ 1▐│
 │  kẹt                                      │
 │▎  ✕ Refunds              chờ bank · 2 giờ │
 │▎    The bank has not opened its refund    │
 │▎    sandbox                               │
 │                                           │
 │                                           │
+│───────────────────────────────────────────│
 │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄         │
 │   "Refunds" đang kẹt. chờ bank.           │
 │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀         │

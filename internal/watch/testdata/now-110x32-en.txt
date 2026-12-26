@@ -1,15 +1,15 @@
  quarterdeck   ◆ 7 waiting for you   2 unread   ✕ 1 stuck   rest ok                         seen 14:17  14:19
                                  ▲ 1 reset expires Fri 25 Dec 05:59, 16 h left · studio · login: spare, lab
   ↑↓ For you to decide         │ ◆ data · waits 19 h                                                    1 / 7▐
-                               │ ┃ Storage · Backups                                                         ▐
-  Storage                      │ ┃ Switch the backups to the new storage on PROD?                            ▐
- ▎  Switch the backups to 19 h │ ┃                                                                           ▐
- ▎  the new storage on PROD?   │ ┃ Background                                                                ▐
-    Delete three old    2 days │ ┃ Every night a copy of all shop data is saved, so that a broken disk       ▐
-    test databases?            │ ┃ loses one day at most. Today it goes to the old storage for $80 a month.  ▐
-                               │ ┃ Last week we brought back 40 orders from the new storage as a test, and   ▐
-  Dana Cakes                   │ ┃ all of them were right.                                                   ▐
-    Send the offer to   35 min │ ┃ The agent may not change PROD or a paid contract by itself.               ▐
+                               │ │ Storage · Backups                                                         ▐
+  Storage                      │ │ Switch the backups to the new storage on PROD?                            ▐
+ ▎  Switch the backups to 19 h │ │                                                                           ▐
+ ▎  the new storage on PROD?   │ │ Background                                                                ▐
+    Delete three old    2 days │ │ Every night a copy of all shop data is saved, so that a broken disk       ▐
+    test databases?            │ │ loses one day at most. Today it goes to the old storage for $80 a month.  ▐
+                               │ │ Last week we brought back 40 orders from the new storage as a test, and   ▐
+  Dana Cakes                   │ │ all of them were right.                                                   ▐
+    Send the offer to   35 min │ │ The agent may not change PROD or a paid contract by itself.               ▐
     Dana?                      │
                                │  Now  App ▸ Nightly copy ▸ Old store
   Shop App                     │  1    App ▸ Nightly copy ▸ New store                       ✓ Half the price

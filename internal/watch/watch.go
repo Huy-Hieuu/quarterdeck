@@ -133,6 +133,10 @@ type ui struct {
 	// How it looks.
 	p        *paint.Theme
 	auto     bool // the theme follows the terminal
+	rich     bool // the terminal shows every colour, and may say which are its own
+	own      map[int]uint32
+	chat     *paint.Theme // of the place where one talks, made from chatOf
+	chatOf   *paint.Theme
 	sign     signs
 	measured int // signs whose width the terminal has said
 	less     bool
@@ -1030,12 +1034,17 @@ func (u *ui) key(k tty.Key) bool {
 	switch k.Name {
 	case "place":
 		return u.measure(k.X)
+	case "colour":
+		return u.learn(k.X, k.Seen)
 	case "dark", "light":
+		u.askColours()
 		return u.follow(k.Name == "light")
 	case "focus", "blur":
 		u.blurred = k.Name == "blur"
 		if u.blurred {
 			u.hover = ""
+		} else {
+			u.askColours() // they may be others now
 		}
 		u.reread()
 		return true

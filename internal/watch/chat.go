@@ -36,7 +36,8 @@ func (u *ui) talkColumn(g *grid, x, y, w, h int) {
 		u.calm(g, x, y+max(1, min(h/3, 8)), w)
 		if u.opt.Agent != nil && h >= 12 { // nothing to decide: the box is the agent's
 			top := y + max(1, min(h/3, 8)) + 5
-			u.askPane(g, x-1, top, w+2, y+h-top)
+			from, to := u.middleOf(g.W)
+			u.askPane(g, x-1, top, w+2, y+h-top, from, to)
 		}
 		return
 	}
@@ -364,18 +365,25 @@ type line struct {
 }
 
 // bubble is what somebody said: the agent on the left, the person on the right.
-// It is as wide as its words, at least least. Without colours a bar stands for
-// its ground.
+// It is as wide as its words, at least least. The person's has the colour of
+// the person, ground and words. Without colours a bar stands for the ground, a
+// thick one for the person.
 func (u *ui) bubble(rows []line, w, least int, mine bool) piece {
 	p, n := u.p, least
 	for _, l := range rows {
 		n = max(n, wd(l.text)+4)
 	}
 	n = min(n, w)
-	x, bg, bar, ink := 1, p.Panel, 1, p.Mut
+	x, bg, bar, side, ink := 1, p.Panel, 1, "│", p.Mut
 	if mine {
 		x, bg, ink = w+1-n, paint.Mix(p.Panel, p.Run, .22), p.Run
-		bar = w
+		bar, side = w, "┃"
+		for i, l := range rows {
+			if l.ink == p.Ink && !p.Flat {
+				l.ink = paint.Mix(p.Ink, p.Run, .5)
+			}
+			rows[i].ink = paint.Readable(l.ink, p.Ink, 4.5, bg)
+		}
 	}
 	air := 1
 	if p.Flat {
@@ -398,7 +406,7 @@ func (u *ui) bubble(rows []line, w, least int, mine bool) piece {
 			}
 			g.Text(x+2, y+i, l.text, l.ink, k)
 			if p.Flat {
-				g.Set(bar, y+i, "┃", ink, look{})
+				g.Set(bar, y+i, side, ink, look{})
 			}
 		}
 	}}

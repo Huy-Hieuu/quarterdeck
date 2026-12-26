@@ -10,6 +10,7 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/paint"
+	"github.com/Huy-Hieuu/quarterdeck/internal/tty"
 	"github.com/Huy-Hieuu/quarterdeck/internal/words"
 )
 
@@ -68,6 +69,55 @@ func (u *ui) probe() {
 		b.WriteString("\x1b[H" + *s + "\x1b[6n")
 	}
 	os.Stdout.WriteString(b.String())
+	c := os.Getenv("COLORTERM")
+	u.rich = u.opt.Colour && (c == "truecolor" || c == "24bit")
+	u.askColours()
+}
+
+// askColours asks what the terminal's own colours are, for the theme that uses
+// them.
+func (u *ui) askColours() {
+	if u.rich {
+		os.Stdout.WriteString(tty.AskColours())
+	}
+}
+
+// learn takes one answer.
+func (u *ui) learn(i int, rgb uint32) bool {
+	if was, ok := u.own[i]; ok && was == rgb {
+		return false
+	}
+	if u.own == nil {
+		u.own = map[int]uint32{}
+	}
+	u.own[i], u.chatOf = rgb, nil
+	return u.p.Flat
+}
+
+// chatTheme is the theme of the place where one talks.
+func (u *ui) chatTheme() *paint.Theme {
+	if was := u.p; u.chatOf != was {
+		base := was
+		bg, knows := u.own[tty.Ground]
+		ink, both := u.own[tty.Ink]
+		if was.ID == "ansi" && knows && both {
+			sixteen := map[int]paint.Color{}
+			for i, c := range u.own {
+				sixteen[i] = paint.RGB(c)
+			}
+			base = paint.Own(paint.RGB(bg), paint.RGB(ink), sixteen)
+		}
+		u.chat, u.chatOf = base.Chat(), was
+	}
+	return u.chat
+}
+
+// inChat draws with that theme until the function it returns is called. What is
+// kept from one picture to the next must be made outside of it.
+func (u *ui) inChat() (back func()) {
+	was := u.p
+	u.p = u.chatTheme()
+	return func() { u.p = was }
 }
 
 // measure takes one answer: the column after a sign.
