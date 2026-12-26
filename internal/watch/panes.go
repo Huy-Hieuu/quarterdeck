@@ -126,6 +126,19 @@ func (u *ui) lay(W int) places {
 	return l
 }
 
+// middleOf is the middle from edge to edge, without the edges: the first
+// column, and the one after the last.
+func (u *ui) middleOf(W int) (from, to int) {
+	if u.narrow {
+		return 0, W
+	}
+	l := u.lay(W)
+	if to = W; l.sgrip >= 0 {
+		to = l.sgrip
+	}
+	return l.lgrip + 1, to
+}
+
 // grips draws the two edges. They say that they can be taken: a short strong
 // piece in the middle, and all of it under the pointer.
 func (u *ui) grips(g *grid, l places, y, h int) {

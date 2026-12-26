@@ -11,7 +11,7 @@
 │     ngân hàng                            ▐│
 │   ○ Danh sách đơn nhanh hơn         6 giờ▐│
 │     reviewer                             ▐│
-│   XONG - DỌN ĐƯỢC                        ▐│
+│   XONG - DỌN ĐƯỢC                         │
 │   ✓ Index tìm kiếm nhỏ hơn          2 giờ │
 │     dọn được                              │
 │   ✓ Bỏ các endpoint không dùng     1 ngày │
@@ -19,7 +19,7 @@
 │                                           │
 │ ▸ data ────────────────────────────── ○ 3 │
 │                                           │
-│                                           │
+│───────────────────────────────────────────│
 │                          ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
 │                            ai đang rảnh   │
 │                          ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │

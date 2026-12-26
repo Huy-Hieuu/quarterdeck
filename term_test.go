@@ -125,9 +125,20 @@ func (v *vt) put(c string, w int) {
 	v.x += w
 }
 
+var askedColour = regexp.MustCompile(`^\x1b\](1[01]|4;\d+);\?\x1b\\`)
+
 // escape handles one sequence and returns its length, 0 when it is not complete.
 func (v *vt) escape(s string) int {
 	if len(s) < 2 {
+		return 0
+	}
+	if m := askedColour.FindStringSubmatch(s); m != nil { // what are your own colours?
+		if v.answer != nil {
+			v.answer("\x1b]" + m[1] + ";rgb:0101/1616/2727\x1b\\")
+		}
+		return len(m[0])
+	}
+	if s[1] == ']' && !strings.Contains(s, "\x1b\\") && len(s) < 12 {
 		return 0
 	}
 	if s[1] != '[' {

@@ -111,7 +111,7 @@ func (u *ui) wide(g *grid) {
 			g.Set(ax, 1, "─", u.p.Line, look{})
 		}
 		if u.opt.Agent != nil {
-			u.askPane(g, x+cw+3, 2, aw, H-4)
+			u.askPane(g, x+cw+3, 2, aw, H-4, x+cw+2, x+cw+4+aw)
 		} else {
 			u.detail(g, x+cw+3, 3, aw, H-6)
 		}

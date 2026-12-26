@@ -14,11 +14,11 @@
 │  ◌   ·   Hạn nộp bản beta lên store       │
 │  ● 09:30 Họp ra mắt bản beta              │
 │                                           │
-│ T4 30/12                                  │
-│  ●   ·   Gia hạn tên miền của shop        │
+│          còn 1 hẹn                        │
 │                                           │
 │                                           │
 │                                           │
+│───────────────────────────────────────────│
 │              ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
 │                dời việc này sang thứ 6    │
 │                ↳ Chốt bảng giá mùa đông   │

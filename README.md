@@ -211,6 +211,8 @@ A reply that does not arrive is copied, and the view says so.
 Over SSH the reply goes to the clipboard of your own computer if your terminal allows it.
 
 `/g` goes through six looks and the last one is kept; `--theme` sets one: `dem`, `tokyo`, `am`, `giay`, `ro`, or `ansi`, which uses the 16 colors of your terminal.
+The talk with the agent stands on a ground of its own under a line, from edge to edge, and your words there have another color than its answers.
+In `ansi` that ground is blended from the colors your terminal says it has; one that does not say them, or shows fewer colors, keeps the line, a thick bar beside your words and a thin one beside the answers.
 After an update there is no need to quit: the first line says "new version · /r", and `/r` starts it in the same place.
 The open decision and what you typed stay, a reply in its undo time goes out first, and a version that does not start changes nothing.
 `/r` also takes over a changed config.

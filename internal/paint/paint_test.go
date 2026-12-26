@@ -116,3 +116,34 @@ func TestChanged(t *testing.T) {
 		t.Error("nothing changed")
 	}
 }
+
+// Also a terminal whose own colours are weak gets a chat that can be read.
+func TestTheChatCanBeRead(t *testing.T) {
+	list := append([]*Theme{}, Themes[:len(Themes)-1]...)
+	for _, c := range [][3]uint32{{0x011627, 0xd6deeb, 0x82aaff}, {0x000000, 0xcccccc, 0x0000ee}, {0xffffff, 0x000000, 0xadd8e6}, {0x002b36, 0x839496, 0x268bd2}, {0xfdf6e3, 0x657b83, 0x268bd2}, {0x333333, 0x666666, 0x444444}} {
+		own := map[int]Color{}
+		for i := range 9 {
+			own[i] = RGB(c[2])
+		}
+		list = append(list, Own(RGB(c[0]), RGB(c[1]), own), Own(RGB(c[0]), RGB(c[1]), nil))
+	}
+	for _, th := range list {
+		c := th.Chat()
+		if c.Bg == th.Bg || c.Panel == c.Bg {
+			t.Errorf("%s %x: the chat does not stand off", th.ID, th.Bg)
+		}
+		for where, bg := range map[string]Color{"the chat": c.Bg, "a panel": c.Panel} {
+			for name, ink := range map[string]Color{"ink": c.Ink, "muted": c.Mut, "faint": c.Faint, "run": c.Run, "you": c.You, "bad": c.Bad, "done": c.Done, "dates": c.Vio, "keys": c.Key} {
+				if got := Contrast(ink, bg); got < 4.5 {
+					t.Errorf("%s %x: %s on %s has a contrast of %.2f", th.ID, th.Bg, name, where, got)
+				}
+			}
+			if got := Contrast(c.Box, bg); got < 3 {
+				t.Errorf("%s %x: a line on %s has a contrast of %.2f", th.ID, th.Bg, where, got)
+			}
+		}
+	}
+	if a := Named("ansi"); a.Chat() != a {
+		t.Error("a ground that nobody knows was blended")
+	}
+}

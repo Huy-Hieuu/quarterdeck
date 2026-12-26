@@ -8,14 +8,14 @@
 │ lab@example.com                    1 việc▐│
 │ Phiên ■■■■■■■■■■■■■■■  64%  đầy 18:00    ▐│
 │ Tuần  ■■■■■■■■■■■■■■■   8%  đầy 06:00 T2 ▐│
-│ login hết hạn ~27/12           đăng nhập ▐│
+│ login hết hạn ~27/12           đăng nhập  │
 │ ước tính, đăng nhập 30/11                 │
 │                                           │
 │ work@example.com                   2 việc │
 │ Phiên ■■■■■■■■■■■■■■■ 100%  đang đầy      │
 │ Tuần  ■■■■■■■■■■■■■■■  36%  đầy 11:00 mai │
-│ login hết hạn ~11/1            đăng nhập  │
 │                                           │
+│───────────────────────────────────────────│
 │                        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
 │                          reset cho mình   │
 │                          ↳ studio         │
