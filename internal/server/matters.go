@@ -4,6 +4,7 @@ import (
 	"errors"
 	"slices"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/deck"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/say"
 	"github.com/Huy-Hieuu/quarterdeck/internal/state"
@@ -83,6 +84,7 @@ func (h *Hub) matters(s *model.Snapshot) {
 			}
 		}
 	}
+	deck.Settle(s) // and what was ticked off asks nothing any more
 	s.Pins = slices.Clone(h.state.Pins)
 	if changed {
 		h.persist()

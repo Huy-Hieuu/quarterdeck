@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/card"
+	"github.com/Huy-Hieuu/quarterdeck/internal/deck"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/tty"
 )
@@ -30,7 +31,7 @@ const oldText = "Bảng giá mới đang chờ: A giữ giá cũ thêm một mù
 
 func (s *stage) fill(n int) {
 	s.feed(func(x *model.Snapshot) {
-		x.Asks = nil
+		noAsks(x)
 		for i := range n {
 			x.Asks = append(x.Asks, model.Ask{ID: fmt.Sprintf("dana-q%02d", i), Rev: "1", Agent: "first mate", Question: fmt.Sprintf("Câu hỏi số %d là gì?", i+1),
 				Context: card.Context{Because: "Vì đó là cách ít việc nhất"}, Since: s.clock.Unix() - int64(60*(n-i)),
@@ -38,9 +39,34 @@ func (s *stage) fill(n int) {
 		}
 		m := &x.Matters[slices.IndexFunc(x.Matters, func(m model.Matter) bool { return m.ID == "dana" })]
 		m.Match = append(m.Match, "dana-")
-		m.Items = slices.DeleteFunc(slices.Clone(m.Items), func(i model.Item) bool { return i.Waits() })
 		m.Items = append(m.Items, model.Item{ID: "old", Kind: model.ItemYou, Text: oldText, At: s.clock.Unix() - 60})
+		deck.Questions(x, "first mate")
 	})
+}
+
+// noAsks takes all that waits for the person out of a snapshot.
+func noAsks(x *model.Snapshot) {
+	x.Asks, x.Plan = nil, nil
+	for i := range x.Matters {
+		x.Matters[i].Items = slices.DeleteFunc(slices.Clone(x.Matters[i].Items), func(i model.Item) bool { return i.Waits() })
+	}
+}
+
+// asksOnly is a stage where one matter asks nothing but these items, on a
+// screen of its own size.
+func asksOnly(t *testing.T, w, h int, items ...model.Item) *stage {
+	s := questioned(t, 0)
+	s.w, s.h = w, h
+	s.feed(func(x *model.Snapshot) {
+		noAsks(x)
+		m := &x.Matters[slices.IndexFunc(x.Matters, func(m model.Matter) bool { return m.ID == "dana" })]
+		m.Items = items
+		deck.Questions(x, "first mate")
+	})
+	s.openMatter("dana")
+	s.paint(w, h)
+	s.wait(time.Second)
+	return s
 }
 
 func (s *stage) isOpen(question string) {
@@ -159,33 +185,154 @@ func TestThirtyQuestions(t *testing.T) {
 			s.has(t, text, fmt.Sprintf("Câu hỏi số %d là gì?", i+1), "Để vậy")
 			s.press("down")
 		}
-		if h := s.chosenHalt(); h.key != itemKey("old") {
-			t.Errorf("the last one is %q", h.key)
+		s.isOpen("Bảng giá mới đang chờ")
+	}
+}
+
+// The first page holds the questions of all matters, the one whose time ends
+// first on top, each with its matter. An answer goes on to the next one, of
+// whatever matter it is.
+func TestAllQuestionsAreOnOnePage(t *testing.T) {
+	for _, size := range [][2]int{{150, 45}, {45, 45}} {
+		s := questioned(t, 30)
+		x := *s.snap
+		x.Matters[slices.IndexFunc(x.Matters, func(m model.Matter) bool { return m.ID == "dana" })].Match = []string{"dana-q0", "dana-q1"}
+		x.Matters[slices.IndexFunc(x.Matters, func(m model.Matter) bool { return m.ID == "storage" })].Match = []string{"dana-q2"}
+		x.Asks[29].Due = s.clock.Unix() + 3600
+		s.update(&x)
+		s.w, s.h = size[0], size[1]
+		s.openMatter(homeAll)
+		text := s.paint(s.w, s.h).String()
+		s.wait(time.Second)
+		s.isOpen("Câu hỏi số 30 là gì?")
+		s.has(t, text, "◆ 31 câu đợi bạn", "◆ Tất cả", "Storage", "câu nữa")
+		if s.w > 100 {
+			s.has(t, text, "Có câu hỏi", "≡ Tất cả")
+		}
+		if n := strings.Count(text, "Câu hỏi số"); n > foldMost+2 || n < 4 { // one more in the line that tells of its time
+			t.Errorf("%v: %d questions are on the screen\n%s", size, n, text)
+		}
+		s.key(tty.Key{Rune: '1'})
+		s.key(tty.Key{Rune: '1'})
+		if !s.busy || s.held != "dana-q29" {
+			t.Fatalf("%v: 1 1 answered %q", size, s.held)
+		}
+		s.busy = false
+		s.gives("dana-q29")
+		s.isOpen("Câu hỏi số 1 là gì?")
+		if s.matter != homeAll || s.view != "matter" {
+			t.Errorf("%v: the answer led to %q %q", size, s.view, s.matter)
+		}
+		s.press("/v")
+		if s.view != "" || s.cur != "dana-q00" {
+			t.Fatalf("%v: /v shows %q %q", size, s.view, s.cur)
+		}
+		s.press("esc")
+		s.isOpen("Câu hỏi số 1 là gì?")
+		if s.matter != homeAll {
+			t.Errorf("%v: Esc on the card led to %q", size, s.matter)
+		}
+		s.press(".")
+		s.has(t, s.paint(s.w, s.h).String(), "Tổng quan")
+		s.press("esc")
+		s.isOpen("Câu hỏi số 1 là gì?")
+	}
+}
+
+// What the person does by hand is no question: it is counted apart, has no
+// answers, and /x ticks it off.
+func TestAChoreIsNoQuestion(t *testing.T) {
+	s := asksOnly(t, 150, 45,
+		model.Item{ID: "q", Kind: model.ItemYou, Text: "Close it?"},
+		model.Item{ID: "sign", Kind: model.ItemYou, Text: "Print page 3, sign it and send a photo of it", Do: "Sign page 3", Due: "Friday"})
+	text := s.paint(s.w, s.h).String()
+	s.has(t, text, "◆ 1 câu đợi bạn", "○ 1 việc bạn tự làm", ". 1 việc tự làm")
+	if strings.Contains(text, "Sign page 3") {
+		t.Errorf("the chore stands between the questions\n%s", text)
+	}
+	s.press(".")
+	s.rowTo(0)
+	s.has(t, s.paint(s.w, s.h).String(), "Việc bạn tự làm 1", "○ Sign page 3", "Friday")
+	s.press("enter")
+	s.has(t, s.paint(s.w, s.h).String(), "Print page 3, sign it and send a photo of it")
+	if h := s.chosenHalt(); h == nil || !h.tick || h.item == nil || h.item.ID != "sign" {
+		t.Fatalf("the chosen row is %+v", h)
+	}
+	s.press("/x")
+	if !s.busy && len(s.ticked) == 0 {
+		t.Error("/x did not tick the chore off")
+	}
+	s.busy = false
+	s.press("1")
+	if s.busy {
+		t.Error("a digit answered a chore")
+	}
+}
+
+// Bars stand only beside numbers that have a need to be measured against, and
+// every bar marks it.
+func TestBarsNeedANeed(t *testing.T) {
+	num := func(n float64) *float64 { return &n }
+	q := model.Question{Kind: model.AskChoose, Q: "Which plan?", Undo: model.UndoYes, Risk: "takes 10 minutes", Measure: "orders a day", Need: 2500, Options: []model.Choice{
+		{Label: "Middle", Then: "$45 a month", Value: num(5000), Recommended: true}, {Label: "Small", Then: "$20 a month", Value: num(2000)}}}
+	for _, w := range []int{150, 45} {
+		s := asksOnly(t, w, 45, model.Item{ID: "q", Kind: model.ItemYou, Text: "Which plan?", Ask: &q})
+		text := s.paint(s.w, s.h).String()
+		s.has(t, text, "5.000", "2.000", "cần 2.500 orders a day", "$45 a month", "↶ Đổi lại được: takes 10 minutes")
+		if marks := strings.Count(text, "┃━") + strings.Count(text, "┃─"); w == 150 && marks != 2 {
+			t.Errorf("%d bars mark what is needed\n%s", marks, text)
+		}
+		bare := q
+		bare.Need, bare.Options = 0, []model.Choice{{Label: "Middle", Then: "$45 a month"}, {Label: "Small"}}
+		s = asksOnly(t, w, 45, model.Item{ID: "q", Kind: model.ItemYou, Text: "Which plan?", Ask: &bare})
+		if text := s.paint(s.w, s.h).String(); strings.Contains(text, "━") || strings.Contains(text, "cần") {
+			t.Errorf("a bar without a number\n%s", text)
 		}
 	}
 }
 
+// A message is read before it goes, all of it, and a question whose answer
+// cannot be taken back says so where it is open and where it is folded.
+func TestAMessageIsReadBeforeItGoes(t *testing.T) {
+	send := model.Item{ID: "mail", Kind: model.ItemDraft, Text: "Answer to Dana", Body: "First line.\n\nLast line.", Ask: &model.Question{Kind: model.AskSend, Q: "Send Dana the answer?", To: "Dana",
+		Undo: model.UndoNo, Risk: "it stays sent", Options: []model.Choice{{Label: "Send", Reply: "send it", Recommended: true}, {Label: "Wait", Reply: "wait"}}}}
+	for _, w := range []int{150, 45} {
+		s := asksOnly(t, w, 45, send, model.Item{ID: "q", Kind: model.ItemYou, Text: "Close it?"})
+		s.has(t, s.paint(s.w, s.h).String(), "Send Dana the answer?", "Gửi cho Dana", "│ First line.", "│ Last line.", "! Không lấy lại được: it stays sent")
+		s.press("right", "down")
+		s.isOpen("Close it?")
+		s.has(t, s.paint(s.w, s.h).String(), "→ Send !")
+	}
+}
+
 // Words written before questions had answers take two lines and are whole
-// behind Enter. Nothing is made up for them: no digit answers them.
+// behind Enter. Nothing is made up for them: the only answers are the reply
+// they name themselves, and to have it written again.
 func TestOldWordsAreFolded(t *testing.T) {
 	for _, size := range [][2]int{{150, 45}, {45, 60}} {
 		s := questioned(t, 0)
 		s.w, s.h = size[0], size[1]
 		text := s.paint(s.w, s.h).String()
-		s.has(t, text, "Bảng giá mới đang chờ", "… xem cả")
-		if strings.Contains(text, "giữ giá cũ\" nếu") || strings.Contains(text, "nên chọn") {
+		s.has(t, text, "Bảng giá mới đang chờ", "Đồng ý", "gửi \"giữ giá cũ\"", "Viết lại cho rõ", "Người viết chưa nói có lấy lại")
+		if strings.Contains(text, "nếu không có gì khác") || strings.Contains(text, "nên chọn") {
 			t.Errorf("the words are not folded\n%s", text)
 		}
+		a := s.asked()
 		s.press("1")
-		if s.busy || s.typing != "" && string(s.field.text) != "1" {
-			t.Error("a digit answered plain words")
+		if !s.busy || s.held != a.ID || s.chosen != 0 {
+			t.Errorf("1 gave %q %d", s.held, s.chosen)
 		}
-		s.press("esc", "backspace")
-		s.stopTyping()
-		s.whyOn = false
+		s = questioned(t, 0)
+		s.w, s.h = size[0], size[1]
+		s.press("2")
+		if !s.busy || s.held != a.ID {
+			t.Errorf("2 gave %q", s.held)
+		}
+		s = questioned(t, 0)
+		s.w, s.h = size[0], size[1]
 		s.press("enter")
 		text = s.paint(s.w, s.h).String()
-		s.has(t, strings.Join(strings.Fields(text), " "), "không có gì khác")
+		s.has(t, strings.Join(strings.FieldsFunc(text, func(r rune) bool { return strings.ContainsRune(" │▎▐┃‹\n", r) }), " "), "không có gì khác")
 	}
 }
 

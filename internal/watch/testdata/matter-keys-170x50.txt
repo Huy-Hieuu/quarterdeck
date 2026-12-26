@@ -1,50 +1,50 @@
- quarterdeck   ◆ 7 đợi bạn  +1 việc trong các mạch   ● 2 mạch có tin mới   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                                            kiểm 14:17  14:19
-
-  ↑↓ Mạch việc                   │ ◆ Dana Cakes · Khách hàng · Dana                                                 đổi 6 phút trước │ a Đội                   2 đang làm
-                                 │ ───────────────────────────────────────────────────────────────────────────────────────────────── │ ● first mate Release notes  studio
-  ≡ Tổng quan                ● 2 │                                                                                                   │ ● shop-api Order search       work
-                                 │▎  Gửi báo giá cho Dana?                                                                           │ ○ data Invoice export          lab
- ▎● Dana Cakes         2  6 phút │▎                                                                                                  │ ◆ mobile Store beta
-  ● Corner Shop       3  58 phút │▎   1   Gửi                Agent gửi PDF cho Dana từ hộp thư của bạn trong     nên chọn            │ ○ laptop-2 Photos
-  ◆ Shop App            1  2 giờ │▎                          một phút.                                                               │
-  ◆ Storage            2  19 giờ │▎   2   Lùi ngày bắt đầu   Agent lùi ngày bắt đầu một tuần rồi cho bạn xem                         │ q Quota
-  ○ Norling                5 giờ │▎                          PDF mới.                                                                │ studio               □ 25/12 05:59
-  ○ 3 mạch đang yên              │▎   3   Đọc trước          PDF mở ra ở đây, chưa gửi gì.                                           │ Phiên ■■■■■■■■  71%  đầy 16:30
-                                 │▎                                                                                                  │ Tuần  ■■■■■■■■  88%  đầy 16:00 T7
-  Chưa đọc                       │▎  ★ Báo giá trả lời đủ những gì Dana hỏi, và tới tay cô ấy kịp lúc.                               │
+ quarterdeck   ◆ 9 câu đợi bạn   ○ 2 việc bạn tự làm   ✕ 1 kẹt                                                                                                      14:19
+                                           ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
+  Có câu hỏi                             │ ◆ Dana Cakes · Khách hàng · Dana                                                                            đổi 6 phút trước │
+                                         │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+  ≡ Tất cả                             9 │                                                                                                                              │
+                                         │▎  Gửi báo giá cho Dana?                                                                                                      │
+ ▎◆ Dana Cakes                         2 │▎                                                                                                                             │
+  ◆ Corner Shop                        3 │▎   1   Gửi                Agent gửi PDF cho Dana từ hộp thư của bạn trong     nên chọn                                       │
+  ◆ Shop App                           1 │▎                          một phút.                                                                                          │
+  ◆ Norling                            1 │▎   2   Lùi ngày bắt đầu   Agent lùi ngày bắt đầu một tuần rồi cho bạn xem                                                    │
+  ◆ Storage                            2 │▎                          PDF mới.                                                                                           │
+                                         │▎   3   Đọc trước          PDF mở ra ở đây, chưa gửi gì.                                                                      │
+  ● 2 mạch có tin mới                    │▎                                                                                                                             │
+  ● 2 chưa đọc                           │▎  ★ Báo giá trả lời đủ những gì Dana hỏi, và tới tay cô ấy kịp lúc.                                                          │
  ╭─ Phím ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── chuột và chạm làm được hết ─╮
  │                                                                                                                                                                     │
- │  Mạch việc                                              ⏎          chọn cái đang xem                           /q         quota                                     │
- │  1-9        trả lời câu đang mở                         ← →        thẻ trước, thẻ sau                          /d         lịch                                      │
- │  ⏎          vì sao, và mọi chi tiết của câu đang mở     ⌫  /z      hoàn tác                                    /+  /e     thêm một hẹn                              │
- │  .          mọi dòng khác của mạch, và quay lại         PgDn PgUp  đọc tiếp, đọc lại                           /b         từ lúc bạn vắng                           │
- │  /s         tổng quan các mạch việc                     y  n       trả lời đề nghị của trợ lý                  //         tìm                                       │
- │  ↑ ↓        dòng trước, dòng sau                        /v         phóng to hình, hoặc bản ghi                 /          mọi lệnh trong một bảng                   │
- │  →  ←       vào trang, mở dòng                          /0         để sau                                                                                           │
- │  Esc        lùi một bước: dòng, mạch, tổng quan         /h         gửi lại lời chưa tới                        Màn hình                                             │
- │  /p         ghim dòng đang chọn, hoặc ghi một dòng      /c         chốt bằng lời của bạn                       /<  />     phần giữa hẹp lại, rộng ra                │
- │  /y         chép dòng đang chọn                         /x         bỏ qua: first mate tự xử lý                 /[  /]     ẩn, hiện danh sách và cột bên             │
- │  /x         dòng đang chọn đã xong, hoặc chưa xong      /w         chưa hiểu: nhờ viết lại thẻ                 /|         độ rộng thường                            │
- │  /u         đã xem hết các mạch: bỏ dấu tin mới         /o         mở liên kết                                 /f         tập trung: giữ hết tin mới trong 2 giờ    │
- │                                                         /m         đến thẻ mới                                 /g         đổi màu                                   │
- │  Trên thẻ quyết định                                                                                           /r         tải lại, và lên bản mới                   │
- │  1-9        chọn                                        Trang khác                                             Esc        đóng cái đang mở                          │
- │  a-z        nhắn mate, hoặc hỏi trợ lý                  /a         đội và việc: theo agent, theo mate, sổ      Ctrl-C     thoát                                     │
- │  Tab        xem trước từng lựa chọn trên hình                      việc, 7 ngày, ghi chú                                                                            │
+ │  Mạch việc                                              ⏎          chọn cái đang xem                           /d         lịch                                      │
+ │  1-9        trả lời câu đang mở                         ← →        thẻ trước, thẻ sau                          /+  /e     thêm một hẹn                              │
+ │  ⏎          vì sao, và mọi chi tiết của câu đang mở     ⌫  /z      hoàn tác                                    /b         từ lúc bạn vắng                           │
+ │  .          phần còn lại của mạch, hoặc tổng quan,      PgDn PgUp  đọc tiếp, đọc lại                           //         tìm                                       │
+ │             và quay lại                                 y  n       trả lời đề nghị của trợ lý                  /          mọi lệnh trong một bảng                   │
+ │  /s         câu hỏi của tất cả các mạch                 /v         phóng to hình, hoặc bản ghi                                                                      │
+ │  ↑ ↓        dòng trước, dòng sau                        /0         để sau                                      Màn hình                                             │
+ │  →  ←       vào trang, mở dòng                          /h         gửi lại lời chưa tới                        /<  />     phần giữa hẹp lại, rộng ra                │
+ │  Esc        lùi một bước: dòng, mạch, tất cả            /c         chốt bằng lời của bạn                       /[  /]     ẩn, hiện danh sách và cột bên             │
+ │  /p         ghim dòng đang chọn, hoặc ghi một dòng      /x         bỏ qua: first mate tự xử lý                 /|         độ rộng thường                            │
+ │  /y         chép dòng đang chọn                         /w         chưa hiểu: nhờ viết lại thẻ                 /f         tập trung: giữ hết tin mới trong 2 giờ    │
+ │  /x         dòng đang chọn đã xong, hoặc chưa xong      /o         mở liên kết                                 /g         đổi màu                                   │
+ │  /u         đã xem hết các mạch: bỏ dấu tin mới         /m         đến thẻ mới                                 /r         tải lại, và lên bản mới                   │
+ │                                                                                                                Esc        đóng cái đang mở                          │
+ │  Trên thẻ quyết định                                    Trang khác                                             Ctrl-C     thoát                                     │
+ │  1-9        chọn                                        /a         đội và việc: theo agent, theo mate, sổ                                                           │
+ │  a-z        nhắn mate, hoặc hỏi trợ lý                             việc, 7 ngày, ghi chú                                                                            │
+ │  Tab        xem trước từng lựa chọn trên hình           /q         quota                                                                                            │
  │                                                                                                                                                                     │
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-                                 │                                                                                                   │       store
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │ . ● 5 mới · 3 vừa nói · 2 đã chốt · 2 đợi người khác · 2 ghi nhớ                                  │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │ . ● 5 mới · 3 vừa nói · 2 đã chốt · 2 đợi người khác · 2 ghi nhớ                                                             │
 
-                                   1 2 3 trả lời   ⏎ vì sao   → câu khác   ↑ ↓ danh sách   . cả mạch   / lệnh   ? phím
+                                           1 2 3 trả lời   ⏎ vì sao   → câu khác   ↑ ↓ danh sách   . cả mạch   / lệnh   ? phím

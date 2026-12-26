@@ -1,30 +1,30 @@
- quarterdeck   ◆ 7 đợi bạn  +1 việc trong các mạch   ● 2 mạch có tin mới   ✕ 1 kẹt            14:19
+ quarterdeck   ◆ 9 câu đợi bạn   ○ 2 việc bạn tự làm   ✕ 1 kẹt                                14:19
  ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
- ‹ ≡ Mạch đang yên · không có gì đợi, cả ngày không đổi
- ──────────────────────────────────────────────────────────────────────────────────────────────────
+ ‹ ≡ Mạch đang yên · không có gì đợi, không có gì mới                                             │
+ ──────────────────────────────────────────────────────────────────────────────────────────────── │
+                                                                                                  │
+▎○ Bản tin                                                                               1 ngày   │
+▎  Thư tháng 12 đã gửi tới 412 người đọc.                                                         │
+                                                                                                  │
+ ○ Xuất thuế                                                                             1 ngày   │
+   Bản xuất chờ khung giờ thử của cơ quan thuế.                                                   │
+                                                                                                  │
+ ○ Ảnh sản phẩm                                                                          1 ngày   │
+   Cả 600 ảnh đã đúng kích cỡ.                                                                    │
+                                                                                                  │
+                                                                                                  ‹
+                                                                                                  ‹
+                                                                                                  ‹
+                                                                                                  │
+                                                                                                  │
+                                                                                                  │
+                                                                                                  │
+                                                                                                  │
+                                                                                                  │
+                                                                                                  │
+                                                                                                  │
+                                                                                                  │
+                                                                                                  │
+                                                                                                  │
 
-▎○ Bản tin                                                                                 1 ngày
-▎  Thư tháng 12 đã gửi tới 412 người đọc.
-
- ○ Xuất thuế                                                                               1 ngày
-   Bản xuất chờ khung giờ thử của cơ quan thuế.
-
- ○ Ảnh sản phẩm                                                                            1 ngày
-   Cả 600 ảnh đã đúng kích cỡ.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- ↑ ↓ dòng   ⏎ mở   /y chép   Esc Tổng quan   / lệnh   ? phím
+ ↑ ↓ dòng   ⏎ mở   /y chép   Esc Tất cả   / lệnh   ? phím

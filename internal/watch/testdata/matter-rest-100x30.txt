@@ -1,30 +1,30 @@
- quarterdeck   ◆ 7 đợi bạn  +1 việc trong các mạch   ● 2 mạch có tin mới   ✕ 1 kẹt            14:19
+ quarterdeck   ◆ 9 câu đợi bạn   ○ 2 việc bạn tự làm   ✕ 1 kẹt                                14:19
  ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
- ‹ ◆ Dana Cakes · Khách hàng · Dana                                                đổi 6 phút trước
- ──────────────────────────────────────────────────────────────────────────────────────────────────
-
- Dana đã chọn sáu ảnh bánh cho trang đặt bánh. Còn thiếu giờ mở cửa của tiệm thứ ba.
- → Gửi câu trả lời về ảnh, rồi hỏi giờ mở cửa của tiệm thứ ba.
-
-▎+ Ghi một dòng của bạn cho mạch này
-
- Vừa nói
-▎‹ Dana “Bánh chanh đứng đầu nhé, khách hỏi nó nhiều nhất.”                                8 phút
-▎› bạn Hỏi ảnh nào đứng đầu trang đặt bánh                                              ✓ 20 phút
-▎‹ Dana “Đây là sáu tấm ảnh. Bánh óc chó là món mới mùa đông này.”                        33 phút
-
- Đã chốt
-▎✓ Bánh chanh là ảnh đầu trang.                                                            7 phút
-▎✓ Trang đặt bánh chỉ hiện sáu loại bánh, không phải cả danh sách.                        41 phút
-
- Đợi người khác
- ◌ Dana gửi giờ mở cửa của tiệm bên sông                                                   2 ngày
- ◌ Dana chụp lại ảnh bánh óc chó dưới ánh sáng ngày                                       49 phút
-
- Ghi nhớ
- ▪ Thứ Năm bánh mùa đông của Dana bắt đầu bán
- ↗ trang đặt bánh như Dana đã xem                                                 git.example.com
-
- . thu gọn
+ ‹ ◆ Dana Cakes · Khách hàng · Dana                                              đổi 6 phút trước │
+ ──────────────────────────────────────────────────────────────────────────────────────────────── │
+                                                                                                  │
+ Dana đã chọn sáu ảnh bánh cho trang đặt bánh. Còn thiếu giờ mở cửa của tiệm thứ ba.              │
+ → Gửi câu trả lời về ảnh, rồi hỏi giờ mở cửa của tiệm thứ ba.                                    │
+                                                                                                  │
+▎+ Ghi một dòng của bạn cho mạch này                                                              │
+                                                                                                  │
+ Vừa nói                                                                                          │
+▎‹ Dana “Bánh chanh đứng đầu nhé, khách hỏi nó nhiều nhất.”                              8 phút   │
+▎› bạn Hỏi ảnh nào đứng đầu trang đặt bánh                                            ✓ 20 phút   │
+▎‹ Dana “Đây là sáu tấm ảnh. Bánh óc chó là món mới mùa đông này.”                      33 phút   │
+                                                                                                  ‹
+ Đã chốt                                                                                          ‹
+▎✓ Bánh chanh là ảnh đầu trang.                                                          7 phút   ‹
+▎✓ Trang đặt bánh chỉ hiện sáu loại bánh, không phải cả danh sách.                      41 phút   │
+                                                                                                  │
+ Đợi người khác                                                                                   │
+ ◌ Dana gửi giờ mở cửa của tiệm bên sông                                                 2 ngày   │
+ ◌ Dana chụp lại ảnh bánh óc chó dưới ánh sáng ngày                                     49 phút   │
+                                                                                                  │
+ Ghi nhớ                                                                                          │
+ ▪ Thứ Năm bánh mùa đông của Dana bắt đầu bán                                                     │
+ ↗ trang đặt bánh như Dana đã xem                                               git.example.com   │
+                                                                                                  │
+ . thu gọn                                                                                        │
 
  ↑ ↓ dòng   ⏎ ghi chú   . thu gọn   / lệnh   ? phím

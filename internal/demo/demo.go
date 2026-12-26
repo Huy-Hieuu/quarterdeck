@@ -325,6 +325,7 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 	s.Demo, s.Team = mode, crew
 	if !f.cfg.Matters.Off {
 		s.Matters = matters(born, f.cfg.Lang, mode == "calm")
+		deck.Questions(s, first.Name)
 	}
 	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish"} {
 		s.Sources = append(s.Sources, model.Source{Name: name, State: "ok", At: n, Note: "invented"})

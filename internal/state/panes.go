@@ -14,6 +14,8 @@ type Panes struct {
 	Side   int  `json:"side,omitempty"`    // cells of the side on the right
 	NoList bool `json:"no_list,omitempty"` // the list is folded away
 	NoSide bool `json:"no_side,omitempty"`
+
+	WithSide bool `json:"with_side,omitempty"` // the person asked for the side beside matters, where it is folded at first
 }
 
 const panes = "panes.json"

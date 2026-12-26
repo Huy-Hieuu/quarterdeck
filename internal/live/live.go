@@ -496,6 +496,11 @@ func (f *Feed) Snapshot(now time.Time) *model.Snapshot {
 	s := deck.Build(in)
 	s.Team = f.team
 	s.Matters = slices.Clone(f.matters) // the server writes on each what the person saw
+	mate := "first mate"
+	if len(f.homes) > 0 {
+		mate = f.homes[0].Name
+	}
+	deck.Questions(s, mate)
 	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish", "sessions", "presets", "team", "friction log", "cards", "work file", "subjects", "matters"} {
 		if h, ok := f.health[name]; ok {
 			s.Sources = append(s.Sources, h)

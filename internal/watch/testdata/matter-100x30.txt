@@ -1,30 +1,30 @@
- quarterdeck   ◆ 7 đợi bạn  +1 việc trong các mạch   ● 2 mạch có tin mới   ✕ 1 kẹt            14:19
+ quarterdeck   ◆ 9 câu đợi bạn   ○ 2 việc bạn tự làm   ✕ 1 kẹt                                14:19
  ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
- ≡ Tổng quan · 2 mạch có tin mới                         ◆ đợi bạn   ◌ đợi người khác   → bước tiếp
- ──────────────────────────────────────────────────────────────────────────────────────────────────
+ ◆ Tất cả                                                                                         │
+ ──────────────────────────────────────────────────────────────────────────────────────────────── │
+                                                                                                  │
+ ◇ Gửi báo giá cho Dana?                       → Gửi                                            ▐ │
+                                                                                                ▐ │
+▎  Dana Cakes                                                                                   ▐ │
+▎  Gửi Dana câu trả lời về ảnh?                                                                 ▐ │
+▎                                                                                               ▐ │
+▎  Gửi cho Dana, qua email                                                                      ▐ │
+▎  │ Cảm ơn Dana. Bánh chanh đã đứng đầu trang.                                                 ▐ │
+▎  │                                                                                            ▐ │
+▎  │ Năm bánh còn lại theo đúng thứ tự chị gửi, tên bánh nằm ngay dưới mỗi ảnh.                 ▐ │
+▎  │                                                                                            ▐ ‹
+▎  │ Còn thiếu một điều: tiệm bên sông mở cửa giờ nào vào Chủ nhật?                             ▐ ‹
+▎                                                                                               ▐ ‹
+▎   1   Gửi            Dana nhận được ngay                                     nên chọn         ▐ │
+▎   2   Sửa trước      chưa gửi gì                                                              ▐ │
+▎                                                                                               ▐ │
+▎  ★ Chị ấy hỏi từ sáng, và chỉ còn đợi câu này.                                                ▐ │
+▎  ! Không lấy lại được: gửi rồi không rút được                                                 ▐ │
+                                                                                                  │
+ ◇ Ai được dùng tìm kiếm đơn hàng mới trước?   → Nhân viên                                        │
+ ◇ Chọn gói nào cho máy tìm kiếm?              → Gói vừa                                          │
+                                                                                        còn nữa ↓ │
+                                                                                                  │
+ . 2 việc tự làm · 2 mạch có tin mới · 3 mạch đang yên                                            │
 
-▎◆ Dana Cakes · Dana                                                                       6 phút ▐
-▎  Dana đã chọn sáu ảnh bánh cho trang đặt bánh. Còn thiếu giờ mở cửa của tiệm thứ ba.            ▐
-▎  ‹ Dana: “Bánh chanh đứng đầu nhé, khách hỏi nó nhiều nhất.”                                    ▐
-▎  ◆ Gửi báo giá cho Dana?                                                                        ▐
-▎  ◆ Câu trả lời Dana về ảnh                                                                      ▐
-▎  ◌ Dana: gửi giờ mở cửa của tiệm bên sông · Dana: chụp lại ảnh bánh óc chó dưới ánh sáng ngày   ▐
-▎  → Gửi câu trả lời về ảnh, rồi hỏi giờ mở cửa của tiệm thứ ba.                                  ▐
-                                                                                                  ▐
-▎◆ Corner Shop · Mia                                                                      58 phút ▐
-▎  Mia sẽ gửi lại hợp đồng khi ký xong. Trang cửa hàng còn chờ ảnh đầu trang.                     ▐
-▎  ‹ Mia: “Ký xong tôi gửi lại hợp đồng ngay.”                                                    ▐
-▎  ◆ Ai được dùng tìm kiếm đơn hàng mới trước?                                                    ▐
-▎  ◆ Ảnh nào mở đầu trang cửa hàng?
-▎  ◆ Gửi Mia hợp đồng đã ký
-▎  ◌ Mia: ghi tên sản phẩm cho chín tấm ảnh
-▎  → Chọn ảnh, rồi trang có thể lên.
-
- ◆ Shop App                                                                                 2 giờ
-   Bản beta đã thử trên sáu máy. Chỉ còn thiếu bước tải lên bằng tài khoản của bạn.
-   ‹ mobile: “Tải lên store cần tài khoản của chính bạn.”
-   ◆ Khi nào bạn tải bản beta lên store?
-
-                                                                                  còn 2 mạch ↓ PgDn
-
- ↑ ↓ dòng   ⏎ mở   /y chép   / lệnh   ? phím
+ 1 2 trả lời   ⏎ vì sao   ↑ ↓ câu khác   . tổng quan   / lệnh   ? phím

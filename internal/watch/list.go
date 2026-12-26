@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/deck"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/paint"
 	"github.com/Huy-Hieuu/quarterdeck/internal/say"
@@ -203,12 +204,19 @@ func (u *ui) standing(j *model.Job, list []*model.Ask) (state string, a *model.A
 }
 
 // ways gives a row of the work file without choices the two that always work.
-// An empty reply means tomorrow.
+// An empty reply means tomorrow. A line of a matter in plain words can be
+// agreed to when it says how, and sent back to be written as a question.
 func (u *ui) ways(a *model.Ask) {
+	t := u.words.T
+	if n := len(a.Options); deck.Raw(a) && (n == 0 || a.Options[n-1].Way == "") {
+		if n > 0 {
+			a.Options[0].Label, a.Options[0].Detail = t("rawYes"), t("rawYesWhy", "r", a.Options[0].Reply)
+		}
+		a.Options = append(slices.Clip(a.Options), model.Option{Label: t("rawAgain"), Detail: t("rawAgainWhy", "a", a.Agent), Way: model.Rewrite})
+	}
 	if !a.Work || len(a.Options) > 0 {
 		return
 	}
-	t := u.words.T
 	if a.Unread {
 		a.Options = []model.Option{{Label: t("didRead"), Detail: t("didReadWhy")}}
 		return
@@ -217,6 +225,7 @@ func (u *ui) ways(a *model.Ask) {
 	if server.Stays(a, u.morning().Unix()) {
 		later.Detail = t("tooSoon")
 	}
+	a.Chore = true
 	a.Options = []model.Option{{Label: t("didIt"), Detail: t("didItWhy", "a", a.Agent), Reply: t("didReply")}, later}
 }
 
@@ -225,17 +234,26 @@ func (u *ui) queue(g *grid, x, y, w, h int) {
 	p, t, now := u.p, u.words.T, u.now()
 	lines, wait := u.entries()
 	news := len(u.open()) - wait
+	index := len(u.matters()) > 0
+	if index {
+		news = 0 // the counts say it: no decision has a line here
+	}
 	if len(lines) == 0 && news == 0 {
 		g.Text(x, y, cut(t("calm"), w), p.Mut, look{})
 		return
 	}
 	title := t("toDecide")
-	if len(u.matters()) > 0 {
-		title = t("mattersName")
+	if index {
+		if title = t("mattersName"); lines[0].n > 0 {
+			title = t("askHead")
+		}
 	} else if len(lines) > 0 && lines[0].head == t("listNews") { // nothing else waits
 		title, lines = lines[0].head, lines[1:]
 	}
-	e := g.Text(x, y, "↑↓ ", p.Key, look{At: bold})
+	e := x
+	if !index {
+		e = g.Text(x, y, "↑↓ ", p.Key, look{At: bold})
+	}
 	g.Text(e, y, cut(title, w-8), p.Mut, look{At: bold})
 	if news > 0 { // it has no line yet, because a line would move the others
 		z := u.zone("new", u.toNew)
@@ -249,7 +267,7 @@ func (u *ui) queue(g *grid, x, y, w, h int) {
 	lines = u.roomy(lines, w, h-len(lines))
 	on := max(0, slices.IndexFunc(lines, func(l entry) bool { return u.onLine(&l) }))
 	top, end := on, on
-	if on > 0 && (lines[on-1].kind == eHead || lines[on-1].kind == eMatter) {
+	if on > 0 && lines[on-1].kind == eHead {
 		top-- // its group is seen too
 	}
 	for end+1 < len(lines) && (lines[end+1].kind == eMore || lines[end+1].kind == eName) {
@@ -271,7 +289,7 @@ func (u *ui) queue(g *grid, x, y, w, h int) {
 			}
 			g.Text(x, yy, cut(l.head, w), ink, k)
 			continue
-		case eAll, eRest, eMatter, eName:
+		case eAll, eNews, eUnread, eRest, eMatter, eName:
 			u.matterLine(g, x, yy, w, &l)
 			continue
 		}
@@ -373,7 +391,7 @@ func (u *ui) roomy(lines []entry, w, spare int) []entry {
 		}
 		switch l := &lines[i]; l.kind {
 		case eMatter:
-			split(i, l.matter.Title, w-3-u.matterRight(l.matter), w-3)
+			split(i, l.matter.Title, w-3-countRight(l.n), w-3)
 		case eAsk:
 			right, _ := u.rowRight(l.ask, now)
 			split(i, l.ask.Question, w-3-wd(right), w-3)
@@ -423,6 +441,10 @@ func (u *ui) matterLine(g *grid, x, y, w int, l *entry) {
 	switch l.kind {
 	case eAll:
 		z = u.zone("matter:"+homeAll, func() { u.openMatter(homeAll) })
+	case eNews:
+		z = u.zone("matters", u.openOverview)
+	case eUnread:
+		z = u.zone("unread", u.openUnread)
 	case eRest:
 		z = u.zone("matter:"+homeRest, func() { u.openMatter(homeRest) })
 	default:
@@ -445,57 +467,51 @@ func (u *ui) matterLine(g *grid, x, y, w int, l *entry) {
 	if on && !inside {
 		g.Set(x-1, y, "▎", p.You, k)
 	}
+	room := w - 3
+	if l.kind == eAll || l.kind == eMatter { // how many questions it has
+		if room -= countRight(l.n); l.n > 0 {
+			g.Right(x+w, y, num(l.n), p.You, look{At: bold, Zn: z})
+		}
+	}
 	switch l.kind {
 	case eAll:
 		g.Text(x, y, "≡", p.Key, k)
-		g.Text(x+2, y, cut(t("allMatters"), w-10), ink, look{At: bold, Zn: z})
-		if n := u.newMatters(); n > 0 {
-			e := g.Right(x+w, y, num(n), p.Done, look{At: bold, Zn: z})
-			g.Text(e-wd(num(n))-2, y, "●", p.Done, k)
-		}
+		g.Text(x+2, y, cut(t("everyAsk"), room), ink, look{At: bold, Zn: z})
+	case eNews:
+		g.Text(x, y, "●", p.Done, k)
+		g.Text(x+2, y, cut(t("mNew", "n", num(l.n)), w-3), ink, k)
+	case eUnread:
+		g.Text(x, y, "●", p.Run, k)
+		g.Text(x+2, y, cut(t("nUnread", "n", num(l.n)), w-3), ink, k)
 	case eRest:
 		g.Text(x, y, "○", p.Faint, k)
 		g.Text(x+2, y, cut(t("calmMatters", "n", num(l.n)), w-3), ink, k)
 	case eName:
-		if m := l.matter; m.Waits()+len(u.asksOf(m)) > 0 || m.New() || on {
-			ink = p.Ink
-		}
-		g.Text(x+2, y, l.text, ink, look{At: bold, Zn: z})
+		g.Text(x+2, y, l.text, p.Ink, look{At: bold, Zn: z})
 	case eMatter:
-		m := l.matter
-		n := m.Waits() + len(u.asksOf(m))
-		sign, si := "○", p.Faint
+		m, sign, si := l.matter, "○", p.Faint
 		switch {
+		case l.n > 0:
+			sign, si = "◆", p.You
 		case m.New():
 			sign, si = "●", p.Done
-		case n > 0:
-			sign, si = "◆", p.You
-		}
-		if n > 0 || m.New() || on {
-			ink = p.Ink
 		}
 		g.Text(x, y, sign, si, k)
-		right := u.ago(m.At)
-		e := g.Right(x+w, y, right, p.Faint, k) - wd(right)
-		if n > 0 { // the count stands clear of the age: they are two numbers
-			e = g.Right(e-2, y, num(n), p.You, look{At: bold, Zn: z}) - wd(num(n))
-		}
 		name := l.text
 		if name == "" {
-			name = cut(m.Title, e-x-3)
+			name = cut(m.Title, room)
 		}
-		g.Text(x+2, y, name, ink, look{At: bold, Zn: z})
+		g.Text(x+2, y, name, p.Ink, k)
 	}
 }
 
-// matterRight are the cells that the count and the age take at the end of
-// the line of a matter, with the air before them.
-func (u *ui) matterRight(m *model.Matter) int {
-	n := wd(u.ago(m.At)) + 1
-	if k := m.Waits() + len(u.asksOf(m)); k > 0 {
-		n += wd(num(k)) + 2
+// countRight are the cells that a count takes at the end of a line, with the
+// air before it.
+func countRight(n int) int {
+	if n == 0 {
+		return 0
 	}
-	return n
+	return wd(num(n)) + 2
 }
 
 // dueWord is the deadline of a row in the frame of the card.

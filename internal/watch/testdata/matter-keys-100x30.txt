@@ -1,16 +1,15 @@
  ╭─ Phím ──────────────────────────────────────────────────────────── chuột và chạm làm được hết ─╮
  │                                                                                                │
- │  Mạch việc                                       /0         để sau                             │
- │  1-9        trả lời câu đang mở                  /h         gửi lại lời chưa tới               │
- │  ⏎          vì sao, và mọi chi tiết của câu      /c         chốt bằng lời của bạn              │
- │             đang mở                              /x         bỏ qua: first mate tự xử lý        │
- │  .          mọi dòng khác của mạch, và quay      /w         chưa hiểu: nhờ viết lại thẻ        │
- │             lại                                  /o         mở liên kết                        │
- │  /s         tổng quan các mạch việc              /m         đến thẻ mới                        │
- │  ↑ ↓        dòng trước, dòng sau                                                               │
- │  →  ←       vào trang, mở dòng                   Trang khác                                    │
- │  Esc        lùi một bước: dòng, mạch, tổng       /a         đội và việc: theo agent, theo      │
- │             quan                                            mate, sổ việc, 7 ngày, ghi chú     │
+ │  Mạch việc                                       /h         gửi lại lời chưa tới               │
+ │  1-9        trả lời câu đang mở                  /c         chốt bằng lời của bạn              │
+ │  ⏎          vì sao, và mọi chi tiết của câu      /x         bỏ qua: first mate tự xử lý        │
+ │             đang mở                              /w         chưa hiểu: nhờ viết lại thẻ        │
+ │  .          phần còn lại của mạch, hoặc tổng     /o         mở liên kết                        │
+ │             quan, và quay lại                    /m         đến thẻ mới                        │
+ │  /s         câu hỏi của tất cả các mạch                                                        │
+ │  ↑ ↓        dòng trước, dòng sau                 Trang khác                                    │
+ │  →  ←       vào trang, mở dòng                   /a         đội và việc: theo agent, theo      │
+ │  Esc        lùi một bước: dòng, mạch, tất cả                mate, sổ việc, 7 ngày, ghi chú     │
  │  /p         ghim dòng đang chọn, hoặc ghi một    /q         quota                              │
  │             dòng                                 /d         lịch                               │
  │  /y         chép dòng đang chọn                  /+  /e     thêm một hẹn                       │
@@ -26,5 +25,6 @@
  │  ⏎          chọn cái đang xem                               2 giờ                              │
  │  ← →        thẻ trước, thẻ sau                   /g         đổi màu                            │
  │  ⌫  /z      hoàn tác                             /r         tải lại, và lên bản mới            │
+ │  PgDn PgUp  đọc tiếp, đọc lại                    Esc        đóng cái đang mở                   │
  │                                                                                 còn nữa ↓  ↑ ↓ │
  ╰────────────────────────────────────────────────────────────────────────────────────────────────╯

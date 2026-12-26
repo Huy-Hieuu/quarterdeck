@@ -25,9 +25,7 @@ const (
 	homeAll   = "*" // all matters in one page
 	homeRest  = "~" // the ones nothing happens in
 	matterKey = "\x00"
-	calmAfter = 20 * 3600 // seconds without a change, and nothing that waits: the matter is quiet
-	foldFrom  = 3         // so many quiet matters are one line in the list
-	mineMost  = 3         // lines for what waits for the person in one matter of the overview
+	mineMost  = 3 // lines for what waits for the person in one matter of the overview
 	lookFor   = 1500 * time.Millisecond
 	fewSaid   = 4 // what was said before these is one line to open
 )
@@ -94,13 +92,13 @@ func (u *ui) asksOf(m *model.Matter) (out []*model.Ask) {
 	return out
 }
 
-// rank says how much a matter wants to be seen: 0 waits for the person, 1 is
-// alive, 2 is quiet.
+// rank says how much a matter wants to be seen: 0 has a question for the
+// person, 1 has news or something to do, 2 is quiet.
 func (u *ui) rank(m *model.Matter) int {
 	switch {
-	case m.Waits() > 0 || len(u.asksOf(m)) > 0:
+	case len(of(u.waiting().asks, m)) > 0:
 		return 0
-	case m.New() || u.now().Unix()-m.At < calmAfter:
+	case m.New() || slices.ContainsFunc(u.waiting().chores, func(s stop) bool { return s.m == m }):
 		return 1
 	}
 	return 2
@@ -133,13 +131,6 @@ func (u *ui) sortMatters() {
 			calm[m.ID] = u.rank(m) == 2
 		}
 	}
-	quiet := 0
-	for _, c := range calm {
-		quiet += btoi(c)
-	}
-	if quiet < foldFrom { // one or two keep their own lines
-		clear(calm)
-	}
 	u.mCalm, u.mlist = calm, list
 }
 
@@ -156,15 +147,6 @@ func (u *ui) newMatters() (n int) {
 	return n
 }
 
-// matterWaits counts what waits for the person in the matters, the decisions
-// of the list left out.
-func (u *ui) matterWaits() (n int) {
-	for _, m := range u.matters() {
-		n += m.Waits()
-	}
-	return n
-}
-
 // fitMatter makes sure that the matter in the middle is still there.
 func (u *ui) fitMatter() {
 	if u.view != "matter" {
@@ -174,7 +156,7 @@ func (u *ui) fitMatter() {
 	case len(u.matters()) == 0:
 		u.view, u.matter, u.sel = "", "", -1
 	case u.matter != homeAll && u.matter != homeRest && u.matterBy(u.matter) == nil:
-		u.matter, u.sel, u.down = homeAll, -1, 0
+		u.matter, u.restOn, u.sel, u.down = homeAll, false, -1, 0
 	}
 }
 
@@ -297,21 +279,32 @@ func (u *ui) matterNews(was *model.Snapshot) {
 	}
 }
 
-// toMatterRow opens the page of all matters with the first one chosen that
-// is what the person asked for.
-func (u *ui) toMatterRow(is func(*model.Matter) bool) {
+// openOverview opens the page that says where every matter stands, with the
+// first one chosen that has news.
+func (u *ui) openOverview() {
 	u.openMatter(homeAll)
+	u.restOn = true
 	for _, m := range u.matters() {
-		if is(m) && !u.tucked(m) {
+		if m.New() {
 			u.sel, u.rowKey = 0, matterRowKey(m.ID)
 			return
 		}
 	}
 }
 
-// greet opens the page of all matters: at the start, so that the first thing
-// in sight is where everything stands, and for someone who comes back to
-// news. It takes nothing from under the hands.
+// openUnread opens the first answer that was not read.
+func (u *ui) openUnread() {
+	for _, a := range u.open() {
+		if a.Unread {
+			u.hop(a.ID)
+			return
+		}
+	}
+}
+
+// greet opens the questions of all matters: at the start, so that they are the
+// first thing in sight, and for someone who comes back to news. It takes
+// nothing from under the hands.
 func (u *ui) greet(start bool) {
 	if len(u.matters()) == 0 || !start && u.newMatters() == 0 || u.typing != "" || u.final != "" || u.view != "" && u.view != "matter" || u.view == "matter" && u.matter == homeAll {
 		return
@@ -337,21 +330,55 @@ type entry struct {
 const (
 	eGap    = iota
 	eHead   // the name of a group
-	eAll    // all matters
+	eAll    // the questions of all matters
 	eMatter // a matter
 	eAsk    // a decision
 	eGone   // one that was answered and keeps its line
+	eNews   // the matters with news, in one line
+	eUnread // the answers that were not read, in one line
 	eRest   // the quiet matters, in one line
 	eMore   // the second line of a decision whose name is long
 	eName   // the second line of a matter whose name is long
 )
 
+// index are the lines of the list beside the matters: which of them ask
+// something, and in one line each how many have news and how many are quiet.
+// What they say and ask is in the middle, once.
+func (u *ui) index() []entry {
+	wait, here := u.waiting(), u.matter
+	if u.view != "matter" {
+		here = ""
+		if m := u.matterOf(u.current()); m != nil {
+			here = m.ID
+		}
+	}
+	out := []entry{{kind: eAll, n: len(wait.asks)}, {}}
+	calm := 0
+	for _, m := range u.matters() {
+		if n := wait.in[m.ID]; n > 0 || m.ID == here {
+			out = append(out, entry{kind: eMatter, matter: m, n: n})
+		}
+		calm += btoi(u.tucked(m))
+	}
+	if len(out) > 2 {
+		out = append(out, entry{})
+	}
+	for _, e := range []entry{{kind: eNews, n: u.newMatters()}, {kind: eUnread, n: len(only(u.open(), true))}, {kind: eRest, n: calm}} {
+		if e.n > 0 {
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
 // entries are the lines of the list, and how many decisions wait in it.
 func (u *ui) entries() (out []entry, wait int) {
+	if len(u.matters()) > 0 {
+		return u.index(), 0
+	}
 	t, now := u.words.T, u.now()
-	list, ms := u.open(), u.matters()
+	list := u.open()
 	var soon, loose, news []entry
-	under := map[string][]entry{}
 	for _, id := range u.order {
 		var e entry
 		if i := place(list, id); i >= 0 {
@@ -367,57 +394,31 @@ func (u *ui) entries() (out []entry, wait int) {
 			continue
 		}
 		e.head = u.heads[id]
-		switch id, held := strings.CutPrefix(e.head, matterKey); {
+		switch {
 		case e.head == t("dueSoon") || e.head == t("urgent"):
 			soon = append(soon, e)
 		case e.head == t("listNews"):
 			news = append(news, e)
-		case held && u.matterBy(id) != nil:
-			under[id] = append(under[id], e)
-		case held: // its matter is gone
+		case strings.HasPrefix(e.head, matterKey): // its matter is gone
 			e.head = u.plainGroup(e.ask)
 			loose = append(loose, e)
 		default:
 			loose = append(loose, e)
 		}
 	}
-	gap := func() {
-		if len(out) > 0 {
-			out = append(out, entry{})
-		}
-	}
 	group := func(lines []entry) {
 		head := ""
 		for _, e := range lines {
 			if e.head != head {
-				gap()
+				if len(out) > 0 {
+					out = append(out, entry{})
+				}
 				out, head = append(out, entry{kind: eHead, head: e.head}), e.head
 			}
 			out = append(out, e)
 		}
 	}
-	if len(ms) > 0 {
-		out = append(out, entry{kind: eAll})
-	}
 	group(soon)
-	calm, first := 0, true
-	for _, m := range ms {
-		lines := under[m.ID]
-		if u.tucked(m) && len(lines) == 0 {
-			calm++
-			continue
-		}
-		// The list is an index: a name, how many wait, how old. What a matter
-		// says and its decisions are in the middle, once.
-		if first {
-			gap()
-			first = false
-		}
-		out = append(out, entry{kind: eMatter, matter: m})
-	}
-	if calm > 0 {
-		out = append(out, entry{kind: eRest, n: calm})
-	}
 	group(loose)
 	group(news)
 	return out, wait
@@ -431,14 +432,18 @@ func (u *ui) onLine(e *entry) bool {
 		case eAsk:
 			return e.ask.ID == u.cur
 		case eMatter, eName:
+			return u.matterOf(u.current()) == e.matter
+		case eUnread:
 			a := u.current()
-			return a != nil && u.heads[a.ID] == matterKey+e.matter.ID
+			return a != nil && a.Unread
 		}
 		return false
 	}
 	switch e.kind {
 	case eAll:
-		return u.matter == homeAll
+		return u.matter == homeAll && !u.restOn
+	case eNews:
+		return u.matter == homeAll && u.restOn
 	case eRest:
 		return u.matter == homeRest
 	case eMatter, eName:
@@ -455,7 +460,7 @@ func (u *ui) walk(by int) {
 	at := -1
 	for _, e := range list {
 		switch e.kind {
-		case eAll, eMatter, eAsk, eRest:
+		case eAll, eMatter, eAsk, eNews, eUnread, eRest:
 			if u.onLine(&e) {
 				at = len(stops)
 			}
@@ -475,6 +480,12 @@ func (u *ui) walk(by int) {
 	switch e := stops[next]; e.kind {
 	case eAll:
 		u.openMatter(homeAll)
+	case eNews: // the arrows stay in the list
+		u.openMatter(homeAll)
+		u.restOn = true
+	case eUnread:
+		u.openUnread()
+		return
 	case eRest:
 		u.openMatter(homeRest)
 	case eMatter:
@@ -543,10 +554,11 @@ func (h halt) is(item string) bool {
 	return h.item != nil && h.item.ID == item || h.pin != nil && h.pin.Item == item
 }
 
-// The names of the rows that can be chosen, by what they show.
-func itemKey(id string) string      { return "i:" + id }
-func askKey(id string) string       { return "a:" + id }
-func matterRowKey(id string) string { return "m:" + id }
+// The names of the rows that can be chosen, by what they show. The name of an
+// item is its own only in its matter.
+func itemKey(matter, id string) string { return "i:" + matter + "/" + id }
+func askKey(id string) string          { return "a:" + id }
+func matterRowKey(id string) string    { return "m:" + id }
 
 // page is what the middle shows of the matters: its name, a word for the right
 // end of that line, the rows, and the ones that can be chosen.
@@ -728,6 +740,68 @@ func (b *pageBuilder) words(s string, before, after, most int, ink color, at pai
 	return out
 }
 
+// chores are the rows of what the person does by hand and nobody asks about.
+// On the page of all matters each says where it belongs.
+func (b *pageBuilder) chores(list []stop, all bool, fresh func(int64) bool) {
+	if len(list) == 0 {
+		return
+	}
+	u, p, t := b.u, b.u.p, b.u.words.T
+	b.head(t("chores"), len(list), p.You)
+	for _, s := range list {
+		r := matterRow{sign: "○", signInk: p.You, rightIn: p.Mut}
+		text, h := "", halt{key: s.key()}
+		if s.m != nil {
+			h.matter = s.m.ID
+		}
+		if x := s.item; x != nil {
+			text, r.right, r.rightIn, r.fresh = x.Do, x.Due, p.You, fresh(x.At)
+			h.text, h.item, h.link, h.tick = x.Do, x, x.URL, true
+			if full := cmp.Or(x.Body, x.Text); full != x.Do { // all that was written about it
+				h.text, h.open, h.word = full, u.flip("chore/"+h.key), t("mWhole")
+			}
+			for _, pin := range u.pinsOf(s.m.ID) {
+				if pin.Item == x.ID {
+					h.pin, r.pinned = pin, true
+				}
+			}
+		} else {
+			text, r.right, r.rightIn = s.ask.Question, u.askDue(s.ask), p.You
+			h.text, h.open, h.word = text, func() { u.hop(s.ask.ID) }, t("kOpen")
+		}
+		if all && r.right == "" {
+			if r.rightIn = p.Mut; s.m != nil {
+				r.right = s.m.Title
+			} else if s.ask != nil {
+				r.right, _ = u.project(s.ask)
+			}
+		}
+		before, after := b.room(&r)
+		r.lines = b.words(text, before, after, 2, p.Ink, 0)
+		if h.item != nil && u.unfolded["chore/"+h.key] {
+			h.word = t("mLess")
+			for _, para := range strings.Split(strings.TrimSpace(h.text), "\n") {
+				for _, s := range cell.Wrap(cell.Clean(para), max(8, b.w-3)) {
+					r.lines = append(r.lines, line{text: s, ink: p.Mut})
+				}
+			}
+		}
+		r.halt = h
+		b.row(r)
+	}
+}
+
+// flip opens or folds one row by its name.
+func (u *ui) flip(key string) func() {
+	return func() {
+		if u.unfolded == nil {
+			u.unfolded = map[string]bool{}
+		}
+		u.unfolded[key] = !u.unfolded[key]
+		u.stale()
+	}
+}
+
 // brief is the page of one matter.
 func (u *ui) brief(m *model.Matter, w int) matterPage {
 	p, t := u.p, u.words.T
@@ -744,15 +818,7 @@ func (u *ui) brief(m *model.Matter, w int) matterPage {
 	saw, seen := u.sawAt[m.ID]
 	fresh := func(at int64) bool { return seen && saw > 0 && at > saw } // on a first look everything is new, so nothing is marked
 	open := func(key string) bool { return u.unfolded[m.ID+"/"+key] }
-	flip := func(key string) func() {
-		return func() {
-			if u.unfolded == nil {
-				u.unfolded = map[string]bool{}
-			}
-			u.unfolded[m.ID+"/"+key] = !u.unfolded[m.ID+"/"+key]
-			u.stale()
-		}
-	}
+	flip := func(key string) func() { return u.flip(m.ID + "/" + key) }
 
 	// A pinned item stays where it belongs, with a star. Under the pins stand
 	// the words of the person and what is not on the page any more.
@@ -771,7 +837,8 @@ func (u *ui) brief(m *model.Matter, w int) matterPage {
 	var said, decided, others, dates, notes, links, ticks []*model.Item
 	for i := range m.Items {
 		x := &m.Items[i]
-		if !x.Done && x.Waits() == u.restOn && fresh(x.At) && !u.sighted[itemKey(x.ID)] { // it stands on the other page
+		asks := x.Waits() && !x.Chore()
+		if !x.Done && asks == u.restOn && fresh(x.At) && !u.sighted[itemKey(m.ID, x.ID)] { // it stands on the other page
 			b.page.unseen++
 		}
 		switch {
@@ -818,13 +885,14 @@ func (u *ui) brief(m *model.Matter, w int) matterPage {
 	slices.SortStableFunc(chosen, func(a, b done) int { return cmp.Compare(b.at, a.at) })
 
 	b.page.sentence = m.Now
-	stops := u.stopsOf(m)
+	wait := u.waiting()
+	stops, chores := of(wait.asks, m), of(wait.chores, m)
 	if !u.restOn {
 		all := 0
 		for _, x := range []struct {
 			word string
 			n    int
-		}{{"restSaid", len(said)}, {"restDecided", len(chosen)}, {"restOthers", len(others)}, {"restKeep", len(dates) + len(notes) + len(links)}, {"restPins", len(pins)}, {"mTicked", len(ticks)}} {
+		}{{"restChores", len(chores)}, {"restSaid", len(said)}, {"restDecided", len(chosen)}, {"restOthers", len(others)}, {"restKeep", len(dates) + len(notes) + len(links)}, {"restPins", len(pins)}, {"mTicked", len(ticks)}} {
 			if x.n > 0 {
 				b.page.rest = append(b.page.rest, t(x.word, "n", num(x.n)))
 				all += x.n
@@ -855,10 +923,11 @@ func (u *ui) brief(m *model.Matter, w int) matterPage {
 	// What waits stands on the page of the questions. A pin on one of them is
 	// kept in sight here, as every pin.
 	for _, s := range stops {
-		if x := s.item; x != nil && pinOf[x.ID] != nil {
+		if x := s.source(); x != nil && pinOf[x.ID] != nil {
 			pins = append(pins, pinOf[x.ID])
 		}
 	}
+	b.chores(chores, false, fresh)
 
 	// body are all the words of an item, when it is open.
 	body := func(text string) (out []line) {
@@ -897,18 +966,18 @@ func (u *ui) brief(m *model.Matter, w int) matterPage {
 		if right != "" {
 			r.lines = append(r.lines, b.words(right, 3, 0, 2, r.rightIn, 0)...)
 		}
-		h := halt{key: itemKey(x.ID), text: x.Text, matter: m.ID, item: x, pin: pinOf[x.ID], link: x.URL,
+		h := halt{key: itemKey(m.ID, x.ID), text: x.Text, matter: m.ID, item: x, pin: pinOf[x.ID], link: x.URL,
 			tick: x.Kind == model.ItemOthers}
 		switch {
 		case x.URL != "":
 			h.open, h.word, h.text = func() { u.browse(x.URL) }, t("kLink"), x.URL
 		case x.Body != "":
-			h.open, h.word, h.text = flip(itemKey(x.ID)), t("mWhole"), x.Body
-			if open(itemKey(x.ID)) {
+			h.open, h.word, h.text = flip(h.key), t("mWhole"), x.Body
+			if open(h.key) {
 				h.word = t("mLess")
 			}
 		}
-		if x.Body != "" && open(itemKey(x.ID)) {
+		if x.Body != "" && open(h.key) {
 			r.lines = append(r.lines, body(x.Body)...)
 		}
 		r.halt = h
@@ -1060,7 +1129,7 @@ func (u *ui) brief(m *model.Matter, w int) matterPage {
 				r := matterRow{sign: "✓", signInk: p.Mut, right: u.ago(x.At), rightIn: p.Faint}
 				before, after := b.room(&r)
 				r.lines = b.words(x.Text, before, after, 2, p.Mut, 0)
-				r.halt = halt{key: itemKey(x.ID), text: x.Text, matter: m.ID, item: x, done: true}
+				r.halt = halt{key: itemKey(m.ID, x.ID), text: x.Text, matter: m.ID, item: x, done: true}
 				b.row(r)
 			}
 		}
@@ -1111,17 +1180,23 @@ func (u *ui) overview(calm bool, w int) matterPage {
 		said   string
 		kept   []string // what the person pinned or wrote down by hand
 	}
-	all := make([]facts, len(list))
+	all, wait := make([]facts, len(list)), u.waiting()
+	if !calm {
+		if b.chores(wait.chores, true, func(int64) bool { return false }); len(wait.chores) > 0 {
+			b.add(gap(1))
+		}
+	}
 	for i, m := range list {
 		f := facts{m: m}
-		for _, a := range u.asksOf(m) {
-			f.mine = append(f.mine, a.Question)
+		for _, s := range of(wait.asks, m) {
+			if s.ask != nil {
+				f.mine = append(f.mine, s.ask.Question)
+			} else {
+				f.mine = append(f.mine, s.item.Text)
+			}
 		}
 		for k := range m.Items {
-			switch x := &m.Items[k]; {
-			case x.Waits():
-				f.mine = append(f.mine, x.Text)
-			case x.Kind == model.ItemOthers && !x.Done:
+			if x := &m.Items[k]; x.Kind == model.ItemOthers && !x.Done {
 				f.theirs = append(f.theirs, strings.TrimSpace(x.Who+": "+x.Text))
 			}
 		}
@@ -1210,7 +1285,7 @@ func (u *ui) overview(calm bool, w int) matterPage {
 			switch {
 			case a.Unread:
 				unread = append(unread, a)
-			case u.matterOf(a) == nil:
+			case u.matterOf(a) == nil && !a.Chore:
 				loose = append(loose, a)
 			}
 		}
@@ -1258,7 +1333,7 @@ func (u *ui) overview(calm bool, w int) matterPage {
 		word := t("calmMatters", "n", num(len(rest)))
 		r := matterRow{sign: "○", signInk: p.Mut, lead: word, leadInk: p.Mut}
 		r.lines = []line{{text: cut(strings.Join(names, ", "), max(0, w-5-wd(word))), ink: p.Faint}}
-		r.halt = halt{key: matterRowKey(homeRest), open: func() { u.openMatter(homeRest) }, word: t("kOpen"), matter: homeRest}
+		r.halt = halt{key: matterRowKey(homeRest), open: func() { u.openMatter(homeRest); u.upRow = homeRest }, word: t("kOpen"), matter: homeRest}
 		b.row(r)
 	}
 	if len(list) == 0 {
@@ -1333,6 +1408,8 @@ func (u *ui) middle() matterPage {
 	if b := u.built; b == nil || b.matter != u.matter || b.w != w || b.h != u.midH {
 		b = &pageOf{matter: u.matter, w: w, h: u.midH}
 		switch m := u.matterBy(u.matter); {
+		case u.asksPage() && m == nil:
+			b.page = u.allPage(w)
 		case u.matter == homeAll:
 			b.page = u.overview(false, w)
 		case u.matter == homeRest:
@@ -1413,9 +1490,9 @@ func (u *ui) pressHalt(i int) {
 	}
 }
 
-// atHome reports the page of all matters, or of the quiet ones.
+// atHome reports the page that says where all matters stand, or the quiet ones.
 func (u *ui) atHome() bool {
-	return u.view == "matter" && (u.matter == homeAll || u.matter == homeRest)
+	return u.view == "matter" && (u.matter == homeAll && u.restOn || u.matter == homeRest)
 }
 
 // turn goes one screen on or back on the page of all matters. A screen starts
@@ -1496,7 +1573,7 @@ func (u *ui) matterKeys(name string) bool {
 			u.rowTo((u.sel + 1) % n)
 		case !in:
 			u.rowTo(0)
-		case h != nil && h.open != nil && (u.matter == homeAll || u.matter == homeRest): // on the page of all matters → goes on into the chosen one
+		case h != nil && h.open != nil && u.atHome(): // on the page of all matters → goes on into the chosen one
 			h.open()
 		}
 	case name == "back-tab" && n > 0:
@@ -1565,7 +1642,11 @@ func (u *ui) matterHints(lead, help hint) []hint {
 	if u.listed {
 		list = append(list, hint{"←", t("kList"), "halt:out", func() { u.rowTo(-1) }})
 	} else if u.matter != homeAll { // without a list the page of all matters is the way around
-		list = append(list, hint{"Esc", t("allMatters"), "halt:up", u.back})
+		word := "everyAsk"
+		if u.upRow != "" {
+			word = "allMatters"
+		}
+		list = append(list, hint{"Esc", t(word), "halt:up", u.back})
 	}
 	return append(list, lead, help)
 }
@@ -1573,6 +1654,7 @@ func (u *ui) matterHints(lead, help hint) []hint {
 // tickOf is a line the person said is over, so that it can come back.
 type tickOf struct {
 	matter, item, text string
+	row                string // the key of its row
 	at                 time.Time
 }
 
@@ -1580,7 +1662,7 @@ type tickOf struct {
 // in sight, a moment ago. Later it comes back from the rows that are done.
 func (u *ui) lastTick() *tickOf {
 	n := len(u.ticked)
-	if n == 0 || u.ticked[n-1].matter != u.matter || u.now().Sub(u.ticked[n-1].at) > toastFor+undoFor {
+	if n == 0 || u.ticked[n-1].matter != u.matter && u.matter != homeAll || u.now().Sub(u.ticked[n-1].at) > toastFor+undoFor {
 		return nil
 	}
 	return &u.ticked[n-1]
@@ -1591,10 +1673,10 @@ func (u *ui) lastTick() *tickOf {
 func (u *ui) tickIt() {
 	h, t := u.chosenHalt(), u.words.T
 	if h != nil && h.done && h.item != nil && u.link != nil { // it was not over: back to where it was
-		id, item, text := h.matter, h.item.ID, h.item.Text
+		id, item, text, row := h.matter, h.item.ID, h.item.Text, h.key
 		u.tells("tick", map[string]any{"id": id, "key": item, "event": "drop"}, t("tickNot"), func() {
 			if u.view == "matter" && u.matter == id {
-				u.wantRow = itemKey(item)
+				u.wantRow = row
 			}
 			u.say(t("unticked", "t", cut(text, 40)), noteFor)
 		})
@@ -1603,7 +1685,7 @@ func (u *ui) tickIt() {
 	if h == nil || !h.tick || h.item == nil || u.link == nil {
 		return
 	}
-	x := tickOf{h.matter, h.item.ID, h.item.Text, u.now()}
+	x := tickOf{h.matter, h.item.ID, h.item.Text, h.key, u.now()}
 	u.tells("tick", map[string]any{"id": x.matter, "key": x.item}, t("tickNot"), func() {
 		u.ticked = append(u.ticked, x)
 		u.say(t("ticked", "t", cut(x.text, 40)), toastFor)
@@ -1619,8 +1701,9 @@ func (u *ui) untick() {
 	x := u.ticked[n-1]
 	u.tells("tick", map[string]any{"id": x.matter, "key": x.item, "event": "drop"}, u.words.T("tickNot"), func() {
 		u.ticked = slices.DeleteFunc(u.ticked, func(y tickOf) bool { return y.item == x.item && y.matter == x.matter })
-		if u.view == "matter" && u.matter == x.matter {
-			u.wantRow = itemKey(x.item)
+		if u.view == "matter" && (u.matter == x.matter || u.matter == homeAll) {
+			u.wantRow = x.row
+			u.stale()
 		}
 		u.say(u.words.T("unticked", "t", cut(x.text, 40)), noteFor)
 	})
@@ -1644,11 +1727,14 @@ func (u *ui) seeAll() {
 // pinIt keeps the chosen row in sight, or takes it away again. Without a row
 // it opens the box for words of the person.
 func (u *ui) pinIt() {
+	h, t := u.chosenHalt(), u.words.T
 	m := u.matterBy(u.matter)
+	if h != nil && u.asksPage() { // on the page of all of them the question knows its matter
+		m = u.matterBy(h.matter)
+	}
 	if u.view != "matter" || m == nil || u.link == nil {
 		return
 	}
-	h, t := u.chosenHalt(), u.words.T
 	pinned := func() { u.say(t("pinned"), noteFor) }
 	switch {
 	case h != nil && h.pin != nil:
@@ -1740,7 +1826,7 @@ func (u *ui) matterColumn(g *grid, x, y, w, h int) {
 		top, room = top+n, room-n
 	}
 	foot := 0
-	if (asking || u.restOn && u.matterBy(u.matter) != nil) && room >= 8 { // the line that opens the rest, or folds it
+	if (asking || u.restOn) && room >= 8 { // the line that opens the rest, or folds it
 		foot = 2
 		room -= foot
 	}
@@ -1766,7 +1852,7 @@ func (u *ui) matterColumn(g *grid, x, y, w, h int) {
 		chips = 0
 	}
 	if n := box + chips; box > 0 {
-		u.askPane(g, x, top+room-n, w, n)
+		u.askPane(g, x, top+room+foot-n, w, n)
 		room -= n + 1
 	}
 	if foot > 0 {
@@ -1775,7 +1861,7 @@ func (u *ui) matterColumn(g *grid, x, y, w, h int) {
 	// The name, and what belongs to it. What is wrong goes before the words
 	// that only explain the signs.
 	at := x
-	if !u.listed && u.matter != homeAll { // the way up, for a finger too
+	if !u.listed && (u.matter != homeAll || u.restOn) { // the way up, for a finger too
 		z := u.zone("up", u.back)
 		ink := p.Mut
 		if u.hot(z) {
@@ -1820,7 +1906,7 @@ func (u *ui) matterColumn(g *grid, x, y, w, h int) {
 	}
 	if on >= 0 && !u.stay { // the chosen row is in sight, with a line of air where there is one
 		h := pg.halts[on]
-		if home := u.matter == homeAll || u.matter == homeRest; home && h.top+h.rows-room > u.down {
+		if u.atHome() && h.top+h.rows-room > u.down {
 			u.down = h.top - 1 // a matter that would be cut at the foot goes to the top, so that none stands there without its name
 		}
 		u.down = min(max(u.down, h.top+h.rows-room), max(h.top-1, 0)) // of a row that is too tall the head is in sight
@@ -1843,13 +1929,17 @@ func (u *ui) matterColumn(g *grid, x, y, w, h int) {
 	if u.matter != homeAll && u.matter != homeRest {
 		for i := range pg.halts {
 			h := &pg.halts[i]
+			key := h.key
+			if h.item != nil {
+				key = itemKey(h.matter, h.item.ID)
+			}
 			switch {
-			case !h.fresh || u.sighted[h.key] || strings.HasPrefix(h.key, "a:"): // the news of a card is read on the card
+			case !h.fresh || u.sighted[key] || strings.HasPrefix(key, "a:"): // the news of a card is read on the card
 			case h.rows > 0 && h.top >= u.down && h.top < u.down+room:
 				if u.sighted == nil {
 					u.sighted = map[string]bool{}
 				}
-				u.sighted[h.key] = true
+				u.sighted[key] = true
 			default:
 				left++
 				below += btoi(h.rows > 0 && h.top >= u.down+room)
@@ -1901,6 +1991,13 @@ func (u *ui) matterScreen() (s agent.Screen, chosen *agent.Row) {
 		for _, m := range u.matters() {
 			s.Rows = append(s.Rows, rowOf(m))
 		}
+		if a := u.asked(); a != nil {
+			group := ""
+			if m := u.matterOf(a); m != nil {
+				group = m.Title
+			}
+			return s, askRow(a, group)
+		}
 		if h := u.chosenHalt(); h != nil {
 			if m := u.matterBy(h.matter); m != nil {
 				r := rowOf(m)
@@ -1912,7 +2009,7 @@ func (u *ui) matterScreen() (s agent.Screen, chosen *agent.Row) {
 	s.Note = strings.TrimSpace(m.Title + ": " + m.Now)
 	for i := range m.Items {
 		x := &m.Items[i]
-		if x.Done {
+		if x.Done || x.Asks() { // a question stands with the decisions
 			continue
 		}
 		r := agent.Row{Key: x.ID, Kind: x.Kind, Title: x.Text, Who: x.Who, Group: m.Title, Now: cell.Cut(x.Body, 1200), Link: x.URL, When: x.Due}
@@ -1927,11 +2024,16 @@ func (u *ui) matterScreen() (s agent.Screen, chosen *agent.Row) {
 	for _, a := range u.asksOf(m) {
 		s.Rows = append(s.Rows, agent.Row{Key: a.ID, Kind: "decision", Title: a.Question, Group: m.Title, State: agent.ForYou})
 	}
-	r := rowOf(m)
 	if a := u.asked(); a != nil { // the question that is open on its page
-		r = agent.Row{Key: a.ID, Kind: "decision", Title: a.Question, Group: m.Title, State: agent.ForYou, Mate: a.Agent, Context: a.Context, Choices: choices(a)}
+		return s, askRow(a, m.Title)
 	}
+	r := rowOf(m)
 	return s, &r
+}
+
+// askRow is an open question for the agent, with all that it says.
+func askRow(a *model.Ask, group string) *agent.Row {
+	return &agent.Row{Key: a.ID, Kind: "decision", Title: a.Question, Group: group, State: agent.ForYou, Mate: a.Agent, Context: a.Context, Choices: choices(a)}
 }
 
 // matterStrip is the line above a card that says which matter it belongs to

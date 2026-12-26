@@ -468,6 +468,7 @@ kbd{font:11px/1 var(--mono);opacity:.62;margin-left:8px}
 .ask.fold.o .chev{transform:rotate(90deg)}
 .what+.what{margin-top:6px}
 .what b{font-weight:550;color:var(--ink)}
+.what.body{white-space:pre-wrap;color:var(--ink)}
 .what.due{color:var(--you)}
 .what.fail{color:var(--bad)}
 .what.say{margin-top:12px}

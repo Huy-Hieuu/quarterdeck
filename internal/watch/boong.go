@@ -407,7 +407,8 @@ func (u *ui) status(g *grid, x, y, w int) {
 	p, t, s := u.p, u.words.T, u.snap
 	list, end := u.open(), x+w
 	news := only(list, true)
-	n, todo, stuck, now := len(list)-len(news), u.matterWaits(), len(u.stuck()), u.now().Unix()
+	n, stuck, now := len(list)-len(news), len(u.stuck()), u.now().Unix()
+	index := len(u.matters()) > 0
 	b := look{At: bold}
 	if w >= 60 {
 		x = g.Text(x, y, "quarterdeck", p.Ink, b) + 3
@@ -447,49 +448,36 @@ func (u *ui) status(g *grid, x, y, w int) {
 	}
 	// This line says how things stand, and nothing else: the pages are one key
 	// away, and a press on a number opens what it counts.
-	if n+todo > 0 {
-		l := look{}
-		toTodo := func() { u.toMatterRow(func(m *model.Matter) bool { return m.Waits() > 0 }) }
+	switch l := (look{}); {
+	case index: // the questions, and apart from them what asks nothing
+		wait := u.waiting()
+		l.Zn = u.zone("all", func() { u.openMatter(homeAll) })
+		if n = len(wait.asks); n > 0 {
+			x = g.Text(x, y, "◆ ", p.You, l)
+			x = g.Text(x, y, num(n), p.You, look{Zn: l.Zn, At: bold})
+			x = g.Text(x, y, " "+t(map[bool]string{true: "askOne", false: "askMany"}[n == 1]), p.Ink, l) + 3
+		} else {
+			x = g.Text(x, y, "✓ ", p.Done, l)
+			x = g.Text(x, y, t("askNone"), p.Ink, l) + 3
+		}
+		if k := len(wait.chores); k > 0 && w >= 60 {
+			s := "○ " + t(map[bool]string{true: "choreOne", false: "choreMany"}[k == 1], "n", num(k))
+			if x+wd(s) <= limit {
+				x = g.Text(x, y, s, p.Mut, look{Zn: u.zone("todo", func() { u.openMatter(homeAll); u.showRest() })}) + 3
+			}
+		}
+	case n > 0:
 		switch {
-		case len(u.matters()) > 0 && n > 0: // the first decision that waits
-			l.Zn = u.zone("all", func() {
-				for _, a := range u.open() {
-					if !a.Unread {
-						u.hop(a.ID)
-						return
-					}
-				}
-			})
-		case len(u.matters()) > 0:
-			l.Zn = u.zone("all", toTodo)
 		case !u.narrow && u.view != "":
 			l.Zn = u.zone("all", func() { u.toSection("") })
 		default: // there is no list beside the card: this opens it
 			l.Zn = u.zone("all", func() { u.toggle("work") })
 		}
-		// A decision has a card with answers. What else waits in the matters
-		// is counted beside it: the two are not the same weight.
 		x = g.Text(x, y, "◆ ", p.You, l)
-		switch {
-		case n == 0:
-			x = g.Text(x, y, num(todo), p.You, look{Zn: l.Zn, At: bold})
-			x = g.Text(x, y, " "+t("mTodoOnly"), p.Ink, l)
-		default:
-			x = g.Text(x, y, num(n), p.You, look{Zn: l.Zn, At: bold})
-			x = g.Text(x, y, " "+t("waitYou"), p.Ink, l)
-			if s := t("mTodo", "n", num(todo)); todo > 0 && w >= 60 && x+2+wd(s) <= limit {
-				x = g.Text(x+2, y, s, p.You, look{Zn: u.zone("todo", toTodo)})
-			}
-		}
-		x += 3
+		x = g.Text(x, y, num(n), p.You, look{Zn: l.Zn, At: bold})
+		x = g.Text(x, y, " "+t("waitYou"), p.Ink, l) + 3
 	}
-	if k := u.newMatters(); k > 0 && w >= 60 && x+2+wd(t("mNew", "n", num(k))) <= limit {
-		z := u.zone("matters", func() { u.toMatterRow((*model.Matter).New) })
-		ink := p.Ink
-		x = g.Text(x, y, "● ", p.Done, look{Zn: z})
-		x = g.Text(x, y, t("mNew", "n", num(k)), ink, look{Zn: z}) + 3
-	}
-	if len(news) > 0 && (w >= 60 || u.countNew() == 0) && x+wd(t("nUnread", "n", num(len(news)))) <= limit { // nothing waits for it, so it is quiet
+	if len(news) > 0 && !index && (w >= 60 || u.countNew() == 0) && x+wd(t("nUnread", "n", num(len(news)))) <= limit { // nothing waits for it, so it is quiet
 		z := u.zone("unread", func() { u.hop(news[0].ID) })
 		ink := p.Mut
 		if u.hot(z) {
@@ -510,7 +498,7 @@ func (u *ui) status(g *grid, x, y, w int) {
 		x += 2
 	}
 	// What arrives never takes the place of the open card. It is one badge here.
-	if k := u.countNew(); k > 0 && !u.listed {
+	if k := u.countNew(); k > 0 && !u.listed && !index {
 		z := u.zone("new", u.toNew)
 		fade := 1 - u.part(arriving)
 		x = g.Text(x-1, y, " "+num(k)+" "+t("newOnes")+" ", paint.Mix(p.You, p.Bg, fade), look{Bg: paint.Mix(p.YouBg, p.Bg, fade), At: bold, Zn: z}) + 2
@@ -527,7 +515,7 @@ func (u *ui) status(g *grid, x, y, w int) {
 	g.Right(end, y, clock, p.Mut, look{})
 	g.Zone(right-1, y, wd(clock)+1, 2, u.zone("help", func() { u.help = true })) // a finger has no "?" key
 	// The time of the last look is there only where it has room.
-	if c, ink, do := u.checkedText(now); c != "" && (w >= 60 || u.reloading || u.newer) && right-wd(c)-2 >= x-1 {
+	if c, ink, do := u.checkedText(now); c != "" && (w >= 60 && !index || u.reloading || u.newer) && right-wd(c)-2 >= x-1 {
 		l := look{}
 		if do != nil {
 			if l.Zn = u.zone("reload", do); u.hot(l.Zn) {
@@ -544,6 +532,7 @@ func (u *ui) status(g *grid, x, y, w int) {
 	case down != "" && room >= wd(down)+2:
 		x = g.Text(x, y, "◌ ", p.Faint, look{})
 		g.Text(x, y, down, p.Faint, look{})
+	case index: // the first words said how it stands
 	case n+stuck > 0 && w >= 60 && room >= wd(t("restOk")):
 		g.Text(x, y, t("restOk"), p.Mut, look{})
 	case n+stuck == 0 && len(s.Agents) > 0:

@@ -274,10 +274,12 @@ func (u *ui) openFoundMatter(r found) bool {
 	hit := u.sel
 	u.openMatter(m.ID)
 	u.fromFind, u.foundAt = true, hit
+	stops := of(u.waiting().asks, m)
+	asks := slices.IndexFunc(stops, func(s stop) bool { x := s.source(); return x != nil && x.ID == r.item })
 	switch {
 	case r.item == "":
-	case slices.ContainsFunc(u.stopsOf(m), func(s stop) bool { return s.item != nil && s.item.ID == r.item }): // it opens
-		u.sel, u.rowKey = 0, itemKey(r.item)
+	case asks >= 0: // it opens
+		u.sel, u.rowKey = 0, stops[asks].key()
 	default: // it stands with the rest of the matter, maybe behind a fold
 		u.restOn = true
 		find := func() int {
@@ -293,7 +295,7 @@ func (u *ui) openFoundMatter(r found) bool {
 			u.say(u.words.T("foundOver"), toastFor)
 			break
 		}
-		u.sel, u.rowKey = at, itemKey(r.item) // the page finds the row again by what it shows
+		u.sel, u.rowKey = at, itemKey(m.ID, r.item) // the page finds the row again by what it shows
 	}
 	return true
 }

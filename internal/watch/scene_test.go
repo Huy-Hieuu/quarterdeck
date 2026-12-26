@@ -37,9 +37,7 @@ type stage struct {
 	*ui
 	clock time.Time
 	fleet *demo.Fleet
-	// matters keeps the matters of the demo in what is fed.
-	matters bool
-	w, h    int // the screen between two keys
+	w, h  int // the screen between two keys
 }
 
 func newStage(t *testing.T, lang, theme string) *stage { return stageWith(t, lang, theme, false) }
@@ -49,8 +47,8 @@ func matterStage(t *testing.T, lang, theme string) *stage { return stageWith(t, 
 
 func stageWith(t *testing.T, lang, theme string, matters bool) *stage {
 	cfg := config.Default()
-	cfg.Lang = lang
-	s := &stage{T: t, clock: time.Date(2026, 12, 24, 14, 19, 0, 0, time.Local), fleet: demo.New(cfg), matters: matters, w: 110, h: 32}
+	cfg.Lang, cfg.Matters.Off = lang, !matters
+	s := &stage{T: t, clock: time.Date(2026, 12, 24, 14, 19, 0, 0, time.Local), fleet: demo.New(cfg), w: 110, h: 32}
 	if matters { // wide enough for the list beside a middle of full width
 		s.w, s.h = 170, 50
 	}
@@ -67,9 +65,6 @@ func stageWith(t *testing.T, lang, theme string, matters bool) *stage {
 func (s *stage) feed(change func(*model.Snapshot)) {
 	snap := s.fleet.Snapshot(s.clock)
 	snap.Can.Ask, snap.Can.Forward, snap.Can.Switch, snap.Can.Preset, snap.Can.Clear, snap.Can.Login = true, true, true, true, true, true
-	if !s.matters { // the scenes of a config that names none
-		snap.Matters, snap.Pins = nil, nil
-	}
 	if s.bare {
 		snap.Sessions = nil
 	}
