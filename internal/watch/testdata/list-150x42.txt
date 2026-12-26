@@ -27,16 +27,16 @@
                                │                                                                                     │ spare      hết phiên đăng nhập
   Chưa đọc                     │   2   Một phần khách                                                                │ 1 reset hết 05:59, còn 16 giờ
     Trang thanh toán mới 2 giờ │       Agent bật cho một phần mười khách, chọn ngẫu nhiên.                           │ · studio
-    Khôi phục thử từ    23 giờ │       Được     Biết khách dùng ra sao                                               │
-    kho mới                    │       Mất      Có lỗi thì khách nhìn thấy                                           │ d Lịch
-                               │       Đổi lại  Một nút bật tắt, về như cũ trong một phút                            │ 19:30 Gọi Mia về hợp đồng
-                               │                                                                                     │ Mai   Chốt bảng giá mùa đông
-                               │   3   Tất cả                                                                        │ Mai   Dùng reset để dành của
-                               │                                                                     PgDn đọc tiếp ↓ │       lab
-                               │  1 Nhân viên   2 Một phần khách   3 Tất cả   /c Chốt                                │ T2 28/12 Hạn nộp bản beta lên
-                               │ ╭─ Nhắn shop-api ─────────────────────────────────────────────────────────────────╮ │       store
-                               │ │ Lời của bạn tới thẳng shop-api. Chưa chốt gì cả.                                │ │
-                               │ ╰─────────────────────────────────────────────────────────────────────────────────╯ │
+    Khôi phục thử từ    23 giờ │       Được     Biết khách dùng ra sao                                               │ login: spare đã hết, lab
+    kho mới                    │       Mất      Có lỗi thì khách nhìn thấy                                           │ ~27/12
+                               │       Đổi lại  Một nút bật tắt, về như cũ trong một phút                            │
+                               │                                                                                     │ d Lịch
+                               │   3   Tất cả                                                                        │ 19:30 Gọi Mia về hợp đồng
+                               │                                                                     PgDn đọc tiếp ↓ │ Mai   Chốt bảng giá mùa đông
+                               │  1 Nhân viên   2 Một phần khách   3 Tất cả   /c Chốt                                │ Mai   Dùng reset để dành của
+                               │ ╭─ Nhắn shop-api ─────────────────────────────────────────────────────────────────╮ │       lab
+                               │ │ Lời của bạn tới thẳng shop-api. Chưa chốt gì cả.                                │ │ T2 28/12 Hạn nộp bản beta lên
+                               │ ╰─────────────────────────────────────────────────────────────────────────────────╯ │       store
                                │                                                  3 ghi chú của agent, không cần bạn │
 
                                  1-9 chọn   a-z trao đổi   Tab xem trước   ↑ ↓ thẻ   ⌫ hoàn tác   / lệnh   ? phím

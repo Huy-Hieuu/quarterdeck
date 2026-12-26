@@ -39,6 +39,8 @@ type Fleet struct {
 	on       map[string]string // the presets that were picked, by session
 	asked    time.Time         // when the screen first knew of the last switch
 	changed  func()
+	signing  *signing             // the invented login that was started last
+	signed   map[string]time.Time // the accounts that were logged in to again, and when
 	cleared  map[string]time.Time // the tasks a mate was asked to clear, and when
 	born     time.Time            // the first picture: what was said to the person does not get younger
 }
@@ -292,6 +294,7 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 		{Name: "spare", NoLogin: true},
 	}
 	named(accounts)
+	f.logins(accounts, now)
 	for i := range accounts {
 		a := &accounts[i]
 		if used := min(reset[a.Name], a.Resets); used > 0 { // a saved reset fills it at once

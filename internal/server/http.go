@@ -172,6 +172,7 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 	})
 	post("/api/tick", func(w http.ResponseWriter, r *http.Request, b body) { told(w, h.tick(b.ID, b.Key, b.Event == "drop")) })
 	post("/api/clear", func(w http.ResponseWriter, r *http.Request, b body) { h.clearTasks(w, b.Tasks) })
+	post("/api/login", func(w http.ResponseWriter, r *http.Request, b body) { h.signIn(w, b.Event, b.ID) })
 	if d, ok := h.feed.(DemoSwitch); ok {
 		post("/api/demo", func(w http.ResponseWriter, r *http.Request, b body) {
 			h.mu.Lock()

@@ -142,8 +142,8 @@ func (u *ui) home(g *grid) {
 	}
 	if l.sw > 0 {
 		u.side(g, l.sx, 2, l.sw, H-4)
-	} else if u.view == "" {
-		u.ending(g, l.cx, 1, l.cw)
+	} else {
+		u.ending(g, l.cx, 1, l.cw, 1)
 	}
 	u.grips(g, l, 2, H-4)
 	if u.toast != "" {
@@ -159,18 +159,35 @@ func (u *ui) home(g *grid) {
 
 // ending names a saved reset that is over within a day: it is seen without
 // opening anything.
-func (u *ui) ending(g *grid, x, y, w int) bool {
+// The logins that end stand beside them, or below in the second of most rows.
+// It returns how many rows it took.
+func (u *ui) ending(g *grid, x, y, w, most int) int {
 	if down, _ := u.quotaDown(); down {
-		return false
+		return 0
 	}
-	s := u.words.Ending(u.snap.Accounts, u.now().Unix(), w-2)
-	if s == "" {
-		return false
+	now, list := u.now().Unix(), u.snap.Accounts
+	resets, logins := u.words.Ending(list, now, w-2), u.words.Logins(list, now, w-2)
+	var rows []string
+	switch {
+	case resets == "" || logins == "":
+		if s := resets + logins; s != "" {
+			rows = []string{s}
+		}
+	case most > 1:
+		rows = []string{resets, logins}
+	default:
+		if room := w - 5 - wd(logins); wd(u.words.Ending(list, now, room)) > room { // names without days
+			logins = u.words.Logins(list, now, 0)
+		}
+		room := w - 5 - wd(logins)
+		rows = []string{cut(u.words.Ending(list, now, room), room) + " · " + logins}
 	}
 	z := u.zone("ending", func() { u.toggle("quota") })
-	g.Text(x, y, "▲", u.p.You, look{Zn: z})
-	g.Text(x+2, y, cut(s, w-2), u.p.You, look{At: bold, Zn: z})
-	return true
+	for i, s := range rows {
+		g.Text(x, y+i, "▲", u.p.You, look{Zn: z})
+		g.Text(x+2, y+i, cut(s, w-2), u.p.You, look{At: bold, Zn: z})
+	}
+	return len(rows)
 }
 
 // phone is the same in one column, with the ring at its foot. A low window or
@@ -183,7 +200,11 @@ func (u *ui) phone(g *grid) {
 	u.askBeside, u.listed, u.footH = false, false, g.H-view
 	if u.view == "matter" {
 		u.status(g, 1, 0, W-2)
-		u.matterColumn(g, 1, 2, W-2, view-2)
+		top := 2
+		if !u.short {
+			top = max(top, 1+u.ending(g, 1, 1, W-2, 1+btoi(view > 30)))
+		}
+		u.matterColumn(g, 1, top, W-2, view-top)
 		return
 	}
 	if u.view != "" {
@@ -196,8 +217,9 @@ func (u *ui) phone(g *grid) {
 	}
 	if !u.short || u.current() == nil {
 		u.status(g, 1, 0, W-2)
-		if y = 1; u.ending(g, 1, 1, W-2) || view > 30 {
-			y = 2
+		y = 1 + u.ending(g, 1, 1, W-2, 1+btoi(view > 30))
+		if view > 30 {
+			y = max(y, 2)
 		}
 	}
 	u.talkColumn(g, 1, y, W-2, view-y)
@@ -251,6 +273,11 @@ func (u *ui) cardKeys() []hint {
 				list = []hint{list[0], {"⏎", t("accMove"), "move:open", func() { u.openSession(u.among) }}, {"←", t("accAll"), "accounts:back", u.back}}
 			default:
 				list = []hint{list[0], {"⏎", t("accOpen"), "accounts:open", func() { u.accountsKey("enter") }}, list[1]}
+			}
+		}
+		if u.view == "quota" {
+			if a := u.loginAt(); a != nil && u.canLogin(a) {
+				list = slices.Insert(list, 1, hint{"/k", u.loginWord(a), "login", func() { u.login(u.loginAt()) }})
 			}
 		}
 		if u.view == "fleet" && u.withCrew() {

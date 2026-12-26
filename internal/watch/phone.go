@@ -184,16 +184,39 @@ func (u *ui) quotaColumn(g *grid, x, y, w, h int) {
 		}
 		list = append(list, u.text(s, w, p.Ink, 0), gap(1))
 	}
-	columns := u.limitRows(w)
-	for i := range u.snap.Accounts {
-		a := &u.snap.Accounts[i]
+	columns, accounts := u.limitRows(w), u.accounts(0)
+	top, end, n := 0, 0, 0
+	for _, p := range list {
+		n += p.rows
+	}
+	u.sel = min(u.sel, len(accounts)-1)
+	for i := range accounts {
+		a := &accounts[i]
 		dead := down || !a.Known
 		var under []line
+		login := u.loginRows(a, w, num(i))
+		// row draws an account that can be chosen, with its login below it.
+		row := func(rows int, draw func(g *grid, y int, l look)) {
+			all := rows + len(login.lines)
+			if u.sel == i {
+				top, end = n, n+all
+			}
+			n += all + 1
+			list = append(list, piece{all, func(g *grid, y int) {
+				l := u.ground(g, y, w, all, u.sel == i, true, "account:"+num(i), func() { u.sel = i })
+				draw(g, y, l)
+				if len(login.lines) > 0 {
+					login.draw(g, 1, y+rows, l)
+				}
+			}}, gap(1))
+		}
 		if a.NoLogin {
-			list = append(list, piece{2, func(g *grid, y int) {
-				end := g.Text(1, y, cut(a.Name, w/2), p.Mut, look{At: bold})
-				g.Right(w+1, y, cut(t("loginGone"), w-end), p.You, look{})
-			}})
+			row(1, func(g *grid, y int, l look) {
+				l.At = bold
+				e := g.Text(1, y, cut(a.Name, w), p.Mut, l)
+				l.At = 0
+				g.Text(e, y, cut(address(a), w+1-e), p.Mut, l)
+			})
 			continue
 		}
 		if a.Resets > 0 {
@@ -209,7 +232,7 @@ func (u *ui) quotaColumn(g *grid, x, y, w, h int) {
 				limits = append(limits, l)
 			}
 		}
-		list = append(list, piece{len(limits) + len(under) + 2, func(g *grid, y int) {
+		row(len(limits)+len(under)+1, func(g *grid, y int, l look) {
 			word, ink := u.forecast(a), p.Mut
 			switch {
 			case dead:
@@ -217,15 +240,21 @@ func (u *ui) quotaColumn(g *grid, x, y, w, h int) {
 			case a.Low:
 				ink = p.You
 			}
-			at := g.Text(1, y, cut(a.Name, w-wd(word)-1), p.Ink, look{At: bold})
-			g.Right(w+1, y, cut(word, w-at), ink, look{})
+			l.At = bold
+			at := g.Text(1, y, cut(a.Name, w-wd(word)-1), p.Ink, l)
+			l.At = 0
+			at = g.Text(at, y, cut(address(a), w-wd(word)-at), p.Mut, l)
+			g.Right(w+1, y, cut(word, w-at), ink, l)
 			for i, l := range limits {
 				u.limit(g, 1, y+1+i, columns, a, l)
 			}
 			for i, l := range under {
 				g.Text(1, y+1+len(limits)+i, l.text, l.ink, look{At: l.at})
 			}
-		}})
+		})
 	}
-	u.column(g, x, y, w, h, list)
+	if u.sel >= 0 {
+		u.keep(top, end, h)
+	}
+	u.column(g, x, y, w, h, list[:len(list)-1])
 }

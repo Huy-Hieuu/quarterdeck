@@ -1,5 +1,6 @@
  ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt    14:19
  ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
+ ▲ login: spare đã hết, lab ~27/12
  ‹ Corner Shop · Mia: “Ký xong tôi gửi…  Esc
  ◆ shop-api · đợi 2 giờ                2 / 7▐
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
@@ -8,7 +9,7 @@
    trước?                                   ▐
                                             ▐
    Bối cảnh                                 ▐
-   Nhân viên và khách tìm đơn hàng cũ theo  ▐
+   Nhân viên và khách tìm đơn hàng cũ theo
    tên hoặc số đơn. Tìm kiếm cũ mất tám
    giây, bản mới mất một giây. Ví dụ gõ
    "Lan, tháng 5" là ra ngay cả bốn đơn.
@@ -25,7 +26,6 @@
             ▸ Đơn hàng
             ▲ Lỗi thì khách thấy
   3         Tất cả ▸ Tìm kiếm mới
-            ▸ Đơn hàng   ▲ Không còn bản cũ
                                    còn nữa ↓
   1 Nhân…   2 Một p…   3 Tất cả   /c Chốt
  ╭─ Nhắn shop-api ─────────────────────────╮

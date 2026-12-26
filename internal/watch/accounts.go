@@ -200,8 +200,14 @@ func (u *ui) sessionAt() *model.Session {
 // keepSession remembers the chosen account and session. What it returns finds
 // them again in the next snapshot: a key must never open another row.
 func (u *ui) keepSession() func() {
-	if u.view != "quota" || !u.withSessions() || u.sel < 0 {
+	if u.view != "quota" || u.sel < 0 {
 		return func() {}
+	}
+	if !u.withSessions() {
+		a := u.loginAt()
+		return func() {
+			u.sel = slices.IndexFunc(u.accounts(0), func(x model.Account) bool { return a != nil && x.ID == a.ID && x.Name == a.Name })
+		}
 	}
 	list, id := u.accountList(), ""
 	a := list[u.accountAt(list)]
@@ -547,16 +553,15 @@ func (u *ui) accountPane(g *grid, x, y, w, h int, list []model.Account, at int) 
 				limits = append(limits, l)
 			}
 		}
-		under, ui := "", p.Mut
+		under := ""
 		switch {
 		case a.ID == nobody:
 			under = t("accNobodyWhy")
-		case a.NoLogin:
-			under, ui = t("accLogin"), p.You
-		case len(limits) == 0:
+		case !a.NoLogin && len(limits) == 0:
 			under = t("unknown")
 		}
-		rows := 1 + len(limits) + btoi(under != "")
+		login := u.loginRows(a, w, num(i))
+		rows := 1 + len(limits) + btoi(under != "") + len(login.lines)
 		if i == at {
 			top, end = n, n+rows
 		}
@@ -582,13 +587,17 @@ func (u *ui) accountPane(g *grid, x, y, w, h int, list []model.Account, at int) 
 			l.At = bold
 			e := g.Text(1, y, cut(a.Name, w-wd(right)-wd(star)-1), ink, l)
 			l.At = 0
+			e = g.Text(e, y, cut(address(a), w-e-wd(right)-wd(star)), p.Mut, l)
 			g.Text(e, y, star, p.Done, l)
 			g.Right(w+1, y, right, p.Mut, l)
 			for j, x := range limits {
 				u.limit(g, 1, y+1+j, columns, a, x)
 			}
 			if under != "" {
-				g.Text(1, y+1, cut(under, w), ui, l)
+				g.Text(1, y+1, cut(under, w), p.Mut, l)
+			}
+			if len(login.lines) > 0 {
+				login.draw(g, 1, y+rows-len(login.lines), l)
 			}
 		}}, gap(1))
 	}
@@ -621,7 +630,7 @@ func (u *ui) sessionPane(g *grid, x, y, w, h int, a *model.Account) {
 		}
 	}})
 	if a.NoLogin {
-		add(u.text(t("accLoginLong"), w, p.You, 0))
+		add(u.text(t("accLoginLong"), w, p.Mut, 0))
 	} else if a.Known {
 		ink := p.Mut
 		if a.Low {
@@ -635,6 +644,23 @@ func (u *ui) sessionPane(g *grid, x, y, w, h int, a *model.Account) {
 			add(u.text(u.words.Resets(a), w, ink, at))
 			if a.Expiring > 0 {
 				add(u.text(u.words.Until(a, now), w, ink, at))
+			}
+		}
+	}
+	if login := u.loginRows(a, min(w, 60), "pane"); len(login.lines) > 0 {
+		add(gap(1))
+		if u.canLogin(a) && a.Sign.Email != "" && !waits(a) { // who is expected, before the page opens
+			add(piece{1, func(g *grid, y int) {
+				e := g.Text(1, y, "/k ", p.Key, look{At: bold})
+				g.Text(e, y, cut(t("login")+" "+t("loginAs", "e", a.Sign.Email), w+1-e), p.Ink, look{})
+			}})
+		}
+		add(piece{len(login.lines), func(g *grid, y int) { login.draw(g, 1, y, look{}) }})
+		if s := a.Sign; s != nil && !a.NoLogin && !waits(a) {
+			if s.Guess {
+				add(u.text(t("loginGuess"), w, p.Faint, 0))
+			} else if s.Ends == 0 {
+				add(u.text(t("loginSilent"), w, p.Faint, 0))
 			}
 		}
 	}

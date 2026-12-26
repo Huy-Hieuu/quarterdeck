@@ -60,6 +60,7 @@ func parseRex(b []byte) ([]Block, error) {
 // QuotaOptions name and hide accounts.
 type QuotaOptions struct {
 	Omp, Axi []string
+	DB       string // of omp, for the dates of the logins
 	Names    map[string]string
 	Hide     []string
 	Timeout  time.Duration
@@ -92,6 +93,9 @@ func Quota(ctx context.Context, o QuotaOptions) ([]model.Account, []Login, error
 		}
 		return nil, nil, a.err
 	}
+	if a.err == nil { // after the command, which may have renewed a token
+		dated(a.acc, grants(ctx, o.DB, o.Timeout))
+	}
 	var logins []Login
 	for _, x := range a.acc {
 		if !x.NoLogin && !slices.ContainsFunc(logins, func(l Login) bool { return l.ID == x.ID }) {
@@ -105,6 +109,7 @@ type account struct {
 	model.Account
 	provider, email string
 	login           Login
+	credential      int64 // its number in the file of omp
 }
 
 var providerName = map[string]string{
@@ -195,6 +200,7 @@ func parseOmp(b []byte) ([]account, error) {
 				Account string `json:"accountId"`
 				Email   string `json:"email"`
 				Org     string `json:"orgId"`
+				OrgName string `json:"orgName"`
 				Project string `json:"projectId"`
 				ID      int64  `json:"credentialId"`
 			} `json:"metadata"`
@@ -207,14 +213,9 @@ func parseOmp(b []byte) ([]account, error) {
 			} `json:"resetCredits"`
 		} `json:"reports"`
 		// The logins that can not be renewed. A report of one of them is old.
-		Gone []struct {
-			ID       int64  `json:"id"`
-			Provider string `json:"provider"`
-			Account  string `json:"accountId"`
-			Email    string `json:"email"`
-			Org      string `json:"orgId"`
-			Project  string `json:"projectId"`
-		} `json:"disabledCredentials"`
+		Gone []lost `json:"disabledCredentials"`
+		// The logins without a report. One that was refused has to be made again.
+		Mute []lost `json:"accountsWithoutUsage"`
 	}
 	if err := json.Unmarshal(b, &v); err != nil {
 		return nil, errors.New("answer is not readable")
@@ -235,6 +236,10 @@ func parseOmp(b []byte) ([]account, error) {
 		a := account{provider: provider(r.Provider), email: m.Email}
 		a.ID, a.Provider = pinID(r.Provider, m.Account, m.Email, m.Org, m.Project), a.provider
 		a.login = Login{ID: a.ID, Provider: r.Provider, Email: m.Email, Org: m.Org}
+		a.credential = m.ID
+		if m.Email != "" || m.Account != "" { // else it is a key
+			a.Sign = &model.Sign{Provider: r.Provider, Email: m.Email, Org: m.OrgName, OrgID: m.Org}
+		}
 		for _, l := range r.Limits {
 			if l.Scope.Tier != "" || l.Amount.Remaining == nil {
 				continue // a limit of one model is not the limit of the account
@@ -255,13 +260,37 @@ func parseOmp(b []byte) ([]account, error) {
 		a.Expiring = min(a.Expiring, a.Resets)
 		out = append(out, a)
 	}
+	for _, g := range v.Mute {
+		if g.Refused && g.Type == "oauth" {
+			v.Gone = append(v.Gone, g)
+		}
+	}
 	for _, g := range v.Gone {
 		if k := (who{g.Provider, g.Email, g.Org}); g.Email == "" || !have[k] { // else the person signed in again
 			have[k] = true
-			out = append(out, account{Account: model.Account{ID: pinID(g.Provider, g.Account, g.Email, g.Org, g.Project), Provider: provider(g.Provider), NoLogin: true}, provider: provider(g.Provider), email: g.Email})
+			a := account{Account: model.Account{ID: pinID(g.Provider, g.Account, g.Email, g.Org, g.Project), Provider: provider(g.Provider), NoLogin: true}, provider: provider(g.Provider), email: g.Email, credential: g.ID}
+			if g.Type == "" || g.Type == "oauth" {
+				a.Sign = &model.Sign{Provider: g.Provider, Email: g.Email, Org: g.OrgName, OrgID: g.Org, At: g.Since / 1000, Ends: g.Ended / 1000}
+			}
+			out = append(out, a)
 		}
 	}
 	return out, nil
+}
+
+// lost is a login that does not work any more, in the words of omp.
+type lost struct {
+	ID       int64  `json:"id"`
+	Provider string `json:"provider"`
+	Type     string `json:"type"`
+	Account  string `json:"accountId"`
+	Email    string `json:"email"`
+	Org      string `json:"orgId"`
+	OrgName  string `json:"orgName"`
+	Project  string `json:"projectId"`
+	Ended    int64  `json:"disabledAtMs"`
+	Since    int64  `json:"authorizedAt"`
+	Refused  bool   `json:"usageAuthRejected"`
 }
 
 // limit notes one limit of the whole account: the session or the week it is,

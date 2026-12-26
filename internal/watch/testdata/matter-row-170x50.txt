@@ -26,14 +26,14 @@
                                  ┃▎✓ Bánh chanh là ảnh đầu trang.                                                           7 phút   ┃ spare          hết phiên đăng nhập
                                  ┃▎✓ Trang đặt bánh chỉ hiện sáu loại bánh, không phải cả danh sách.                       41 phút   ┃ 1 reset hết 05:59, còn 16 giờ ·
                                  │                                                                                                   │ studio
-                                 │ Đợi người khác                                                                                    │
-                                 │ ◌ Dana gửi giờ mở cửa của tiệm bên sông                                                  2 ngày   │ d Lịch
-                                 │ ◌ Dana chụp lại ảnh bánh óc chó dưới ánh sáng ngày                                      49 phút   │ 19:30 Gọi Mia về hợp đồng
-                                 │                                                                                                   │ Mai   Chốt bảng giá mùa đông
-                                 │ Ghi nhớ                                                                                           │ Mai   Dùng reset để dành của lab
-                                 │ ▪ Thứ Năm bánh mùa đông của Dana bắt đầu bán                                                      │ T2 28/12 Hạn nộp bản beta lên
-                                 │ ↗ trang đặt bánh như Dana đã xem                                                git.example.com   │       store
-                                 │                                                                                                   │
+                                 │ Đợi người khác                                                                                    │ login: spare đã hết, lab ~27/12
+                                 │ ◌ Dana gửi giờ mở cửa của tiệm bên sông                                                  2 ngày   │
+                                 │ ◌ Dana chụp lại ảnh bánh óc chó dưới ánh sáng ngày                                      49 phút   │ d Lịch
+                                 │                                                                                                   │ 19:30 Gọi Mia về hợp đồng
+                                 │ Ghi nhớ                                                                                           │ Mai   Chốt bảng giá mùa đông
+                                 │ ▪ Thứ Năm bánh mùa đông của Dana bắt đầu bán                                                      │ Mai   Dùng reset để dành của lab
+                                 │ ↗ trang đặt bánh như Dana đã xem                                                git.example.com   │ T2 28/12 Hạn nộp bản beta lên
+                                 │                                                                                                   │       store
                                  │                                                                                                   │
                                  │                                                                                                   │
                                  │                                                                                                   │

@@ -265,29 +265,33 @@ func (u *ui) quotaPage(g *grid, x, y, w, h int) {
 		g.Text(x, y, cut(t("noQuota"), w), p.Mut, look{})
 		return
 	}
-	end := y + h
+	var out []piece
+	top, end, n := 0, 0, 0
+	add := func(k piece) { out, n = append(out, k), n+k.rows }
 	down, since := u.quotaDown()
 	if down {
 		s := t("sourceDown", "n", "quota")
 		if since > 0 {
 			s += " " + t("since", "t", u.words.When(since, now, false))
 		}
-		g.Text(x, y, "✕", p.Bad, look{})
-		g.Text(x+2, y, cut(s, w-2), p.Ink, look{})
-		y += 2
+		add(piece{2, func(g *grid, y int) {
+			g.Text(1, y, "✕", p.Bad, look{})
+			g.Text(3, y, cut(s, w-2), p.Ink, look{})
+		}})
 	}
 	// The session, the week, and on the right how fast it went and whether it
 	// lasts. The names of the columns stand once, above them.
 	const aside = 17
 	nw := u.accountNames(13) + 1
 	cw := max(14, min(34, (w-nw-aside-6)/2))
-	at := [2]int{x + nw, x + nw + cw + 3}
+	at := [2]int{1 + nw, 1 + nw + cw + 3}
 	gx := at[1] + cw + 3
-	for i, key := range []string{"session", "week"} {
-		g.Text(at[i], y, t("limit:"+key), p.Mut, look{})
-	}
-	g.Text(gx, y, cut(t("lastHours", "n", "12"), x+w-gx), p.Faint, look{})
-	y++
+	add(piece{1, func(g *grid, y int) {
+		for i, key := range []string{"session", "week"} {
+			g.Text(at[i], y, t("limit:"+key), p.Mut, look{})
+		}
+		g.Text(gx, y, cut(t("lastHours", "n", "12"), 1+w-gx), p.Faint, look{})
+	}})
 	list := u.accounts(0)
 	u.sel = min(u.sel, len(list)-1)
 	for i := range list {
@@ -295,72 +299,83 @@ func (u *ui) quotaPage(g *grid, x, y, w, h int) {
 		rows, limits := 3, say.Limits(a)
 		switch {
 		case a.NoLogin:
-			rows = 1
+			rows = 0
 		case limits[2] != nil:
 			rows = 4
 		}
-		if y+rows > end {
-			break
+		login := u.loginRows(a, w-nw, num(i))
+		own := rows
+		rows += len(login.lines)
+		if u.sel == i {
+			top, end = n, n+rows
 		}
-		z := u.zone("account:"+num(i), func() {
-			if u.sel == i {
-				u.sel = -1
-			} else {
-				u.sel = i
-			}
-		})
-		switch {
-		case u.sel == i:
-			g.Fill(x-1, y, w+2, rows, p.Sel, z)
-			for j := range rows {
-				g.Set(x-1, y+j, "▎", p.Run, look{})
-			}
-		case u.hot(z):
-			g.Fill(x-1, y, w+2, rows, p.Raise, z)
-		default:
-			g.Zone(x-1, y, w+2, rows, z)
-		}
-		u.markRow(g, x-1, y, w+2, rows, a.Name)
-		if a.NoLogin {
-			g.Text(x, y, cut(a.Name, nw-1), p.Mut, look{At: bold})
-			g.Text(at[0], y, cut(t("loginGone"), w-nw), p.You, look{})
-			y += 2
-			continue
-		}
-		g.Text(x, y, cut(a.Name, nw-1), p.Ink, look{At: bold})
-		if down || !a.Known {
-			u.meter(g, at[0], y, cw-5, 0, p.Line2, 0)
-			g.Text(at[0]+cw-4, y, t("unknown"), p.Mut, look{})
-		} else {
-			for i, l := range limits[:2] {
-				if l == nil {
-					g.Text(at[i], y, "-", p.Faint, look{})
-					continue
+		add(piece{rows, func(g *grid, y int) {
+			l := u.ground(g, y, w, rows, u.sel == i, true, "account:"+num(i), func() {
+				if u.sel == i {
+					u.sel = -1
+				} else {
+					u.sel = i
 				}
-				u.meter(g, at[i], y, cw-5, u.limitLeft(a, l), 0, 0)
-				s, ink, strong := u.limitValue(a, l)
-				g.Right(at[i]+cw, y, s, ink, look{At: strong})
-				g.Text(at[i], y+1, cut(u.fullAgain(l, cw), cw), p.Mut, look{})
+			})
+			u.markRow(g, 0, y, w+2, rows, a.Name)
+			if len(login.lines) > 0 {
+				login.draw(g, at[0], y+own, l)
+				if a.Sign != nil && !waits(a) { // who is expected, before the page opens
+					e := max(at[1], at[0]+wd(login.lines[0].text)+2)
+					g.Text(e, y+own, cut(a.Sign.Email, gx-2-e), p.Mut, l)
+				}
 			}
-			if l := limits[2]; l != nil {
-				s, ink, strong := u.limitValue(a, l)
-				g.Text(g.Text(at[0], y+3, t("limit:other")+" "+s, ink, look{At: strong}), y+3, "  "+u.fullAgain(l, cw), p.Mut, look{})
+			ink := p.Ink
+			if a.NoLogin {
+				ink = p.Mut
 			}
-			u.graph(g, gx, y, 14, 2, taken(a, 28), func(v float64) color { return p.Amount(1 - v) })
-			ink, at := p.Ink, paint.Attr(0)
-			if a.Low {
-				ink, at = p.Bad, bold
+			g.Text(1, y, cut(a.Name, nw-1), ink, look{At: bold})
+			if !a.NoLogin {
+				u.quotaRow(g, y, w, a, limits, at, gx, cw, down)
 			}
-			g.Text(gx, y+2, cut(u.forecast(a), x+w-gx), ink, look{At: at})
-		}
-		n, until := u.words.Saved(a, now, gx-2-at[0])
-		ink, strong := u.resetInk(a)
-		if a.Resets == 0 {
-			ink = p.Faint
-		}
-		g.Text(at[0], y+2, cut(strings.TrimSpace(n+" "+until), gx-2-at[0]), ink, look{At: strong})
-		y += rows + 1
+		}})
+		add(gap(1))
 	}
+	if u.sel >= 0 {
+		u.keep(top, end, h)
+	}
+	u.column(g, x, y, w, h, out[:len(out)-1])
+}
+
+// quotaRow is what is left of an account, beside its name.
+func (u *ui) quotaRow(g *grid, y, w int, a *model.Account, limits [3]*say.Limit, at [2]int, gx, cw int, down bool) {
+	p, t, now := u.p, u.words.T, u.now().Unix()
+	if down || !a.Known {
+		u.meter(g, at[0], y, cw-5, 0, p.Line2, 0)
+		g.Text(at[0]+cw-4, y, t("unknown"), p.Mut, look{})
+	} else {
+		for i, l := range limits[:2] {
+			if l == nil {
+				g.Text(at[i], y, "-", p.Faint, look{})
+				continue
+			}
+			u.meter(g, at[i], y, cw-5, u.limitLeft(a, l), 0, 0)
+			s, ink, strong := u.limitValue(a, l)
+			g.Right(at[i]+cw, y, s, ink, look{At: strong})
+			g.Text(at[i], y+1, cut(u.fullAgain(l, cw), cw), p.Mut, look{})
+		}
+		if l := limits[2]; l != nil {
+			s, ink, strong := u.limitValue(a, l)
+			g.Text(g.Text(at[0], y+3, t("limit:other")+" "+s, ink, look{At: strong}), y+3, "  "+u.fullAgain(l, cw), p.Mut, look{})
+		}
+		u.graph(g, gx, y, 14, 2, taken(a, 28), func(v float64) color { return p.Amount(1 - v) })
+		ink, at := p.Ink, paint.Attr(0)
+		if a.Low {
+			ink, at = p.Bad, bold
+		}
+		g.Text(gx, y+2, cut(u.forecast(a), 1+w-gx), ink, look{At: at})
+	}
+	n, until := u.words.Saved(a, now, gx-2-at[0])
+	ink, strong := u.resetInk(a)
+	if a.Resets == 0 {
+		ink = p.Faint
+	}
+	g.Text(at[0], y+2, cut(strings.TrimSpace(n+" "+until), gx-2-at[0]), ink, look{At: strong})
 }
 
 // fullAgain says when a limit is full again, in w cells when that is possible.
@@ -1370,6 +1385,9 @@ func (u *ui) keysPage(g *grid) {
 		{"/b", "kBack", order('b')}, {"//", "kFind", order('/')}, {"/", "kLead", func() { u.lead = true }}}
 	if u.view == "fleet" && u.withCrew() {
 		places = slices.Insert(places, 2, row{"/k", "crewClearKey", order('k')})
+	}
+	if u.view == "quota" && u.snap.Can.Login {
+		places = slices.Insert(places, 3, row{"/k", "loginKey", order('k')})
 	}
 	screen := []row{{"", "hScreen", nil}}
 	if !u.narrow { // a phone has one width

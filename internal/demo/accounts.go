@@ -144,6 +144,103 @@ func begin() chosen {
 	return c
 }
 
+// pageTime is how long the invented person needs in the browser, which is not
+// opened.
+const pageTime = 6 * time.Second
+
+// signing is an invented login.
+type signing struct {
+	account string
+	at      time.Time
+	timer   *time.Timer
+}
+
+// CanLogin is always true: nothing real is started.
+func (f *Fleet) CanLogin() bool { return true }
+
+// Login ends well after a moment. Only the one of work ends with another
+// account, to show what the screen says then.
+func (f *Fleet) Login(_ context.Context, id string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if s := f.signing; s != nil && time.Since(s.at) < pageTime {
+		if s.account == id {
+			return nil
+		}
+		return errors.New("another login is waiting")
+	}
+	s := &signing{account: id, at: time.Now()}
+	s.timer = time.AfterFunc(pageTime+100*time.Millisecond, func() {
+		f.mu.Lock()
+		if f.signed == nil {
+			f.signed = map[string]time.Time{}
+		}
+		if f.signing == s && id != "work" {
+			f.signed[id] = s.at
+		}
+		changed := f.changed
+		f.mu.Unlock()
+		if changed != nil {
+			changed()
+		}
+	})
+	f.signing = s
+	return nil
+}
+
+// StopLogin forgets the login that waits.
+func (f *Fleet) StopLogin() {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if s := f.signing; s != nil && s.timer.Stop() {
+		f.signing = nil
+	}
+}
+
+// logins invents how the login of each account stands. The caller holds the
+// lock.
+func (f *Fleet) logins(list []model.Account, now time.Time) {
+	ago := func(days int) int64 { return now.AddDate(0, 0, -days).Unix() }
+	for i := range list {
+		a := &list[i]
+		s := &model.Sign{Email: a.Name + "@example.com"}
+		switch a.Name {
+		case "studio": // a login of a year: its end is known
+			s.At, s.Ends = ago(30), now.AddDate(0, 0, 335).Unix()
+		case "work":
+			s.At, s.Ends, s.Guess = ago(9), ago(9-27), true
+		case "lab":
+			s.At, s.Ends, s.Guess = ago(24), ago(24-27), true
+		case "grok": // nothing says when it ends
+			s.At = ago(94)
+		case "spare":
+			s.At, s.Ends = ago(29), ago(1)
+		}
+		if at, ok := f.signed[a.Name]; ok {
+			if s.At = at.Unix(); a.Name != "grok" && a.Name != "studio" {
+				s.Ends, s.Guess = at.AddDate(0, 0, 27).Unix(), true
+			}
+			if a.Name == "spare" {
+				a.NoLogin, a.Known, a.Week = false, true, &model.Limit{Left: 100}
+			}
+		}
+		if x := f.signing; x != nil && x.account == a.Name {
+			t := &model.Try{State: model.TryWait, At: x.at.Unix(), Want: s.Email}
+			if a.Name == "grok" {
+				t.Code = "DEMO-2412"
+			}
+			if now.Sub(x.at) >= pageTime {
+				t.State, t.Code, t.At, t.As = model.TryDone, "", x.at.Add(pageTime).Unix(), s.Email
+				if a.Name == "work" {
+					t.State, t.As = model.TryOther, "home@example.com"
+				}
+			}
+			a.Try = t
+		}
+		a.Sign = s
+	}
+}
+
 // named gives the invented accounts the ids their sessions use.
 func named(list []model.Account) {
 	for i := range list {

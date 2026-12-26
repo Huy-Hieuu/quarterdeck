@@ -107,6 +107,7 @@ type Can struct {
 	Switch  bool `json:"switch,omitempty"` // move sessions to another account
 	Preset  bool `json:"preset,omitempty"` // put a session on a preset of omp
 	Clear   bool `json:"clear,omitempty"`  // ask the mates to clear tasks that are done
+	Login   bool `json:"login,omitempty"`  // log in to an account again
 	Ask     bool `json:"ask"`
 	Deliver bool `json:"deliver"`
 	Undo    int  `json:"undo"`    // seconds before a reply is delivered
@@ -340,6 +341,40 @@ type Account struct {
 	Use      bool   `json:"use,omitempty"`     // runs dry while it still has a reset that ends soon: use that first
 	NoLogin  bool   `json:"noLogin,omitempty"` // its login has expired, so nothing about it is known
 	Past     []int  `json:"past,omitempty"`    // what was left, one number for each ten minutes, -1: not known
+	Sign     *Sign  `json:"sign,omitempty"`    // nil when no login of omp stands behind it
+	Try      *Try   `json:"try,omitempty"`     // the last login that was started here, for a while
+}
+
+// Sign is what is known about the login of an account. Nobody changes one that
+// was handed out.
+type Sign struct {
+	Email string `json:"email,omitempty"`
+	At    int64  `json:"at,omitempty"`    // when the person logged in
+	Ends  int64  `json:"ends,omitempty"`  // when only a new login helps, or since when; 0: nothing says so
+	Guess bool   `json:"guess,omitempty"` // Ends is worked out from At
+
+	Provider string `json:"-"` // as omp names it
+	Org      string `json:"-"`
+	OrgID    string `json:"-"`
+}
+
+// How a login that was started here goes.
+const (
+	TryWait   = "wait"   // for the person, in the browser
+	TryDone   = "done"   // signed in
+	TryOther  = "other"  // signed in, but to another account
+	TryFailed = "failed" // Why says it
+	TryLate   = "late"   // nobody finished it in time
+)
+
+// Try is one such login.
+type Try struct {
+	State string `json:"state"`
+	At    int64  `json:"at"`             // when it got this state
+	Code  string `json:"code,omitempty"` // what the page in the browser asks for
+	As    string `json:"as,omitempty"`   // the account it ended with, "" when omp named none
+	Want  string `json:"want,omitempty"` // and the one it was meant for
+	Why   string `json:"why,omitempty"`
 }
 
 // Usable reports whether a session can be moved to the account.

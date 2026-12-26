@@ -237,8 +237,7 @@ func PlainTitle(s string) string {
 	return strings.TrimLeftFunc(s, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) })
 }
 
-// Login is a signed-in account as omp knows it. The command that switches gets
-// it, the screen never does.
+// Login is a signed-in account as omp knows it, for the command that switches.
 type Login struct {
 	ID       string `json:"id"`
 	Provider string `json:"provider"`

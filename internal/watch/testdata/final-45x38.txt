@@ -1,15 +1,15 @@
  ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt    14:19
  ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
+ ▲ login: spare đã hết, lab ~27/12
  Storage · Chuyển bản sao lưu sang kho mới
  trên PROD?
  ───────────────────────────────────────────
- ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
   Hiện tại  App ▸ Sao lưu mỗi đêm ▸ Kho cũ
   1         App ▸ Sao lưu mỗi đêm ▸ Kho mới
             ✓ Rẻ bằng nửa
   2         App ▸ Sao lưu mỗi đêm
-            ▸ Kho cũ và kho mới             ▐
+            ▸ Kho cũ và kho mới
             ▲ Trả tiền cả hai kho           ▐
                                             ▐
             1 Chuyển        2 Chưa          ▐

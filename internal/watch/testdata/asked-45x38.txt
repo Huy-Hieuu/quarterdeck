@@ -1,9 +1,9 @@
  ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt    14:19
  ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
+ ▲ login: spare đã hết, lab ~27/12
  Storage · Chuyển bản sao lưu sang kho mới
  trên PROD?
  ───────────────────────────────────────────
- Nếu chưa quyết
  Hai kho cùng chạy và cùng tính tiền, 120 $
  một tháng. Hợp đồng kho cũ tự gia hạn thêm
  một năm vào ngày 31.
@@ -18,7 +18,7 @@
 
    x   Bỏ qua           0   Để sau
 
-   w   Chưa hiểu, viết lại                  ▐
+   w   Chưa hiểu, viết lại
                                             ▐
                                             ▐
                 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐

@@ -67,6 +67,8 @@ type Feed struct {
 	matters    []model.Matter
 	mattersBad int // how many matters or items of a command could not be used
 	health     map[string]model.Source
+	login      *login // the last one that was started here
+	changed    func()
 	memo       deck.Memo
 	rewrites   *rewriter
 }
@@ -115,7 +117,7 @@ func (f *Feed) adapters(now bool) []adapter {
 		}},
 		{"quota", c.Quota.Off, sec(c.Quota.Every), func(ctx context.Context) (func(), error) {
 			v, logins, err := source.Quota(ctx, source.QuotaOptions{Omp: c.Quota.OmpUsage, Axi: axi,
-				Names: c.Quota.Names, Hide: c.Quota.Hide, Timeout: sec(c.Quota.Timeout)})
+				DB: c.Quota.OmpDB, Names: c.Quota.Names, Hide: c.Quota.Hide, Timeout: sec(c.Quota.Timeout)})
 			return func() { f.accounts, f.logins = v, logins }, err
 		}},
 		{"Lavish", c.Lavish.Off, sec(c.Lavish.Every), func(ctx context.Context) (func(), error) {
@@ -320,6 +322,9 @@ func (f *Feed) Refresh(ctx context.Context, progress func(open []string)) {
 
 // Start keeps reading until ctx ends and calls changed after new facts.
 func (f *Feed) Start(ctx context.Context, changed func()) {
+	f.mu.Lock()
+	f.changed = changed
+	f.mu.Unlock()
 	f.readHomes()
 	f.readFriction()
 	for _, a := range f.adapters(false) {
@@ -480,7 +485,7 @@ func (f *Feed) Snapshot(now time.Time) *model.Snapshot {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	in := deck.Input{Now: now.Unix(), Config: f.cfg, Homes: f.homes, Blocks: f.blocks, Boards: f.boards,
-		Accounts: append([]model.Account(nil), f.accounts...), Sessions: f.told(now), Presets: f.presets, Choices: f.choices, Frictions: f.friction, Cards: f.cards, Memo: &f.memo}
+		Accounts: f.tried(now), Sessions: f.told(now), Presets: f.presets, Choices: f.choices, Frictions: f.friction, Cards: f.cards, Memo: &f.memo}
 	if f.rewrites != nil {
 		in.Rewrite = f.rewrites.get
 	}

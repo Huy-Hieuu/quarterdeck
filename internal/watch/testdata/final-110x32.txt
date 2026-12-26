@@ -1,5 +1,5 @@
  quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
-                                 ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio
+                                 ▲ 1 reset hết 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
   ↑↓ Cần bạn quyết             │ Storage · Chuyển bản sao lưu sang kho mới trên PROD?
                                │ ────────────────────────────────────────────────────────────────────────────
   Storage                      │

@@ -1,5 +1,6 @@
  ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt    14:19
  ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
+ ▲ login: spare đã hết, lab ~27/12
  ◆ data · đợi 19 giờ                   1 / 7▐
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
    Storage · Backups                        ▐
@@ -15,14 +16,13 @@
    kho mới, và cả 40 đơn đều đúng.          ▐
    Agent không được tự đổi PROD hay hợp     ▐
    đồng trả tiền.                           ▐
- ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
-                                            ▐
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+
   Hiện tại  App ▸ Sao lưu mỗi đêm ▸ Kho cũ
   1         App ▸ Sao lưu mỗi đêm ▸ Kho mới
             ✓ Rẻ bằng nửa
   2         App ▸ Sao lưu mỗi đêm
             ▸ Kho cũ và kho mới
-            ▲ Trả tiền cả hai kho
                                    còn nữa ↓
  ┏━ Chốt ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
  ┃ Gửi ngay hôm nay, nhưng ghi rõ là giá   ┃

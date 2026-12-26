@@ -27,16 +27,16 @@
   Chưa đọc                     │                                                                                     │ spare      hết phiên đăng nhập
     Trang thanh toán mới 2 giờ │                                                                                     │ 1 reset hết 05:59, còn 16 giờ
     Khôi phục thử từ    23 giờ │                                                                                     │ · studio
-    kho mới                    │                                                                                     │
+    kho mới                    │                                                                                     │ login: spare đã hết, lab
+                               │                                                                                     │ ~27/12
+                               │                                                                                     │
                                │                                                                                     │ d Lịch
                                │                                                                                     │ 19:30 Gọi Mia về hợp đồng
                                │                                                                                     │ Mai   Chốt bảng giá mùa đông
                                │                                                                                     │ Mai   Dùng reset để dành của
-                               │                                                                                     │       lab
-                               │                                                                                     │ T2 28/12 Hạn nộp bản beta lên
-                               │ ╭─ Nhắn first mate ───────────────────────────────────────────────────────────────╮ │       store
-                               │ │ Lời của bạn tới thẳng first mate. Chưa chốt gì cả.                              │ │
-                               │ ╰─────────────────────────────────────────────────────────────────────────────────╯ │
+                               │ ╭─ Nhắn first mate ───────────────────────────────────────────────────────────────╮ │       lab
+                               │ │ Lời của bạn tới thẳng first mate. Chưa chốt gì cả.                              │ │ T2 28/12 Hạn nộp bản beta lên
+                               │ ╰─────────────────────────────────────────────────────────────────────────────────╯ │       store
                                │                                                  3 ghi chú của agent, không cần bạn │
 
                                  1-9 chọn   a-z trao đổi   Tab xem trước   ↑ ↓ thẻ   ⌫ hoàn tác   / lệnh   ? phím
