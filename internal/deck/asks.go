@@ -361,10 +361,14 @@ func Fold(list []model.Ask, now int64, cards bool) []model.Ask {
 		sort.SliceStable(list, func(i, j int) bool { return list[i].Fold == "" && list[j].Fold != "" })
 		return list
 	}
-	var top, old, closed []model.Ask
+	var own, top, old, closed []model.Ask
 	for _, a := range list {
 		switch a.Fold {
 		case "":
+			if a.Matter != "" { // it stands in its matter, however many there are
+				own = append(own, a)
+				continue
+			}
 			top = append(top, a)
 		case "old":
 			old = append(old, a)
@@ -391,5 +395,5 @@ func Fold(list []model.Ask, now int64, cards bool) []model.Ask {
 			top[i].Fold = "more"
 		}
 	}
-	return slices.Concat(top, old, closed)
+	return slices.Concat(top, own, old, closed)
 }

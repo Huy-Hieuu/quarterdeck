@@ -19,6 +19,7 @@ func matters(now time.Time, lang string, calm bool) []model.Matter {
 	const m, h, day = time.Minute, time.Hour, 24 * time.Hour
 	clients, own := in("Clients", "Khách hàng"), in("Own work", "Việc riêng")
 	you := in("you", "bạn")
+	num := func(n float64) *float64 { return &n }
 
 	dana := model.Matter{ID: "dana", Title: "Dana Cakes", Group: clients, With: "Dana", Match: []string{"Dana Cakes"},
 		Now:  in("Dana chose six cake photos for the order page. The opening hours of her third shop are still missing.", "Dana đã chọn sáu ảnh bánh cho trang đặt bánh. Còn thiếu giờ mở cửa của tiệm thứ ba."),
@@ -31,7 +32,13 @@ func matters(now time.Time, lang string, calm bool) []model.Matter {
 			{ID: "d-said-1", Kind: model.ItemSaid, Who: "Dana", At: ago(33 * m), Text: in("“Here are the six photos. The walnut cake is new this winter.”", "“Đây là sáu tấm ảnh. Bánh óc chó là món mới mùa đông này.”")},
 			{ID: "d-draft", Kind: model.ItemDraft, At: ago(6 * m), Text: in("Answer to Dana about the photos", "Câu trả lời Dana về ảnh"),
 				Body: in("Thank you, Dana. The lemon cake is at the top now.\n\nThe other five follow in the order you sent them, and each one has its name under the photo.\n\nOne thing is still missing: when is the shop by the river open on Sundays?",
-					"Cảm ơn Dana. Bánh chanh đã đứng đầu trang.\n\nNăm bánh còn lại theo đúng thứ tự chị gửi, tên bánh nằm ngay dưới mỗi ảnh.\n\nCòn thiếu một điều: tiệm bên sông mở cửa giờ nào vào Chủ nhật?")},
+					"Cảm ơn Dana. Bánh chanh đã đứng đầu trang.\n\nNăm bánh còn lại theo đúng thứ tự chị gửi, tên bánh nằm ngay dưới mỗi ảnh.\n\nCòn thiếu một điều: tiệm bên sông mở cửa giờ nào vào Chủ nhật?"),
+				Ask: &model.Question{Kind: model.AskSend, Q: in("Send Dana the answer about the photos?", "Gửi Dana câu trả lời về ảnh?"), To: in("Dana, by email", "Dana, qua email"),
+					Options: []model.Choice{
+						{Label: in("Send it", "Gửi"), Then: in("Dana has it in a minute", "Dana nhận được ngay"), Reply: in("send the answer about the photos", "gửi câu trả lời về ảnh"), Recommended: true},
+						{Label: in("Change it first", "Sửa trước"), Then: in("nothing is sent yet", "chưa gửi gì"), Reply: in("do not send the answer about the photos, I change it first", "chưa gửi câu trả lời về ảnh, tôi sửa trước")}},
+					Because: in("She asked this morning, and it is the last thing she waits for.", "Chị ấy hỏi từ sáng, và chỉ còn đợi câu này."),
+					Undo:    model.UndoNo, Risk: in("a message that is sent stays sent", "gửi rồi không rút được")}},
 			{ID: "d-dec-1", Kind: model.ItemDecided, At: ago(41 * m), Text: in("The order page shows six cakes, not the whole list.", "Trang đặt bánh chỉ hiện sáu loại bánh, không phải cả danh sách.")},
 			{ID: "d-dec-2", Kind: model.ItemDecided, At: ago(7 * m), Text: in("The lemon cake is the first photo.", "Bánh chanh là ảnh đầu trang.")},
 			{ID: "d-wait-1", Kind: model.ItemOthers, Who: "Dana", At: ago(2 * day), Text: in("sends the opening hours of the shop by the river", "gửi giờ mở cửa của tiệm bên sông")},
@@ -50,6 +57,18 @@ func matters(now time.Time, lang string, calm bool) []model.Matter {
 			{ID: "s-sent-1", Kind: model.ItemSent, Who: you, Mine: true, At: ago(3 * h), Text: in("Sent Mia the contract, page 3 is hers to sign", "Gửi Mia hợp đồng, trang 3 để chị ký")},
 			{ID: "s-wait-1", Kind: model.ItemOthers, Who: "Mia", At: ago(58 * m), Text: in("names the products of nine photos", "ghi tên sản phẩm cho chín tấm ảnh")},
 			{ID: "s-dec-1", Kind: model.ItemDecided, At: ago(28 * h), Text: in("The shop page starts with the old checkout.", "Trang cửa hàng ra mắt với trang thanh toán cũ.")},
+			{ID: "s-search", Kind: model.ItemYou, At: ago(5 * h), Text: in("Which plan for the search? The small one is slow above 2,000 orders a day.", "Chọn gói nào cho máy tìm kiếm? Gói nhỏ chậm khi quá 2.000 đơn mỗi ngày."),
+				Ask: &model.Question{Kind: model.AskChoose, Q: in("Which plan for the search?", "Chọn gói nào cho máy tìm kiếm?"),
+					Options: []model.Choice{
+						{Label: in("Middle plan", "Gói vừa"), Then: in("$45 a month", "45 $ mỗi tháng"), Reply: in("the middle plan for the search", "máy tìm kiếm: gói vừa"), Recommended: true, Value: num(5000), Gain: in("twice what the holidays need", "dư gấp đôi mức cần ngày lễ")},
+						{Label: in("Small plan", "Gói nhỏ"), Then: in("$20 a month", "20 $ mỗi tháng"), Reply: in("the small plan for the search", "máy tìm kiếm: gói nhỏ"), Value: num(2000), Lose: in("500 orders a day too few in the holidays", "ngày lễ thiếu khoảng 500 đơn mỗi ngày")},
+						{Label: in("Large plan", "Gói lớn"), Then: in("$110 a month", "110 $ mỗi tháng"), Reply: in("the large plan for the search", "máy tìm kiếm: gói lớn"), Value: num(8000), Lose: in("most of it is never used", "phần lớn không dùng tới")}},
+					Measure: in("orders a day", "đơn mỗi ngày"), Need: 2500,
+					Because: in("Enough for the holidays, at less than half the price of the large one.", "Đủ cho ngày lễ, chưa bằng nửa giá gói lớn."),
+					Undo:    model.UndoYes, Risk: in("another plan takes 10 minutes", "đổi gói mất 10 phút"),
+					About:  in("The search shows a product while its name is typed. Today there are 1,300 orders a day.", "Máy tìm kiếm hiện món hàng khi khách đang gõ tên. Hôm nay có 1.300 đơn mỗi ngày."),
+					Unsure: in("The number of the large plan is worked out, not measured.", "Số của gói lớn là tính ra, chưa đo.")}},
+			{ID: "s-sign", Kind: model.ItemYou, At: ago(4 * h), Due: in("Friday", "thứ Sáu"), Do: in("Sign page 3 of the contract", "Ký trang 3 của hợp đồng"), Text: in("Print page 3 of the contract, sign it and send Mia a photo of it", "In trang 3 của hợp đồng, ký rồi gửi ảnh cho Mia")},
 			{ID: "s-date", Kind: model.ItemDate, At: ago(3 * h), Due: in("in 2 days, 17:00", "2 ngày nữa, 17:00"), Text: in("the signed contract is due", "hạn nhận hợp đồng đã ký")},
 		}}
 	shop.At, shop.Seen = ago(58*m), ago(3*h)
@@ -84,6 +103,8 @@ func matters(now time.Time, lang string, calm bool) []model.Matter {
 			{ID: "n-wait-2", Kind: model.ItemOthers, Who: "Ana", At: ago(5 * h), Text: in("asks her gardeners which months are the busy ones", "hỏi các thợ vườn tháng nào bận nhất")},
 			{ID: "n-dec-1", Kind: model.ItemDecided, At: ago(6 * h), Text: in("One page for each month, not one long list.", "Mỗi tháng một trang, không phải một danh sách dài.")},
 			{ID: "n-dec-2", Kind: model.ItemDecided, At: ago(5 * h), Text: in("Plant names in plain words, the Latin name small beside them.", "Tên cây viết bằng lời thường, tên Latin nhỏ bên cạnh.")},
+			{ID: "n-print", Kind: model.ItemYou, At: ago(7 * h), Text: in("Change the print shop for the calendar? The old one was late twice in November, the new one costs 8 % more and delivers the same day, and nobody has seen a page of it yet. To agree, reply \"change the print shop\".",
+				"Đổi nhà in cho cuốn lịch không? Nhà in cũ trễ 2 lần trong tháng 11, nhà mới đắt hơn 8 % nhưng giao trong ngày, và chưa ai xem tờ in nào của họ. Đồng ý thì nhắn \"đổi nhà in\".")},
 			{ID: "n-date", Kind: model.ItemDate, At: ago(7 * h), Due: in("in 2 days, 15:00", "2 ngày nữa, 15:00"), Text: in("look through the calendar with Ana", "xem cuốn lịch cùng Ana")},
 		}}
 	norling.At, norling.Seen = ago(5*h), ago(4*h)

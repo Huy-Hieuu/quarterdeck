@@ -49,7 +49,11 @@ func TestWatchMatters(t *testing.T) {
 	p.write(".config/quarterdeck/config.json", string(b))
 	s := terminal(t, 170, 50, p.env, "watch")
 	// The first look is where "new" starts from: nothing shouts on day one.
+	s.see("All questions", "3 questions for you", "Bakery", "Answer about the photos", "Ship the cart?")
+	s.press(".")
 	s.see("Overview", "nothing new since you looked", "Bakery", "Dana chose six cake photos.", "Garden", "Ship the cart?")
+	s.press(".")
+	s.see("Draft, not sent")
 	s.press("\x1b[B") // the first matter
 	s.see("Draft, not sent", "Answer about the photos", "1 said last", "1 decided", "whole matter")
 	s.press(".")
@@ -90,8 +94,10 @@ func TestWatchMatters(t *testing.T) {
     {"id": "s2", "kind": "said", "who": "Dana", "text": "Great, send it over.", "at": %d}`, now)))
 	p.write("matters.json", strings.Replace(p.read("matters.json"), fmt.Sprintf(`"with": "Dana", "at": %d`, now-300), fmt.Sprintf(`"with": "Dana", "at": %d`, now), 1))
 	s = terminal(t, 170, 50, p.env, "watch")
-	s.see("Overview", "1 with news", "Dana: Great, send it over.")
-	s.press("\x1b[B")
+	s.see("All questions", "1 with news")
+	s.press(".")
+	s.see("Overview", "Dana: Great, send it over.")
+	s.press("\x1b[C\r") // its first row is the matter with news
 	s.see("No question waits for you.", "● 1 new")
 	s.press(".")
 	s.see("★", "Dana Great, send it over.")
@@ -113,20 +119,20 @@ func TestWatchMatters(t *testing.T) {
 func TestWatchDemoMatters(t *testing.T) {
 	p := withMatters(newPlace(t, nil))
 	s := terminal(t, 170, 50, p.env, "watch", "--demo")
-	s.see("Overview", "2 with news", "Dana Cakes", "Corner Shop", "3 quiet")
+	s.see("All questions", "9 questions for you", "2 things to do yourself", "2 with news", "Dana Cakes", "Corner Shop", "3 quiet")
 	s.press("\x1b[B") // Dana Cakes: its question is open with its answers
 	s.see("Send the offer to Dana?", "recommended", "1 2 3 answer")
 	time.Sleep(900 * time.Millisecond) // the key that opens a question is never also its answer
 	s.press("1")
-	s.see("6 waiting for you  +1 to do", "Copied: send", "Draft, not sent") // the next one is open
+	s.see("8 questions for you", "Copied: send", "To Dana, by email", "Cannot be taken back") // the next one is open
 	s.press("\x7f")
-	s.see("7 waiting for you  +1 to do", "1 2 3 answer")
+	s.see("9 questions for you", "1 2 3 answer")
 	s.press("/v") // the whole card, and back to where it belongs
 	s.see("Dana Cakes · Dana: “The lemon cake goes first")
 	s.press("\x1b")
 	s.see("1 2 3 answer")
 	s.press("\x1b")
-	s.see("Overview")
+	s.see("All questions", "Dana Cakes")
 	s.press("\x03")
 	s.back("0")
 }

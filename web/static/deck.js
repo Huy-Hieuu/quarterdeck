@@ -189,7 +189,7 @@ function card(a) {
   return `<article class="ask open${S.fresh ? ' in' : ''}" data-ask="${esc(a.id)}" tabindex="-1" aria-label="${esc(a.q)}">
   <p class="whose">${ic('you')}<b>${esc(a.agent)}</b><span>${a.since ? t('waitsAge', {t: span(N.now - a.since)}) : ''}</span>${all.length > 1 ? `<span class="mono">${all.indexOf(a) + 1} / ${all.length}</span>` : ''}</p>
   <div class="opens"><p class="about">${project(a)}${a.name && a.name !== a.project ? ` · ${esc(a.name)}` : ''}</p><h2>${brk(a.q)}</h2>
-  ${a.what ? `<p class="what">${brk(a.what)}</p>` : ''}${a.waits ? `<p class="what"><b>${t('onHold')}:</b> ${esc(a.waits)}</p>` : ''}
+  ${a.body ? `<p class="what body">${esc(a.body)}</p>` : ''}${a.by ? `<p class="what due">${t('answerBy')} ${esc(a.by)}</p>` : ''}${a.what ? `<p class="what">${brk(a.what)}</p>` : ''}${a.waits ? `<p class="what"><b>${t('onHold')}:</b> ${esc(a.waits)}</p>` : ''}
   ${a.due > N.now ? `<p class="what due">${t('answerBy')} ${esc(when(a.due, N.now))}</p>` : ''}
   ${links.length || a.raw ? `<div class="goes">${links.map(l => `<a class="go" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${linkName({url: l.url, label: /^[#\w.-]{1,40}$/.test(l.label) || l.label.length < 30 ? l.label : t('open')})}${OUT}</a>`).join('')}${a.raw ? `<button class="go" data-raw>${S.raw[a.id] ? t('hideRecord') : t('record')}</button>` : ''}</div>` : ''}
   ${S.raw[a.id] ? `<pre class="raw">${esc(a.raw)}${a.cut ? `\n[${t('cutText')}]` : ''}</pre>` : ''}</div>
@@ -486,7 +486,7 @@ async function decide(a, text, kind) {
     render(); toast(t('err')[r?.err] || t('err').net);
   });
   if (!await copied) toast(t('copyFail') + ': ' + cut(text, 60), true);
-  else if (S.mine[id]?.answer || dec(id)?.answer) toast(kind ? t(kind + 'Done') + (send ? '' : '. ' + t('copied')) : (send ? t('sending') : t('copied')) + ': ' + cut(text, 28), true, send ? N.can.undo : 6);
+  else if (S.mine[id]?.answer || dec(id)?.answer) toast(kind ? t(kind + 'Done') + (send ? '' : '. ' + t('copied')) : (send ? t('sending') : t('copied')) + ': ' + cut(text, 28), true, send ? N.can.undo * (dec(id)?.form?.undo === 'no' ? 3 : 1) : 6);
 }
 // a card comes back as it was left
 function restore(b) {

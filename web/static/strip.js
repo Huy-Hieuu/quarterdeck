@@ -170,7 +170,7 @@ const ACT = {
     const A = [...D.open, ...(S.more ? D.more : [])], at = A.indexOf(a), n = A[at + 1] || A[at - 1], send = N.can.deliver, ok = send || await copy(reply);
     a.answer = {text: reply, at: N.now, state: send ? 'pending' : 'copied', kind}; if (kind) a.fold = 'answered'; past.push({id});
     S.open = S.anim = n ? n.id : null;
-    toast(kind && ok ? t(kind + 'Done') : (send ? t('sending') : ok ? t('copied') : t('copyFail')) + ': ' + cut(reply, 30), send ? '' : t('pasteTo', {a: a.agent}), send ? N.can.undo : 7); draw(); focusOpen();
+    toast(kind && ok ? t(kind + 'Done') : (send ? t('sending') : ok ? t('copied') : t('copyFail')) + ': ' + cut(reply, 30), send ? '' : t('pasteTo', {a: a.agent}), send ? N.can.undo * (a.form?.undo === 'no' ? 3 : 1) : 7); draw(); focusOpen();
     const r = await post('answer', {id, rev: a.rev, text: reply, kind});
     if (!r || r.err) { reopen(a); past = past.filter(p => p.id !== id); if (r?.err) S.open = null; toast(t('err')[r?.err] || t('err').net); draw(); }
   },

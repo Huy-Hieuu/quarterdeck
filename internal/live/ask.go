@@ -149,6 +149,12 @@ func (d Deliverer) Deliver(ctx context.Context, a model.Ask, x model.Answer) err
 	if x.Kind != "" { // skip or rewrite
 		in["kind"] = x.Kind
 	}
+	if a.Matter != "" { // where it was asked, and the message that a yes sends
+		in["matter"], in["item"] = a.Matter, a.Item
+		if a.Body != "" {
+			in["body"] = a.Body
+		}
+	}
 	if a.Talk != "" { // what was said before the decision
 		in["context"] = a.Talk
 	}

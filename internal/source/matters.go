@@ -59,7 +59,8 @@ type matterFile struct {
 		At    stamp `json:"at"`
 		Items []struct {
 			model.Item
-			At stamp `json:"at"`
+			At  stamp           `json:"at"`
+			Ask json.RawMessage `json:"ask"` // read apart: one odd question must not cost the file
 		} `json:"items"`
 	} `json:"matters"`
 }
@@ -105,9 +106,16 @@ func Matters(b []byte) (list []model.Matter, bad int, err error) {
 		for _, raw := range in.Items {
 			x := raw.Item
 			x.At = int64(raw.At)
+			asks := len(raw.Ask) > 0 && string(raw.Ask) != "null"
+			if q := new(model.Question); asks && json.Unmarshal(raw.Ask, q) == nil {
+				x.Ask = q
+			}
 			if !item(&x) || ids[x.ID] {
 				bad++
 				continue
+			}
+			if asks && x.Ask == nil && x.Waits() { // its words stay, as a line without answers
+				bad++
 			}
 			ids[x.ID] = true
 			m.Items = append(m.Items, x)
@@ -172,7 +180,88 @@ func item(x *model.Item) bool {
 	if x.Text == "" {
 		x.Text = x.URL
 	}
+	x.Do = oneLine(x.Do)
+	if x.Ask != nil && (!x.Waits() || !question(x.Ask, x.Body)) {
+		x.Ask = nil
+	}
+	if x.Ask != nil || x.Kind != model.ItemYou {
+		x.Do = ""
+	}
+	if x.Text == "" && x.Ask != nil {
+		x.Text = x.Ask.Q
+	}
+	if x.Text == "" {
+		x.Text = x.Do
+	}
 	return x.ID != "" && x.Text != ""
+}
+
+// maxChoices is how many answers have a digit.
+const maxChoices = 9
+
+// question makes the parts of a question fit to be shown, and reports whether
+// a person can answer it. Nothing is guessed: two that are recommended are
+// none, a number without the others is none, and a message nobody can read is
+// not one to send.
+func question(q *model.Question, message string) bool {
+	q.Q, q.Because, q.Risk, q.Measure, q.To = oneLine(q.Q), oneLine(q.Because), oneLine(q.Risk), oneLine(q.Measure), oneLine(q.To)
+	q.Changed, q.About, q.Unsure = oneLine(q.Changed), oneLine(q.About), oneLine(q.Unsure)
+	history := q.History
+	q.History = nil
+	for _, s := range history[:min(len(history), maxItems)] {
+		if s = oneLine(s); s != "" {
+			q.History = append(q.History, s)
+		}
+	}
+	switch q.Kind {
+	case model.AskChoose, model.AskYesNo, model.AskApprove, model.AskSend:
+	default:
+		q.Kind = model.AskChoose
+	}
+	if q.Undo != model.UndoYes && q.Undo != model.UndoNo {
+		q.Undo = ""
+	}
+	if q.Q == "" || len(q.Options) == 0 || len(q.Options) > maxChoices || q.Kind == model.AskSend && message == "" {
+		return false
+	}
+	first, best, counted := -1, 0, q.Need > 0 && q.Measure != ""
+	replies := map[string]bool{}
+	for i := range q.Options {
+		o := &q.Options[i]
+		o.Label, o.Then, o.Reply, o.Gain, o.Lose = oneLine(o.Label), oneLine(o.Then), body(o.Reply), oneLine(o.Gain), oneLine(o.Lose)
+		if o.Reply == "" {
+			o.Reply = o.Label
+		}
+		if o.Label == "" || replies[o.Reply] { // two answers that say the same cannot be told apart
+			return false
+		}
+		replies[o.Reply] = true
+		if o.Recommended {
+			best++
+			first = i
+		}
+		counted = counted && o.Value != nil && *o.Value >= 0
+	}
+	if best > 1 {
+		first = -1
+	}
+	for i := range q.Options {
+		q.Options[i].Recommended = i == first
+		if !counted {
+			q.Options[i].Value = nil
+		}
+	}
+	if first > 0 { // its digit is always the 1
+		o := q.Options[first]
+		q.Options = slices.Insert(slices.Delete(q.Options, first, first+1), 0, o)
+	}
+	if first < 0 {
+		q.Because = ""
+	}
+	if !counted {
+		q.Need, q.Measure = 0, ""
+	}
+	return true
 }
 
 func oneLine(s string) string {

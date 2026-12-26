@@ -24,7 +24,7 @@ export function closely(a, N) {
   const about = [a.name !== a.project && a.name, a.agent, a.since && t('waitsAge', {t: span(N.now - a.since)})].filter(Boolean);
   return `<div class="page closely"><p class="about">${project(a)}${about.map(s => ` · ${esc(s)}`).join('')}</p><h1>${brk(a.q)}</h1>
   ${flows(a) ? lanes(a).replaceAll('<button ', '<div ').replaceAll('</button>', '</div>') : a.pic ? `<h2>${t('asIs')}</h2>${see(-1)}` : ''}
-  ${a.what ? `<p class="what">${brk(a.what)}</p>` : ''}${say('onHold', a.waits)}${say('suggests', a.recommend)}
+  ${a.body ? `<p class="what body">${esc(a.body)}</p>` : ''}${a.what ? `<p class="what">${brk(a.what)}</p>` : ''}${say('onHold', a.waits)}${say('suggests', a.recommend)}
   ${a.opts?.length ? `<h2>${t('choices')}<span class="mono">${a.opts.length}</span></h2><ol>${a.opts.map((o, i) => `<li><b>${i + 1} ${esc(o.l)}</b>${o.rec ? `<small class="s-done">${t('recommended')}</small>` : ''}${o.d ? `<p>${esc(cap(o.d))}</p>` : ''}${o.why ? `<p>${esc(cap(o.why))}</p>` : ''}${a.pic?.choices[i] ? see(i) : ''}</li>`).join('')}</ol>` : ''}
   ${a.links?.length ? `<div class="goes">${a.links.map(link).join('')}</div>` : ''}
   ${a.thread?.length ? `<h2>${t('talkName')}</h2><div class="thread">${turns(a, N)}</div>` : ''}

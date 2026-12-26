@@ -1,50 +1,50 @@
- quarterdeck   ◆ 7 đợi bạn  +1 việc trong các mạch   ● 2 mạch có tin mới   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                                            kiểm 14:17  14:19
+ quarterdeck   ◆ 9 câu đợi bạn   ○ 2 việc bạn tự làm   ✕ 1 kẹt                                                                                                      14:19
+                                           ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
+  Có câu hỏi                             │ ◆ Dana Cakes · Khách hàng · Dana                                                                            đổi 6 phút trước │
+                                         │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+  ≡ Tất cả                             9 │                                                                                                                              │
+                                         │▎  Gửi báo giá cho Dana?                                                                                                      │
+ ▎◆ Dana Cakes                         2 │▎                                                                                                                             │
+  ◆ Corner Shop                        3 │▎   1   Gửi                Agent gửi PDF cho Dana từ hộp thư của bạn trong     nên chọn                                       │
+  ◆ Shop App                           1 │▎                          một phút.                                                                                          │
+  ◆ Norling                            1 │▎   2   Lùi ngày bắt đầu   Agent lùi ngày bắt đầu một tuần rồi cho bạn xem                                                    │
+  ◆ Storage                            2 │▎                          PDF mới.                                                                                           │
+                                         │▎   3   Đọc trước          PDF mở ra ở đây, chưa gửi gì.                                                                      │
+  ● 2 mạch có tin mới                    │▎                                                                                                                             │
+  ● 2 chưa đọc                           │▎  ★ Báo giá trả lời đủ những gì Dana hỏi, và tới tay cô ấy kịp lúc.                                                          │
+  ○ 3 mạch đang yên                      │▎  ↶ Gửi: Gửi rồi không lấy lại được, chỉ gửi bản sửa                                                                         │
+                                         │                                                                                                                              │
+                                         │ ◇ Gửi Dana câu trả lời về ảnh?                → Gửi !                                                                        │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         ┃                                                                                                                              ‹
+                                         ┃                                                                                                                              ‹
+                                         ┃                                                                                                                              ‹
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │ . ● 5 mới · 3 vừa nói · 2 đã chốt · 2 đợi người khác · 2 ghi nhớ                                                             │
 
-  ↑↓ Mạch việc                   │ ◆ Dana Cakes · Khách hàng · Dana                                                 đổi 6 phút trước │ a Đội                   2 đang làm
-                                 │ ───────────────────────────────────────────────────────────────────────────────────────────────── │ ● first mate Release notes  studio
-  ≡ Tổng quan                ● 2 │                                                                                                   │ ● shop-api Order search       work
-                                 │▎  Gửi báo giá cho Dana?                                                                           │ ○ data Invoice export          lab
- ▎● Dana Cakes         2  6 phút │▎                                                                                                  │ ◆ mobile Store beta
-  ● Corner Shop       3  58 phút │▎   1   Gửi                Agent gửi PDF cho Dana từ hộp thư của bạn trong     nên chọn            │ ○ laptop-2 Photos
-  ◆ Shop App            1  2 giờ │▎                          một phút.                                                               │
-  ◆ Storage            2  19 giờ │▎   2   Lùi ngày bắt đầu   Agent lùi ngày bắt đầu một tuần rồi cho bạn xem                         │ q Quota
-  ○ Norling                5 giờ │▎                          PDF mới.                                                                │ studio               □ 25/12 05:59
-  ○ 3 mạch đang yên              │▎   3   Đọc trước          PDF mở ra ở đây, chưa gửi gì.                                           │ Phiên ■■■■■■■■  71%  đầy 16:30
-                                 │▎                                                                                                  │ Tuần  ■■■■■■■■  88%  đầy 16:00 T7
-  Chưa đọc                       │▎  ★ Báo giá trả lời đủ những gì Dana hỏi, và tới tay cô ấy kịp lúc.                               │
-    Trang thanh toán mới   2 giờ │▎  ↶ Gửi: Gửi rồi không lấy lại được, chỉ gửi bản sửa                                              │ lab                  □ 26/12 00:00
-    Khôi phục thử từ kho  23 giờ │                                                                                                   │ Phiên ■■■■■■■■  64%  đầy 18:00
-    mới                          │▎◇ Bản nháp, chưa gửi: Câu trả lời Dana về ảnh                                                     │ Tuần  ■■■■■■■■   8%  đầy 06:00 T2
-                                 │                                                                                                   │
-                                 │                                                                                                   │ work                 □ 28/12 00:00
-                                 │                                                                                                   │ Phiên ■■■■■■■■ 100%  đang đầy
-                                 │                                                                                                   │ Tuần  ■■■■■■■■  36%  đầy 11:00 mai
-                                 │                                                                                                   │
-                                 │                                                                                                   │ grok
-                                 │                                                                                                   │ Tuần  ■■■■■■■■  62%  đầy 09:00 CN
-                                 ┃                                                                                                   ┃
-                                 ┃                                                                                                   ┃ spare          hết phiên đăng nhập
-                                 ┃                                                                                                   ┃ 1 reset hết 05:59, còn 16 giờ ·
-                                 │                                                                                                   │ studio
-                                 │                                                                                                   │ login: spare đã hết, lab ~27/12
-                                 │                                                                                                   │
-                                 │                                                                                                   │ d Lịch
-                                 │                                                                                                   │ 19:30 Gọi Mia về hợp đồng
-                                 │                                                                                                   │ Mai   Chốt bảng giá mùa đông
-                                 │                                                                                                   │ Mai   Dùng reset để dành của lab
-                                 │                                                                                                   │ T2 28/12 Hạn nộp bản beta lên
-                                 │                                                                                                   │       store
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │ . ● 5 mới · 3 vừa nói · 2 đã chốt · 2 đợi người khác · 2 ghi nhớ                                  │
-
-                                   1 2 3 trả lời   ⏎ vì sao   → câu khác   ↑ ↓ danh sách   . cả mạch   / lệnh   ? phím
+                                           1 2 3 trả lời   ⏎ vì sao   → câu khác   ↑ ↓ danh sách   . cả mạch   / lệnh   ? phím

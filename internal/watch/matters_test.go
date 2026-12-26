@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/deck"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/state"
 	"github.com/Huy-Hieuu/quarterdeck/internal/tty"
@@ -96,14 +97,16 @@ func TestMattersAnswerWhereThingsStand(t *testing.T) {
 	if s.view != "matter" || s.matter != homeAll {
 		t.Fatalf("the start shows %q %q", s.view, s.matter)
 	}
-	s.has(t, text, "Tổng quan", "2 mạch có tin mới", "Dana Cakes", "Corner Shop", "Shop App", "Storage", "Norling", "3 mạch đang yên",
-		"Dana đã chọn sáu ảnh bánh", "Gửi báo giá cho Dana?")
-	s.press("down")
+	s.has(t, text, "◆ Tất cả", "Có câu hỏi", "2 mạch có tin mới", "Dana Cakes", "Corner Shop", "Shop App", "Storage", "Norling", "3 mạch đang yên",
+		"Gửi báo giá cho Dana?", "nên chọn", "Gửi Dana câu trả lời về ảnh?")
+	s.press(".")
+	s.has(t, s.paint(170, 50).String(), "Tổng quan", "Việc bạn tự làm 2", "Dana đã chọn sáu ảnh bánh", "Gửi báo giá cho Dana?")
+	s.press(".", "down")
 	if s.matter != "dana" {
 		t.Fatalf("down opens %q", s.matter)
 	}
 	text = s.paint(170, 50).String()
-	s.has(t, text, "Gửi báo giá cho Dana?", "nên chọn", "Bản nháp, chưa gửi", "3 vừa nói", "2 đã chốt", "2 đợi người khác", "2 ghi nhớ")
+	s.has(t, text, "Gửi báo giá cho Dana?", "nên chọn", "Gửi Dana câu trả lời về ảnh?", "3 vừa nói", "2 đã chốt", "2 đợi người khác", "2 ghi nhớ")
 	s.press(".")
 	text = s.paint(170, 50).String()
 	s.has(t, text, "Vừa nói", "Dana “Bánh chanh đứng đầu nhé, khách hỏi nó nhiều nhất.”", "bạn Hỏi ảnh nào đứng đầu",
@@ -246,9 +249,9 @@ func TestMattersKeepTheirPlace(t *testing.T) {
 	if now := order(); !slices.Equal(was, now) {
 		t.Errorf("the list moved: %v, then %v", was, now)
 	}
-	if text := s.paint(170, 50).String(); !strings.Contains(text, "3 mạch có tin mới") || !strings.Contains(text, "Ana: Danh sách cây đã xong.") {
-		t.Errorf("the news is not shown\n%s", text)
-	}
+	s.has(t, s.paint(170, 50).String(), "3 mạch có tin mới")
+	s.press(".")
+	s.has(t, s.paint(170, 50).String(), "Ana: Danh sách cây đã xong.")
 }
 
 // News never takes the screen from under the hands: only someone who was away
@@ -325,6 +328,12 @@ func TestPanesAreDragged(t *testing.T) {
 		}
 		s.touch("release", to, y)
 	}
+	if l.sw != 0 {
+		t.Fatalf("beside matters the side is there before anybody asked: %+v", l)
+	}
+	s.press("/]")
+	l = s.lay(170)
+	s.shown = s.paint(170, 50)
 	drag(l.lgrip, l.lgrip+2, 20)
 	if now := s.lay(170); now.lw != l.lw+2 || s.panes.List != l.lw+2 {
 		t.Fatalf("the list is %d after a drag of 2 from %d", now.lw, l.lw)
@@ -343,7 +352,7 @@ func TestPanesAreDragged(t *testing.T) {
 	if now := s.lay(170); now.lw != 0 || !s.panes.NoList {
 		t.Fatalf("a press on the edge did not fold the list: %+v", now)
 	}
-	if text := s.shown.String(); !strings.Contains(text, "Tổng quan") {
+	if text := s.shown.String(); !strings.Contains(text, "◆ Tất cả") {
 		t.Errorf("without the list the page is gone\n%s", text)
 	}
 	at = s.lay(170).lgrip
@@ -373,6 +382,7 @@ func TestPanesAreSizedWithKeys(t *testing.T) {
 	s := matterStage(t, "vi", "dem")
 	s.w, s.h = 200, 50
 	s.shown = s.paint(200, 50)
+	s.press("/]")
 	usual := s.lay(200)
 	s.press("/>")
 	was := s.lay(200)
@@ -413,6 +423,11 @@ func TestPartsComeWithTheWidth(t *testing.T) {
 		W          int
 		list, side bool
 	}{{100, false, false}, {118, true, false}, {140, true, false}, {170, true, true}, {240, true, true}} {
+		s.panes.WithSide = false
+		if l := s.lay(c.W); l.sw > 0 {
+			t.Errorf("at %d the side is there before anybody asked: %+v", c.W, l)
+		}
+		s.panes.WithSide = true
 		l := s.lay(c.W)
 		if (l.lw > 0) != c.list || (l.sw > 0) != c.side || l.cw < min(midLeast, c.W-2) {
 			t.Errorf("at %d: %+v", c.W, l)
@@ -432,10 +447,10 @@ func TestTheChoiceStaysOnItsRow(t *testing.T) {
 	s := matterStage(t, "vi", "dem")
 	for _, rest := range []bool{false, true} {
 		s.openMatter("dana")
-		kind := model.ItemDraft
+		kind := model.ItemYou
 		if s.press("right", "down"); rest {
 			kind = model.ItemSaid
-			s.toRow(itemKey("d-wait-1"))
+			s.toRow(itemKey("dana", "d-wait-1"))
 		}
 		h := s.chosenHalt()
 		if h == nil || h.key == "" {
@@ -445,9 +460,11 @@ func TestTheChoiceStaysOnItsRow(t *testing.T) {
 		s.feed(func(n *model.Snapshot) {
 			m := &n.Matters[slices.IndexFunc(n.Matters, func(m model.Matter) bool { return m.ID == "dana" })]
 			m.Items = append([]model.Item{{ID: "more", Kind: kind, Text: "Một dòng mới", At: s.clock.Unix()}}, m.Items...)
+			n.Asks = slices.DeleteFunc(n.Asks, func(a model.Ask) bool { return a.Matter != "" })
+			deck.Questions(n, "first mate")
 		})
 		s.paint(s.w, s.h)
-		if h := s.chosenHalt(); h == nil || h.key != key || s.sel != at+1 {
+		if h := s.chosenHalt(); h == nil || h.key != key || s.sel != at+btoi(rest) { // a new question goes under those that were there
 			t.Fatalf("the choice was on %q at %d, and is at %d", key, at, s.sel)
 		}
 	}
@@ -479,6 +496,8 @@ func TestLongNamesAreCut(t *testing.T) {
 	for _, size := range [][2]int{{170, 50}, {100, 30}, {45, 38}} {
 		s.feed(change)
 		s.openMatter(homeAll)
+		s.restOn = true
+		s.stale()
 		timed(s.paint(size[0], size[1]).String(), "all matters")
 		s.whole("long names", size[0], size[1])
 		s.openMatter("dana")
@@ -599,7 +618,7 @@ func TestAnAnswerStaysInItsMatter(t *testing.T) {
 	s.paint(170, 50)
 	s.toCard()
 	gone := map[string]bool{}
-	for n := len(s.asksOf(s.matterBy("shop"))); n > 1; n-- {
+	for n := len(of(s.waiting().asks, s.matterBy("shop"))); n > 1; n-- {
 		a := s.asked()
 		s.gives(a.ID)
 		gone[a.ID] = true
@@ -698,6 +717,7 @@ func TestOpeningACardIsNoAnswer(t *testing.T) {
 	s.openMatter("dana")
 	s.paint(170, 50)
 	s.openMatter(homeAll)
+	s.press(".")
 	y := s.rowOf([2]int{170, 50}, "Dana đã chọn sáu ảnh bánh")
 	if y < 0 {
 		t.Fatal("Dana Cakes is not on the page of all matters")
@@ -739,6 +759,7 @@ func TestOpeningACardIsNoAnswer(t *testing.T) {
 	if unread == nil {
 		t.Fatal("the demo has no answer that is not read")
 	}
+	s.press(".")
 	at := slices.IndexFunc(s.middle().halts, func(h halt) bool { return h.key == askKey(unread.ID) })
 	if at < 0 {
 		t.Fatal("the answer is not on the page of all matters")

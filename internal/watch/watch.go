@@ -1297,16 +1297,19 @@ func (u *ui) back() {
 	case u.view == "matter" && u.sel >= 0 && u.listed && u.upRow == "":
 		u.rowTo(-1)
 	case u.view == "matter" && u.matter != homeAll: // up to all of them, on the row it was opened from
-		id, row := u.matter, u.upRow
+		row := u.upRow
 		u.openMatter(homeAll)
-		if row != "" || !u.listed {
-			u.sel, u.rowKey = 0, matterRowKey(id)
+		if row != "" {
+			u.restOn, u.sel, u.rowKey = true, 0, matterRowKey(row)
 		}
 	case u.view == "matter":
 		u.hush(u.words.T("quitHow"))
 	case u.view == "" && u.seen < 0 && (u.narrow || len(u.trail) == 0) && u.matterOf(u.current()) != nil: // up to the matter of the card
-		a := u.current()
-		u.openMatter(u.matterOf(a).ID)
+		a, at := u.current(), u.matter
+		if at != homeAll { // from the questions of all matters it goes back there
+			at = u.matterOf(a).ID
+		}
+		u.openMatter(at)
 		u.sel, u.rowKey = 0, askKey(a.ID)
 	case u.view == "" && len(u.matters()) > 0 && len(u.trail) == 0:
 		u.openMatter(homeAll)
@@ -1370,6 +1373,8 @@ func (u *ui) choose(i int) {
 	case i >= len(a.Options) || u.final != "":
 	case u.dueOf(a) != nil:
 		u.chooseDue(a, i)
+	case a.Options[i].Way != "":
+		u.wayOut(a.Options[i].Way)
 	case a.Options[i].Input: // only an answer once the value is typed
 		u.openFinal(a.Options[i].Reply+" ", a.Options[i].Reply)
 	case a.Unread:
@@ -1398,7 +1403,7 @@ func (u *ui) close(a *model.Ask, r *receipt) {
 	u.done = r
 	long := undoFor
 	if r.leaves { // the server waits this long
-		long = time.Duration(u.snap.Can.Undo) * time.Second
+		long = time.Duration(a.Undoing(u.snap.Can.Undo)) * time.Second
 	}
 	u.stands(a, r.leaves, long)
 	defer func() {
@@ -1425,16 +1430,27 @@ func (u *ui) close(a *model.Ask, r *receipt) {
 	next := u.after(a.ID)
 	// A decision of a matter leads to the page of that matter, where the next
 	// question is open and the answer can be taken back: an answer must not
-	// carry the person into another matter.
-	home := u.matterOf(a)
+	// carry the person into another matter. The page of all questions is the
+	// one place where the next one may be of another.
+	home := ""
+	if m := u.matterOf(a); m != nil {
+		home = m.ID
+	}
+	if u.matter == homeAll && len(u.matters()) > 0 {
+		home = homeAll
+	}
 	was := *a
 	u.gone, u.goneOff = &was, u.putOff
 	delete(u.fresh, next)
 	u.held, u.final, u.cur, u.putOff, u.scroll, u.stay, u.seen = "", "", next, false, 0, false, -1
 	u.moved, u.picked = time.Time{}, u.now()
-	if home != nil {
-		at := slices.IndexFunc(u.stopsOf(home), func(s stop) bool { return s.ask != nil && s.ask.ID == a.ID })
-		u.openMatter(home.ID)
+	if home != "" {
+		stops := u.waiting().asks
+		if m := u.matterBy(home); m != nil {
+			stops = of(stops, m)
+		}
+		at := slices.IndexFunc(stops, func(s stop) bool { return s.ask != nil && s.ask.ID == a.ID })
+		u.openMatter(home)
 		u.sel, u.rowKey, u.litAt = 0, "d:"+a.ID, max(at, 0)
 	} else {
 		u.arrive()
@@ -1558,7 +1574,11 @@ func (u *ui) backTo(id string) {
 	u.stop(undoing)
 	u.stop(leaving)
 	if a := u.find(id); a != nil && a.Open() && a.Fold != "closed" {
-		if m := u.matterOf(a); u.view == "matter" && !u.atHome() && m != nil && (m.ID != u.matter || u.restOn) {
+		switch m := u.matterOf(a); {
+		case u.view != "matter" || u.matter == homeRest:
+		case u.matter == homeAll && u.restOn:
+			u.openMatter(homeAll)
+		case u.matter != homeAll && m != nil && (m.ID != u.matter || u.restOn):
 			u.openMatter(m.ID)
 		}
 		u.turnTo(id)

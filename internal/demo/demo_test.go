@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
+	"github.com/Huy-Hieuu/quarterdeck/internal/deck"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 )
 
@@ -21,11 +22,11 @@ func TestDemoTellsItsStoryAtAnyHour(t *testing.T) {
 			if a.Fold == "" {
 				open++
 			}
-			if len(a.Options) < 2 || a.What == "" {
+			if a.Form == nil && a.What == "" || len(a.Options) < 2 && !deck.Raw(&a) {
 				t.Errorf("%d:30 card without options or context: %+v", h, a)
 			}
 		}
-		if open != 5 || len(s.Agents) != 5 || len(s.Accounts) != 5 || len(s.Week.Effect) != 4 {
+		if open != 8 || len(s.Agents) != 5 || len(s.Accounts) != 5 || len(s.Week.Effect) != 4 {
 			t.Errorf("%d:30 open %d, agents %d, accounts %d, effect %d", h, open, len(s.Agents), len(s.Accounts), len(s.Week.Effect))
 		}
 	}

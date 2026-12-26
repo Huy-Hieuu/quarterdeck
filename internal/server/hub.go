@@ -489,7 +489,7 @@ func (h *Hub) answer(id, rev, text, kind string) error {
 		x.State = "pending"
 		p := &pendingReply{}
 		h.pending[id] = p
-		p.timer = time.AfterFunc(time.Duration(h.cfg.Deliver.Undo)*time.Second, func() { h.deliver(id, rev, p) })
+		p.timer = time.AfterFunc(time.Duration(a.Undoing(h.cfg.Deliver.Undo))*time.Second, func() { h.deliver(id, rev, p) })
 	}
 	h.state.Answers[id] = x
 	h.persist()

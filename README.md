@@ -50,32 +50,36 @@ When there is none, it reads the sources first, which can take a few seconds, an
 ### The live view
 
 `quarterdeck watch` stays open and lets you answer.
+With [matters](#matters) it opens on the questions, one at a time:
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/home-light.png">
-  <img src="docs/home-dark.png" alt="The home of the live view: every matter with one sentence on where it stands, who said what last, what waits for you, what waits for others and the next step; the two with news have a green bar, and below them stand the quiet ones and the answers nobody read">
+  <img src="docs/home-dark.png" alt="The first page of the live view: one line of state on top, on the left the matters that ask something with the number of their questions, in the middle all questions, the first one open with its answers under each other, what follows from each, why one is recommended and whether it can be undone, and the others one line each">
 </picture>
 
-Open one matter and it asks you one thing at a time:
+Choose one matter and only its own questions are left:
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/watch-light.png">
-  <img src="docs/watch-dark.png" alt="The live view: one line of state on top, on the left the matters, one line each, in the middle one matter with its first question open, its answers under each other with what follows from each, why one is recommended and whether it can be undone, and team, quota and dates small on the right">
+  <img src="docs/watch-dark.png" alt="One matter in the live view: its first question is open, each answer has a bar with a mark at what is needed, and all else of the matter is one line at the foot">
 </picture>
 
 - **You never lose the thread.**
-  With [`matters`](#matters) the view opens on all of them: for each client or project one sentence on where it stands, who said what last, what waits for you, what waits for others, and the next step.
-  Every matter has the same lines there, in the same order: where it stands, what was said last, what waits for you, what you pinned, what waits for others, and the next step.
-  Nothing is cut short: a page with many matters scrolls, `PgDn` goes one screen on and stops where a matter starts, and the list beside it has all of them in sight, one line each.
-  A matter that changed since you saw it has a green bar, the first line counts them, and `/u` says that you saw them all.
+  With [`matters`](#matters) the view opens on the questions of all your clients and projects, what is due first on top: a digit answers the open one, and the next one opens in its place.
+  `Backspace` takes the answer back, and an answer that nobody can undo later waits three times as long before it is sent.
+  The other questions are a line each, with the answer that is recommended and a red `!` where that one cannot be undone; `↑` and `↓` or a click open another one.
+  Choose a matter in the list to see only its own questions.
+  Where the writer gave numbers and how much is needed, each answer has a bar with a mark at the need; without both there is no bar.
+  What you do by hand, such as signing a page, is no question: it is counted apart and stands behind `.`, where `/x` ticks it off.
+  `.` on that first page opens the overview: for each matter where it stands, who said what last, what waits for you, what you pinned, what waits for others, and the next step, always in this order.
+  Nothing is cut short there: the page scrolls, and `PgDn` goes one screen on and stops where a matter starts.
+  A matter that changed since you saw it has a green bar, the list counts them, and `/u` says that you saw them all.
   On the first day nothing is new: news starts from your first look.
-  Open one and its first question is open: a digit answers it, and the next one opens in its place.
-  `Backspace` takes the answer back.
-  The other questions are a line each, with the answer that is recommended; `↑` and `↓` or a click open another one.
   `Enter` opens the details of a question and folds them again, and never answers.
   When a writer does not say whether an answer can be undone, the page says so.
-  A line of plain words is folded to two lines, and a draft that was written and not sent is shown in full.
-  All else is one line at the foot that counts it, with what is new: `.` opens what was just said and by whom, what was decided or sent, what waits for others, and dates, notes and links to remember, and `.` folds it again.
+  A message that goes out is shown in full before you send it.
+  A question that came in plain words, without answers, is folded to two lines: you agree with the reply it names, or have it asked again with answers.
+  All else of a matter is one line at the foot that counts it, with what is new: `.` opens what was just said and by whom, what was decided or sent, what waits for others, and dates, notes and links to remember, and `.` folds it again.
   `/v` opens the whole card of a question with its picture and the talk about it, and the card says on its first line which matter it belongs to and what was said last.
   On a card `←` and `→` go from card to card and `↑` and `↓` read the open one: no arrow takes it off the screen, and `Esc` leads back to its matter.
   What opens a question or a card never answers it: for a moment after it came a digit, a click and `Enter` do nothing, and a digit with letters after it is a message.
@@ -87,6 +91,7 @@ Open one matter and it asks you one thing at a time:
   Drag the edge of the list or of the right side with the mouse.
   With the keys, `/<` and `/>` make the middle narrower or wider, and then the arrows move one edge at a time.
   A click on an edge, or `/[` and `/]`, folds that side away and brings it back.
+  Beside matters the right side is folded until you ask for it, so that a question stands alone.
   The widths are kept, and `/|` gives the usual ones back.
   On a very wide screen the lines of the middle do not grow longer than a person reads well: the rest is air around it.
 
@@ -100,7 +105,7 @@ Open one matter and it asks you one thing at a time:
   The arrows or a click choose a line, and the middle follows at once.
   The list never moves by itself: what is new is a quiet `+1` until you move.
   An answered line stays in its place, marked, for as long as you can take it back, and the next item opens at once.
-  With matters the list is their index: one line for each with how much waits and how old it is, then the decisions that belong to no matter, and the answers you did not read.
+  With matters the list is short: all questions, the matters that ask something with how many, and one line each for the matters with news, the answers you did not read and the quiet matters.
   The arrows stop at its ends.
 - **One decision at a time, as a chat** with the agent that asks.
   Its question comes first, then the choices, then what you wrote to each other.
@@ -169,7 +174,7 @@ Mouse and touch do everything the keys do.
 | `Tab` | light what the next choice leads to |
 | `Enter` | take the previewed choice, open or end a row |
 | any letter | write: to the agent that asks, or in a section and on a matter to your own agent |
-| `.` | on a matter: all that is folded at its foot, and back to the questions |
+| `.` | on a matter: all that is folded at its foot, and back to the questions; on all questions: the overview of the matters, and back |
 | the arrows | next, previous: decision, row or section; with matters `↑` `↓` read the open card |
 | `Backspace` | undo |
 | `y` `n` | yes or no to what your agent proposes |
@@ -182,7 +187,7 @@ Mouse and touch do everything the keys do.
 | `/h` | send a message again that did not arrive |
 | `/v` | the picture in full (the lanes of a flow as boxes), or the record; on a matter: the whole card of the question |
 | `/+` `/e` | add a date, change the chosen one |
-| `/s` `/a` `/q` `/d` | home (all matters, when there are any), team and work, quota, dates |
+| `/s` `/a` `/q` `/d` | home (all questions, when there are matters), team and work, quota, dates |
 | `/t` `/l` `/n` `/i` | straight to one of the pages of team and work: tasks of each mate, work ledger, 7 days, notes between agents |
 | `/p` `/y` | on a matter: pin the chosen row or a note of yours (again to take it off), copy the row |
 | `/u` | you saw all matters: the marks of news go |
@@ -213,12 +218,12 @@ Things move only when something changed, and the mark of a working agent breathe
 `--motion less` or `REDUCE_MOTION=1` keeps everything still, and over SSH that is the default.
 To select text with the mouse, hold `Shift` (`Option` in some terminals).
 
-The first line only says how things stand: what waits for you, how many matters have news, what is stuck.
+The first line only says how things stand: how many questions wait for you, what you have to do yourself, what is stuck.
 Every page is one `/` and a letter away, and the list of them is on the screen while `/` waits: it shows only what works where you are.
 Team and work is one place with five pages, and its title names all five: press one, or walk them with `←` `→`.
 `?` shows the keys in groups, the ones of the page in sight first.
 The middle never gets narrower than 84 columns, so that a decision is read in full: when the window is small the right side goes first, then the list.
-Without the list the page of all matters is the way around, and the arrows walk its rows.
+Without the list the overview behind `.` is the way around, and the arrows walk its rows.
 Without matters the list of decisions stays down to 72 columns for the middle.
 Text in the middle stays at most 124 columns wide, which is still easy to read.
 On a wider window the two sides take the rest, the right one first; a side whose width you set keeps it, and the middle has empty margins then.
@@ -343,7 +348,24 @@ In its place `"command": ["~/bin/matters"]` runs a program that prints the same,
       "match": ["Dana Cakes", "dana-"],
       "at": "2026-12-24T14:13:00+07:00",
       "items": [
-        { "id": "answer-photos", "kind": "draft", "text": "Answer to Dana about the photos", "body": "Thank you, Dana. The lemon cake is at the top now.", "at": 1798096380 },
+        {
+          "id": "order-search", "kind": "you", "due": "today", "at": 1798096380,
+          "text": "Which plan for the search? The small one is slow above 2,000 orders a day.",
+          "ask": {
+            "kind": "choose",
+            "q": "Which plan for the search?",
+            "options": [
+              { "label": "Middle plan", "then": "$45 a month", "reply": "the middle plan for the search", "recommended": true, "value": 5000 },
+              { "label": "Small plan", "then": "$20 a month", "reply": "the small plan for the search", "value": 2000 }
+            ],
+            "measure": "orders a day",
+            "need": 2500,
+            "because": "Enough for the holidays.",
+            "undo": "yes",
+            "risk": "another plan takes 10 minutes"
+          }
+        },
+        { "id": "sign", "kind": "you", "text": "Print page 3 of the contract, sign it and send a photo", "do": "Sign page 3 of the contract", "at": 1798096300 },
         { "id": "lemon-first", "kind": "said", "who": "Dana", "text": "The lemon cake goes first, it is the one people ask for.", "at": 1798096260 },
         { "id": "river-hours", "kind": "others", "who": "Dana", "text": "sends the opening hours of the shop by the river", "at": 1798090000 },
         { "id": "offer", "kind": "link", "text": "The offer", "url": "https://docs.example.com/offer", "at": 1798000000 }
@@ -367,8 +389,8 @@ In its place `"command": ["~/bin/matters"]` runs a program that prints the same,
 | --- | --- | --- |
 | `said` | what somebody said; `who` names them, `"mine": true` when it was you | Said last |
 | `sent` | a message that was sent for you | Said last |
-| `draft` | a message that is written and not sent; `body` holds it | Waiting for you |
-| `you` | something that waits for you and is no decision card | Waiting for you |
+| `draft` | a message that is written and not sent; `body` holds it | the questions |
+| `you` | something that waits for you and is no decision card: a question with [`ask`](#questions-and-chores), something to do by hand with `do` | the questions, or To do yourself |
 | `others` | something that waits for `who` | Waiting for others |
 | `decided` | a decision, an answer you gave, a price | Decided |
 | `date` | a day or an hour to remember; `due` says it in words | Keep in mind |
@@ -382,13 +404,43 @@ A matter or an item without an id or without words is left out and counted in a 
 An `at` that is no time reads as no time: the item stays.
 A value of the wrong type, like a number where a name stands, makes the whole file unreadable.
 
+#### Questions and chores
+
+A `you` or a `draft` with an `ask` is a question like a decision card: a digit answers it, `Backspace` takes the answer back, `/0` puts it off and `/c` answers in your own words.
+A `you` with a `do` is something only your hands can do: a few words that say what, counted apart from the questions and never answered.
+`text` always holds all the words: it is what a version without these fields shows, and what stays when an `ask` cannot be used.
+
+| Key of `ask` | Meaning | Best length |
+| --- | --- | --- |
+| `q` | one question; no brackets, no second question | 48 |
+| `kind` | `choose`, `yesno`, `approve`, or `send` for a message that goes out: its words stand in the `body` of the item | |
+| `options` | 1 to 9 answers, two or three are best; each has a `label`, what follows in `then`, what is sent in `reply` (without it the label), `"recommended": true` on at most one, a number in `value`, and `gain` and `lose` for the details | `label` 20, `then` 40 |
+| `because` | why one is recommended; not shown when none is | 60 |
+| `undo` | `yes` or `no`: can the answer be taken back after it was carried out | |
+| `risk` | how it is undone, or what cannot be | 40 |
+| `measure`, `need` | what the values count, and how much of it is needed: the bars | `measure` 24 |
+| `to` | who gets the message | 24 |
+| `about`, `changed`, `unsure`, `history` | the background, what is new, what is not certain, and a list of what happened before: only in the details | |
+
+`due` of the item says until when, in words, best in 24 cells.
+Nothing is made up for a field that is not there: without `undo` the page says that the writer did not say it, two recommended answers count as none, and numbers without `need` and `measure`, or missing on one answer, have no bar.
+An `ask` without a question, without answers, with two answers that send the same, or a `send` without a `body` is not used: the item stays a line of plain words and is counted in the quiet note.
+Such a line offers the reply it names itself, as in: reply "go on".
+With none, or with more than one, it offers only to be asked again.
+
+The answer goes to your [`deliver` command](#your-own-commands) with the id `matter/<matter>/<item>`, and `matter`, `item` and `body` beside the usual fields.
+When the program that writes the file sees that the answer arrived, it takes the item out or sets `"done": true`.
+A question that is a decision card already is shown once, as the card.
+
+#### Limits and old files
+
 The file may be 4 MB and hold 200 matters with 400 items each.
 Of more items the ones that are done go first and then the oldest, never one that waits for you.
 A `text` is cut at 400 characters and a `body` at 8000.
 
 A file that is missing or cannot be read takes nothing from the screen while quarterdeck runs.
 What was read last stays, and the first line, the page of all matters and the page of each matter say that it is old and from when.
-The page of all matters says what is wrong.
+The overview says what is wrong.
 The same holds for a file, or an answer of the command, that is valid JSON without a `matters` list, or with a list of which nothing can be used: it counts as not read.
 Only `{"matters": []}` says that there are no matters.
 The next good file is read by itself.
@@ -421,9 +473,10 @@ quarterdeck starts the command directly, without a shell, and kills it with all 
   The command runs with your own rights, and quarterdeck does not lock it in.
   The text it gets comes from agents, so it must be a command without tools, one that can only answer.
 - `deliver` gets `{"id", "agent", "project", "task", "question", "reply"}` as JSON on its input, and `context` when you talked it over first.
+  The answer to a [question of a matter](#questions-and-chores) also has `matter` and `item`, and `body` when there is a message.
   `kind` is there when you did not choose: `skip` when the agent should close the decision or handle it itself, and `rewrite` when the card was not clear and should be written again.
   `reply` then says the same in words.
-  It runs after `undo_seconds` (8 by default), so you can still take the reply back.
+  It runs after `undo_seconds` (8 by default), so you can still take the reply back; after three times that when the answer says that it cannot be undone later.
   A reply is sent at most once, and a restart never sends an old one.
 - `rewrite` gets one status report and prints one sentence.
   A sentence with a number or a name that the report does not have is thrown away.
@@ -633,7 +686,7 @@ quarterdeck starts the command once for each question and gives it this as JSON 
 ```
 
 `section` is `home`, `matters`, `team`, `tasks`, `quota`, `dates`, `work`, `week` or `notes`.
-On `matters` the chosen row is the question that is open, or the matter when none is, and `screen` has its items.
+On `matters` the chosen row is the question that is open, or the matter when none is, and `screen` has its items, or all matters on the page of all questions.
 `selected` is the chosen row and `screen` has the rows of the section, each with a `key`, a `kind`, a `title` and what the row has: `state`, `mate`, `waits`, `since`, `when`, `who`, `link`, and on a task of the team `clearable` and `why`.
 The tasks send every piece of work, also what the page folds away.
 An account has `session` and `week`, the two limits apart, and `left_percent` is the tightest of them; a limit the account does not have is left out.

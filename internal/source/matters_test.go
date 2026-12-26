@@ -125,3 +125,44 @@ func TestMattersAreCut(t *testing.T) {
 		t.Errorf("a line of %d runes", len([]rune(x.Text)))
 	}
 }
+
+// A question is shown with its parts only when a person can answer it. Else its
+// words stay as they were written, and nothing is made up for what is missing.
+func TestQuestionsOfAMatter(t *testing.T) {
+	read := func(kind, more, parts string) (model.Item, int) {
+		t.Helper()
+		list, bad, err := Matters([]byte(`{"matters": [{"id": "m", "title": "M", "items": [{"id": "x", "kind": "` + kind + `", "text": "All of the words"` + more + `, "ask": ` + parts + `}]}]}`))
+		if err != nil || len(list) != 1 || len(list[0].Items) != 1 {
+			t.Fatalf("%s: %v, %+v", parts, err, list)
+		}
+		return list[0].Items[0], bad
+	}
+	good, bad := read("you", "", `{"kind": "choose", "q": "Which plan?\u001b[2J", "because": "Enough.", "undo": "yes", "measure": "orders", "need": 25,
+		"options": [{"label": "Small", "value": 20}, {"label": "Middle", "reply": "take the middle one", "recommended": true, "value": 50}]}`)
+	if q := good.Ask; bad != 0 || q == nil || strings.ContainsRune(q.Q, 0x1b) || q.Options[0].Label != "Middle" || !q.Options[0].Recommended || q.Options[1].Reply != "Small" || q.Options[1].Value == nil || q.Need != 25 {
+		t.Fatalf("a good one: %+v, %d left out", good.Ask, bad)
+	}
+	for name, c := range map[string]struct{ kind, more, parts string }{
+		"no answers":            {"you", "", `{"q": "Which?"}`},
+		"no question":           {"you", "", `{"options": [{"label": "A"}]}`},
+		"two that say the same": {"you", "", `{"q": "Which?", "options": [{"label": "A", "reply": "x"}, {"label": "B", "reply": "x"}]}`},
+		"an answer of no words": {"you", "", `{"q": "Which?", "options": [{"label": " "}]}`},
+		"a message not shown":   {"draft", "", `{"kind": "send", "q": "Send it?", "options": [{"label": "Send"}]}`},
+	} {
+		if x, bad := read(c.kind, c.more, c.parts); x.Ask != nil || x.Text != "All of the words" || bad != 1 || !x.Asks() && c.kind == "you" {
+			t.Errorf("%s: %+v, %d left out", name, x, bad)
+		}
+	}
+	if x, bad := read("draft", `, "body": "Hello"`, `{"kind": "send", "q": "Send it?", "options": [{"label": "Send"}]}`); x.Ask == nil || bad != 0 {
+		t.Errorf("a message that is shown: %+v", x)
+	}
+	x, _ := read("you", "", `{"q": "Which?", "undo": "maybe", "because": "Both.", "measure": "orders", "need": 5, "options": [{"label": "A", "recommended": true, "value": 1}, {"label": "B", "recommended": true}]}`)
+	if q := x.Ask; q == nil || q.Options[0].Recommended || q.Options[1].Recommended || q.Because != "" || q.Undo != "" || q.Options[0].Value != nil || q.Need != 0 {
+		t.Errorf("two recommended, an undo nobody knows and a number alone: %+v", q)
+	}
+	for _, odd := range []string{`"words"`, `5`, `null`, `[]`, `{"q": "Which?", "need": "many", "options": [{"label": "A"}]}`} {
+		if x, _ := read("you", "", odd); x.Ask != nil || !x.Asks() {
+			t.Errorf("%s: %+v", odd, x)
+		}
+	}
+}

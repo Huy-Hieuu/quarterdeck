@@ -164,6 +164,11 @@ type Ask struct {
 	Past      []Past       `json:"past,omitempty"`    // what was said about it before
 	Urgent    bool         `json:"urgent,omitempty"`  // it may interrupt: something is broken
 	Pic       *card.Pic    `json:"pic,omitempty"`
+	Matter    string       `json:"matter,omitempty"` // it is an item of this matter
+	Item      string       `json:"item,omitempty"`   // and this is the item
+	Form      *Question    `json:"form,omitempty"`   // its parts as they were written, nil when it has only plain words
+	Body      string       `json:"body,omitempty"`   // all the words of the item, or the message to send
+	By        string       `json:"by,omitempty"`     // its deadline in the words of the writer
 	card.Context
 	Flow  []string `json:"now,omitempty"`   // how it works today, step by step
 	Facts []string `json:"facts,omitempty"` // what the choices are compared by: cost, time, risk
@@ -172,8 +177,21 @@ type Ask struct {
 	Was    string `json:"-"`   // the same as an older version counted it
 	Asked  bool   `json:"-"`   // the record or the card asks a question
 	Blocks int    `json:"-"`
-	Home   string `json:"-"` // folder local links are read from
-	Title  string `json:"-"` // of its task, in full
+	Home   string `json:"-"`               // folder local links are read from
+	Title  string `json:"-"`               // of its task, in full
+	Chore  bool   `json:"chore,omitempty"` // it asks nothing: something to do by hand
+}
+
+// Final reports an answer that cannot be taken back once it is sent.
+func (a *Ask) Final() bool { return a.Form != nil && a.Form.Undo == UndoNo }
+
+// Undoing is how many seconds an answer waits before it is sent, out of those
+// that are usual: one that cannot be taken back later waits longer.
+func (a *Ask) Undoing(usual int) int {
+	if a.Final() {
+		return 3 * usual
+	}
+	return usual
 }
 
 // Hit is something that has the words the person looks for.
@@ -211,6 +229,7 @@ type Option struct {
 	Rec    bool      `json:"rec,omitempty"`
 	Why    string    `json:"why,omitempty"`
 	Input  bool      `json:"input,omitempty"`
+	Way    string    `json:"way,omitempty"` // it is a way out and no answer: Skip or Rewrite
 	card.Effect
 }
 

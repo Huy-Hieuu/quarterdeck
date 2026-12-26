@@ -111,13 +111,13 @@ func TestALineIsTickedOff(t *testing.T) {
 		{ID: "call", Kind: model.ItemOthers, Who: "Dana", Text: "Calls back", At: now}}}
 	s.feed.follow(dana)
 	s.hub.Publish()
-	if m := s.matter("dana"); m.Waits() != 1 {
-		t.Fatalf("%d wait at the start", m.Waits())
+	if m := s.matter("dana"); !m.Items[0].Waits() {
+		t.Fatalf("at the start: %+v", m.Items[0])
 	}
 	s.ok("/api/tick", `{"id":"dana","key":"nothing"}`, false)
 	s.ok("/api/tick", `{"id":"nobody","key":"pay"}`, false)
 	s.ok("/api/tick", `{"id":"dana","key":"pay"}`, true)
-	if m := s.matter("dana"); m.Waits() != 0 || !m.Items[0].Done || !m.Items[0].Ticked || m.Items[1].Done {
+	if m := s.matter("dana"); m.Items[0].Waits() || !m.Items[0].Done || !m.Items[0].Ticked || m.Items[1].Done {
 		t.Fatalf("after the tick: %+v", m.Items)
 	}
 	if dana.Items[0].Done {
@@ -130,7 +130,7 @@ func TestALineIsTickedOff(t *testing.T) {
 		t.Fatal("the tick is gone after a restart")
 	}
 	s.ok("/api/tick", `{"id":"dana","key":"pay","event":"drop"}`, true)
-	if m := s.matter("dana"); m.Items[0].Done || m.Waits() != 1 {
+	if m := s.matter("dana"); m.Items[0].Done || !m.Items[0].Waits() {
 		t.Fatalf("after it was taken back: %+v", m.Items[0])
 	}
 	s.ok("/api/tick", `{"id":"dana","key":"pay"}`, true)
@@ -185,5 +185,51 @@ func TestPinsStay(t *testing.T) {
 	s.ok("/api/pin", `{"event":"drop","key":"`+pins[0].ID+`"}`, true) // it is off: that is what was asked for
 	if pins = s.snap().Pins; len(pins) != 1 || pins[0].Text != "Call her on Monday" {
 		t.Fatalf("after one was taken off: %+v", pins)
+	}
+}
+
+// A question of a matter that was ticked off waits no more, and comes back
+// with the tick.
+func TestATickClosesItsQuestion(t *testing.T) {
+	s := open(t, nil, nil, state.File{Dir: t.TempDir()})
+	s.feed.follow(model.Matter{ID: "dana", Title: "Dana", At: 5, Items: []model.Item{{ID: "pay", Kind: model.ItemYou, Text: "Order the flour?", At: 5}}})
+	s.feed.set(func(a, _ *model.Ask) { a.Matter, a.Item = "dana", "pay" })
+	fold := func() string {
+		s.hub.Publish()
+		for _, a := range s.snap().Asks {
+			if a.ID == "a" {
+				return a.Fold
+			}
+		}
+		return "gone"
+	}
+	if f := fold(); f == "closed" || f == "gone" {
+		t.Fatalf("at the start: %q", f)
+	}
+	s.ok("/api/tick", `{"id":"dana","key":"pay"}`, true)
+	if f := fold(); f != "closed" {
+		t.Errorf("after the tick: %q", f)
+	}
+	s.ok("/api/tick", `{"id":"dana","key":"pay","event":"drop"}`, true)
+	if f := fold(); f == "closed" {
+		t.Error("the tick was taken back and the question did not come back")
+	}
+}
+
+// An answer that nobody can undo later waits longer before it is sent.
+func TestAFinalAnswerWaitsLonger(t *testing.T) {
+	out := &sender{}
+	s := open(t, nil, out, state.File{})
+	s.hub.cfg.Deliver.Undo = 1
+	s.feed.set(func(a, _ *model.Ask) { a.Form = &model.Question{Undo: model.UndoNo} })
+	s.hub.Publish()
+	s.post("/api/answer", `{"id":"a","rev":"1","text":"send it"}`)
+	s.post("/api/answer", `{"id":"b","rev":"1","text":"yes"}`)
+	wait(t, "the usual one is sent", func() bool { s.hub.Publish(); return s.answer("b").State == "sent" })
+	if s.answer("a").State != "pending" {
+		t.Errorf("the final one is %q already", s.answer("a").State)
+	}
+	if w := s.post("/api/undo", `{"id":"a"}`); w.Code != 204 {
+		t.Errorf("undo: %d", w.Code)
 	}
 }

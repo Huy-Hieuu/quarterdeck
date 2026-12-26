@@ -3,10 +3,12 @@ package watch
 import (
 	"cmp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
+	"github.com/Huy-Hieuu/quarterdeck/internal/deck"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/paint"
 	"github.com/Huy-Hieuu/quarterdeck/internal/say"
@@ -25,40 +27,133 @@ const (
 	smallAsk = 60 // with fewer cells the words of an answer go under its name
 )
 
-// stop is one thing that waits for the person in a matter: a decision with its
-// answers, or a line of the file.
+// stop is one thing that waits for the person: a decision with its answers, or
+// a line of a matter.
 type stop struct {
 	ask  *model.Ask
 	item *model.Item
+	m    *model.Matter // nil for a decision outside the matters
 }
 
 func (s stop) key() string {
 	if s.ask != nil {
 		return askKey(s.ask.ID)
 	}
-	return itemKey(s.item.ID)
+	return itemKey(s.m.ID, s.item.ID)
 }
 
-// stopsOf is what waits for the person in a matter: the decisions, which have
-// their answers ready, then what is written and not sent, then the rest.
-func (u *ui) stopsOf(m *model.Matter) (out []stop) {
-	for _, a := range u.asksOf(m) {
-		out = append(out, stop{ask: a})
+// source is the item of the matter it comes from, or nil.
+func (s stop) source() *model.Item {
+	if s.item != nil || s.m == nil || s.ask.Item == "" {
+		return s.item
 	}
-	for _, draft := range []bool{true, false} {
-		for i := range m.Items {
-			if x := &m.Items[i]; x.Waits() && (x.Kind == model.ItemDraft) == draft {
-				out = append(out, stop{item: x})
+	if i := slices.IndexFunc(s.m.Items, func(x model.Item) bool { return x.ID == s.ask.Item }); i >= 0 {
+		return &s.m.Items[i]
+	}
+	return nil
+}
+
+// pile is all that waits for the person: the questions, and apart from them
+// what asks nothing and has to be done by hand.
+type pile struct {
+	asks, chores []stop
+	in           map[string]int // how many questions each matter has
+}
+
+// waiting finds all that waits. A question whose time ends soon comes first,
+// then those with any deadline, then the rest, matter by matter.
+func (u *ui) waiting() (w pile) {
+	w.in = map[string]int{}
+	list := u.matters()
+	under := make(map[*model.Matter][]*model.Ask, len(list))
+	for _, a := range u.open() {
+		if !a.Unread {
+			m := u.matterOf(a)
+			under[m] = append(under[m], a)
+		}
+	}
+	add := func(m *model.Matter) {
+		for _, a := range under[m] {
+			if a.Chore {
+				w.chores = append(w.chores, stop{ask: a, m: m})
+			} else {
+				w.asks = append(w.asks, stop{ask: a, m: m})
 			}
+		}
+	}
+	for _, m := range list {
+		n := len(w.asks)
+		add(m)
+		for i := range m.Items {
+			switch x := &m.Items[i]; {
+			case x.Chore():
+				w.chores = append(w.chores, stop{item: x, m: m})
+			case x.Waits() && !x.Asks(): // a message that is written and says no more
+				w.asks = append(w.asks, stop{item: x, m: m})
+			}
+		}
+		w.in[m.ID] = len(w.asks) - n
+	}
+	add(nil)
+	soon := u.now().Unix() + 24*3600
+	slices.SortStableFunc(w.asks, func(a, b stop) int {
+		x, y := a.due(soon), b.due(soon)
+		return cmp.Compare(x, y)
+	})
+	return w
+}
+
+// due orders deadlines: by the hour as long as it ends soon, then any, then none.
+func (s stop) due(soon int64) int64 {
+	switch {
+	case s.ask != nil && s.ask.Due > 0 && s.ask.Due < soon:
+		return s.ask.Due
+	case s.ask != nil && (s.ask.Due > 0 || s.ask.By != ""), s.item != nil && s.item.Due != "":
+		return soon
+	}
+	return soon + 1
+}
+
+// of keeps what belongs to one matter.
+func of(list []stop, m *model.Matter) (out []stop) {
+	for _, s := range list {
+		if s.m == m {
+			out = append(out, s)
 		}
 	}
 	return out
 }
 
-// asksPage reports the page of one matter with its questions, and not all
-// that the matter keeps.
+// asksPage reports a page of questions, of one matter or of all, and not what
+// else the matters keep.
 func (u *ui) asksPage() bool {
-	return u.view == "matter" && !u.restOn && u.matterBy(u.matter) != nil
+	return u.view == "matter" && !u.restOn && (u.matter == homeAll || u.matterBy(u.matter) != nil)
+}
+
+// allPage is the page of the questions of all matters, as long as the rest is
+// folded: the first thing in sight.
+func (u *ui) allPage(w int) matterPage {
+	p, t := u.p, u.words.T
+	b := &pageBuilder{u: u, w: w}
+	wait, news, calm := u.waiting(), u.newMatters(), 0
+	b.page.mark, b.page.markInk, b.page.title = "◆", p.You, t("everyAsk")
+	if len(wait.asks) == 0 {
+		b.page.mark, b.page.markInk = "○", p.Mut
+	}
+	b.old(false)
+	for _, m := range u.matters() {
+		calm += btoi(u.tucked(m))
+	}
+	for _, x := range []struct {
+		word string
+		n    int
+	}{{"restChores", len(wait.chores)}, {"mNew", news}, {"calmMatters", calm}} {
+		if x.n > 0 {
+			b.page.rest = append(b.page.rest, t(x.word, "n", num(x.n)))
+		}
+	}
+	b.page.restAll = t("allMatters")
+	return u.questions(b, nil, wait.asks, func(int64) bool { return false }, nil, nil)
 }
 
 // asked is the decision that a digit answers now, or nil.
@@ -152,7 +247,8 @@ func (u *ui) showWhy() {
 	u.stale()
 }
 
-// questions is the page of a matter as long as the rest of it is folded.
+// questions is the page of a matter as long as the rest of it is folded, or
+// without a matter the page of them all.
 func (u *ui) questions(b *pageBuilder, m *model.Matter, stops []stop, fresh func(int64) bool, byText map[string]*model.Pin, pinOf map[string]*model.Pin) matterPage {
 	p, t := u.p, u.words.T
 	w, k := min(b.w, askMost), u.light(stops)
@@ -162,10 +258,13 @@ func (u *ui) questions(b *pageBuilder, m *model.Matter, stops []stop, fresh func
 			g.Text(1, y, "✓", p.Done, look{At: bold})
 			g.Text(3, y, cut(t("qNone"), w-2), p.Ink, look{At: bold})
 		}})
-		if s := cmp.Or(m.Next, m.Now); s != "" {
-			if m.Next != "" {
-				s = t("qNext", "t", s)
+		s := ""
+		if m != nil {
+			if s = m.Now; m.Next != "" {
+				s = t("qNext", "t", m.Next)
 			}
+		}
+		if s != "" {
 			b.add(gap(1))
 			for _, r := range cell.Wrap(s, w-2) {
 				b.add(piece{1, func(g *grid, y int) { g.Text(3, y, r, p.Mut, look{}) }})
@@ -185,7 +284,7 @@ func (u *ui) questions(b *pageBuilder, m *model.Matter, stops []stop, fresh func
 	if u.whyOn {
 		from = k
 	}
-	open, more := u.openQuestion(stops[k], k, w)
+	open, more := u.openQuestion(stops[k], k, w, m == nil)
 	others, used, shown := make(map[int]piece), open.rows, k-from
 	for i := from; i < k; i++ {
 		others[i] = u.foldedQuestion(stops[i], i, w, fresh)
@@ -218,9 +317,9 @@ func (u *ui) questions(b *pageBuilder, m *model.Matter, stops []stop, fresh func
 		}
 	}
 	for i, s := range stops {
-		h := u.haltOf(m, s, byText, pinOf)
+		h := u.haltOf(s, byText, pinOf)
 		h.top = b.at
-		if x := s.item; x != nil {
+		if x := h.item; x != nil {
 			h.fresh = fresh(x.At)
 		}
 		q, ok := others[i]
@@ -249,14 +348,22 @@ func (u *ui) questions(b *pageBuilder, m *model.Matter, stops []stop, fresh func
 }
 
 // haltOf is what the keys can do with a question.
-func (u *ui) haltOf(m *model.Matter, s stop, byText, pinOf map[string]*model.Pin) halt {
-	t := u.words.T
-	h := halt{key: s.key(), matter: m.ID, open: u.showWhy, word: t("qWhy")}
-	switch x := s.item; {
-	case s.ask != nil:
-		h.text, h.pin = s.ask.Question, byText[s.ask.Question]
-	default:
-		h.text, h.item, h.pin, h.link, h.tick, h.word = cmp.Or(x.Body, x.Text), x, pinOf[x.ID], x.URL, true, t("mWhole")
+func (u *ui) haltOf(s stop, byText, pinOf map[string]*model.Pin) halt {
+	t, x := u.words.T, s.source()
+	h := halt{key: s.key(), item: x, open: u.showWhy, word: t("qWhy")}
+	if s.m != nil {
+		h.matter = s.m.ID
+	}
+	if x != nil {
+		h.pin, h.link = pinOf[x.ID], x.URL
+	}
+	switch a := s.ask; {
+	case a == nil:
+		h.text, h.tick, h.word = cmp.Or(x.Body, x.Text), true, t("mWhole")
+	case x == nil:
+		h.text, h.pin = a.Question, byText[a.Question]
+	default: // a line in plain words may be over without an answer
+		h.text, h.tick = cmp.Or(a.Body, x.Text), deck.Raw(a)
 	}
 	if u.whyOn {
 		h.word = t("mLess")
@@ -267,6 +374,8 @@ func (u *ui) haltOf(m *model.Matter, s stop, byText, pinOf map[string]*model.Pin
 // askDue is the deadline of a decision in words, "" when it has none.
 func (u *ui) askDue(a *model.Ask) string {
 	switch {
+	case a.By != "":
+		return cell.Clean(a.By)
 	case a.Due == 0:
 		return ""
 	case say.HM(a.Due) == "23:59":
@@ -279,14 +388,14 @@ func (u *ui) askDue(a *model.Ask) string {
 // that is recommended.
 func (u *ui) foldedQuestion(s stop, i, w int, fresh func(int64) bool) piece {
 	p, t := u.p, u.words.T
-	sign, ask, answer, due, news := "◇", "", "", "", false
+	sign, ask, answer, due, news, final := "◇", "", "", "", false, false
 	room, small := w-2, w < smallAsk
 	if a := s.ask; a != nil {
 		ask, due, news = a.Question, u.askDue(a), a.News() || u.fresh[a.ID]
 		if len(a.Options) > 0 {
 			if k := recommended(a); k >= 0 {
-				answer = a.Options[k].Label
-			} else if !a.Work { // a row of the work file is something to do: nobody recommends a way
+				answer, final = a.Options[k].Label, a.Final()
+			} else {
 				answer = t("qNoRec")
 			}
 			if !small {
@@ -326,16 +435,16 @@ func (u *ui) foldedQuestion(s stop, i, w int, fresh func(int64) bool) piece {
 		for j, r := range lines {
 			g.Text(3, y+j, r, p.Ink, k)
 		}
+		at, row := 3+lineMost+1, y
 		if small {
-			if answer != "" {
-				g.Text(3, y+n-1, cut("→ "+answer, w-4-wd(due)), p.Mut, k)
-			}
-			g.Right(w+1, y+n-1, due, p.You, k)
-			return
+			at, row = 3, y+n-1
 		}
-		g.Right(w+1, y, due, p.You, k)
+		g.Right(w+1, row, due, p.You, k)
 		if answer != "" {
-			g.Text(3+lineMost+1, y, cut("→ "+answer, w-lineMost-5-wd(due)), p.Mut, k)
+			at = g.Text(at, row, cut("→ "+answer, w-1-at-wd(due)-2*btoi(final)), p.Mut, k)
+			if final {
+				g.Text(at+1, row, "!", p.Bad, look{Zn: z, At: bold})
+			}
 		}
 	}}
 }
@@ -374,14 +483,46 @@ func (l *openLines) said(sign, s string, most int, signInk, ink color) {
 	l.put(sign, cell.Clean(s), 2, most, signInk, ink, 0, false)
 }
 
-// quote are words as they were written, with a line down their side.
-func (l *openLines) quote(s string, line color) {
+// quote are words as they were written, with a line down their side, in at most
+// so many rows for each paragraph, 0 for all.
+func (l *openLines) quote(s string, most int, line color) {
 	for i, para := range strings.Split(strings.TrimSpace(s), "\n") {
 		if para = cell.Clean(para); para == "" && i > 0 {
 			l.rows = append(l.rows, func(g *grid, x, y int, k look) { g.Text(x, y, "│", line, k) })
 			continue
 		}
-		l.put("│", para, 2, 0, line, l.u.p.Ink, 0, true)
+		l.put("│", para, 2, most, line, l.u.p.Ink, 0, true)
+	}
+}
+
+// head stands over the question: on the page of all matters which one asks,
+// and everywhere until when.
+func (l *openLines) head(s stop, all bool, name, due string) {
+	p := l.u.p
+	if all {
+		where := ""
+		switch {
+		case s.m != nil:
+			where = s.m.Title
+		case s.ask != nil:
+			where, _ = l.u.project(s.ask)
+		}
+		name = strings.Trim(where+" · "+name, " ·")
+	}
+	name, due = cell.Clean(name), cell.Clean(due)
+	switch {
+	case name == "":
+		if due != "" {
+			l.put("", due, 0, 2, 0, p.You, bold, false)
+		}
+	case due != "" && wd(name)+wd(due)+2 > l.w:
+		l.put("", due, 0, 2, 0, p.You, bold, false)
+		l.put("", name, 0, 1, 0, p.Mut, 0, false)
+	default:
+		l.rows = append(l.rows, func(g *grid, x, y int, k look) {
+			g.Text(x, y, cut(name, l.w), p.Mut, k)
+			g.Right(x+l.w, y, due, p.You, look{Zn: k.Zn, At: bold})
+		})
 	}
 }
 
@@ -417,16 +558,21 @@ func (l *openLines) press(name string, do func()) {
 
 // openQuestion is the open one, on a ground of its own. more says that it has
 // details.
-func (u *ui) openQuestion(s stop, i, w int) (open piece, more bool) {
+func (u *ui) openQuestion(s stop, i, w int, all bool) (open piece, more bool) {
 	p, x := u.p, 3
 	l := &openLines{u: u, w: w - 4}
 	if w < smallAsk {
 		l.w, x = w-2, 2
 	}
-	if s.ask != nil {
+	if a := s.ask; a != nil {
 		l.more = true
-		l.ask(s.ask)
+		if x := a.Answer; x != nil && x.State == "failed" {
+			l.said("✕", u.words.T("failed")+": "+x.Text, 3, p.Bad, p.Bad)
+		}
+		l.head(s, all, "", u.askDue(a))
+		l.ask(a)
 	} else {
+		l.head(s, all, u.words.T("mDraft"), s.item.Due)
 		l.item(s.item)
 	}
 	n := len(l.rows)
@@ -447,13 +593,18 @@ func (u *ui) openQuestion(s stop, i, w int) (open piece, more bool) {
 // is recommended, and whether it can be undone. The rest are details.
 func (l *openLines) ask(a *model.Ask) {
 	u, p, t := l.u, l.u.p, l.u.words.T
-	if x := a.Answer; x != nil && x.State == "failed" {
-		l.said("✕", t("failed")+": "+x.Text, 3, p.Bad, p.Bad)
-	}
-	if s := u.askDue(a); s != "" {
-		l.put("", s, 0, 1, 0, p.You, bold, false)
-	}
 	l.put("", cell.Clean(a.Question), 0, 0, 0, p.Ink, bold, false)
+	switch {
+	case deck.Raw(a) && a.What != "":
+		l.gap()
+		l.quote(a.What, 2, p.Line2) // all of it is one of the details
+	case a.Form != nil && a.Form.Kind == model.AskSend: // what goes out is read before it goes
+		l.gap()
+		if a.Form.To != "" {
+			l.put("", t("qTo", "t", cell.Clean(a.Form.To)), 0, 2, 0, p.Mut, 0, false)
+		}
+		l.quote(a.Body, 0, p.Vio)
+	}
 	clipped := make([]bool, len(a.Options))
 	if len(a.Options) > 0 {
 		l.gap()
@@ -489,6 +640,24 @@ func (l *openLines) ask(a *model.Ask) {
 // writer. When they are missing that is said: nothing is taken for safe.
 func (l *openLines) undo(a *model.Ask, rec int) {
 	p, t := l.u.p, l.u.words.T
+	if l.u.dueOf(a) != nil { // a date asks nothing that has to be undone
+		return
+	}
+	if f := a.Form; f != nil && f.Undo != "" {
+		sign, word, ink := "↶", t("qCan"), p.Mut
+		if a.Final() {
+			sign, word, ink = "!", t("qCannot"), p.Bad
+		}
+		if f.Risk != "" {
+			word += ": " + f.Risk
+		}
+		l.said(sign, word, 0, ink, ink)
+		return
+	}
+	if a.Item != "" {
+		l.said("?", t("qUnsaid"), 0, p.You, p.You)
+		return
+	}
 	var words []string
 	for i := range a.Options {
 		if s := cell.Clean(a.Options[i].Undo); s != "" && !slices.Contains(words, s) {
@@ -496,7 +665,7 @@ func (l *openLines) undo(a *model.Ask, rec int) {
 		}
 	}
 	switch {
-	case len(words) == 0 && (a.Work || len(a.Options) == 0): // a row of the work file is something to do
+	case len(words) == 0 && len(a.Options) == 0:
 	case len(words) == 0:
 		l.said("?", t("qUnsaid"), 0, p.You, p.You)
 	case len(words) == 1:
@@ -523,11 +692,21 @@ func (l *openLines) choices(a *model.Ask, clipped []bool) {
 		name = max(name, wd(cell.Clean(a.Options[i].Label)))
 	}
 	under := l.w < smallAsk || name > l.w/3 // what follows goes under the name
+	bars := l.scale(a, name, under)
+	if bars == nil && a.Form != nil && a.Form.Need > 0 { // no room to draw it: in words
+		l.put("", l.need(a.Form), 0, 2, 0, p.You, 0, false)
+	}
 	for i := range a.Options {
 		o := &a.Options[i]
 		then := cell.Clean(cmp.Or(o.Does, o.Detail))
+		if bars == nil && a.Form != nil && a.Form.Need > 0 {
+			then = strings.TrimSuffix(u.amount(*a.Form.Options[i].Value)+" · "+then, " · ")
+		}
 		end := l.w - (wd(word)+2)*btoi(o.Rec)
 		labels, at, room := []string{cell.Clean(o.Label)}, 5+name+3, 0
+		if bars != nil {
+			at += bars.wide + 3
+		}
 		if under {
 			labels, at, room = fold(labels[0], max(8, end-5), 0), 5, l.w-5
 		} else {
@@ -571,9 +750,98 @@ func (l *openLines) choices(a *model.Ask, clipped []bool) {
 				if r := j - shift; r >= 0 && r < len(lines) {
 					g.Text(x+at, y, lines[r], p.Mut, k)
 				}
+				if bars != nil {
+					bars.draw(g, x+5+name+3, y, i, j == 0, o.Rec, k)
+				}
 			})
 		}
 	}
+	if bars != nil {
+		l.rows = append(l.rows, func(g *grid, x, y int, k look) {
+			x += 5 + name + 3
+			g.Text(x, y, "┃", p.You, k)
+			g.Text(x+2, y, cut(l.need(a.Form), l.w-10-name), p.You, k)
+		})
+	}
+}
+
+// barWide are the cells of a bar.
+const barWide = 20
+
+// bars show how much each answer gives, next to how much is needed.
+type bars struct {
+	u      *ui
+	values []float64
+	words  []string
+	most   float64
+	mark   int // the cell of what is needed
+	wide   int // all it takes: the bar, two cells of air and the longest number
+}
+
+// scale is there for a number that something is needed of, when every answer
+// has one and the row has the room.
+func (l *openLines) scale(a *model.Ask, name int, under bool) *bars {
+	if a.Form == nil || a.Form.Need <= 0 || under || l.w < barLeast {
+		return nil
+	}
+	b := &bars{u: l.u, most: a.Form.Need}
+	n := 0
+	for _, o := range a.Form.Options {
+		b.values, b.words = append(b.values, *o.Value), append(b.words, l.u.amount(*o.Value))
+		b.most, n = max(b.most, *o.Value), max(n, wd(b.words[len(b.words)-1]))
+	}
+	b.mark = min(barWide-1, int(a.Form.Need/b.most*barWide+.5))
+	b.wide = barWide + 2 + n
+	if 5+name+3+b.wide+3 > l.w*2/3 { // the words need their part
+		return nil
+	}
+	return b
+}
+
+// barLeast are the cells an answer needs for a bar beside its words.
+const barLeast = 74
+
+// draw puts the bar of an answer in its first row, and only the mark of what
+// is needed in the rows after it.
+func (b *bars) draw(g *grid, x, y, i int, first, best bool, k look) {
+	p := b.u.p
+	if first {
+		full, ink := int(b.values[i]/b.most*barWide+.5), p.Mut
+		if best {
+			ink = p.Done
+		}
+		if full == 0 && b.values[i] > 0 {
+			full = 1
+		}
+		for j := range barWide {
+			if j < full {
+				g.Set(x+j, y, "━", ink, k)
+			} else {
+				g.Set(x+j, y, "─", p.Line2, k)
+			}
+		}
+		g.Right(x+b.wide, y, b.words[i], p.Ink, k)
+	}
+	g.Set(x+b.mark, y, "┃", p.You, k)
+}
+
+// need says how much is needed, and of what.
+func (l *openLines) need(q *model.Question) string {
+	return l.u.words.T("qNeed", "n", l.u.amount(q.Need), "m", cell.Clean(q.Measure))
+}
+
+// amount is a number as the person writes it.
+func (u *ui) amount(v float64) string {
+	s := strconv.FormatFloat(v, 'f', -1, 64)
+	whole, part, _ := strings.Cut(s, ".")
+	thousand, point := u.words.T("thousand"), u.words.T("point")
+	for i := len(whole) - 3; i > 0; i -= 3 {
+		whole = whole[:i] + thousand + whole[i:]
+	}
+	if part != "" {
+		whole += point + part
+	}
+	return whole
 }
 
 // why are all the words behind a decision.
@@ -581,7 +849,7 @@ func (l *openLines) why(a *model.Ask, clipped []bool) {
 	u, p, t := l.u, l.u.p, l.u.words.T
 	name := t("dWhat")
 	for _, s := range append([]string{a.About, a.Needs}, u.story(a)...) {
-		if s != "" {
+		if s != "" && !(deck.Raw(a) && s == a.What && len(cell.Wrap(cell.Clean(s), max(8, l.w-2))) <= 2) { // the quote above has all of it
 			l.part(name, s, p.Ink)
 			name = ""
 		}
@@ -595,6 +863,15 @@ func (l *openLines) why(a *model.Ask, clipped []bool) {
 		}{{"", map[bool]string{true: cmp.Or(o.Does, o.Detail)}[clipped[i]], p.Ink}, {"+ ", o.Gain, p.Ink}, {"- ", o.Lose, p.Mut}, {"↶ ", o.Undo, p.Mut}} {
 			if x.text != "" {
 				l.part(name, x.sign+x.text, x.ink)
+				name = ""
+			}
+		}
+	}
+	if a.Body != "" && (a.Form == nil || a.Form.Kind != model.AskSend) { // a message that is sent stands above
+		name := t("dWords")
+		for _, s := range strings.Split(a.Body, "\n") {
+			if s = cell.Clean(s); s != "" {
+				l.part(name, s, p.Ink)
 				name = ""
 			}
 		}
@@ -621,26 +898,16 @@ func (l *openLines) why(a *model.Ask, clipped []bool) {
 	l.press("ask:whole", func() { u.hop(a.ID) })
 }
 
-// item is a line of the file that waits: its words, and all of a message that
-// is written and not sent.
+// item is a message that is written and not sent, all of it: what is to be
+// sent is read before it goes.
 func (l *openLines) item(x *model.Item) {
 	u, p, t := l.u, l.u.p, l.u.words.T
-	draft := x.Kind == model.ItemDraft
-	head := x.Due
-	if draft {
-		head = strings.TrimSuffix(t("mDraft")+" · "+x.Due, " · ")
-	}
-	if head != "" {
-		l.put("", cell.Clean(head), 0, 2, 0, p.You, bold, false)
-	}
 	text := cell.Clean(x.Text)
 	l.put("", text, 0, 2*btoi(!u.whyOn), 0, p.Ink, bold, false)
 	l.more = len(cell.Wrap(text, l.w)) > 2
 	if x.Body != "" {
-		if l.more = l.more || !draft; draft || u.whyOn { // what is to be sent is read before it goes
-			l.gap()
-			l.quote(x.Body, p.Vio)
-		}
+		l.gap()
+		l.quote(x.Body, 0, p.Vio)
 	}
 	if l.more && !u.whyOn {
 		l.put("", "… "+t("mWhole"), 0, 1, 0, p.Mut, 0, false)
@@ -747,5 +1014,9 @@ func (u *ui) questionHints(lead, help hint) []hint {
 	if u.opt.Agent != nil {
 		list = append(list, hint{"a-z", t("kAsk"), "", nil})
 	}
-	return append(list, hint{".", t("qRest"), "rest", u.showRest}, lead, help)
+	word := "qRest"
+	if u.matter == homeAll {
+		word = "allMatters"
+	}
+	return append(list, hint{".", strings.ToLower(t(word)), "rest", u.showRest}, lead, help)
 }

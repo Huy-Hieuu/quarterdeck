@@ -207,7 +207,7 @@ func (u *ui) typed(k tty.Key) {
 		case r == ' ':
 			u.wheel(10)
 			return
-		case r == '.' && u.matterBy(u.matter) != nil && u.view == "matter":
+		case r == '.' && u.view == "matter" && u.matter != homeRest:
 			u.showRest()
 			return
 		case u.going != nil && !u.going.sure && r >= '1' && r <= '9':
@@ -283,8 +283,8 @@ func (u *ui) orders() [][]order {
 	a := u.asked()
 	card := (u.view == "" || u.view == "pic" || u.view == "matter") && a != nil
 	home := order{'s', low("homeName"), func() { u.toSection("") }, false}
-	if len(u.matters()) > 0 { // home is the page that says where everything stands
-		home = order{'s', low("allMatters"), func() { u.openMatter(homeAll) }, false}
+	if len(u.matters()) > 0 { // home is the page with all questions
+		home = order{'s', low("everyAsk"), func() { u.openMatter(homeAll) }, false}
 	}
 	item := u.chosenHalt()
 	inMatter := u.view == "matter" && u.matter != homeAll && u.matter != homeRest
@@ -333,6 +333,10 @@ func (u *ui) orders() [][]order {
 		if card { // a question is open: only its card is not in sight
 			i := slices.IndexFunc(rows[1], func(o order) bool { return o.key == 'v' })
 			rows[1][i] = order{'v', t("mCard"), func() { u.hop(a.ID) }, false}
+			if item != nil && item.tick { // in plain words nobody knows what a "no" is: the line is over
+				i = slices.IndexFunc(rows[1], func(o order) bool { return o.key == 'x' })
+				rows[1][i] = order{'x', t("kTick"), u.tickIt, false}
+			}
 		} else {
 			rows[1] = slices.DeleteFunc(rows[1], func(o order) bool { return strings.ContainsRune("xvo", o.key) })
 			rows[1] = append(rows[1],
@@ -341,7 +345,7 @@ func (u *ui) orders() [][]order {
 				order{'o', t("kLink"), func() { u.browse(item.link) }, !link})
 		}
 		rows[1] = append(rows[1],
-			order{'p', t(map[bool]string{false: "kPin", true: "kUnpin"}[item != nil && item.pin != nil]), u.pinIt, !inMatter},
+			order{'p', t(map[bool]string{false: "kPin", true: "kUnpin"}[item != nil && item.pin != nil]), u.pinIt, !inMatter && !(u.asksPage() && item != nil && item.matter != "")},
 			order{'y', t("kCopy"), u.copyHalt, item == nil || item.text == ""})
 		rows[2][0].off = rows[2][0].off && u.lastTick() == nil // a tick can be taken back
 	}

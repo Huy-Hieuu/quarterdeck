@@ -1,50 +1,50 @@
- quarterdeck   ◆ 7 waiting for you  +1 to do in the matters   ● 2 with news   2 unread   ✕ 1 stuck   rest ok                                            seen 14:17  14:19
+ quarterdeck   ◆ 9 questions for you   ○ 2 things to do yourself   ✕ 1 stuck                                                                                        14:19
+                                           ▲ 1 reset expires Fri 25 Dec 05:59, 16 h left · studio · login: spare has ended, lab ~27 Dec
+  With questions                         │ ◆ Dana Cakes · Clients · Dana                                                                              changed 6 min ago │
+                                         │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+  ≡ All questions                      9 │                                                                                                                              │
+                                         │▎  Send the offer to Dana?                                                                                                    │
+ ▎◆ Dana Cakes                         2 │▎                                                                                                                             │
+  ◆ Corner Shop                        3 │▎  [1]  Send            The agent sends the PDF to Dana from your mailbox   recommended                                       │
+  ◆ Shop App                           1 │▎                       within a minute.                                                                                      │
+  ◆ Norling                            1 │▎  [2]  Start later     The agent moves the start by one week and shows                                                       │
+  ◆ Storage                            2 │▎                       you the new PDF.                                                                                      │
+                                         │▎  [3]  Read it first   The PDF opens here. Nothing is sent.                                                                  │
+  ● 2 with news                          │▎                                                                                                                             │
+  ● 2 unread                             │▎  ★ It answers all that Dana asked for, and it reaches her in time.                                                          │
+  ○ 3 quiet                              │▎  ↶ Send: A sent offer cannot be taken back, only corrected                                                                  │
+                                         │                                                                                                                              │
+                                         │ ◇ Send Dana the answer about the photos?      → Send it !                                                                    │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         ┃                                                                                                                              ‹
+                                         ┃                                                                                                                              ‹
+                                         ┃                                                                                                                              ‹
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │                                                                                                                              │
+                                         │ . ● 5 new · 3 said last · 2 decided · 2 wait for others · 2 to remember                                                      │
 
-  ↑↓ Matters                     │ ◆ Dana Cakes · Clients · Dana                                                   changed 6 min ago │ a Team                   2 working
-                                 │ ───────────────────────────────────────────────────────────────────────────────────────────────── │ ● first mate Release notes  studio
-  ≡ Overview                 ● 2 │                                                                                                   │ ● shop-api Order search       work
-                                 │▎  Send the offer to Dana?                                                                         │ ○ data Invoice export          lab
- ▎● Dana Cakes          2  6 min │▎                                                                                                  │ ◆ mobile Store beta
-  ● Corner Shop        3  58 min │▎  [1]  Send            The agent sends the PDF to Dana from your mailbox   recommended            │ ○ laptop-2 Photos
-  ◆ Shop App              1  2 h │▎                       within a minute.                                                           │
-  ◆ Storage              2  19 h │▎  [2]  Start later     The agent moves the start by one week and shows                            │ q Quota
-  ○ Norling                  5 h │▎                       you the new PDF.                                                           │ studio              □ 25 Dec 05:59
-  ○ 3 quiet                      │▎  [3]  Read it first   The PDF opens here. Nothing is sent.                                       │ Session ■■■■■■■■···  71% 16:30
-                                 │▎                                                                                                  │ Week    ■■■■■■■■■■·  88% 16:00 Sat
-  Not read yet                   │▎  ★ It answers all that Dana asked for, and it reaches her in time.                               │
-    New checkout page        2 h │▎  ↶ Send: A sent offer cannot be taken back, only corrected                                       │ lab                 □ 26 Dec 00:00
-    Trial restore from the  23 h │                                                                                                   │ Session ■■■■■■■····  64% 18:00
-    new storage                  │▎◇ Draft, not sent: Answer to Dana about the photos                                                │ Week    ■··········   8% 06:00 Mon
-                                 │                                                                                                   │
-                                 │                                                                                                   │ work                □ 28 Dec 00:00
-                                 │                                                                                                   │ Session ■■■■■■■■■■■ 100% full
-                                 │                                                                                                   │ Week    ■■■■·······  36% 11:00 tmr
-                                 │                                                                                                   │
-                                 │                                                                                                   │ grok
-                                 │                                                                                                   │ Week    ■■■■■■■····  62% 09:00 Sun
-                                 ┃                                                                                                   ┃
-                                 ┃                                                                                                   ┃ spare                login expired
-                                 ┃                                                                                                   ┃ 1 reset expires 05:59, 16 h left ·
-                                 │                                                                                                   │ studio
-                                 │                                                                                                   │ login: spare has ended, lab ~27
-                                 │                                                                                                   │ Dec
-                                 │                                                                                                   │
-                                 │                                                                                                   │ d Dates
-                                 │                                                                                                   │ 19:30 Call Mia about the contract
-                                 │                                                                                                   │ Tomorrow Agree on the winter
-                                 │                                                                                                   │       prices
-                                 │                                                                                                   │ Tomorrow Use a saved reset of lab
-                                 │                                                                                                   │ 28 Dec Last day for the beta in
-                                 │                                                                                                   │       the store
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │                                                                                                   │
-                                 │ . ● 5 new · 3 said last · 2 decided · 2 wait for others · 2 to remember                           │
-
-                                   1 2 3 answer   ⏎ why   → other question   ↑ ↓ list   . whole matter   / commands   ? keys
+                                           1 2 3 answer   ⏎ why   → other question   ↑ ↓ list   . whole matter   / commands   ? keys

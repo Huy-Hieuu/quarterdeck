@@ -34,6 +34,12 @@ func usual(W int) (list, side int) {
 	return max(28, min(W*18/100, 40)), max(28, min(W*20/100, 46))
 }
 
+// sideOff reports that the side is folded away: by hand, or beside matters as
+// long as nobody asked for it, because the questions need no company.
+func (u *ui) sideOff() bool {
+	return u.panes.NoSide || u.panes.Side == 0 && !u.panes.WithSide && len(u.matters()) > 0
+}
+
 // lay finds the places for a screen of W columns. What the person chose
 // counts as long as the middle keeps its room: else the sides give way, the
 // right one first. On a screen with more room than the middle can use the
@@ -50,7 +56,8 @@ func (u *ui) lay(W int) places {
 	if u.panes.NoList {
 		lw = 0
 	}
-	if u.panes.NoSide {
+	noSide := u.sideOff()
+	if noSide {
 		sw = 0
 	}
 	left := func() int { // the cells a side takes, with its edge
@@ -66,7 +73,7 @@ func (u *ui) lay(W int) places {
 		switch {
 		case sw > 0:
 			return sw + 4
-		case u.panes.NoSide:
+		case noSide:
 			return 3
 		}
 		return 1
@@ -111,7 +118,7 @@ func (u *ui) lay(W int) places {
 	}
 	if sw > 0 {
 		l.sx, l.sgrip = W-1-sw, W-3-sw
-	} else if u.panes.NoSide {
+	} else if noSide {
 		l.sgrip = W - 2
 	}
 	l.cw = min(l.mw, midMost)
@@ -199,7 +206,8 @@ func (u *ui) foldPart(name string) {
 	case "list":
 		u.panes.NoList = !u.panes.NoList
 	case "side":
-		u.panes.NoSide = !u.panes.NoSide
+		show := u.sideOff()
+		u.panes.NoSide, u.panes.WithSide = !show, show
 	}
 	l := u.lay(u.shown.W)
 	if name == "list" && !u.panes.NoList && l.lw == 0 || name == "side" && !u.panes.NoSide && l.sw == 0 {
@@ -343,7 +351,7 @@ func (u *ui) usualPanes() {
 	if !u.paned() {
 		return
 	}
-	u.panes = state.Panes{}
+	u.panes = state.Panes{WithSide: u.panes.WithSide} // a side that is there stays
 	u.opt.File.SavePanes(u.panes)
 	u.say(u.words.T("paneUsual"), noteFor)
 }
