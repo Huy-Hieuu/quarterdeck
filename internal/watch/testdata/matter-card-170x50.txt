@@ -1,10 +1,10 @@
- quarterdeck   ◆ 7 đợi bạn  +1 việc trong các mạch   ● 1 mạch có tin mới   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                                            kiểm 14:17  14:19
+ quarterdeck   ◆ 7 đợi bạn  +1 việc trong các mạch   ● 2 mạch có tin mới   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                                            kiểm 14:17  14:19
 
-  ↑↓ Mạch việc                   │ ‹ Dana Cakes · Dana: “Bánh chanh đứng đầu nhé, khách hỏi nó nhiều nhất.”                      Esc │ a Đội                   2 đang làm
+  ↑↓ Mạch việc                   │ ‹ ● Dana Cakes · Dana: “Bánh chanh đứng đầu nhé, khách hỏi nó nhiều nhất.”                    Esc │ a Đội                   2 đang làm
                                  │                                                                                                   │ ● first mate Release notes  studio
-  ≡ Tổng quan                ● 1 │ ◆ first mate · đợi 35 phút                                                                  1 / 7▐│ ● shop-api Order search       work
+  ≡ Tổng quan                ● 2 │ ◆ first mate · đợi 35 phút                                                                  1 / 7▐│ ● shop-api Order search       work
                                  │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐│ ○ data Invoice export          lab
-  ◆ Dana Cakes         2  6 phút │   Dana Cakes · Offer for Dana                                                                    ▐│ ◆ mobile Store beta
+  ● Dana Cakes         2  6 phút │   Dana Cakes · Offer for Dana                                                                    ▐│ ◆ mobile Store beta
   ● Corner Shop       3  58 phút │   Gửi báo giá cho Dana?                                                                          ▐│ ○ laptop-2 Photos
   ◆ Shop App            1  2 giờ │                                                                                                  ▐│
   ◆ Storage            2  19 giờ │   Bối cảnh                                                                                       ▐│ q Quota

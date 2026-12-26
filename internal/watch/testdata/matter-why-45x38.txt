@@ -1,0 +1,38 @@
+ ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt    14:19
+ ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
+ ▲ login: spare đã hết, lab ~27/12
+ ‹ ◆ Corner Shop · Khách hàng · Mia
+ ───────────────────────────────────────────
+
+▎ Ai được dùng tìm kiếm đơn hàng mới       ▐
+▎ trước?                                   ▐
+▎                                          ▐
+▎  1   Nhân viên                 nên chọn  ▐
+▎      Agent bật cho 11 nhân viên ngay     ▐
+▎      hôm nay.                            ▐
+▎  2   Một phần khách                      ▐
+▎      Agent bật cho một phần mười khách,  ▐
+▎      chọn ngẫu nhiên.                    ▐
+▎  3   Tất cả                              ▐
+▎      Agent bật cho tất cả và tắt tìm     ▐
+▎      kiếm cũ.
+▎
+▎ ★ 11 người này tìm đơn cả ngày, nên có
+▎   lỗi là biết ngay mà khách không thấy.
+▎ ↶ Nhân viên: Một nút bật tắt, về như cũ
+▎   trong một phút
+▎
+▎ Chuyện là
+▎ Nhân viên và khách tìm đơn hàng cũ theo
+▎ tên hoặc số đơn. Tìm kiếm cũ mất tám
+▎ giây, bản mới mất một giây. Ví dụ gõ
+▎ "Lan, tháng 5" là ra ngay cả bốn đơn.
+▎ Khách sẽ nhìn thấy thay đổi này, và
+▎ agent không tự quyết thứ khách thấy.
+                                   còn nữa ↓
+
+ . ● 2 mới · 5 dòng khác của mạch này
+      Giữ rồi trượt, hoặc chạm một cái
+                   ▛▀▀ ▀▀▖
+                   ▌  ●  ▌
+                   ▝▀▀ ▀▀▘

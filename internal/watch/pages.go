@@ -1378,7 +1378,8 @@ func (u *ui) keysPage(g *grid) {
 	}
 	var matter []row
 	if len(u.matters()) > 0 {
-		matter = []row{{"", "hMatter", nil}, {"/s", "kMatters", order('s')}, {"↑ ↓", "kRows", nil}, {"→  ⏎", "kInto", nil}, {"Esc", "kUp", nil},
+		matter = []row{{"", "hMatter", nil}, {"1-9", "kAnswerKey", nil}, {"⏎", "kWhyKey", nil}, {".", "kRestKey", func() { u.typed(tty.Key{Rune: '.'}) }},
+			{"/s", "kMatters", order('s')}, {"↑ ↓", "kRows", nil}, {"→  ←", "kInto", nil}, {"Esc", "kUp", nil},
 			{"/p", "kPinKey", order('p')}, {"/y", "kCopyKey", order('y')}, {"/x", "kTickKey", order('x')}, {"/u", "kSeeAllKey", order('u')}}
 	}
 	places := []row{{"", "hPlaces", nil}, {"/a", "kWorkKey", order('a')}, {"/q", "quotaName", order('q')}, {"/d", "dates", order('d')}, {"/+  /e", "kAdd", order('+')},

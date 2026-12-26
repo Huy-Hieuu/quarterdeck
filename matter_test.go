@@ -51,7 +51,9 @@ func TestWatchMatters(t *testing.T) {
 	// The first look is where "new" starts from: nothing shouts on day one.
 	s.see("Overview", "nothing new since you looked", "Bakery", "Dana chose six cake photos.", "Garden", "Ship the cart?")
 	s.press("\x1b[B") // the first matter
-	s.see("Waiting for you 1", "Draft, not sent", "Said last", "Dana The lemon cake goes first.", "Decided", "Six cakes on the page.",
+	s.see("Draft, not sent", "Answer about the photos", "1 said last", "1 decided", "whole matter")
+	s.press(".")
+	s.see("Said last", "Dana The lemon cake goes first.", "Decided", "Six cakes on the page.",
 		"Waiting for others", "Dana sends the opening hours", "→ Send the answer.", "↗ The offer", "docs.example.com")
 
 	starred := func(t string) bool {
@@ -59,7 +61,7 @@ func TestWatchMatters(t *testing.T) {
 			return strings.Contains(r, "✓ Six cakes on the page.") && strings.Contains(r, "★")
 		})
 	}
-	s.press("\x1b[C\x1b[B\x1b[B\x1b[B/p") // into the page, past the row for a note, to what was decided, and pin it
+	s.press("\x1b[C\x1b[B\x1b[B/p") // into the page, past the row for a note, to what was decided, and pin it
 	s.see("Pinned")
 	s.until("the pin stands on its row", starred)
 	s.press("/p") // the same key takes it away again, and there is one row for it all the time
@@ -67,13 +69,12 @@ func TestWatchMatters(t *testing.T) {
 	s.until("the pin is gone", func(t string) bool { return !starred(t) })
 	s.press("/p")
 	s.until("the pin stands on its row again", starred)
-	s.press("\x1b[A\x1b[A\x1b[A/x") // the draft was sent by hand: off the list of what waits
-	s.see("Done: Answer about the photos")
-	s.until("it waits no more", func(t string) bool { return !strings.Contains(t, "Waiting for you 1") })
+	s.press("./x") // the draft was sent by hand: off the list of what waits
+	s.see("Done: Answer about the photos", "No question waits for you.")
 	s.press("\x7f")
-	s.see("Back: Answer about the photos", "Waiting for you 1")
+	s.see("Back: Answer about the photos", "Draft, not sent")
 	s.press("/x")
-	s.until("it is off again", func(t string) bool { return !strings.Contains(t, "Waiting for you 1") })
+	s.see("No question waits for you.")
 	x, y := s.spot("Bakery · Clients")
 	edge, _ := s.spot("┃")
 	s.mouse(0, edge, 20)
@@ -91,8 +92,10 @@ func TestWatchMatters(t *testing.T) {
 	s = terminal(t, 170, 50, p.env, "watch")
 	s.see("Overview", "1 with news", "Dana: Great, send it over.")
 	s.press("\x1b[B")
+	s.see("No question waits for you.", "● 1 new")
+	s.press(".")
 	s.see("★", "Dana Great, send it over.")
-	if text := s.text(); strings.Contains(text, "Waiting for you 1") {
+	if text := s.text(); strings.Contains(text, "Draft, not sent") {
 		t.Errorf("what was ticked off waits again after a restart\n%s", text)
 	}
 	if nx, ny := s.spot("Bakery · Clients"); nx != x+8 || ny != y {
@@ -111,17 +114,17 @@ func TestWatchDemoMatters(t *testing.T) {
 	p := withMatters(newPlace(t, nil))
 	s := terminal(t, 170, 50, p.env, "watch", "--demo")
 	s.see("Overview", "2 with news", "Dana Cakes", "Corner Shop", "3 quiet")
-	s.press("\x1b[B\x1b[C\r") // Dana Cakes, into its page, and its first row is its decision
-	s.open("Send the offer to Dana?", "Dana Cakes")
-	s.see("Dana Cakes · Dana: “The lemon cake goes first")
-	time.Sleep(900 * time.Millisecond) // the key that opens a card is never also its answer
+	s.press("\x1b[B") // Dana Cakes: its question is open with its answers
+	s.see("Send the offer to Dana?", "recommended", "1 2 3 answer")
+	time.Sleep(900 * time.Millisecond) // the key that opens a question is never also its answer
 	s.press("1")
-	s.see("6 waiting for you  +1 to do", "Waiting for you 1", "Said last") // the answer leaves the person in the matter
+	s.see("6 waiting for you  +1 to do", "Copied: send", "Draft, not sent") // the next one is open
 	s.press("\x7f")
-	s.see("7 waiting for you  +1 to do")
-	s.open("Send the offer to Dana?", "Dana Cakes")
-	s.press("\x1b") // back to where it belongs
-	s.see("Waiting for you 2", "Said last")
+	s.see("7 waiting for you  +1 to do", "1 2 3 answer")
+	s.press("/v") // the whole card, and back to where it belongs
+	s.see("Dana Cakes · Dana: “The lemon cake goes first")
+	s.press("\x1b")
+	s.see("1 2 3 answer")
 	s.press("\x1b")
 	s.see("Overview")
 	s.press("\x03")

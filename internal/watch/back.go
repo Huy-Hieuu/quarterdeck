@@ -271,23 +271,29 @@ func (u *ui) openFoundMatter(r found) bool {
 	if m == nil {
 		return false
 	}
-	at, hit := -1, u.sel
-	if r.item != "" {
+	hit := u.sel
+	u.openMatter(m.ID)
+	u.fromFind, u.foundAt = true, hit
+	switch {
+	case r.item == "":
+	case slices.ContainsFunc(u.stopsOf(m), func(s stop) bool { return s.item != nil && s.item.ID == r.item }): // it opens
+		u.sel, u.rowKey = 0, itemKey(r.item)
+	default: // it stands with the rest of the matter, maybe behind a fold
+		u.restOn = true
 		find := func() int {
 			return slices.IndexFunc(u.brief(m, pageWide).halts, func(h halt) bool { return h.is(r.item) })
 		}
-		if at = find(); at < 0 { // it may stand behind a fold
+		at := find()
+		if at < 0 {
 			u.unfoldAll(m.ID)
 			at = find()
 		}
-	}
-	u.openMatter(m.ID)
-	u.fromFind, u.foundAt = true, hit
-	if r.item != "" && at < 0 { // it is over: its matter opens, and says why the line is not there
-		u.say(u.words.T("foundOver"), toastFor)
-	}
-	if at >= 0 { // the page finds the row again by what it shows
-		u.sel, u.rowKey = at, itemKey(r.item)
+		if at < 0 { // it is over: its matter opens, and says why the line is not there
+			u.restOn = false
+			u.say(u.words.T("foundOver"), toastFor)
+			break
+		}
+		u.sel, u.rowKey = at, itemKey(r.item) // the page finds the row again by what it shows
 	}
 	return true
 }

@@ -1,9 +1,14 @@
  ╭─ Phím ───── chuột và chạm làm được hết ─╮
  │                                         │
  │  Mạch việc                              │
+ │  1-9        trả lời câu đang mở         │
+ │  ⏎          vì sao, và mọi chi tiết     │
+ │             của câu đang mở             │
+ │  .          mọi dòng khác của mạch, và  │
+ │             quay lại                    │
  │  /s         tổng quan các mạch việc     │
  │  ↑ ↓        dòng trước, dòng sau        │
- │  →  ⏎       vào trang, mở dòng          │
+ │  →  ←       vào trang, mở dòng          │
  │  Esc        lùi một bước: dòng, mạch,   │
  │             tổng quan                   │
  │  /p         ghim dòng đang chọn, hoặc   │
@@ -29,10 +34,5 @@
  │  /0         để sau                      │
  │  /h         gửi lại lời chưa tới        │
  │  /c         chốt bằng lời của bạn       │
- │  /x         bỏ qua: first mate tự xử    │
- │             lý                          │
- │  /w         chưa hiểu: nhờ viết lại     │
- │             thẻ                         │
- │  /o         mở liên kết                 │
  │                          còn nữa ↓  ↑ ↓ │
  ╰─────────────────────────────────────────╯

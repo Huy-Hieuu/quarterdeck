@@ -190,6 +190,8 @@ func (u *ui) openMatter(id string) {
 	}
 	u.matter, u.down, u.fromMatter, u.upRow = id, 0, false, ""
 	u.sighted, u.unshown, u.fromFind = nil, 0, false
+	u.restOn, u.whyOn, u.lit, u.litAt = false, false, "", 0
+	u.moved = u.now() // its first question comes under the hand: the second half of a double click answers nothing
 	u.rowTo(-1)
 	u.stale()
 	u.stop(reading)
@@ -558,6 +560,11 @@ type matterPage struct {
 	rows     []piece
 	halts    []halt
 	sentence string // what the agent is told that is on the screen
+
+	asking  bool     // the questions are on it, and the rest of the matter is counted at the foot
+	rest    []string // those counts, by kind
+	restAll string   // all of them in one, for a narrow screen
+	unseen  int      // new lines that this page does not show
 }
 
 // pageBuilder puts rows under each other and notes where the ones to choose are.
@@ -747,23 +754,6 @@ func (u *ui) brief(m *model.Matter, w int) matterPage {
 		}
 	}
 
-	// Where it stands, and what is next: the two lines that answer the question.
-	if m.Now != "" {
-		for _, r := range cell.Wrap(m.Now, w) {
-			b.add(piece{1, func(g *grid, y int) { g.Text(1, y, r, p.Ink, look{At: bold}) }})
-		}
-	}
-	if m.Next != "" {
-		for i, r := range cell.Wrap(m.Next, w-2) {
-			b.add(piece{1, func(g *grid, y int) {
-				if i == 0 {
-					g.Text(1, y, "→", p.Run, look{At: bold})
-				}
-				g.Text(3, y, r, p.Ink, look{})
-			}})
-		}
-	}
-
 	// A pinned item stays where it belongs, with a star. Under the pins stand
 	// the words of the person and what is not on the page any more.
 	pinOf, byText := map[string]*model.Pin{}, map[string]*model.Pin{}
@@ -778,14 +768,16 @@ func (u *ui) brief(m *model.Matter, w int) matterPage {
 			}
 		}
 	}
-	var you, said, decided, others, dates, notes, links, ticks []*model.Item
+	var said, decided, others, dates, notes, links, ticks []*model.Item
 	for i := range m.Items {
-		switch x := &m.Items[i]; {
+		x := &m.Items[i]
+		if !x.Done && x.Waits() == u.restOn && fresh(x.At) && !u.sighted[itemKey(x.ID)] { // it stands on the other page
+			b.page.unseen++
+		}
+		switch {
 		case x.Ticked:
 			ticks = append(ticks, x)
-		case x.Done:
-		case x.Waits():
-			you = append(you, x)
+		case x.Done, x.Waits():
 		case x.Kind == model.ItemSaid || x.Kind == model.ItemSent:
 			said = append(said, x)
 		case x.Kind == model.ItemDecided:
@@ -801,16 +793,75 @@ func (u *ui) brief(m *model.Matter, w int) matterPage {
 		}
 	}
 	newest := func(a, b *model.Item) int { return cmp.Compare(b.At, a.At) }
-	slices.SortStableFunc(you, func(a, b *model.Item) int { // what is written and not sent goes first
-		return btoi(b.Kind == model.ItemDraft) - btoi(a.Kind == model.ItemDraft)
-	})
 	slices.SortStableFunc(said, newest)
 	slices.SortStableFunc(decided, newest)
 	slices.SortStableFunc(notes, newest)
 	slices.SortStableFunc(others, func(a, b *model.Item) int { return cmp.Compare(a.At, b.At) })
+	// What the person answered on the cards of this matter is decided too.
+	type done struct {
+		text string
+		at   int64
+		item *model.Item
+		key  string
+	}
+	var chosen []done
+	for _, x := range decided {
+		chosen = append(chosen, done{x.Text, x.At, x, ""})
+	}
+	if u.snap != nil {
+		for a := range u.snap.Every() {
+			if a.Answer != nil && a.Answer.State != "failed" && u.matterOf(a) == m {
+				chosen = append(chosen, done{a.Question + " → " + u.answerOf(a), a.Answer.At, nil, "d:" + a.ID})
+			}
+		}
+	}
+	slices.SortStableFunc(chosen, func(a, b done) int { return cmp.Compare(b.at, a.at) })
+
+	b.page.sentence = m.Now
+	stops := u.stopsOf(m)
+	if !u.restOn {
+		all := 0
+		for _, x := range []struct {
+			word string
+			n    int
+		}{{"restSaid", len(said)}, {"restDecided", len(chosen)}, {"restOthers", len(others)}, {"restKeep", len(dates) + len(notes) + len(links)}, {"restPins", len(pins)}, {"mTicked", len(ticks)}} {
+			if x.n > 0 {
+				b.page.rest = append(b.page.rest, t(x.word, "n", num(x.n)))
+				all += x.n
+			}
+		}
+		if all > 0 {
+			b.page.restAll = t("restAll", "n", num(all))
+		}
+		return u.questions(b, m, stops, fresh, byText, pinOf)
+	}
+
+	// Where it stands, and what is next.
+	if m.Now != "" {
+		for _, r := range cell.Wrap(m.Now, w) {
+			b.add(piece{1, func(g *grid, y int) { g.Text(1, y, r, p.Ink, look{At: bold}) }})
+		}
+	}
+	if m.Next != "" {
+		for i, r := range cell.Wrap(m.Next, w-2) {
+			b.add(piece{1, func(g *grid, y int) {
+				if i == 0 {
+					g.Text(1, y, "→", p.Run, look{At: bold})
+				}
+				g.Text(3, y, r, p.Ink, look{})
+			}})
+		}
+	}
+	// What waits stands on the page of the questions. A pin on one of them is
+	// kept in sight here, as every pin.
+	for _, s := range stops {
+		if x := s.item; x != nil && pinOf[x.ID] != nil {
+			pins = append(pins, pinOf[x.ID])
+		}
+	}
 
 	// body are all the words of an item, when it is open.
-	body := func(text string, most int) (out []line) {
+	body := func(text string) (out []line) {
 		for _, para := range strings.Split(strings.TrimSpace(text), "\n") {
 			para = cell.Clean(para)
 			if para == "" {
@@ -822,9 +873,6 @@ func (u *ui) brief(m *model.Matter, w int) matterPage {
 			for _, r := range cell.Wrap(para, max(8, w-3)) {
 				out = append(out, line{text: r, ink: p.Ink})
 			}
-		}
-		if most > 0 && len(out) > most {
-			out = append(out[:most-1], line{text: "… " + t("mWhole"), ink: p.Mut})
 		}
 		return out
 	}
@@ -850,7 +898,7 @@ func (u *ui) brief(m *model.Matter, w int) matterPage {
 			r.lines = append(r.lines, b.words(right, 3, 0, 2, r.rightIn, 0)...)
 		}
 		h := halt{key: itemKey(x.ID), text: x.Text, matter: m.ID, item: x, pin: pinOf[x.ID], link: x.URL,
-			tick: x.Kind == model.ItemYou || x.Kind == model.ItemDraft || x.Kind == model.ItemOthers}
+			tick: x.Kind == model.ItemOthers}
 		switch {
 		case x.URL != "":
 			h.open, h.word, h.text = func() { u.browse(x.URL) }, t("kLink"), x.URL
@@ -860,11 +908,8 @@ func (u *ui) brief(m *model.Matter, w int) matterPage {
 				h.word = t("mLess")
 			}
 		}
-		switch {
-		case x.Body != "" && x.Kind == model.ItemDraft: // what is to be sent is read before it goes
-			r.lines = append(r.lines, body(x.Body, 4*btoi(!open(itemKey(x.ID))))...)
-		case x.Body != "" && open(itemKey(x.ID)):
-			r.lines = append(r.lines, body(x.Body, 0)...)
+		if x.Body != "" && open(itemKey(x.ID)) {
+			r.lines = append(r.lines, body(x.Body)...)
 		}
 		r.halt = h
 		b.row(r)
@@ -895,38 +940,6 @@ func (u *ui) brief(m *model.Matter, w int) matterPage {
 		b.row(r)
 	}
 
-	asks := u.asksOf(m)
-	if len(you)+len(asks) > 0 {
-		b.head(t("mForYou"), len(you)+len(asks), p.You)
-		for _, a := range asks { // a decision has its answers ready: it stands first
-			r := matterRow{sign: "◆", signInk: p.You, right: strings.TrimPrefix(u.age(a)+" · "+t("mDecision"), " · "), rightIn: p.Mut, fresh: a.News() || u.fresh[a.ID]}
-			if w < 60 { // a narrow page keeps its cells for the question
-				r.right = u.age(a)
-			}
-			before, after := b.room(&r)
-			r.lines = b.words(a.Question, before, after, 2, p.Ink, 0)
-			if x := byText[a.Question]; x != nil { // a pinned decision has its star on its own row
-				r.pinned = true
-				pins = slices.DeleteFunc(pins, func(y *model.Pin) bool { return y == x })
-			}
-			r.halt = halt{key: askKey(a.ID), open: func() { u.hop(a.ID) }, word: t("mCard"), text: a.Question, matter: m.ID, pin: byText[a.Question]}
-			b.row(r)
-		}
-		for _, x := range you {
-			r := matterRow{sign: "◆", signInk: p.You, right: u.ago(x.At), rightIn: p.Mut, panel: x.Kind == model.ItemDraft}
-			if x.Due != "" {
-				r.right = x.Due
-			}
-			if x.Kind == model.ItemDraft {
-				r.lead, r.leadInk = t("mDraft"), p.You
-			}
-			put(r, x, 0)
-			if x.Kind == model.ItemDraft {
-				b.add(gap(1))
-			}
-		}
-	}
-
 	if len(pins) > 0 {
 		b.head(t("mPins"), 0, p.Mut)
 		for _, x := range pins {
@@ -939,7 +952,7 @@ func (u *ui) brief(m *model.Matter, w int) matterPage {
 				h.open, h.word = flip("pin:"+x.ID), t("mWhole")
 				if open("pin:" + x.ID) {
 					h.word = t("mLess")
-					r.lines = append(r.lines, body(x.Body, 0)...)
+					r.lines = append(r.lines, body(x.Body)...)
 				}
 			}
 			if x.URL != "" {
@@ -978,25 +991,6 @@ func (u *ui) brief(m *model.Matter, w int) matterPage {
 		fold("said", t("mOlder", "n", num(hidden)), hidden, len(said))
 	}
 
-	// What the person answered on the cards of this matter is decided too.
-	type done struct {
-		text string
-		at   int64
-		item *model.Item
-		key  string
-	}
-	var chosen []done
-	for _, x := range decided {
-		chosen = append(chosen, done{x.Text, x.At, x, ""})
-	}
-	if u.snap != nil {
-		for a := range u.snap.Every() {
-			if a.Answer != nil && a.Answer.State != "failed" && u.matterOf(a) == m {
-				chosen = append(chosen, done{a.Question + " → " + u.answerOf(a), a.Answer.At, nil, "d:" + a.ID})
-			}
-		}
-	}
-	slices.SortStableFunc(chosen, func(a, b done) int { return cmp.Compare(b.at, a.at) })
 	if len(chosen) > 0 {
 		b.head(t("mDecided"), 0, p.Mut)
 		hidden := 0
@@ -1074,7 +1068,6 @@ func (u *ui) brief(m *model.Matter, w int) matterPage {
 	if len(b.page.halts) == 0 && m.Now == "" && m.Next == "" {
 		b.add(piece{1, func(g *grid, y int) { g.Text(1, y, cut(t("mEmpty"), w), p.Mut, look{}) }})
 	}
-	b.page.sentence = m.Now
 	return b.page
 }
 
@@ -1373,23 +1366,44 @@ func (u *ui) middle() matterPage {
 }
 
 // rowTo chooses a row of the page, or none with -1.
-func (u *ui) rowTo(i int) { u.sel, u.stay, u.rowKey, u.wantRow = i, false, "", "" }
+func (u *ui) rowTo(i int) {
+	u.sel, u.stay, u.rowKey, u.wantRow = i, false, "", ""
+	if u.asksPage() { // another question opens
+		u.stale()
+	}
+}
 
-// chosenHalt is the row the keys are on, or nil.
+// chosenHalt is the row the keys are on, or nil. A question is open also while
+// the arrows walk the list of matters.
 func (u *ui) chosenHalt() *halt {
-	if u.view != "matter" || u.sel < 0 {
+	if u.view != "matter" {
 		return nil
 	}
-	list := u.middle().halts
-	if u.sel >= len(list) {
+	pg := u.middle()
+	list, i := pg.halts, u.sel
+	if pg.asking {
+		i = u.litAt
+	}
+	if i < 0 || i >= len(list) {
 		return nil
 	}
-	return &list[u.sel]
+	return &list[i]
 }
 
 func (u *ui) pressHalt(i int) {
-	list := u.middle().halts
+	pg := u.middle()
+	list := pg.halts
 	if i < 0 || i >= len(list) {
+		return
+	}
+	if pg.asking {
+		if u.rowTo(i); i != u.litAt {
+			u.moved = u.now() // the next press lands on a question that was not there before
+			return
+		}
+		if list[i].open != nil {
+			list[i].open()
+		}
 		return
 	}
 	u.rowTo(i)
@@ -1451,8 +1465,21 @@ func (u *ui) turn(by int) {
 // matterKeys takes a key of the page of a matter. Letters are not here: they
 // go to the box.
 func (u *ui) matterKeys(name string) bool {
-	n := len(u.middle().halts)
+	pg := u.middle()
+	n := len(pg.halts)
 	in := u.sel >= 0
+	if pg.asking && n > 0 {
+		switch {
+		case name == "enter": // it opens the details and never takes an answer
+			if u.rowTo(u.litAt); pg.halts[u.litAt].open != nil {
+				u.showWhy()
+			}
+			return true
+		case !in && (name == "right" || name == "tab"):
+			u.rowTo(u.litAt)
+			return true
+		}
+	}
 	step := func(by int) { u.rowTo(max(0, min(u.sel+by, n-1))) }
 	switch {
 	case name == "down" && in:
@@ -1501,6 +1528,9 @@ func (u *ui) matterHints(lead, help hint) []hint {
 	case u.opt.Agent != nil:
 		list = []hint{{"a-z", t("kAsk"), "", nil}}
 	}
+	if u.asksPage() && u.proposal() == nil {
+		return u.questionHints(lead, help)
+	}
 	h := u.chosenHalt()
 	if h == nil {
 		list = append(list, hint{"↑ ↓", t("kList"), "", nil})
@@ -1528,6 +1558,9 @@ func (u *ui) matterHints(lead, help hint) []hint {
 	}
 	if h.text != "" {
 		list = append(list, hint{"/y", t("kCopy"), "halt:copy", u.copyHalt})
+	}
+	if u.restOn {
+		return append(list, hint{".", t("mLess"), "rest", u.showRest}, lead, help)
 	}
 	if u.listed {
 		list = append(list, hint{"←", t("kList"), "halt:out", func() { u.rowTo(-1) }})
@@ -1689,13 +1722,27 @@ func (u *ui) copyHalt() {
 // matterColumn draws the middle for a matter: its name, where it stands, and
 // at the foot the box to ask about it.
 func (u *ui) matterColumn(g *grid, x, y, w, h int) {
-	p := u.p
-	if n := u.drawReceipt(g, x-1, y, w+2); n > 0 { // an answer given from here can be taken back here
-		y, h = y+n, h-n
+	p, asking := u.p, u.asksPage()
+	if !asking {
+		if n := u.drawReceipt(g, x-1, y, w+2); n > 0 { // an answer given from here can be taken back here
+			y, h = y+n, h-n
+		}
 	}
 	top, room := y+3, h-3
 	if h < 12 {
 		top, room = y+2, h-2
+	}
+	if asking { // under the name, so that the questions keep their rows when its time is over
+		n := u.drawGiven(g, x, top, w)
+		if n == 0 {
+			n = u.drawReceipt(g, x-1, top, w+2)
+		}
+		top, room = top+n, room-n
+	}
+	foot := 0
+	if (asking || u.restOn && u.matterBy(u.matter) != nil) && room >= 8 { // the line that opens the rest, or folds it
+		foot = 2
+		room -= foot
 	}
 	// The box at the foot, and over it questions that work here: those only
 	// where the page leaves the rows for them.
@@ -1705,11 +1752,14 @@ func (u *ui) matterColumn(g *grid, x, y, w, h int) {
 		if len(u.asks[u.askKey()]) == 0 && u.running == nil && u.typing == "" && u.drafts["§"+u.askKey()] == "" && room > 16 {
 			chips = len(u.askChips(u.section())) + 1
 		}
+		if key := u.askKey(); asking && len(u.asks[key]) == 0 && u.running == nil && u.typing == "" && u.drafts["§"+key] == "" { // a letter opens it
+			box, chips = 0, 0
+		}
 	}
 	u.midW, u.midH = w-2, max(room-box-btoi(box > 0), 0)
 	pg := u.middle()
 	if !u.listed && u.sel < 0 && len(pg.halts) > 0 { // without a list the keys walk the rows of the page
-		u.rowTo(0)
+		u.rowTo(max(0, u.litAt*btoi(asking)))
 		pg = u.middle()
 	}
 	if rowsOf(pg.rows)+chips > u.midH {
@@ -1718,6 +1768,9 @@ func (u *ui) matterColumn(g *grid, x, y, w, h int) {
 	if n := box + chips; box > 0 {
 		u.askPane(g, x, top+room-n, w, n)
 		room -= n + 1
+	}
+	if foot > 0 {
+		u.drawFoot(g, x, top+room+1, w, &pg)
 	}
 	// The name, and what belongs to it. What is wrong goes before the words
 	// that only explain the signs.
@@ -1761,13 +1814,17 @@ func (u *ui) matterColumn(g *grid, x, y, w, h int) {
 	if u.sel >= len(pg.halts) {
 		u.sel = len(pg.halts) - 1
 	}
-	if u.sel >= 0 && !u.stay { // the chosen row is in sight, with a line of air where there is one
-		h := pg.halts[u.sel]
+	on := u.sel
+	if asking {
+		on = min(u.litAt, len(pg.halts)-1)
+	}
+	if on >= 0 && !u.stay { // the chosen row is in sight, with a line of air where there is one
+		h := pg.halts[on]
 		if home := u.matter == homeAll || u.matter == homeRest; home && h.top+h.rows-room > u.down {
 			u.down = h.top - 1 // a matter that would be cut at the foot goes to the top, so that none stands there without its name
 		}
 		u.down = min(max(u.down, h.top+h.rows-room), max(h.top-1, 0)) // of a row that is too tall the head is in sight
-		if u.sel == 0 {
+		if on == 0 {
 			u.down = 0
 		}
 	}
@@ -1782,20 +1839,20 @@ func (u *ui) matterColumn(g *grid, x, y, w, h int) {
 	}
 	u.down, u.pageRoom = max(0, min(u.down, most)), room
 	// A new row counts as seen when it was in sight: those below wait, and say so.
-	left, below := 0, 0
+	left, below := pg.unseen, 0
 	if u.matter != homeAll && u.matter != homeRest {
 		for i := range pg.halts {
 			h := &pg.halts[i]
 			switch {
 			case !h.fresh || u.sighted[h.key] || strings.HasPrefix(h.key, "a:"): // the news of a card is read on the card
-			case h.top >= u.down && h.top < u.down+room:
+			case h.rows > 0 && h.top >= u.down && h.top < u.down+room:
 				if u.sighted == nil {
 					u.sighted = map[string]bool{}
 				}
 				u.sighted[h.key] = true
 			default:
 				left++
-				below += btoi(h.top >= u.down+room)
+				below += btoi(h.rows > 0 && h.top >= u.down+room)
 			}
 		}
 		if u.unshown > 0 && left == 0 { // the last of them came in sight: the time of a look starts
@@ -1871,6 +1928,9 @@ func (u *ui) matterScreen() (s agent.Screen, chosen *agent.Row) {
 		s.Rows = append(s.Rows, agent.Row{Key: a.ID, Kind: "decision", Title: a.Question, Group: m.Title, State: agent.ForYou})
 	}
 	r := rowOf(m)
+	if a := u.asked(); a != nil { // the question that is open on its page
+		r = agent.Row{Key: a.ID, Kind: "decision", Title: a.Question, Group: m.Title, State: agent.ForYou, Mate: a.Agent, Context: a.Context, Choices: choices(a)}
+	}
 	return s, &r
 }
 

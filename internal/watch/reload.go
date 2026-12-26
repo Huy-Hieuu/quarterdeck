@@ -125,13 +125,15 @@ type luggage struct {
 	Matter, Row                 string // the matter in the middle, and its chosen row
 	Unfolded                    map[string]bool
 	SawAt                       map[string]int64 // what was seen of a matter when it was opened: the marks of news stay
+	Lit                         string           // the open question of the matter
+	Rest                        bool             // or the rest of it is open
 }
 
 func (u *ui) pack() *luggage {
 	l := &luggage{Snap: u.snap, Cur: u.cur, View: u.view, Order: u.order, Heads: u.heads, All: u.all, Stay: u.stay, Agent: u.agent, Sel: u.sel, Down: u.down, Seen: u.seen, Scroll: u.scroll,
 		Typing: u.typing, Target: u.target, Text: string(u.field.text), At: u.field.at, Final: u.final, Rev: u.rev, Base: u.base, Date: u.editDate,
 		Drafts: u.drafts, Finals: u.finals, Answered: u.answered, Undone: u.undone, Checked: u.checked, Panes: u.panes, Trail: u.trail, Folds: u.folds,
-		Matter: u.matter, Row: u.rowKey, Unfolded: u.unfolded, SawAt: u.sawAt}
+		Matter: u.matter, Row: u.rowKey, Unfolded: u.unfolded, SawAt: u.sawAt, Lit: u.lit, Rest: u.restOn}
 	if !u.auto {
 		l.Theme = u.p.ID
 	}
@@ -176,6 +178,7 @@ func (u *ui) unpack(l *luggage) {
 	u.typing, u.target, u.editDate, u.field = l.Typing, l.Target, l.Date, newField(l.Text)
 	u.field.at = max(0, min(l.At, len(u.field.text)))
 	u.matter, u.rowKey, u.unfolded, u.sawAt = l.Matter, l.Row, l.Unfolded, l.SawAt
+	u.lit, u.restOn = l.Lit, l.Rest
 	u.stale()
 	u.fitMatter()
 	u.reloading, u.resumed = true, true // until the sources that take long have answered

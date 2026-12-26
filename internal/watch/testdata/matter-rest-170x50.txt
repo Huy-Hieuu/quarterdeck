@@ -1,0 +1,50 @@
+ quarterdeck   ◆ 7 đợi bạn  +1 việc trong các mạch   ● 2 mạch có tin mới   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                                            kiểm 14:17  14:19
+
+  ↑↓ Mạch việc                   │ ◆ Dana Cakes · Khách hàng · Dana                                                 đổi 6 phút trước │ a Đội                   2 đang làm
+                                 │ ───────────────────────────────────────────────────────────────────────────────────────────────── │ ● first mate Release notes  studio
+  ≡ Tổng quan                ● 2 │                                                                                                   │ ● shop-api Order search       work
+                                 │ Dana đã chọn sáu ảnh bánh cho trang đặt bánh. Còn thiếu giờ mở cửa của tiệm thứ ba.               │ ○ data Invoice export          lab
+ ▎● Dana Cakes         2  6 phút │ → Gửi câu trả lời về ảnh, rồi hỏi giờ mở cửa của tiệm thứ ba.                                     │ ◆ mobile Store beta
+  ● Corner Shop       3  58 phút │                                                                                                   │ ○ laptop-2 Photos
+  ◆ Shop App            1  2 giờ │ + Ghi một dòng của bạn cho mạch này                                                               │
+  ◆ Storage            2  19 giờ │                                                                                                   │ q Quota
+  ○ Norling                5 giờ │ Vừa nói                                                                                           │ studio               □ 25/12 05:59
+  ○ 3 mạch đang yên              │▎‹ Dana “Bánh chanh đứng đầu nhé, khách hỏi nó nhiều nhất.”                               8 phút   │ Phiên ■■■■■■■■  71%  đầy 16:30
+                                 │▎› bạn Hỏi ảnh nào đứng đầu trang đặt bánh                                             ✓ 20 phút   │ Tuần  ■■■■■■■■  88%  đầy 16:00 T7
+  Chưa đọc                       │▎‹ Dana “Đây là sáu tấm ảnh. Bánh óc chó là món mới mùa đông này.”                       33 phút   │
+    Trang thanh toán mới   2 giờ │                                                                                                   │ lab                  □ 26/12 00:00
+    Khôi phục thử từ kho  23 giờ │ Đã chốt                                                                                           │ Phiên ■■■■■■■■  64%  đầy 18:00
+    mới                          │▎✓ Bánh chanh là ảnh đầu trang.                                                           7 phút   │ Tuần  ■■■■■■■■   8%  đầy 06:00 T2
+                                 │▎✓ Trang đặt bánh chỉ hiện sáu loại bánh, không phải cả danh sách.                       41 phút   │
+                                 │                                                                                                   │ work                 □ 28/12 00:00
+                                 │ Đợi người khác                                                                                    │ Phiên ■■■■■■■■ 100%  đang đầy
+                                 │ ◌ Dana gửi giờ mở cửa của tiệm bên sông                                                  2 ngày   │ Tuần  ■■■■■■■■  36%  đầy 11:00 mai
+                                 │ ◌ Dana chụp lại ảnh bánh óc chó dưới ánh sáng ngày                                      49 phút   │
+                                 │                                                                                                   │ grok
+                                 │ Ghi nhớ                                                                                           │ Tuần  ■■■■■■■■  62%  đầy 09:00 CN
+                                 ┃ ▪ Thứ Năm bánh mùa đông của Dana bắt đầu bán                                                      ┃
+                                 ┃ ↗ trang đặt bánh như Dana đã xem                                                git.example.com   ┃ spare          hết phiên đăng nhập
+                                 ┃                                                                                                   ┃ 1 reset hết 05:59, còn 16 giờ ·
+                                 │                                                                                                   │ studio
+                                 │                                                                                                   │ login: spare đã hết, lab ~27/12
+                                 │                                                                                                   │
+                                 │                                                                                                   │ d Lịch
+                                 │                                                                                                   │ 19:30 Gọi Mia về hợp đồng
+                                 │                                                                                                   │ Mai   Chốt bảng giá mùa đông
+                                 │                                                                                                   │ Mai   Dùng reset để dành của lab
+                                 │                                                                                                   │ T2 28/12 Hạn nộp bản beta lên
+                                 │                                                                                                   │       store
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │ . thu gọn                                                                                         │
+
+                                   ↑ ↓ danh sách   → đọc   /p ghi chú   / lệnh   ? phím
