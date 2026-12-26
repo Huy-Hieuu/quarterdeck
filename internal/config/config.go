@@ -68,6 +68,8 @@ type Config struct {
 		Timeout  int               `json:"timeout_seconds"`
 		Names    map[string]string `json:"names"`
 		Hide     []string          `json:"hide"`
+		OmpLogin []string          `json:"omp_login"` // gets the name of the provider as its last word
+		OmpDB    string            `json:"omp_db"`    // where omp keeps the dates of its logins
 	} `json:"quota"`
 
 	Accounts struct {
@@ -216,6 +218,13 @@ func (c *Config) fill() {
 	if c.Quota.QuotaAxi == nil {
 		c.Quota.QuotaAxi = []string{"quota-axi", "--json", "--max-age", "5m"}
 	}
+	if c.Quota.OmpLogin == nil {
+		c.Quota.OmpLogin = []string{"omp", "login"}
+	}
+	if c.Quota.OmpDB == "" {
+		c.Quota.OmpDB = "~/.omp/agent/agent.db"
+	}
+	c.Quota.OmpDB = Expand(c.Quota.OmpDB)
 	if c.Accounts.Sessions != "" {
 		c.Accounts.Sessions = filepath.Clean(Expand(c.Accounts.Sessions))
 		def(&c.Accounts.Every, 20)

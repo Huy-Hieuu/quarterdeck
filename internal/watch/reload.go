@@ -279,6 +279,9 @@ func (u *ui) restartNow() bool {
 	if !u.link.mine() {
 		return true // the other process goes on with them
 	}
+	if u.snap != nil && slices.ContainsFunc(u.snap.Accounts, func(a model.Account) bool { return waits(&a) }) {
+		return false // the login in the browser would end with this process
+	}
 	return u.link.unsent() == 0 && !waiting(u.snap)
 }
 

@@ -26,16 +26,16 @@
                                  ┃▎✓ The lemon cake is the first photo.                                                      7 min   ┃ spare                login expired
                                  ┃▎✓ The order page shows six cakes, not the whole list.                                    41 min   ┃ 1 reset expires 05:59, 16 h left ·
                                  │                                                                                                   │ studio
-                                 │ Waiting for others                                                                                │
-                                 │ ◌ Dana sends the opening hours of the shop by the river                                  2 days   │ d Dates
-                                 │ ◌ Dana takes a new photo of the walnut cake in daylight                                  49 min   │ 19:30 Call Mia about the contract
-                                 │                                                                                                   │ Tomorrow Agree on the winter
-                                 │ Keep in mind                                                                                      │       prices
-                                 │ ▪ Thursday Dana's winter cakes go on sale                                                         │ Tomorrow Use a saved reset of lab
-                                 │ ↗ the order page as Dana saw it                                                 git.example.com   │ 28 Dec Last day for the beta in
+                                 │ Waiting for others                                                                                │ login: spare has ended, lab ~27
+                                 │ ◌ Dana sends the opening hours of the shop by the river                                  2 days   │ Dec
+                                 │ ◌ Dana takes a new photo of the walnut cake in daylight                                  49 min   │
+                                 │                                                                                                   │ d Dates
+                                 │ Keep in mind                                                                                      │ 19:30 Call Mia about the contract
+                                 │ ▪ Thursday Dana's winter cakes go on sale                                                         │ Tomorrow Agree on the winter
+                                 │ ↗ the order page as Dana saw it                                                 git.example.com   │       prices
+                                 │                                                                                                   │ Tomorrow Use a saved reset of lab
+                                 │                                                                                                   │ 28 Dec Last day for the beta in
                                  │                                                                                                   │       the store
-                                 │                                                                                                   │
-                                 │                                                                                                   │
                                  │                                                                                                   │
                                  │                                                                                                   │
                                  │                                                                                                   │

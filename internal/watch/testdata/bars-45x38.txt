@@ -1,5 +1,6 @@
  ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt    14:19
  ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
+ ▲ login: spare đã hết, lab ~27/12
  ◆ data · đợi 2 ngày                   2 / 7▐
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
    Storage · Old test databases             ▐
@@ -11,7 +12,7 @@
    không có dữ liệu khách. Từ tháng 5       ▐
    không ai mở, mà chúng chiếm 40 GB trên   ▐
    ổ đĩa đã đầy 92%.                        ▐
-   Agent không bao giờ được tự xoá dữ       ▐
+   Agent không bao giờ được tự xoá dữ
    liệu.
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
@@ -25,7 +26,6 @@
  ▎     Agent lưu một bản sao cuối rồi xoá
  ▎     cả ba trong hôm nay.
  ▎     Được     Trống 40 GB, đủ dùng
- ▎              khoảng sáu tháng
                                    còn nữa ↓
   1 Xoá   2 Cho xem trước   /c Chốt
  ╭─ Nhắn data ─────────────────────────────╮

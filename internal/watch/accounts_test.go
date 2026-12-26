@@ -42,7 +42,7 @@ func TestMoveASession(t *testing.T) {
 	if s.going.sure {
 		t.Error("an account without a login was picked")
 	}
-	s.wants("needs /login")
+	s.wants("needs a login")
 	s.press("3")
 	if !s.going.sure || s.going.to != "work" {
 		t.Fatalf("%+v", s.going)

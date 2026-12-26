@@ -701,7 +701,7 @@ func (u *ui) side(g *grid, x, y, w, h int) {
 			}
 			head("quota", "q", t("quotaName"), right, p.Mut, func() { u.toggle("quota") })
 		})
-		for _, s := range fold(u.words.Ending(u.snap.Accounts, now, w), w, 2) {
+		for _, s := range append(fold(u.words.Ending(u.snap.Accounts, now, w), w, 2), fold(u.words.Logins(u.snap.Accounts, now, 2*w-6), w, 2)...) {
 			if s != "" && y+1 < end {
 				g.Text(x, y, s, p.You, look{At: bold})
 				y++

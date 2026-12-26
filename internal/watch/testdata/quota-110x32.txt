@@ -1,32 +1,32 @@
  quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
      ╭─ /q Account ────────────────────────────────────────────────────────────────────────── esc đóng ─╮
      │                                                                                                  │
-     │ studio ★                        4 việc  │  studio ★ mặc định                                     │
+     │ studio@example.com ★            4 việc  │  studio ★ mặc định                                     │
      │ Phiên ■■■■■■■■■■■■  71%  đầy 16:30      │  đủ đến 16:30                                          │
      │ Tuần  ■■■■■■■■■■■■  88%  đầy 16:00 T7   │  2 reset, sớm nhất hết                                 │
-     │                                         │  T6 25/12 05:59, còn 16 giờ                            │
-     │ lab                             1 việc  │                                                        │
-     │ Phiên ■■■■■■■■■■■■  64%  đầy 18:00      │  ○ data                                     nghỉ 1 giờ │
-     │ Tuần  ■■■■■■■■■■■■   8%  đầy 06:00 T2   │    opus-5 · high                                       │
+     │ login hết hạn 24/11/2027    đăng nhập   │  T6 25/12 05:59, còn 16 giờ                            │
      │                                         │                                                        │
-     │ work                            2 việc  │  ● first mate                                đang chạy │
+     │ lab@example.com                 1 việc  │  /k đăng nhập bằng studio@example.com                  │
+     │ Phiên ■■■■■■■■■■■■  64%  đầy 18:00      │  login hết hạn 24/11/2027                   đăng nhập  │
+     │ Tuần  ■■■■■■■■■■■■   8%  đầy 06:00 T2   │                                                        │
+     │ login hết hạn ~27/12        đăng nhập   │  ○ data                                     nghỉ 1 giờ │
+     │ ước tính, đăng nhập 30/11               │    opus-5 · high                                       │
+     │                                         │                                                        │
+     │ work@example.com                2 việc  │  ● first mate                                đang chạy │
      │ Phiên ■■■■■■■■■■■■ 100%  đang đầy       │    opus-5 · high                                       │
      │ Tuần  ■■■■■■■■■■■■  36%  đầy 11:00 mai  │    ↳ 1 agent phụ: Link check                           │
+     │ login hết hạn ~11/1         đăng nhập   │                                                        │
+     │ ước tính, đăng nhập 15/12               │  ● Release notes                             đang chạy │
+     │                                         │    first mate · opus-5 · high                          │
+     │ grok@example.com                        │                                                        │
+     │ Tuần  ■■■■■■■■■■■■  62%  đầy 09:00 CN   │  ○ shop-api                               nghỉ 25 phút │
+     │ đăng nhập 94 ngày trước     đăng nhập   │    opus-5 · high                                       │
      │                                         │                                                        │
-     │ grok                                    │  ● Release notes                             đang chạy │
-     │ Tuần  ■■■■■■■■■■■■  62%  đầy 09:00 CN   │    first mate · opus-5 · high                          │
-     │                                         │                                                        │
-     │ spare                                   │  ○ shop-api                               nghỉ 25 phút │
-     │ cần /login                              │    opus-5 · high                                       │
-     │                                         │                                                        │
-     │                                         │                                                        │
-     │                                         │                                                        │
-     │                                         │                                                        │
-     │                                         │                                                        │
-     │                                         │                                                        │
+     │ spare@example.com                       │                                                        │
+     │ login hết hạn từ 23/12      đăng nhập   │                                                        │
      │                                         │                                                        │
      │                                         │                                                        │
      │                                         │                                                        │
      │                                         │                                                        │
      ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
-     ↑ ↓ dòng   ⏎ xem việc   ← → mục   / lệnh   ? phím   Esc quay lại
+     ↑ ↓ dòng   /k đăng nhập   ⏎ xem việc   ← → mục   / lệnh   ? phím   Esc quay lại

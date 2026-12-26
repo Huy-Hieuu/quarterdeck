@@ -226,6 +226,9 @@ func (h *Hub) overlay(s *model.Snapshot) {
 	if f, ok := h.feed.(Clearer); ok {
 		s.Can.Clear = f.CanClear()
 	}
+	if f, ok := h.feed.(Signer); ok {
+		s.Can.Login = f.CanLogin()
+	}
 	if h.send != nil {
 		s.Can.Undo = h.cfg.Deliver.Undo
 	}
@@ -390,6 +393,9 @@ func (h *Hub) Close(force bool) bool {
 		h.stop(id)
 	}
 	h.mu.Unlock()
+	if f, ok := h.feed.(Signer); ok { // nothing of it stays behind
+		f.StopLogin()
+	}
 	h.sent.Wait()
 	h.mu.Lock()
 	h.closed = true

@@ -1,5 +1,6 @@
  ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt    14:19
  ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
+ ▲ login: spare đã hết, lab ~27/12
  ◆ data · đợi 19 giờ                   1 / 7▐
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
    Storage · Backups                        ▐
@@ -8,7 +9,7 @@
                                             ▐
    Bối cảnh                                 ▐
    Mỗi đêm toàn bộ dữ liệu cửa hàng được    ▐
-   sao lưu một bản, để hỏng ổ đĩa thì mất   ▐
+   sao lưu một bản, để hỏng ổ đĩa thì mất
    nhiều nhất một ngày. Hiện bản sao nằm ở
    kho cũ, giá 80 $ một tháng. Tuần trước
    chúng tôi lấy lại thử 40 đơn hàng từ
@@ -17,15 +18,14 @@
    đồng trả tiền.
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
-  Hiện tại  App ▸ Sao lưu mỗi đêm ▸ Kho cũ
-  1     ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄Kho mới
-            ≡  Đọc kỹ quyết định
-  2     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+  Hiện t▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄Kho cũ
+  1         ≡  Đọc kỹ quyết định    Kho mới
+        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+  2         App ▸ Sao lưu mỗi đêm
             ▸ Kho cũ và kho mới
-            ▲ Trả tiền cả hai kho
-                ▀▀▀▀▀▀ ▀▀▀▀▀▀
+            ▲   ▀▀▀▀▀▀ ▀▀▀▀▀▀   o
            ▛▀▀▀▘             ▝▀▀▀▖
- Chi ph  ▛▀▘                     ▝▀▖  g
+         ▛▀▘                     ▝▀▖
       ▛▀▀▀▀▖     ≡         ■     ▛▀▀▀▀▖ ữa ↓
   1▛▘▀▘   ▝▝▖ Đọc kỹ     Quota  ▛▞▘   ▝▀▖
  ╭ ▛▘      ▝▀▝▖               ▛▘▀▘      ▝▖ ╮

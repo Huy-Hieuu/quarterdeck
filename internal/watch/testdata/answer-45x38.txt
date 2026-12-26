@@ -1,5 +1,6 @@
  ◆ 6 đợi bạn   2 chưa đọc   ✕ 1 kẹt    14:19
  ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
+ ▲ login: spare đã hết, lab ~27/12
  ✓ Đã chọn: Chuyển             ↶ hoàn tác 6s
  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸──────────
 
@@ -11,7 +12,7 @@
    Bối cảnh                                 ▐
    Ba database này tạo hồi mùa xuân để thử  ▐
    xuất hoá đơn. Bên trong là hoá đơn bịa,  ▐
-   không có dữ liệu khách. Từ tháng 5       ▐
+   không có dữ liệu khách. Từ tháng 5
    không ai mở, mà chúng chiếm 40 GB trên
    ổ đĩa đã đầy 92%.
    Agent không bao giờ được tự xoá dữ
@@ -25,7 +26,6 @@
 
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
  ▎ 1   Xoá                        nên chọn
- ▎     Agent lưu một bản sao cuối rồi xoá
                                    còn nữa ↓
   1 Xoá   2 Cho xem trước   /c Chốt
  ╭─ Nhắn data ─────────────────────────────╮

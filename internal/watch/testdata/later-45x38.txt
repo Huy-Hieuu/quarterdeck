@@ -1,9 +1,9 @@
  ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt    14:19
  ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
- ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-   Storage · Backups                        ▐
-   Chuyển bản sao lưu sang kho mới trên     ▐
-   PROD?                                    ▐
+ ▲ login: spare đã hết, lab ~27/12
+ Storage · Chuyển bản sao lưu sang kho mới
+ trên PROD?
+ ───────────────────────────────────────────▐
                                             ▐
    Bối cảnh                                 ▐
    Mỗi đêm toàn bộ dữ liệu cửa hàng được    ▐

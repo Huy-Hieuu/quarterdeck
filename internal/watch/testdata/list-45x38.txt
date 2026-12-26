@@ -1,5 +1,6 @@
  ◆ 7 đợi bạn   1 mới   ✕ 1 kẹt         14:19
  ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
+ ▲ login: spare đã hết, lab ~27/12
  ✓ Đã chọn: Bây giờ            ↶ hoàn tác 6s
  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸──────────
 
@@ -25,7 +26,6 @@
             ✓ 1 giây, ít rủi ro
   2         1/10 khách ▸ Tìm kiếm mới
             ▸ Đơn hàng
-            ▲ Lỗi thì khách thấy
                                    còn nữa ↓
   1 Nhân…   2 Một p…   3 Tất cả   /c Chốt
  ╭─ Nhắn shop-api ─────────────────────────╮

@@ -1,28 +1,28 @@
 ╭─ Account ──────────────────────── ✕ đóng ─╮
 │                                           │
-│ studio ★                           4 việc │
+│ studio@example.com ★               4 việc │
 │ Phiên ■■■■■■■■■■■■■■■  71%  đầy 16:30     │
 │ Tuần  ■■■■■■■■■■■■■■■  88%  đầy 16:00 T7  │
+│ login hết hạn 24/11/2027       đăng nhập  │
 │                                           │
-│ lab                                1 việc │
+│ lab@example.com                    1 việc │
 │ Phiên ■■■■■■■■■■■■■■■  64%  đầy 18:00     │
 │ Tuần  ■■■■■■■■■■■■■■■   8%  đầy 06:00 T2  │
+│ login hết hạn ~27/12           đăng nhập  │
+│ ước tính, đăng nhập 30/11                 │
 │                                           │
-│ work                               2 việc │
+│ work@example.com                   2 việc │
 │ Phiên ■■■■■■■■■■■■■■■ 100%  đang đầy      │
 │ Tuần  ■■■■■■■■■■■■■■■  36%  đầy 11:00 mai │
+│ login hết hạn ~11/1            đăng nhập  │
+│ ước tính, đăng nhập 15/12                 │
 │                                           │
-│ grok                                      │
+│ grok@example.com                          │
 │ Tuần  ■■■■■■■■■■■■■■■  62%  đầy 09:00 CN  │
+│ đăng nhập 94 ngày trước        đăng nhập  │
 │                                           │
-│ spare                                     │
-│ cần /login                                │
-│                                           │
-│                                           │
-│                                           │
-│                                           │
-│                                           │
-│                                           │
+│ spare@example.com                         │
+│ login hết hạn từ 23/12         đăng nhập  │
 │                                           │
 │                                           │
 │                                           │

@@ -317,6 +317,9 @@ func (u *ui) orders() [][]order {
 	if u.view == "fleet" && u.withCrew() {
 		rows[1] = append(rows[1], order{'k', t("clearIt"), u.clearRow, len(u.clearable("")) == 0})
 	}
+	if u.view == "quota" && u.snap.Can.Login {
+		rows[1] = append(rows[1], order{'k', t("login"), func() { u.login(u.loginAt()) }, u.going != nil})
+	}
 	if u.view == "matter" { // the keys act on the chosen line of the matter, not on a card that is not in sight
 		link := item != nil && item.link != ""
 		rows[1] = slices.DeleteFunc(rows[1], func(o order) bool { return strings.ContainsRune("xvo", o.key) })

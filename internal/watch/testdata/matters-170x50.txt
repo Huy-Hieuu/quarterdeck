@@ -26,14 +26,14 @@
                                  ┃   ◆ Khi nào bạn tải bản beta lên store?                                                           ┃ spare          hết phiên đăng nhập
                                  ┃                                                                                                   ┃ 1 reset hết 05:59, còn 16 giờ ·
                                  │ ◆ Storage                                                                                19 giờ   │ studio
-                                 │   Khôi phục thử từ kho mới lấy lại đủ 40 trên 40 đơn.                                             │
-                                 │   ‹ data: “Khôi phục thử: đúng 40 trên 40 đơn, mất 12 phút.”                                      │ d Lịch
-                                 │   ◆ Chuyển bản sao lưu sang kho mới trên PROD?                                                    │ 19:30 Gọi Mia về hợp đồng
-                                 │   ◆ Xoá ba database thử đã cũ?                                                                    │ Mai   Chốt bảng giá mùa đông
-                                 │   → Cho biết PROD có chuyển tối nay không.                                                        │ Mai   Dùng reset để dành của lab
-                                 │                                                                                                   │ T2 28/12 Hạn nộp bản beta lên
-                                 │ Chưa đọc 2                                                                                        │       store
-                                 │ ● Trang thanh toán mới                                                                    2 giờ   │
+                                 │   Khôi phục thử từ kho mới lấy lại đủ 40 trên 40 đơn.                                             │ login: spare đã hết, lab ~27/12
+                                 │   ‹ data: “Khôi phục thử: đúng 40 trên 40 đơn, mất 12 phút.”                                      │
+                                 │   ◆ Chuyển bản sao lưu sang kho mới trên PROD?                                                    │ d Lịch
+                                 │   ◆ Xoá ba database thử đã cũ?                                                                    │ 19:30 Gọi Mia về hợp đồng
+                                 │   → Cho biết PROD có chuyển tối nay không.                                                        │ Mai   Chốt bảng giá mùa đông
+                                 │                                                                                                   │ Mai   Dùng reset để dành của lab
+                                 │ Chưa đọc 2                                                                                        │ T2 28/12 Hạn nộp bản beta lên
+                                 │ ● Trang thanh toán mới                                                                    2 giờ   │       store
                                  │ ● Khôi phục thử từ kho mới                                                               23 giờ   │
                                  │                                                                                                   │
                                  │ ○ Norling · Ana                                                                           5 giờ   │

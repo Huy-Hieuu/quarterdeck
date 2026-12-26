@@ -32,6 +32,7 @@ func TestMain(m *testing.M) {
 
 // stage is a view of the demo fleet whose clock stands still.
 type stage struct {
+	bare bool // no config that reads the sessions
 	*testing.T
 	*ui
 	clock time.Time
@@ -65,9 +66,12 @@ func stageWith(t *testing.T, lang, theme string, matters bool) *stage {
 // feed gives the view a new snapshot of the demo.
 func (s *stage) feed(change func(*model.Snapshot)) {
 	snap := s.fleet.Snapshot(s.clock)
-	snap.Can.Ask, snap.Can.Forward, snap.Can.Switch, snap.Can.Preset, snap.Can.Clear = true, true, true, true, true
+	snap.Can.Ask, snap.Can.Forward, snap.Can.Switch, snap.Can.Preset, snap.Can.Clear, snap.Can.Login = true, true, true, true, true, true
 	if !s.matters { // the scenes of a config that names none
 		snap.Matters, snap.Pins = nil, nil
+	}
+	if s.bare {
+		snap.Sessions = nil
 	}
 	if change != nil {
 		change(snap)

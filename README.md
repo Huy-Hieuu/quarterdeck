@@ -132,6 +132,7 @@ Open one matter and it has the middle to itself:
 - **Which work uses which account** stands on the page of the accounts (`/q`), and a session goes to another one with two keys and a `y`, once you set up [`accounts`](#accounts-and-sessions).
 - **How long an account lasts** is an estimate from the last hours: "empty in 6 h" on its row, and the agent answers with the same time and when the account is full again.
 - **A saved reset that ends** within a day is named above the card, with the time that is left.
+- **A login that ends** is named there too, five days before, and one press of its button on the page of the accounts starts [a new one](#log-in-again).
 - **Back from a break**: one line says what came while you were away, and `/b` lists it: to decide, to read, done.
 - **Focus** (`/f`) keeps what is new out of the list, without a sound, for two hours or until `/f` again.
   The first line only counts it, and names how many of them cannot wait.
@@ -184,6 +185,7 @@ Mouse and touch do everything the keys do.
 | `/f` | focus: what is new waits for 2 hours, again to end it |
 | `//` | find words in decisions, work, dates, answers and matters, also in what is done; `Enter` opens the matter of a hit |
 | `/o` | open the link |
+| `/k` | on the quota: log in to the chosen account again, or cancel that; on the team: clear what is done |
 | `/m` | go to the new decision |
 | `/g` | other colors |
 | `/r` | read everything again, and start a new version if there is one |
@@ -487,7 +489,7 @@ You can also write it, such as `move all of shop-api to lab`, when your [`agent`
 
 No session is restarted: it takes the new account with its next request, so the row says "moving", or "moves when it goes on" while it is idle.
 "Moved" stands there only when the session itself has written down the new account.
-An account that needs a login or has no quota left cannot be picked, and its row says why.
+An account that [needs a login](#log-in-again) or has no quota left cannot be picked, and its row says why.
 
 The command gets one of these as JSON on its input:
 
@@ -503,6 +505,38 @@ The answer is how it stands afterwards, by `id`: `{"default": ["<id>"], "folders
 With another exit code nothing counts as changed, and the first line of the error output is shown.
 In omp a choice is `auth.accountPolicies` in the config of the user or in `.omp/config.yml` of a folder, so sessions in one folder always move together.
 The command writes that file, and it should keep a log: quarterdeck itself writes nothing.
+
+#### Log in again
+
+Each account of omp has a button on `/q`, with or without `accounts` in your config: press "log in", or choose the row and type `/k`.
+It is loud when the login has ended or ends within five days, and quiet else.
+quarterdeck runs `omp login <provider>`, which opens the page of the provider in the browser of the computer quarterdeck runs on.
+The row names the address to log in with, shows the code when the page asks for one (xAI), and says how it went.
+When you signed in to another account it names both, and the row keeps its old login.
+The same button cancels, nothing waits longer than 10 minutes, and no login goes on after quarterdeck ends.
+There is one login at a time.
+
+Below the quota each row says when its login ends:
+
+| The row says | Means |
+| --- | --- |
+| "login ends 13 Jan" | the provider named that day |
+| "login ends ~13 Jan", "estimate, logged in 17 Dec" | an Anthropic login: 27 days after you logged in, because others like it stopped after 27 to 28 days |
+| "login may end any day" | that estimate is over, and the login still works |
+| "logged in 94 days ago" | nothing says when it ends, as with Codex and xAI |
+| "login ended 23 Dec" | omp cannot renew it any more |
+
+The dates come from the file of omp, with the `sqlite3` program and read only.
+quarterdeck asks it for the dates by name and never for a token.
+Without the program or the file the button still works, and the row has no date.
+
+| Key in `quota` | Means | Without it |
+| --- | --- | --- |
+| `omp_login` | the command, which gets the name of the provider as its last word; `[]` turns the button off | `["omp", "login"]` |
+| `omp_db` | the file of omp with its logins | `~/.omp/agent/agent.db` |
+
+A provider that wants a code brought back from the browser cannot be logged in to here: do that one with `omp login`.
+Anthropic, Codex and xAI do not need it.
 
 #### Presets of models
 
@@ -842,7 +876,8 @@ quarterdeck never makes up options.
 ## What it never does
 
 - It never writes to a firstmate home and never starts, stops or steers an agent.
-- It never uses a saved reset, and never signs in or out.
+- It never uses a saved reset and never signs out, and it only starts [a login](#log-in-again) when you press its button.
+  It never reads a token.
   Which account a session uses changes only after your `y`, through the [`accounts` command](#accounts-and-sessions) you configured.
 - It never clears a task itself: the [`team` command](#tasks-of-the-team) you configured is asked to, only for tasks it called safe, and only after your `y`.
 - It never listens on the network: `serve` and `watch` open a port on 127.0.0.1 only, with a check of the host, the origin and a fresh token on every change.
