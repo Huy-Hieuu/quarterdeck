@@ -12,19 +12,31 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/tty"
 )
 
-// toCard opens the first decision on the page of the open matter the way a
-// person does: into its rows, down to the row of the decision, Enter.
+// toCard opens the whole card of the first question on the page of the open
+// matter.
 func (s *stage) toCard() {
 	s.T.Helper()
-	s.press("right")
-	for range 12 {
-		if h := s.chosenHalt(); h != nil && strings.HasPrefix(h.key, "a:") {
-			s.press("enter")
+	s.paint(s.w, s.h)
+	if s.asked() == nil {
+		s.T.Fatal("no decision is open on the page")
+	}
+	s.press("/v")
+}
+
+// toRow opens the rest of the matter and chooses a row of it.
+func (s *stage) toRow(key string) {
+	s.T.Helper()
+	if !s.restOn {
+		s.press(".")
+	}
+	s.rowTo(0)
+	for range 40 {
+		if h := s.chosenHalt(); h != nil && h.key == key {
 			return
 		}
 		s.press("down")
 	}
-	s.T.Fatal("no decision on the page")
+	s.T.Fatalf("no row %q on the page", key)
 }
 
 func (s *stage) has(t *testing.T, text string, words ...string) {
@@ -38,21 +50,12 @@ func (s *stage) has(t *testing.T, text string, words ...string) {
 
 // matterScenes are the screens of the matters.
 var matterScenes = map[string]func(*stage){
-	"matters": func(*stage) {},
-	"matter":  func(s *stage) { s.press("down") },
-	"matter-row": func(s *stage) { // a draft that is opened where it stands
-		s.openMatter("dana")
-		s.press("right")
-		for range 12 {
-			if h := s.chosenHalt(); h != nil && h.key == itemKey("d-draft") {
-				s.press("enter")
-				return
-			}
-			s.press("down")
-		}
-		s.T.Fatal("no draft on the page")
-	},
-	"matter-card": func(s *stage) { s.press("down"); s.toCard() },
+	"matters":     func(*stage) {},
+	"matter":      func(s *stage) { s.press("down") },
+	"matter-row":  func(s *stage) { s.openMatter("dana"); s.press("right", "down") }, // the draft
+	"matter-why":  func(s *stage) { s.openMatter("shop"); s.press("enter") },
+	"matter-rest": func(s *stage) { s.openMatter("dana"); s.press(".") },
+	"matter-card": func(s *stage) { s.openMatter("dana"); s.toCard() },
 	"matter-calm": func(s *stage) { s.openMatter(homeRest) },
 	"matter-keys": func(s *stage) { s.press("down", "?") },
 }
@@ -100,7 +103,10 @@ func TestMattersAnswerWhereThingsStand(t *testing.T) {
 		t.Fatalf("down opens %q", s.matter)
 	}
 	text = s.paint(170, 50).String()
-	s.has(t, text, "Đợi bạn 2", "Bản nháp, chưa gửi", "Vừa nói", "Dana “Bánh chanh đứng đầu nhé, khách hỏi nó nhiều nhất.”", "bạn Hỏi ảnh nào đứng đầu",
+	s.has(t, text, "Gửi báo giá cho Dana?", "nên chọn", "Bản nháp, chưa gửi", "3 vừa nói", "2 đã chốt", "2 đợi người khác", "2 ghi nhớ")
+	s.press(".")
+	text = s.paint(170, 50).String()
+	s.has(t, text, "Vừa nói", "Dana “Bánh chanh đứng đầu nhé, khách hỏi nó nhiều nhất.”", "bạn Hỏi ảnh nào đứng đầu",
 		"Đã chốt", "Đợi người khác", "Dana gửi giờ mở cửa của tiệm bên sông", "Ghi nhớ", "Gửi câu trả lời về ảnh, rồi hỏi giờ")
 	for _, cut := range []string{"…"} { // at this width nothing of the list or of the side is cut off
 		for _, row := range strings.Split(text, "\n") {
@@ -111,8 +117,9 @@ func TestMattersAnswerWhereThingsStand(t *testing.T) {
 	}
 }
 
-// A matter is new until the person has had it in sight for a moment. Its new
-// lines keep their mark for that visit.
+// A matter is new until the person has had it in sight for a moment. What is
+// new behind the line at the foot is counted there, and not seen before it is
+// opened. New lines keep their mark for that visit.
 func TestMatterIsSeenAfterAMoment(t *testing.T) {
 	s := matterStage(t, "vi", "dem")
 	s.paint(170, 50)
@@ -124,12 +131,21 @@ func TestMatterIsSeenAfterAMoment(t *testing.T) {
 	if m := s.matterBy("dana"); !m.New() {
 		t.Fatal("seen at once")
 	}
+	s.wait(3 * time.Second)
+	if text := s.paint(170, 50).String(); !s.matterBy("dana").New() || !strings.Contains(text, "● 5 mới") {
+		t.Fatalf("the news behind the foot is taken for seen\n%s", text)
+	}
+	s.press(".")
 	s.wait(2 * time.Second)
 	if m := s.matterBy("dana"); m.New() || s.newMatters() != 1 {
 		t.Fatalf("still new after two seconds: %d", s.newMatters())
 	}
 	if text := s.paint(170, 50).String(); !strings.Contains(text, "▎‹ Dana") {
 		t.Errorf("the new line lost its mark during the visit\n%s", text)
+	}
+	s.press(".")
+	if text := s.paint(170, 50).String(); strings.Contains(text, "● 5 mới") {
+		t.Errorf("what was read is still counted as new\n%s", text)
 	}
 	s.press("up") // all matters
 	if text := s.paint(170, 50).String(); !strings.Contains(text, "1 mạch có tin mới") {
@@ -138,8 +154,7 @@ func TestMatterIsSeenAfterAMoment(t *testing.T) {
 }
 
 // The list is an index of the matters: the arrows walk them and stop at the
-// ends, and a decision is opened from the page of its matter. A digit on the
-// page of a matter never takes a choice of a card that is not on the screen.
+// ends, and the whole card of a question is opened from the page of its matter.
 func TestTheListIsAnIndexOfMatters(t *testing.T) {
 	s := matterStage(t, "vi", "dem")
 	s.paint(170, 50)
@@ -170,10 +185,6 @@ func TestTheListIsAnIndexOfMatters(t *testing.T) {
 	if s.view != "matter" || s.matter != "dana" {
 		t.Fatalf("Esc on the card goes to %q %q", s.view, s.matter)
 	}
-	s.press("1")
-	if s.gone != nil || len(s.past) > 0 {
-		t.Fatal("a digit on the page of a matter took a choice")
-	}
 	s.press("esc", "esc")
 	if s.view != "matter" || s.matter != homeAll {
 		t.Fatalf("Esc goes up to %q %q", s.view, s.matter)
@@ -184,7 +195,8 @@ func TestTheListIsAnIndexOfMatters(t *testing.T) {
 	}
 }
 
-// The rows of a matter open: a draft shows all its words, a decision its card.
+// Enter opens what is behind a question and folds it again, and the next
+// question opens where the arrows go.
 func TestMatterRowsOpen(t *testing.T) {
 	s := matterStage(t, "vi", "dem")
 	s.paint(170, 50)
@@ -192,22 +204,21 @@ func TestMatterRowsOpen(t *testing.T) {
 	if s.sel != 0 {
 		t.Fatalf("→ chose row %d", s.sel)
 	}
-	s.press("enter") // the decisions stand first
-	if s.view != "" || s.current() == nil || s.current().Question != "Gửi báo giá cho Dana?" {
-		t.Fatalf("the decision did not open: %q", s.view)
-	}
-	s.press("esc")
-	if s.view != "matter" || s.matter != "dana" {
-		t.Fatalf("Esc on the card goes to %q %q", s.view, s.matter)
-	}
-	s.press("down") // Esc came back to the row of the card: the draft is the next one
-	before := s.paint(170, 50).String()
-	if !strings.Contains(before, "… xem cả") {
-		t.Fatalf("the draft is not short\n%s", before)
+	const behind = "Nếu chưa quyết"
+	if text := s.paint(170, 50).String(); strings.Contains(text, behind) {
+		t.Fatalf("the details are open from the start\n%s", text)
 	}
 	s.press("enter")
-	if text := s.paint(170, 50).String(); strings.Contains(text, "… xem cả") || !strings.Contains(text, "tiệm bên sông mở cửa giờ nào") {
-		t.Errorf("the draft did not open\n%s", text)
+	if text := s.paint(170, 50).String(); s.view != "matter" || !strings.Contains(text, behind) {
+		t.Fatalf("Enter did not open the details on %q\n%s", s.view, text)
+	}
+	s.press("esc")
+	if text := s.paint(170, 50).String(); s.view != "matter" || s.matter != "dana" || strings.Contains(text, behind) {
+		t.Fatalf("Esc did not fold them on %q %q\n%s", s.view, s.matter, text)
+	}
+	s.press("down") // a draft is read in full before it goes
+	if text := s.paint(170, 50).String(); !strings.Contains(text, "tiệm bên sông mở cửa giờ nào") {
+		t.Errorf("the draft is not whole\n%s", text)
 	}
 }
 
@@ -419,19 +430,26 @@ func TestPartsComeWithTheWidth(t *testing.T) {
 // The choice stays on its row when a snapshot puts rows above it.
 func TestTheChoiceStaysOnItsRow(t *testing.T) {
 	s := matterStage(t, "vi", "dem")
-	s.press("down", "right", "down", "down")
-	h := s.chosenHalt()
-	if h == nil || h.key == "" {
-		t.Fatalf("no row is chosen: %d", s.sel)
-	}
-	key, at := h.key, s.sel
-	s.feed(func(n *model.Snapshot) {
-		m := &n.Matters[slices.IndexFunc(n.Matters, func(m model.Matter) bool { return m.ID == "dana" })]
-		m.Items = append([]model.Item{{ID: "more", Kind: model.ItemYou, Text: "Một câu hỏi mới", At: s.clock.Unix()}}, m.Items...)
-	})
-	s.paint(s.w, s.h)
-	if h := s.chosenHalt(); h == nil || h.key != key || s.sel != at+1 {
-		t.Fatalf("the choice was on %q at %d, and is at %d", key, at, s.sel)
+	for _, rest := range []bool{false, true} {
+		s.openMatter("dana")
+		kind := model.ItemDraft
+		if s.press("right", "down"); rest {
+			kind = model.ItemSaid
+			s.toRow(itemKey("d-wait-1"))
+		}
+		h := s.chosenHalt()
+		if h == nil || h.key == "" {
+			t.Fatalf("no row is chosen: %d", s.sel)
+		}
+		key, at := h.key, s.sel
+		s.feed(func(n *model.Snapshot) {
+			m := &n.Matters[slices.IndexFunc(n.Matters, func(m model.Matter) bool { return m.ID == "dana" })]
+			m.Items = append([]model.Item{{ID: "more", Kind: kind, Text: "Một dòng mới", At: s.clock.Unix()}}, m.Items...)
+		})
+		s.paint(s.w, s.h)
+		if h := s.chosenHalt(); h == nil || h.key != key || s.sel != at+1 {
+			t.Fatalf("the choice was on %q at %d, and is at %d", key, at, s.sel)
+		}
 	}
 }
 
@@ -464,6 +482,7 @@ func TestLongNamesAreCut(t *testing.T) {
 		timed(s.paint(size[0], size[1]).String(), "all matters")
 		s.whole("long names", size[0], size[1])
 		s.openMatter("dana")
+		s.press(".")
 		timed(s.paint(size[0], size[1]).String(), "one matter")
 		s.whole("long names", size[0], size[1])
 	}
@@ -475,7 +494,7 @@ func TestNewsWaitsForWhoIsThere(t *testing.T) {
 	for _, blur := range []bool{false, true} {
 		s := matterStage(t, "vi", "dem")
 		s.paint(170, 50)
-		s.press("down")
+		s.press("down", ".")
 		s.paint(170, 50)
 		s.wait(2 * time.Second)
 		if s.matterBy("dana").New() {
@@ -572,9 +591,8 @@ func TestUndoTakesTheLastThingFirst(t *testing.T) {
 	}
 }
 
-// An answer leaves the person in the matter of its card: on the next
-// decision of that matter, and after the last one on its page, where the
-// answer stands with its way back.
+// An answer leaves the person in the matter of its card: on its page, where
+// the next question is open and the answer stands with its way back.
 func TestAnAnswerStaysInItsMatter(t *testing.T) {
 	s := matterStage(t, "vi", "dem")
 	s.openMatter("shop")
@@ -582,18 +600,18 @@ func TestAnAnswerStaysInItsMatter(t *testing.T) {
 	s.toCard()
 	gone := map[string]bool{}
 	for n := len(s.asksOf(s.matterBy("shop"))); n > 1; n-- {
-		a := s.current()
+		a := s.asked()
 		s.gives(a.ID)
 		gone[a.ID] = true
 		s.feed(func(snap *model.Snapshot) { // what was answered waits no more
 			snap.Asks = slices.DeleteFunc(snap.Asks, func(x model.Ask) bool { return gone[x.ID] })
 		})
 		s.paint(170, 50)
-		if next := s.current(); s.view != "" || next == nil || next.ID == a.ID || s.matterOf(next) == nil || s.matterOf(next).ID != "shop" {
+		if next := s.asked(); s.view != "matter" || next == nil || next.ID == a.ID || s.matterOf(next) == nil || s.matterOf(next).ID != "shop" {
 			t.Fatalf("after an answer with %d left: %q %v", n-1, s.view, next)
 		}
 	}
-	a := s.current()
+	a := s.asked()
 	s.gives(a.ID)
 	text := s.paint(170, 50).String()
 	if s.view != "matter" || s.matter != "shop" {
@@ -608,7 +626,7 @@ func TestAnAnswerStaysInItsMatter(t *testing.T) {
 func TestSeenNeedsSomebodyWhoReads(t *testing.T) {
 	away := func(t *testing.T, n int) *stage {
 		s := matterStage(t, "vi", "dem")
-		s.press("down")
+		s.press("down", ".")
 		s.wait(2 * time.Second)
 		s.paint(170, 50)
 		if s.matterBy("dana").New() {
@@ -679,17 +697,10 @@ func TestOpeningACardIsNoAnswer(t *testing.T) {
 	s := matterStage(t, "vi", "dem")
 	s.openMatter("dana")
 	s.paint(170, 50)
-	y := -1
-	for i, h := range s.middle().halts {
-		if strings.HasPrefix(h.key, "a:") {
-			s.rowTo(i)
-			s.paint(170, 50)
-			y = s.rowOf([2]int{170, 50}, h.text)
-			break
-		}
-	}
+	s.openMatter(homeAll)
+	y := s.rowOf([2]int{170, 50}, "Dana đã chọn sáu ảnh bánh")
 	if y < 0 {
-		t.Fatal("no decision on the page of Dana Cakes")
+		t.Fatal("Dana Cakes is not on the page of all matters")
 	}
 	click := func(y int) {
 		s.shown = s.paint(170, 50) // the pointer meets what is on the screen
@@ -698,8 +709,8 @@ func TestOpeningACardIsNoAnswer(t *testing.T) {
 		s.clock = s.clock.Add(20 * time.Millisecond)
 	}
 	click(y)
-	if s.view != "" {
-		t.Fatalf("the click on row %d opened %q", y, s.view)
+	if s.matter != "dana" {
+		t.Fatalf("the click on row %d opened %q", y, s.matter)
 	}
 	for at := 4; at < 40; at++ { // the second click of a double click, wherever the choices came to stand
 		click(at)
@@ -707,6 +718,7 @@ func TestOpeningACardIsNoAnswer(t *testing.T) {
 	if s.busy || s.held != "" || s.done != nil {
 		t.Errorf("a click in the same breath answered the card: %q", s.held)
 	}
+	s.openMatter("dana")
 	s.wait(2 * time.Second)
 	for at := 4; at < 40 && !s.busy; at++ { // and a click that is meant does answer
 		click(at)
@@ -766,8 +778,8 @@ func TestTallRowShowsItsHead(t *testing.T) {
 	s.has(t, s.paint(170, 50).String(), "LONGDRAFT head", "BODYLINE00")
 }
 
-// Enter on the row of a decision opens its card. A second Enter sends
-// nothing: no choice was looked at on this visit.
+// Enter opens and folds the details of a question, however often it is
+// pressed, also when a choice of its card was looked at before.
 func TestSecondEnterSendsNothing(t *testing.T) {
 	s := matterStage(t, "vi", "dem")
 	var a *model.Ask
@@ -788,23 +800,15 @@ func TestSecondEnterSendsNothing(t *testing.T) {
 	s.openMatter(m.ID)
 	s.paint(170, 50)
 	s.press("right")
-	for range 30 {
-		if h := s.chosenHalt(); h != nil && h.key == askKey(a.ID) {
-			break
+	for range 3 {
+		s.wait(5 * time.Second)
+		s.press("enter")
+		if s.view != "matter" || s.busy || s.canBack() || s.gone != nil {
+			t.Fatalf("Enter gave an answer, or left the page for %q", s.view)
 		}
-		s.press("down")
-		s.paint(170, 50)
 	}
-	s.wait(5 * time.Second)
-	s.press("enter")
-	s.paint(170, 50)
-	if s.view != "" || s.cur != a.ID {
-		t.Fatalf("Enter on the row opens %q %q", s.view, s.cur)
-	}
-	s.press("enter")
-	s.paint(170, 50)
-	if s.busy || s.canBack() || s.gone != nil {
-		t.Error("the second Enter gave an answer")
+	if !s.whyOn {
+		t.Error("the third Enter did not open the details")
 	}
 }
 

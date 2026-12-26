@@ -262,6 +262,7 @@ type receipt struct {
 	what, text string
 	leaves     bool   // it is sent when the time to take it back is over
 	about      string // the decision it answered
+	given      string // and the answer, when it goes out by itself: the page of its matter shows both in one line
 	name       string
 	back       func()
 }

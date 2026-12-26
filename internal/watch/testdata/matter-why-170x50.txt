@@ -1,0 +1,50 @@
+ quarterdeck   ◆ 7 đợi bạn  +1 việc trong các mạch   ● 2 mạch có tin mới   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                                            kiểm 14:17  14:19
+
+  ↑↓ Mạch việc                   │ ◆ Corner Shop · Khách hàng · Mia                                                đổi 58 phút trước │ a Đội                   2 đang làm
+                                 │ ───────────────────────────────────────────────────────────────────────────────────────────────── │ ● first mate Release notes  studio
+  ≡ Tổng quan                ● 2 │                                                                                                   │ ● shop-api Order search       work
+                                 │▎  Ai được dùng tìm kiếm đơn hàng mới trước?                                                       │ ○ data Invoice export          lab
+  ● Dana Cakes         2  6 phút │▎                                                                                                  │ ◆ mobile Store beta
+  ● Corner Shop       3  58 phút │▎   1   Nhân viên        Agent bật cho 11 nhân viên ngay hôm nay.              nên chọn            │ ○ laptop-2 Photos
+  ◆ Shop App            1  2 giờ │▎   2   Một phần khách   Agent bật cho một phần mười khách, chọn ngẫu nhiên.                       │
+  ◆ Storage            2  19 giờ │▎   3   Tất cả           Agent bật cho tất cả và tắt tìm kiếm cũ.                                  │ q Quota
+  ○ Norling                5 giờ │▎                                                                                                  │ studio               □ 25/12 05:59
+  ○ 3 mạch đang yên              │▎  ★ 11 người này tìm đơn cả ngày, nên có lỗi là biết ngay mà khách không thấy.                    │ Phiên ■■■■■■■■  71%  đầy 16:30
+                                 │▎  ↶ Nhân viên: Một nút bật tắt, về như cũ trong một phút                                          │ Tuần  ■■■■■■■■  88%  đầy 16:00 T7
+  Chưa đọc                       │▎                                                                                                  │
+    Trang thanh toán mới   2 giờ │▎  Chuyện là        Nhân viên và khách tìm đơn hàng cũ theo tên hoặc số đơn. Tìm kiếm              │ lab                  □ 26/12 00:00
+    Khôi phục thử từ kho  23 giờ │▎                   cũ mất tám giây, bản mới mất một giây. Ví dụ gõ "Lan, tháng 5" là              │ Phiên ■■■■■■■■  64%  đầy 18:00
+    mới                          │▎                   ra ngay cả bốn đơn.                                                            │ Tuần  ■■■■■■■■   8%  đầy 06:00 T2
+                                 │▎                   Khách sẽ nhìn thấy thay đổi này, và agent không tự quyết thứ khách             │
+                                 │▎                   thấy.                                                                          │ work                 □ 28/12 00:00
+                                 │▎  Nếu chọn 1       + Họ đỡ mất giờ nhất, và báo lỗi cho mình                                      │ Phiên ■■■■■■■■ 100%  đang đầy
+                                 │▎                   - Khách phải chờ thêm một tuần                                                 │ Tuần  ■■■■■■■■  36%  đầy 11:00 mai
+                                 │▎                   ↶ Một nút bật tắt, về như cũ trong một phút                                    │
+                                 │▎  Nếu chọn 2       + Biết khách dùng ra sao                                                       │ grok
+                                 │▎                   - Có lỗi thì khách nhìn thấy                                                   │ Tuần  ■■■■■■■■  62%  đầy 09:00 CN
+                                 ┃▎                   ↶ Một nút bật tắt, về như cũ trong một phút                                    ┃
+                                 ┃▎  Nếu chọn 3       + Hôm nay ai cũng tìm nhanh hơn                                                ┃ spare          hết phiên đăng nhập
+                                 ┃▎                   - Không còn bản cũ để quay về ngay                                             ┃ 1 reset hết 05:59, còn 16 giờ ·
+                                 │▎                   ↶ Khoảng một giờ, vì phải dựng lại chỉ mục cũ                                  │ studio
+                                 │▎  Nếu chưa quyết   Không có gì hỏng. Mọi người vẫn phải chờ tám giây cho mỗi lần tìm.             │ login: spare đã hết, lab ~27/12
+                                 │▎  Chưa rõ          Chưa thử với hơn 200 người dùng cùng lúc.                                      │
+                                 │▎  Từ               shop-api · đợi 2 giờ                                                           │ d Lịch
+                                 │▎                   ↗ git.example.com/shop/pull/214                                                │ 19:30 Gọi Mia về hợp đồng
+                                 │▎  /v               cả thẻ, có hình và phần trao đổi                                               │ Mai   Chốt bảng giá mùa đông
+                                 │                                                                                                   │ Mai   Dùng reset để dành của lab
+                                 │   ↓ 2 câu nữa                                                                                     │ T2 28/12 Hạn nộp bản beta lên
+                                 │                                                                                                   │       store
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │                                                                                                   │
+                                 │ . ● 2 mới · 2 vừa nói · 1 đã chốt · 1 đợi người khác · 1 ghi nhớ                                  │
+
+                                   1 2 3 trả lời   ⏎ thu gọn   ↑ ↓ câu khác   ← danh sách   . cả mạch   / lệnh   ? phím

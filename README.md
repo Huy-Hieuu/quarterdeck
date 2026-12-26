@@ -56,11 +56,11 @@ When there is none, it reads the sources first, which can take a few seconds, an
   <img src="docs/home-dark.png" alt="The home of the live view: every matter with one sentence on where it stands, who said what last, what waits for you, what waits for others and the next step; the two with news have a green bar, and below them stand the quiet ones and the answers nobody read">
 </picture>
 
-Open one matter and it has the middle to itself:
+Open one matter and it asks you one thing at a time:
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/watch-light.png">
-  <img src="docs/watch-dark.png" alt="The live view: one line of state on top, on the left the matters, one line each, in the middle one matter with what waits for you, what was just said, what was decided and what waits for others, and team, quota and dates small on the right">
+  <img src="docs/watch-dark.png" alt="The live view: one line of state on top, on the left the matters, one line each, in the middle one matter with its first question open, its answers under each other with what follows from each, why one is recommended and whether it can be undone, and team, quota and dates small on the right">
 </picture>
 
 - **You never lose the thread.**
@@ -69,12 +69,16 @@ Open one matter and it has the middle to itself:
   Nothing is cut short: a page with many matters scrolls, `PgDn` goes one screen on and stops where a matter starts, and the list beside it has all of them in sight, one line each.
   A matter that changed since you saw it has a green bar, the first line counts them, and `/u` says that you saw them all.
   On the first day nothing is new: news starts from your first look.
-  Open one and it shows what waits for you, what was just said and by whom, what was decided or sent, what waits for others, and dates, notes and links to remember.
-  A draft that was written and not sent stands on top, in full when you open it.
-  Its decisions are rows of its page: `Enter` opens one as a card, and the card says on its first line which matter it belongs to and what was said last.
-  An answer brings you to the next decision of the same matter, and after the last one back to its page, where the answer stands and `Backspace` takes it back.
+  Open one and its first question is open: a digit answers it, and the next one opens in its place.
+  `Backspace` takes the answer back.
+  The other questions are a line each, with the answer that is recommended; `↑` and `↓` or a click open another one.
+  `Enter` opens the details of a question and folds them again, and never answers.
+  When a writer does not say whether an answer can be undone, the page says so.
+  A line of plain words is folded to two lines, and a draft that was written and not sent is shown in full.
+  All else is one line at the foot that counts it, with what is new: `.` opens what was just said and by whom, what was decided or sent, what waits for others, and dates, notes and links to remember, and `.` folds it again.
+  `/v` opens the whole card of a question with its picture and the talk about it, and the card says on its first line which matter it belongs to and what was said last.
   On a card `←` and `→` go from card to card and `↑` and `↓` read the open one: no arrow takes it off the screen, and `Esc` leads back to its matter.
-  What opens a card never answers it: a second click or a second `Enter` in the same breath does nothing.
+  What opens a question or a card never answers it: for a moment after it came a digit, a click and `Enter` do nothing, and a digit with letters after it is a message.
   `/p` pins the chosen row where it stands, so that it is never folded away, and `/p` again takes the pin off.
   The row "+ Write a line of your own for this matter" keeps a note of yours; `/y` copies the row.
   `/x` ticks off a line that waits for you when you did it yourself, and `Backspace` brings it back.
@@ -164,7 +168,8 @@ Mouse and touch do everything the keys do.
 | `1` to `9` | pick a choice |
 | `Tab` | light what the next choice leads to |
 | `Enter` | take the previewed choice, open or end a row |
-| any letter | write: to the agent that asks, or in a section to your own agent |
+| any letter | write: to the agent that asks, or in a section and on a matter to your own agent |
+| `.` | on a matter: all that is folded at its foot, and back to the questions |
 | the arrows | next, previous: decision, row or section; with matters `↑` `↓` read the open card |
 | `Backspace` | undo |
 | `y` `n` | yes or no to what your agent proposes |
@@ -172,10 +177,10 @@ Mouse and touch do everything the keys do.
 | `/z` | undo |
 | `/0` | later: tomorrow, next week, or until it changes |
 | `/c` | decide in your own words |
-| `/x` | skip: the agent closes it or handles it; on a matter: the chosen line is done, and on a line under "ticked off" it is not done after all |
+| `/x` | skip: the agent closes it or handles it; on a matter, for a line without answers: it is done, and on a line under "ticked off" it is not done after all |
 | `/w` | not clear: have the card written again |
 | `/h` | send a message again that did not arrive |
-| `/v` | the picture in full (the lanes of a flow as boxes), or the record |
+| `/v` | the picture in full (the lanes of a flow as boxes), or the record; on a matter: the whole card of the question |
 | `/+` `/e` | add a date, change the chosen one |
 | `/s` `/a` `/q` `/d` | home (all matters, when there are any), team and work, quota, dates |
 | `/t` `/l` `/n` `/i` | straight to one of the pages of team and work: tasks of each mate, work ledger, 7 days, notes between agents |
@@ -394,7 +399,8 @@ A matter counts as seen only when you can have read it: every new line was in si
 A pointer that only passes is no sign that you read.
 Whether the window has the focus is what your terminal reports: where it reports nothing (tmux without `focus-events on`), the 2 minutes alone decide.
 A matter that came new and was never opened stays news until you look, however long that takes.
-New lines are never folded away behind "more before this", those further down the page are counted at its foot until you go there, and `/u` marks all matters as seen.
+New lines behind the foot of a matter are counted there, and the matter stays new until `.` has shown them.
+They are never folded away behind "more before this", those further down the page are counted until you go there, and `/u` marks all matters as seen.
 The first time quarterdeck reads your matters nothing counts as news.
 An answer you give on a decision card stands under "Decided" of its matter as long as the fleet still lists the card.
 To keep it longer, the program that writes the file adds it as a `decided` item: quarterdeck does not write into your matters.
@@ -627,7 +633,7 @@ quarterdeck starts the command once for each question and gives it this as JSON 
 ```
 
 `section` is `home`, `matters`, `team`, `tasks`, `quota`, `dates`, `work`, `week` or `notes`.
-On `matters` the chosen row is the open matter, and `screen` has its items.
+On `matters` the chosen row is the question that is open, or the matter when none is, and `screen` has its items.
 `selected` is the chosen row and `screen` has the rows of the section, each with a `key`, a `kind`, a `title` and what the row has: `state`, `mate`, `waits`, `since`, `when`, `who`, `link`, and on a task of the team `clearable` and `why`.
 The tasks send every piece of work, also what the page folds away.
 An account has `session` and `week`, the two limits apart, and `left_percent` is the tightest of them; a limit the account does not have is left out.

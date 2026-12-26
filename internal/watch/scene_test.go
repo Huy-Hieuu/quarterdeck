@@ -115,7 +115,7 @@ func (s *stage) row(title string) string {
 func (s *stage) gives(id string) {
 	a := s.find(id)
 	s.hold(id, 0)
-	s.close(a, &receipt{what: s.words.T("chosen"), text: a.Options[0].Label, about: a.ID, name: a.Name, back: s.takeBack})
+	s.close(a, &receipt{what: s.words.T("chosen"), text: a.Options[0].Label, given: a.Options[0].Label, about: a.ID, name: a.Name, back: s.takeBack})
 	s.answered[id] = s.clock.Unix()
 }
 

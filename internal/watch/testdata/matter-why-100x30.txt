@@ -1,0 +1,30 @@
+ quarterdeck   ◆ 7 đợi bạn  +1 việc trong các mạch   ● 2 mạch có tin mới   ✕ 1 kẹt            14:19
+ ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
+ ‹ ◆ Corner Shop · Khách hàng · Mia                                               đổi 58 phút trước
+ ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+▎  Ai được dùng tìm kiếm đơn hàng mới trước?                                                      ▐
+▎                                                                                                 ▐
+▎   1   Nhân viên        Agent bật cho 11 nhân viên ngay hôm nay.              nên chọn           ▐
+▎   2   Một phần khách   Agent bật cho một phần mười khách, chọn ngẫu nhiên.                      ▐
+▎   3   Tất cả           Agent bật cho tất cả và tắt tìm kiếm cũ.                                 ▐
+▎                                                                                                 ▐
+▎  ★ 11 người này tìm đơn cả ngày, nên có lỗi là biết ngay mà khách không thấy.                   ▐
+▎  ↶ Nhân viên: Một nút bật tắt, về như cũ trong một phút                                         ▐
+▎                                                                                                 ▐
+▎  Chuyện là        Nhân viên và khách tìm đơn hàng cũ theo tên hoặc số đơn. Tìm kiếm             ▐
+▎                   cũ mất tám giây, bản mới mất một giây. Ví dụ gõ "Lan, tháng 5" là             ▐
+▎                   ra ngay cả bốn đơn.                                                           ▐
+▎                   Khách sẽ nhìn thấy thay đổi này, và agent không tự quyết thứ khách            ▐
+▎                   thấy.
+▎  Nếu chọn 1       + Họ đỡ mất giờ nhất, và báo lỗi cho mình
+▎                   - Khách phải chờ thêm một tuần
+▎                   ↶ Một nút bật tắt, về như cũ trong một phút
+▎  Nếu chọn 2       + Biết khách dùng ra sao
+▎                   - Có lỗi thì khách nhìn thấy
+▎                   ↶ Một nút bật tắt, về như cũ trong một phút
+                                                                                          còn nữa ↓
+
+ . ● 2 mới · 2 vừa nói · 1 đã chốt · 1 đợi người khác · 1 ghi nhớ
+
+ 1 2 3 trả lời   ⏎ thu gọn   ↑ ↓ câu khác   . cả mạch   / lệnh   ? phím

@@ -127,6 +127,11 @@ func (u *ui) begin() bool {
 	key := u.boxKey()
 	switch {
 	case key == "":
+		if a := u.asked(); a != nil && u.view == "matter" { // nobody to ask here: the words go to the one who asks
+			u.hop(a.ID)
+			u.write(a)
+			return true
+		}
 		if u.opt.Agent == nil && u.view != "" && u.boxKeyless() {
 			u.say(u.words.T("noAgent"), toastFor)
 		}
@@ -152,9 +157,9 @@ func (u *ui) boxKeyless() bool {
 
 // picks reports whether a digit takes a choice now.
 func (u *ui) picks(i int) bool {
-	a := u.current()
+	a := u.asked()
 	switch {
-	case a == nil || u.view != "" && u.view != "pic":
+	case a == nil || u.view != "" && u.view != "pic" && u.view != "matter":
 		return false
 	case u.putOff:
 		return i < 3
@@ -202,6 +207,9 @@ func (u *ui) typed(k tty.Key) {
 		case r == ' ':
 			u.wheel(10)
 			return
+		case r == '.' && u.matterBy(u.matter) != nil && u.view == "matter":
+			u.showRest()
+			return
 		case u.going != nil && !u.going.sure && r >= '1' && r <= '9':
 			u.moveTo(int(r - '1'))
 			return
@@ -210,7 +218,7 @@ func (u *ui) typed(k tty.Key) {
 			u.play(arming, "")
 			return
 		case r >= '1' && r <= '9' && u.picks(int(r-'1')):
-			a := u.current()
+			a := u.asked()
 			u.choose(int(r - '1'))
 			if u.busy && u.held == a.ID {
 				u.slip = slip{a.ID, now, string(r)}
@@ -272,8 +280,8 @@ type order struct {
 func (u *ui) orders() [][]order {
 	t := u.words.T
 	low := func(k string) string { return strings.ToLower(t(k)) }
-	a := u.current()
-	card := (u.view == "" || u.view == "pic") && a != nil
+	a := u.asked()
+	card := (u.view == "" || u.view == "pic" || u.view == "matter") && a != nil
 	home := order{'s', low("homeName"), func() { u.toSection("") }, false}
 	if len(u.matters()) > 0 { // home is the page that says where everything stands
 		home = order{'s', low("allMatters"), func() { u.openMatter(homeAll) }, false}
@@ -322,11 +330,17 @@ func (u *ui) orders() [][]order {
 	}
 	if u.view == "matter" { // the keys act on the chosen line of the matter, not on a card that is not in sight
 		link := item != nil && item.link != ""
-		rows[1] = slices.DeleteFunc(rows[1], func(o order) bool { return strings.ContainsRune("xvo", o.key) })
+		if card { // a question is open: only its card is not in sight
+			i := slices.IndexFunc(rows[1], func(o order) bool { return o.key == 'v' })
+			rows[1][i] = order{'v', t("mCard"), func() { u.hop(a.ID) }, false}
+		} else {
+			rows[1] = slices.DeleteFunc(rows[1], func(o order) bool { return strings.ContainsRune("xvo", o.key) })
+			rows[1] = append(rows[1],
+				order{'x', t(map[bool]string{false: "kTick", true: "kUntick"}[item != nil && item.done]), u.tickIt, item == nil || !item.tick && !item.done},
+				order{'v', t("mWhole"), func() { item.open() }, item == nil || item.open == nil || link && !u.asksPage()},
+				order{'o', t("kLink"), func() { u.browse(item.link) }, !link})
+		}
 		rows[1] = append(rows[1],
-			order{'x', t(map[bool]string{false: "kTick", true: "kUntick"}[item != nil && item.done]), u.tickIt, item == nil || !item.tick && !item.done},
-			order{'v', t("mWhole"), func() { item.open() }, item == nil || item.open == nil || link},
-			order{'o', t("kLink"), func() { u.browse(item.link) }, !link},
 			order{'p', t(map[bool]string{false: "kPin", true: "kUnpin"}[item != nil && item.pin != nil]), u.pinIt, !inMatter},
 			order{'y', t("kCopy"), u.copyHalt, item == nil || item.text == ""})
 		rows[2][0].off = rows[2][0].off && u.lastTick() == nil // a tick can be taken back

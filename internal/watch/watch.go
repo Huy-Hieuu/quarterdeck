@@ -252,6 +252,10 @@ type ui struct {
 	upRow      string           // the row of the page of all matters that the open one was opened from
 	rowKey     string           // what the chosen row of the page shows, so that the choice stays on it
 	wantRow    string           // a row that is chosen as soon as it is on the page again
+	restOn     bool             // the page shows what the matter keeps, and not its questions
+	whyOn      bool             // the open question shows its details
+	lit        string           // the open question, by the name of its row
+	litAt      int              // and its place among them
 	built      *pageOf          // the page in the middle, until something changes
 	ticked     []tickOf         // the lines the person ticked off here, the last one last
 	touched    time.Time        // the last key or click
@@ -628,23 +632,13 @@ func (u *ui) update(s *model.Snapshot) {
 	lost := u.final
 	if place(u.open(), u.cur) < 0 { // answered elsewhere or settled: the one after it opens
 		next := u.after(u.cur)
-		// A card that was opened from its matter leads back there: to the next
-		// decision of that matter, or to its page with the answer on it.
+		// A card of a matter leads back to its page, where the next question
+		// is open.
 		var home *model.Matter
 		if was := u.find(u.cur); was != nil && u.view == "" && u.typing == "" {
 			home = u.matterOf(was)
 		}
-		var same string
-		if home != nil {
-			if list := u.asksOf(home); len(list) > 0 {
-				same = list[0].ID
-			}
-		}
 		switch gone := u.cur; {
-		case same != "":
-			u.turnTo(same)
-			u.stop(turning)
-			u.arrive()
 		case home != nil:
 			if u.cur = next; next != "" {
 				delete(u.fresh, next)
@@ -1296,6 +1290,10 @@ func (u *ui) back() {
 		u.fromFind = false
 		u.showFind()
 		u.sel = at
+	case u.view == "matter" && u.restOn:
+		u.showRest()
+	case u.view == "matter" && u.whyOn:
+		u.showWhy()
 	case u.view == "matter" && u.sel >= 0 && u.listed && u.upRow == "":
 		u.rowTo(-1)
 	case u.view == "matter" && u.matter != homeAll: // up to all of them, on the row it was opened from
@@ -1360,7 +1358,7 @@ func (u *ui) toggleWhole() {
 // ---- answers
 
 func (u *ui) choose(i int) {
-	a := u.current()
+	a := u.asked()
 	if a == nil || u.busy || u.now().Sub(u.picked) < afterPick || u.now().Sub(u.moved) < afterMove {
 		return
 	}
@@ -1386,7 +1384,7 @@ func (u *ui) choose(i int) {
 // wayOut puts a decision away without a choice: the first mate handles it, or
 // writes its card again. It is an answer like the others, so z takes it back.
 func (u *ui) wayOut(kind string) {
-	a := u.current()
+	a := u.asked()
 	if a == nil || a.Unread || u.busy || u.final != "" || u.dueOf(a) != nil || u.now().Sub(u.picked) < afterPick || u.now().Sub(u.moved) < afterMove {
 		return
 	}
@@ -1417,31 +1415,27 @@ func (u *ui) close(a *model.Ask, r *receipt) {
 	}
 	if !cardView(u.view) { // the person left the card before the answer was through: they stay where they are
 		u.held, u.cur = "", u.after(a.ID)
+		if u.asksPage() { // the next question opens where this one was
+			u.moved, u.picked, u.whyOn, u.stay = u.now(), u.now(), false, false
+			u.stale()
+		}
 		u.play(undoing, a.ID)
 		return
 	}
 	next := u.after(a.ID)
-	// A decision of a matter leads to the next one of that matter, and after
-	// the last one to its page, where the answer now stands: an answer must
-	// not carry the person into another matter.
+	// A decision of a matter leads to the page of that matter, where the next
+	// question is open and the answer can be taken back: an answer must not
+	// carry the person into another matter.
 	home := u.matterOf(a)
-	if home != nil {
-		next = ""
-		for _, b := range u.asksOf(home) {
-			if b.ID != a.ID {
-				next = b.ID
-				break
-			}
-		}
-	}
 	was := *a
 	u.gone, u.goneOff = &was, u.putOff
 	delete(u.fresh, next)
 	u.held, u.final, u.cur, u.putOff, u.scroll, u.stay, u.seen = "", "", next, false, 0, false, -1
-	if home != nil && next == "" {
-		u.cur = u.after(a.ID) // the card that opens when the person leaves the matter
+	u.moved, u.picked = time.Time{}, u.now()
+	if home != nil {
+		at := slices.IndexFunc(u.stopsOf(home), func(s stop) bool { return s.ask != nil && s.ask.ID == a.ID })
 		u.openMatter(home.ID)
-		u.sel, u.rowKey = 0, "d:"+a.ID
+		u.sel, u.rowKey, u.litAt = 0, "d:"+a.ID, max(at, 0)
 	} else {
 		u.arrive()
 	}
@@ -1451,7 +1445,6 @@ func (u *ui) close(a *model.Ask, r *receipt) {
 	u.stop(turning)
 	u.play(leaving, a.ID)
 	u.play(undoing, a.ID)
-	u.moved, u.picked = time.Time{}, u.now()
 }
 
 // choice is an answer of this window with the words its card had, for undo.
@@ -1505,6 +1498,8 @@ func (u *ui) decide(a *model.Ask, i int, text, label, kind string) {
 			if !send {
 				r.what = u.words.T("copied")
 				r.text = cell.Clean(text) + " · " + u.inSmall(u.words.T("pasteTo", "a", agent))
+			} else {
+				r.given = label
 			}
 			u.close(now, r)
 			u.answered[id] = u.now().Unix()
@@ -1563,9 +1558,13 @@ func (u *ui) backTo(id string) {
 	u.stop(undoing)
 	u.stop(leaving)
 	if a := u.find(id); a != nil && a.Open() && a.Fold != "closed" {
+		if m := u.matterOf(a); u.view == "matter" && !u.atHome() && m != nil && (m.ID != u.matter || u.restOn) {
+			u.openMatter(m.ID)
+		}
 		u.turnTo(id)
 		if u.view == "matter" { // its row is back on the page
 			u.wantRow = askKey(id)
+			u.stale()
 		}
 	}
 	u.picked, u.moved = time.Time{}, time.Time{}
