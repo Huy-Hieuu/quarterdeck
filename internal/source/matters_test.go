@@ -126,6 +126,18 @@ func TestMattersAreCut(t *testing.T) {
 	}
 }
 
+// A draft that only the person can send is a chore, as a page to sign is.
+func TestADraftCanBeAChore(t *testing.T) {
+	x := model.Item{ID: "a", Kind: model.ItemDraft, Text: "Tell the bank", Body: "Hello", Do: "Send it from your mailbox"}
+	if !item(&x) || !x.Chore() {
+		t.Errorf("no chore: %+v", x)
+	}
+	x = model.Item{ID: "a", Kind: model.ItemNote, Text: "A fact", Do: "Sign"}
+	if !item(&x) || x.Do != "" {
+		t.Errorf("a note is nothing to do: %+v", x)
+	}
+}
+
 // A question is shown with its parts only when a person can answer it. Else its
 // words stay as they were written, and nothing is made up for what is missing.
 func TestQuestionsOfAMatter(t *testing.T) {

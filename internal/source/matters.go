@@ -184,7 +184,7 @@ func item(x *model.Item) bool {
 	if x.Ask != nil && (!x.Waits() || !question(x.Ask, x.Body)) {
 		x.Ask = nil
 	}
-	if x.Ask != nil || x.Kind != model.ItemYou {
+	if x.Ask != nil || !x.Waits() {
 		x.Do = ""
 	}
 	if x.Text == "" && x.Ask != nil {

@@ -389,7 +389,7 @@ In its place `"command": ["~/bin/matters"]` runs a program that prints the same,
 | --- | --- | --- |
 | `said` | what somebody said; `who` names them, `"mine": true` when it was you | Said last |
 | `sent` | a message that was sent for you | Said last |
-| `draft` | a message that is written and not sent; `body` holds it | the questions |
+| `draft` | a message that is written and not sent; `body` holds it, and it can have `ask` or `do` as well | the questions, or To do yourself |
 | `you` | something that waits for you and is no decision card: a question with [`ask`](#questions-and-chores), something to do by hand with `do` | the questions, or To do yourself |
 | `others` | something that waits for `who` | Waiting for others |
 | `decided` | a decision, an answer you gave, a price | Decided |
@@ -407,7 +407,7 @@ A value of the wrong type, like a number where a name stands, makes the whole fi
 #### Questions and chores
 
 A `you` or a `draft` with an `ask` is a question like a decision card: a digit answers it, `Backspace` takes the answer back, `/0` puts it off and `/c` answers in your own words.
-A `you` with a `do` is something only your hands can do: a few words that say what, counted apart from the questions and never answered.
+A `you` or a `draft` with a `do` is something only your hands can do, such as signing a page or sending the message from your own mailbox: a few words that say what, counted apart from the questions and never answered.
 `text` always holds all the words: it is what a version without these fields shows, and what stays when an `ask` cannot be used.
 
 | Key of `ask` | Meaning | Best length |
