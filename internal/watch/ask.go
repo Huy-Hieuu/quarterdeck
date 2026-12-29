@@ -214,9 +214,9 @@ func (u *ui) toMarked() {
 			}
 		}
 	case "dates":
-		for i, d := range u.dates() {
+		for _, d := range u.dates() {
 			if d.ID == key {
-				u.sel = i
+				u.toDate(d)
 			}
 		}
 	case "work":
@@ -394,14 +394,17 @@ func (u *ui) screenOf(sec string) (s agent.Screen, chosen *agent.Row) {
 			s.Rows = append(s.Rows, agent.Row{Key: r.key, Kind: "task", Title: r.title, State: rowState(r.state), Mate: r.mate, Now: r.under, Waits: r.waits, Since: stamp(r.since), When: stamp(r.at), Link: r.link})
 		}
 	case "dates":
-		for _, d := range u.dates() {
+		l := u.chosenLine()
+		for i, d := range u.dates() {
 			r := agent.Row{Key: d.ID, Kind: "date", Title: d.Title, When: stamp(d.When), Who: d.Who, Now: d.Prep}
 			if d.Yours {
 				r.State = agent.ForYou
 			}
+			if l != nil && l.ticks() && l.key == d.ID { // the chosen line of the day, when it is a date
+				pick = i
+			}
 			s.Rows = append(s.Rows, r)
 		}
-		pick = u.sel
 	case "work":
 		for _, r := range u.rows() {
 			if r.fold {

@@ -148,6 +148,8 @@ type ui struct {
 	due     []*model.Ask // dates whose time has come, as decisions
 	dueDate map[*model.Ask]*model.Date
 	dated   []model.Date    // the dates, until the snapshot changes
+	booked  *almanac        // and every line of every day, for a minute
+	day     time.Time       // the day that is chosen on the page of dates, zero for today
 	fresh   map[string]bool // came in while another card was open
 	known   map[string]bool // every decision seen so far
 
@@ -959,6 +961,9 @@ func (u *ui) showOnly(view string) {
 	if !cardView(view) || !cardView(u.view) {
 		u.seen = -1 // the card is off the screen: a choice that was lit is not one Enter from being sent later
 	}
+	if view != u.view { // the page of dates opens on today
+		u.day = time.Time{}
+	}
 	u.view, u.sel, u.down, u.putOff, u.agent, u.final = view, -1, 0, false, -1, ""
 	u.among, u.going, u.wipe = -1, nil, nil
 	if view == "find" { // its line says what was looked for, also on the way back from a hit
@@ -1011,7 +1016,7 @@ func (u *ui) step(by int) {
 	n := 0
 	switch u.view {
 	case "dates":
-		n = len(u.dates())
+		n = len(u.dayLines())
 	case "work":
 		n = len(u.rows())
 	case "tasks":
@@ -1197,32 +1202,6 @@ func bare(r rune) rune {
 		return s[0]
 	}
 	return r
-}
-
-func (u *ui) datesKey(name string) bool {
-	list := u.dates()
-	switch name {
-	case "down":
-		u.step(1)
-	case "up":
-		u.step(-1)
-	case "enter":
-		if u.sel >= 0 && u.sel < len(list) {
-			u.endDate(list[u.sel].ID)
-		}
-	default:
-		return false
-	}
-	return true
-}
-
-// editDateRow opens the chosen date to write it again, else a new one.
-func (u *ui) editDateRow() {
-	if list := u.dates(); u.view == "dates" && u.sel >= 0 && u.sel < len(list) && list[u.sel].From != "quota" {
-		u.writeDate(&list[u.sel])
-		return
-	}
-	u.writeDate(nil)
 }
 
 func (u *ui) workKey(name string) bool {

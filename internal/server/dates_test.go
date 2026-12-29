@@ -40,9 +40,12 @@ func TestDates(t *testing.T) {
 	}
 	date(`{"event":"done","id":"`+d.ID+`"}`, 200)
 	date(`{"event":"done","id":"`+d.ID+`"}`, 409)
+	if p := s.snap().Plan; len(p.Dates) != 0 || len(p.Closed) != 1 || p.Closed[0].Title != "Call Dana" || p.Closed[0].When != to || time.Now().Unix()-p.Closed[0].Done > 120 {
+		t.Errorf("ticked off: %+v", p)
+	}
 	date(`{"event":"back","id":"`+d.ID+`"}`, 200)
-	if l := s.snap().Plan.Dates; len(l) != 1 {
-		t.Errorf("not back: %+v", l)
+	if p := s.snap().Plan; len(p.Dates) != 1 || len(p.Closed) != 0 {
+		t.Errorf("not back: %+v", p)
 	}
 	date(`{"raw":""}`, 400)
 	date(`{"raw":"`+strings.Repeat("x", 301)+`"}`, 400)

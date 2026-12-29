@@ -64,6 +64,8 @@ type Feed struct {
 	presets    []model.Preset
 	asked      map[string]asked // by the id of the session
 	team       []model.Crew
+	events     []model.Event
+	eventsOf   *model.Span // the days they were asked for
 	matters    []model.Matter
 	mattersBad int // how many matters or items of a command could not be used
 	health     map[string]model.Source
@@ -135,6 +137,11 @@ func (f *Feed) adapters(now bool) []adapter {
 			v, err := source.Team(ctx, c.Team.Command, nil, sec(c.Team.Timeout))
 			return func() { f.team = v }, err
 		}},
+		{"calendar", len(c.Calendar.Command) == 0, sec(c.Calendar.Every), func(ctx context.Context) (func(), error) {
+			from, to := calendarSpan(time.Now())
+			v, err := source.Calendar(ctx, c.Calendar.Command, from, to, sec(c.Calendar.Timeout))
+			return func() { f.events, f.eventsOf = v, &model.Span{From: from.Unix(), To: to.Unix()} }, err
+		}},
 	}
 	if len(c.Matters.Command) > 0 { // a file of matters is read with the notes, and says there how it is
 		list = append(list, adapter{"matters", false, sec(c.Matters.Every), func(ctx context.Context) (func(), error) {
@@ -146,6 +153,13 @@ func (f *Feed) adapters(now bool) []adapter {
 		}})
 	}
 	return list
+}
+
+// calendarSpan are the days the calendar command is asked for: the month
+// before this one, this one and the three after it.
+func calendarSpan(now time.Time) (from, to time.Time) {
+	first := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location())
+	return first.AddDate(0, -1, 0), first.AddDate(0, 4, 0)
 }
 
 // CanClear reports whether a command is configured that knows the tasks of the
@@ -495,13 +509,19 @@ func (f *Feed) Snapshot(now time.Time) *model.Snapshot {
 	}
 	s := deck.Build(in)
 	s.Team = f.team
+	if f.eventsOf != nil {
+		if s.Plan == nil {
+			s.Plan = &model.Plan{}
+		}
+		s.Plan.Events, s.Plan.Read = f.events, f.eventsOf
+	}
 	s.Matters = slices.Clone(f.matters) // the server writes on each what the person saw
 	mate := "first mate"
 	if len(f.homes) > 0 {
 		mate = f.homes[0].Name
 	}
 	deck.Questions(s, mate)
-	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish", "sessions", "presets", "team", "friction log", "cards", "work file", "subjects", "matters"} {
+	for _, name := range []string{"firstmate", "Rex", "quota", "Lavish", "sessions", "presets", "team", "calendar", "friction log", "cards", "work file", "subjects", "matters"} {
 		if h, ok := f.health[name]; ok {
 			s.Sources = append(s.Sources, h)
 		} else if name == "Rex" || name == "quota" || name == "Lavish" {

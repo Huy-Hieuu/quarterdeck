@@ -237,7 +237,7 @@ var scenes = map[string]func(*stage){
 	},
 	"quota": func(s *stage) { s.press("/q") },
 	"week":  func(s *stage) { s.press("/n") },
-	"dates": func(s *stage) { s.press("/d", "down") },
+	"dates": func(s *stage) { s.press("/d", "tab", "tab") },
 	"add":   func(s *stage) { s.press("/+"); s.write("họp với Mia thứ 6 21h") },
 	"work":  func(s *stage) { s.press("/l", "down") },
 	"team":  func(s *stage) { s.press("/a", "down", "down") },
@@ -264,7 +264,7 @@ var scenes = map[string]func(*stage){
 		s.hears()
 	},
 	"moved": func(s *stage) {
-		s.asks().press("/d", "down", "down")
+		s.asks().press("/d", "right", "tab", "tab", "tab", "tab")
 		s.tell("dời việc này sang thứ 6")
 	},
 	"nudge": func(s *stage) {

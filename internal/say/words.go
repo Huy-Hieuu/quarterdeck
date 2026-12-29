@@ -26,6 +26,7 @@ type Words struct {
 	Steps, Chips              []string
 	units                     Units
 	weekday, weekdayLong, mon []string
+	monthLong                 []string
 	messages                  []string
 }
 
@@ -40,6 +41,7 @@ var languages = sync.OnceValue(func() map[string]*Words {
 		var x struct {
 			Waits, Err                           map[string]string
 			Steps, Chips, Wd, Wdl, Mon, Messages []string
+			Monl                                 []string
 			Units                                Units
 		}
 		if err := json.Unmarshal(b, &all); err != nil {
@@ -49,7 +51,7 @@ var languages = sync.OnceValue(func() map[string]*Words {
 			panic(err)
 		}
 		w := &Words{Lang: lang, raw: b, text: map[string]string{}, Waits: x.Waits, Err: x.Err, Steps: x.Steps, Chips: x.Chips,
-			units: x.Units, weekday: x.Wd, weekdayLong: x.Wdl, mon: x.Mon, messages: x.Messages}
+			units: x.Units, weekday: x.Wd, weekdayLong: x.Wdl, mon: x.Mon, monthLong: x.Monl, messages: x.Messages}
 		for k, v := range all {
 			var s string
 			if json.Unmarshal(v, &s) == nil {

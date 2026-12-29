@@ -71,6 +71,24 @@ func upcoming(now time.Time, lang string, asking bool) *model.Plan {
 		{ID: "w-launch", When: at(4, 9, 30), Timed: true, Title: in("Launch meeting for the beta", "Họp ra mắt bản beta"), Who: in("mobile team", "nhóm mobile"), From: "agent"},
 		{ID: "w-domain", When: at(6, 0, 0), Title: in("Renew the domain of the shop", "Gia hạn tên miền của shop"), From: "you", Yours: true},
 	}}
+	// What was ticked off, and when: the page of dates shows it on its day.
+	p.Closed = []model.Date{
+		{ID: "w-invoice", When: at(-2, 0, 0), Title: in("Send the invoice to the baker", "Gửi hoá đơn cho tiệm bánh"), From: "you", Yours: true, Done: at(-2, 16, 40)},
+		{ID: "w-dana", When: at(-1, 10, 0), Timed: true, Title: in("Call Dana about the cake photos", "Gọi Dana về ảnh bánh"), Who: "Dana", From: "you", Yours: true, Done: at(-1, 10, 25)},
+	}
+	// The person's own calendar, as a calendar command would print it.
+	home, office := in("Home", "Nhà"), in("Work", "Công việc")
+	p.Events = []model.Event{
+		{Title: in("Winter market", "Chợ mùa đông"), Start: at(-1, 0, 0), End: at(1, 0, 0), AllDay: true, Calendar: home},
+		{Title: in("Breakfast with the team", "Ăn sáng với nhóm"), Start: at(0, 8, 0), End: at(0, 9, 0), Calendar: office},
+		{Title: in("Dentist", "Khám răng"), Start: at(1, 15, 30), End: at(1, 16, 15), Calendar: home},
+		{Title: in("Lunch with Ana", "Ăn trưa với Ana"), Start: at(3, 12, 0), End: at(3, 13, 30), Calendar: home},
+		{Title: in("Shop planning for January", "Lên kế hoạch tháng 1 cho shop"), Start: at(5, 9, 0), End: at(5, 11, 0), Calendar: office},
+		{Title: in("New Year's dinner", "Tiệc tất niên"), Start: at(7, 19, 0), End: at(7, 22, 0), Calendar: home},
+		{Title: in("Trip to the coast", "Đi biển"), Start: at(15, 0, 0), End: at(17, 0, 0), AllDay: true, Calendar: home},
+	}
+	from, to := time.Date(now.Year(), now.Month()-1, 1, 0, 0, 0, 0, now.Location()), time.Date(now.Year(), now.Month()+4, 1, 0, 0, 0, 0, now.Location())
+	p.Read = &model.Span{From: from.Unix(), To: to.Unix()}
 	proof := func(s string) *words.Link {
 		l, _ := words.SafeLink("https://git.example.com/" + s)
 		return &l
@@ -81,8 +99,8 @@ func upcoming(now time.Time, lang string, asking bool) *model.Plan {
 		{Title: in("Release notes", "Ghi chú phát hành"), Group: beta, State: "running", Act: in("testers read what is new", "người thử biết bản này có gì mới")},
 		{Title: in("Order search", "Tìm kiếm đơn"), Group: shop, State: "running", Act: in("find an old order in one second", "tìm ra một đơn cũ trong một giây")},
 		{Title: in("Check the screenshots", "Duyệt ảnh chụp màn hình"), Group: beta, State: "others", Waits: "Mia", At: at(-2, 9, 0)},
-		{Title: in("New product photos", "Ảnh sản phẩm mới"), Group: shop, State: "others", Waits: in("the client", "khách"), At: at(-3, 9, 0)},
-		{Title: in("Switch off the old backup storage", "Tắt kho sao lưu cũ"), Group: copies, State: "planned", When: at(12, 0, 0), Waits: in("a full week on the new one", "kho mới chạy đủ một tuần")},
+		{Title: in("New product photos", "Ảnh sản phẩm mới"), Group: shop, State: "others", Waits: in("the client", "khách"), At: at(-3, 9, 0), When: at(-1, 0, 0), Due: at(0, 0, 0) - 1},
+		{Title: in("Switch off the old backup storage", "Tắt kho sao lưu cũ"), Group: copies, State: "planned", When: at(12, 0, 0), Due: at(13, 0, 0) - 1, Waits: in("a full week on the new one", "kho mới chạy đủ một tuần")},
 		{Title: in("Invite 20 beta testers", "Mời 20 người thử bản beta"), Group: beta, State: "planned"},
 		{Title: in("New checkout page", "Trang thanh toán mới"), Group: shop, State: "done", At: ago(90 * time.Minute), Proof: proof("shop/pull/204")},
 		{Title: in("Trial restore from the new storage", "Khôi phục thử từ kho mới"), Group: copies, State: "done", At: at(-1, 15, 0), Proof: proof("data/pull/88")},

@@ -455,9 +455,29 @@ type Repeat struct {
 // Plan is what comes next and what is done.
 type Plan struct {
 	Dates   []Date `json:"dates,omitempty"`
+	Closed  []Date `json:"closed,omitempty"` // those that were ticked off, each with when
 	Work    []Job  `json:"work,omitempty"`
 	Checked int64  `json:"checked,omitempty"` // when the first mate looked at the work file last
 	File    bool   `json:"file,omitempty"`    // there is a work file
+
+	Events []Event `json:"events,omitempty"` // of the person's own calendar, when a command reads it
+	Read   *Span   `json:"read,omitempty"`   // the days that command was asked for
+}
+
+// Span is a stretch of time, the end not included.
+type Span struct {
+	From int64 `json:"from"`
+	To   int64 `json:"to"`
+}
+
+// Event is something in the person's own calendar. Nobody ticks it off: it is
+// over, or it is still to come.
+type Event struct {
+	Title    string `json:"title"`
+	Start    int64  `json:"start"`
+	End      int64  `json:"end,omitempty"` // of a whole day: the start of its last day
+	AllDay   bool   `json:"allDay,omitempty"`
+	Calendar string `json:"calendar,omitempty"`
 }
 
 // Date is something at a day, or at a time of it.
@@ -472,7 +492,8 @@ type Date struct {
 	From      string `json:"from"`            // you: written here, agent: from the work file
 	Yours     bool   `json:"yours,omitempty"` // it is the person's turn, not an agent's
 	Tentative bool   `json:"tentative,omitempty"`
-	Raw       string `json:"raw,omitempty"` // the words it was written with
+	Raw       string `json:"raw,omitempty"`  // the words it was written with
+	Done      int64  `json:"done,omitempty"` // when it was ticked off, only in Plan.Closed
 }
 
 // Job is one row of the work file.

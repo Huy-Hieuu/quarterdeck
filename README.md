@@ -148,7 +148,15 @@ Choose one matter and only its own questions are left:
   All your open screens agree, and what was kept away comes after it, with the same list as `/b`.
 - **Find** (`//`) looks while you type, with or without accents, in decisions, work, dates, your answers and what was done.
   What still waits for you comes first, `Enter` opens it, and shows the full text of anything older.
-- **Dates** (`/d`) are yours, those of your agents and the ends of saved resets that matter.
+- **Dates** (`/d`) is a month, with weeks from Monday, and the day you chose beside it.
+  Today is in brackets, and the line above the month says which weekday and date it is.
+  Each day has a count and one sign: `✓` all done, `○` something open, `!` something overdue, `·` nothing to tick.
+  The day lists your dates, those of your agents, the work and the decisions due then, and what was done on it, in time order, each with a sign for done or open.
+  The arrows choose a day, `PgUp` and `PgDn` the month, `Home` is today, and `Tab` walks the lines of the day.
+  `Enter` or `/x` ticks an open date off, and `/x` on a ticked one opens it again.
+  What is overdue stays on top of today until it is done.
+  With a [`calendar` command](#your-own-calendar) the events of your own calendar stand there too: they are never ticked, they have passed, run now or come.
+  In a narrow window the day stands below the month, and the month gets smaller first.
   Press `/+` and type one line, such as `call Ana friday 9pm`; you see how it was read before you save it.
   When a date with a time arrives, it becomes a card.
 - **The work ledger** (`/l`) says what is done, what runs, what waits for whom and what nobody started.
@@ -187,6 +195,10 @@ Mouse and touch do everything the keys do.
 | `/h` | send a message again that did not arrive |
 | `/v` | the picture in full (the lanes of a flow as boxes), or the record; on a matter: the whole card of the question |
 | `/+` `/e` | add a date, change the chosen one |
+| `←` `↑` `↓` `→` | on the dates: the day before or after, the week before or after |
+| `PgUp` `PgDn` `Home` | on the dates: the month before or after, today |
+| `Tab` `Shift-Tab` | on the dates: the next or the last line of the chosen day |
+| `Enter` `/x` | on the dates: tick the chosen date off, or open its decision; `/x` on a ticked date opens it again |
 | `/s` `/a` `/q` `/d` | home (all questions, when there are matters), team and work, quota, dates |
 | `/t` `/l` `/n` `/i` | straight to one of the pages of team and work: tasks of each mate, work ledger, 7 days, notes between agents |
 | `/p` `/y` | on a matter: pin the chosen row or a note of yours (again to take it off), copy the row |
@@ -254,7 +266,8 @@ Open <http://127.0.0.1:4180/>.
   Grey is past work, red is time lost to a block, amber is time spent waiting for you.
 - **Quota** shows what is left of the session (5 hours) and of the week per account, when each is full again, and how many saved resets you have and when they end.
 - **On a phone** the page stands in one column and has the same round button and ring as the live view.
-- **Dates** shows what is coming and what is done or not, as in the terminal.
+- **Dates** shows what is coming and what is done or not, as one list.
+  The month with its days and the events of your own calendar are in the terminal only.
 - **7 days** shows whether the work is split evenly and which errors keep coming back.
 - **The strip** at `/strip` is the same news in a narrow column for the side of your screen.
 
@@ -321,6 +334,7 @@ A running view reads a changed config when you press `r`.
 | `subjects` | log with [what is said about each subject](#the-log-of-subjects) | |
 | `accounts` | [open sessions and which account each one uses](#accounts-and-sessions) | off |
 | `team` | [every task your mates hold, and which can be cleared](#tasks-of-the-team) | off |
+| `calendar` | command that prints [the events of your own calendar](#your-own-calendar) | off |
 | `trusted_link_hosts` | hosts you know, such as your own Git server; a link to any other host shows the host next to its label | `github.com`, always trusted |
 
 ### Matters
@@ -878,6 +892,45 @@ Give work an `id` when its title may change: the answer and the talk belong to t
 `mate` on a piece of work names the mate that does it, for the tasks of each mate; work without it belongs to the first one.
 `checked` is when somebody last looked, for the whole file or for one piece of work.
 
+A day of the month in the live view counts a date, a piece of work with a `date` and a decision with a day as open until it is done.
+A date you tick off is kept with the minute you did it.
+Work with the state `done` stands on the day of its `at`, and what an agent reports as finished on the day it said so.
+quarterdeck never makes up when something was done: what has no such time is not on a day.
+
+### Your own calendar
+
+`calendar` puts the events of a calendar of yours on the days of the dates page.
+quarterdeck only reads them: it has no code for any calendar, the command is yours.
+
+```json
+"calendar": { "command": ["/path/to/your/calendar-events"], "every_seconds": 300, "timeout_seconds": 10 }
+```
+
+quarterdeck runs the command in the background, and the screen never waits for it.
+It keeps the last answer until the next one, and says so in the list of sources when the command fails or is too slow.
+The command gets the days that are asked for on its input, from the month before this one to three months ahead:
+
+```json
+{ "from": "2026-11-01T00:00:00+07:00", "to": "2027-04-01T00:00:00+07:00" }
+```
+
+and prints:
+
+```json
+{
+  "events": [
+    { "title": "Dentist", "start": "2026-12-25T15:30:00+07:00", "end": "2026-12-25T16:15:00+07:00", "calendar": "Home" },
+    { "title": "Winter market", "start": "2026-12-23", "end": "2026-12-25", "all_day": true, "calendar": "Home" }
+  ]
+}
+```
+
+`start` is a time with its zone, a time without one (then it is the zone of this computer), or a day alone for an event of the whole day.
+`end` of such an event is its last day.
+`end`, `all_day` and `calendar` may be left out.
+An event has no done or open: it has passed, it runs now, or it comes.
+Days outside what was read say so instead of looking empty.
+
 ## The log of subjects
 
 A work file is written again each time. A log only grows, so it also knows what was before.
@@ -929,6 +982,7 @@ When one is missing or slow, quarterdeck says so and the rest keeps working.
 | [Lavish](https://github.com/kunchenguid/lavish-axi) boards | comments that no agent has read | `lavish-axi` command | 1 minute |
 | [cards](#decision-cards) and [work](#dates-and-work) | plain words, pictures, dates, what is done | files, read only | 3 seconds |
 | [matters](#matters) | what you follow over days | your file when it changes, or your command | 3 seconds, or 1 minute |
+| [calendar](#your-own-calendar) | the events of your own calendar | your command, read only | 5 minutes |
 
 Status sentences are made by fixed rules, not by a model.
 When a record has no options, the card shows the plain question and the full record on demand.

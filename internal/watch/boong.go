@@ -255,6 +255,9 @@ func (u *ui) cardKeys() []hint {
 	if u.view != "" { // a page: rows to choose, and the sections beside it
 		list := []hint{{"↑ ↓", t("kRow"), "", nil}, {"← →", t("kSection"), "next", func() { u.nextSection(1) }}}
 		switch {
+		case u.view == "dates": // the arrows walk through the month, so the sections are a command away
+			list = []hint{{"←↑↓→", t("kDay"), "", nil}, {"Tab", t("kRow"), "cal:line", func() { u.step(1) }},
+				{"PgUp PgDn", t("kMonth"), "cal:month", func() { u.datesKey("pgdn") }}, {"Home", strings.ToLower(t("today")), "cal:home", func() { u.datesKey("home") }}}
 		case u.view == "tasks" && u.mateOpen != "":
 			list[1] = hint{"←", t("allMates"), "mates:back", func() { u.toMate("") }}
 		case u.view == "tasks":

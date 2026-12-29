@@ -93,6 +93,19 @@ func (w *Words) DayMonth(s int64) string {
 	return w.Day(s)
 }
 
+// Month is a month with its year, for the head of a calendar.
+func (w *Words) Month(s int64) string {
+	d := date(s)
+	return fmt.Sprintf("%s %d", w.monthLong[d.Month()-1], d.Year())
+}
+
+// FullDate is a day with all that names it: the weekday, the day, the month
+// and the year.
+func (w *Words) FullDate(s int64) string {
+	d := date(s)
+	return fmt.Sprintf("%s %d %s", w.weekdayLong[d.Weekday()], d.Day(), w.Month(s))
+}
+
 // Weekday is the short name of the day.
 func (w *Words) Weekday(s int64) string { return w.weekday[date(s).Weekday()] }
 

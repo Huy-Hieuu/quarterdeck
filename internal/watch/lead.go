@@ -328,6 +328,11 @@ func (u *ui) orders() [][]order {
 	if u.view == "quota" && u.snap.Can.Login {
 		rows[1] = append(rows[1], order{'k', t("login"), func() { u.login(u.loginAt()) }, u.going != nil})
 	}
+	if u.view == "dates" { // a line of the chosen day is ticked off, or opened again
+		l := u.chosenLine()
+		i := slices.IndexFunc(rows[1], func(o order) bool { return o.key == 'x' })
+		rows[1][i] = order{'x', t(map[bool]string{false: "kTick", true: "kUntick"}[l != nil && l.state == itDone && l.date != nil]), u.tickLine, l == nil}
+	}
 	if u.view == "matter" { // the keys act on the chosen line of the matter, not on a card that is not in sight
 		link := item != nil && item.link != ""
 		if card { // a question is open: only its card is not in sight
@@ -361,6 +366,8 @@ func (u *ui) whyNot(o order) string {
 		return t("tickAsk")
 	case o.key == 'x' && u.view == "matter":
 		return t("tickNot")
+	case o.key == 'x' && u.view == "dates":
+		return t("tickDate", "k", k+" "+o.word)
 	case strings.ContainsRune("cxw0h", o.key):
 		return t("onCardOnly", "k", k+" "+o.word)
 	case o.key == 'e':
