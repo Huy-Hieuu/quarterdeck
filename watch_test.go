@@ -115,7 +115,7 @@ func TestWatchTypesVietnamese(t *testing.T) {
 	s.press("h")
 	s.see("gọi Mia thứ 6 21h", "21:00 · Gọi Mia")
 	s.press("\r")
-	s.see("✓ Thêm: Gọi Mia", "21:00  Gọi Mia")
+	s.see("✓ Thêm: Gọi Mia", "21:00 Gọi Mia")
 	s.press("\x1b")
 	s.see("1-9 chọn")
 	s.press("/đ") // d and a mark is still the key d
@@ -160,7 +160,7 @@ func TestWatchPointer(t *testing.T) {
 	s.pull(22, 36, 10, 32)
 	s.see("Tasks by mate")
 	s.click("Dates")
-	s.see("Call Mia about", "close")
+	s.see("New product photos", "close")
 	s.press("\x03")
 	s.back("0")
 }

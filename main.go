@@ -72,9 +72,10 @@ command: /s home, /a team, /t tasks of each mate, /q quota, /d dates,
 /l what is done, /n week, /i notes, /c decide in your own words, /x skip,
 /w have it written again, /0 later, /v large picture, /h send again, /z undo,
 /k on the team page clear what is done,
-/+ add a date, /e change it, /o open the link, /g colors, /r read again and
-start a new version, /< and /> narrower or wider. ? all keys, Esc back,
-Ctrl-C out. The mouse does all of it too.
+/+ add a date, /e change it, on the dates arrows choose a day, Tab a line of
+it, PgUp and PgDn the month, Home today, /x done, /o open the link,
+/g colors, /r read again and start a new version, /< and /> narrower or
+wider. ? all keys, Esc back, Ctrl-C out. The mouse does all of it too.
 `
 
 func main() {

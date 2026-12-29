@@ -1,36 +1,36 @@
 ╭─ Lịch ─────────────────────────── ✕ đóng ─╮
 │                                           │
-│  T5   T6   T7   CN   T2   T3   T4         │
-│  24   25   26   27   28   29   30         │
+│ Hôm nay · thứ Năm 24 tháng 12 2026        │
+│ ‹ Tháng 12 2026 ›                         │
+│  T2   T3   T4   T5   T6   T7   CN         │
+│  30    1    2    3    4    5    6         │
+│                                           │
+│   7    8    9   10   11   12   13         │
+│                                           │
+│  14   15   16   17   18   19   20         │
+│                                           │
+│  21   22   23  [24]  25   26   27         │
+│       2✓   4!   9!   4○   1○   1·         │
+│  28   29   30   31    1    2    3         │
+│  2○   1·   1○   1·                        │
+│ ✓ xong hết  ○ còn việc  ! quá hạn  · khác │
+│                                           │
+│ Hôm nay                     5 ✓  1 ○  1 ! │
+│                                           │
+│ T4 23/12                                  │
+│  !   ·   Ảnh sản phẩm mới         quá hạn │
 │                                           │
 │ Hôm nay                                   │
-│  ● 19:30 Gọi Mia về hợp đồng    còn 5 giờ │
+│  ▸   ·   Chợ mùa đông                     │
+│  · 08:00 Ăn sáng với nhóm                 │
+│  ✓ 10:45 The price page is checked and o… │
+│  ✓ 12:09 The first full copy is in the n… │
+│  ✓ 12:48 The search index takes half the… │
+│  ✓ 12:49 Trang thanh toán mới             │
+│  ✓ 13:13 All 600 photos have the right s… │
+│  ○ 19:30 Gọi Mia về hợp đồng    còn 5 giờ │
 │                                           │
-│ Mai · T6 25/12                            │
-│  ● 21:00 Chốt bảng giá mùa đông           │
-│  ■   ·   Dùng reset để dành của lab       │
-│                                           │
-│ T2 28/12                                  │
-│  ◌   ·   Hạn nộp bản beta lên store       │
-│  ● 09:30 Họp ra mắt bản beta              │
-│                                           │
-│ T4 30/12                                  │
-│  ●   ·   Gia hạn tên miền của shop        │
-│                                           │
-│                                           │
-│                                           │
-│                                           │
-│                                           │
-│                                           │
-│                                           │
-│                                           │
-│                                           │
-│                                           │
-│                                           │
-│                                           │
-│                                           │
-│                                           │
-│                                           │
+│          còn 12 hẹn                       │
 │ → Mai 21:00 · Họp với Mia                 │
 │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
 │ ▎ họp với Mia thứ 6 21h            ⏎ lưu  │

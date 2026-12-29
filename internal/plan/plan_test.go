@@ -96,11 +96,23 @@ func TestBook(t *testing.T) {
 	if got := list(b, file); got != "Mua hoa -" {
 		t.Error(got)
 	}
+	// What was ticked off is kept with the time of it, and with its last words.
+	closed := b.Closed([]model.Date{file}, now)
+	if len(closed) != 2 || closed[0].Title != "Launch" || closed[0].When != now.Add(2*time.Hour).Unix() || closed[1].Title != "Gọi Mia" ||
+		closed[0].Done != now.Truncate(time.Minute).Unix() || closed[1].Done != closed[0].Done {
+		t.Errorf("%+v", closed)
+	}
+	if !b.Said("w1") || b.Said("w2") {
+		t.Error("what was said about a date of the work file")
+	}
 	b.Restore(id, now)
 	b.Restore("w1", now)
 	want := "Launch 24 11:40, Gọi Mia 28 08:00, Mua hoa -"
 	if got := list(b, file); got != want {
 		t.Error(got)
+	}
+	if closed := b.Closed([]model.Date{file}, now); len(closed) != 0 {
+		t.Errorf("open again, and still ticked off: %+v", closed)
 	}
 	if err := b.End("dnone", true, now); err != ErrNoDate {
 		t.Error(err)

@@ -110,6 +110,17 @@ func (h *Hub) plan(s *model.Snapshot) {
 		p = &model.Plan{}
 	}
 	var err error
+	given := p.Closed // what the source says is ticked off, until the person says otherwise here
+	p.Closed = nil
+	for _, d := range given {
+		if h.dates.Said(d.ID) {
+			d.Done = 0
+			p.Dates = append(p.Dates, d)
+		} else {
+			p.Closed = append(p.Closed, d)
+		}
+	}
+	p.Closed = append(p.Closed, h.dates.Closed(p.Dates, h.now())...)
 	if p.Dates, err = h.dates.Merge(p.Dates, h.now()); err != nil {
 		log.Print("dates: ", err)
 	}

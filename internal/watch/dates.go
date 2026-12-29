@@ -260,12 +260,8 @@ func (u *ui) saveDate(text string) {
 		} else {
 			r.back = func() { u.restoreDate(*old) }
 		}
-		u.done, u.sel = r, -1
-		for i, d := range u.dates() {
-			if d.ID == got.ID {
-				u.sel = i
-			}
-		}
+		u.done = r
+		u.toDate(got)
 		u.play(undoing, got.ID)
 		u.play(arriving, got.ID)
 	})

@@ -2,6 +2,7 @@ package plan
 
 import (
 	"bytes"
+	"cmp"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
@@ -25,6 +26,7 @@ const (
 	maxBook  = 4 << 20
 	maxTitle = 200
 	maxDates = 500 // open ones; no person has more
+	maxDone  = 300 // ticked off ones that are still shown, the newest
 )
 
 // entry is one line of dates.jsonl. The last one of an id says what is true.
@@ -118,8 +120,11 @@ func (b *Book) empty() {
 }
 
 func (b *Book) put(e entry) {
-	if e.Title != "" {
+	switch {
+	case e.Title != "":
 		b.words[e.ID] = e
+	case e.Gone != "" && fromFile(e.ID): // what was said here about it is taken back
+		delete(b.words, e.ID)
 	}
 	if _, ok := b.last[e.ID]; !ok {
 		b.ids = append(b.ids, e.ID)
@@ -281,6 +286,47 @@ func (b *Book) Merge(file []model.Date, now time.Time) ([]model.Date, error) {
 	out = append(out, b.open(now)...)
 	Sort(out)
 	return out, err
+}
+
+// Said reports whether something was said here about the date with this id.
+func (b *Book) Said(id string) bool {
+	if b.load() != nil {
+		return false
+	}
+	_, ok := b.last[id]
+	return ok
+}
+
+// Closed returns the dates that were ticked off, each with the time that was
+// noted then: the person's own, and those of the work file that still stand in
+// it. Only the newest are kept.
+func (b *Book) Closed(file []model.Date, now time.Time) []model.Date {
+	if b.load() != nil {
+		return nil
+	}
+	var out []model.Date
+	add := func(d model.Date, e entry) {
+		if d.Done, _ = clock(e.Done, now.Location()); d.Done != 0 {
+			out = append(out, d)
+		}
+	}
+	for _, d := range file {
+		e := b.last[d.ID]
+		if w, ok := b.words[d.ID]; ok && e.Done != "" { // it was changed here before
+			x := w.date(now)
+			d.When, d.Timed, d.Title, d.Raw = x.When, x.Timed, x.Title, x.Raw
+		}
+		add(d, e)
+	}
+	for _, id := range b.ids {
+		if w, ok := b.words[id]; ok && ours(id) {
+			add(w.date(now), b.last[id])
+		}
+	}
+	slices.SortStableFunc(out, func(x, y model.Date) int { return cmp.Compare(x.Done, y.Done) })
+	out = out[max(0, len(out)-maxDone):]
+	Sort(out)
+	return out
 }
 
 // Sort puts dates in their order: by day, all-day ones first, those without a

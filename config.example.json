@@ -17,6 +17,11 @@
     "every_seconds": 60,
     "timeout_seconds": 60
   },
+  "calendar": {
+    "command": ["~/bin/calendar-events"],
+    "every_seconds": 300,
+    "timeout_seconds": 10
+  },
   "repeats": [
     {
       "name": "Registry down",

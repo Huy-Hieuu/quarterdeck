@@ -28,11 +28,11 @@
  │  /q         quota                       │
  │  /d         lịch                        │
  │  /+  /e     thêm một hẹn                │
- │  /b         từ lúc bạn vắng             │
- │  //         tìm                         │
- │  /          mọi lệnh trong một bảng     │
- │                                         │
- │  Màn hình                               │
- │                                         │
+ │  ←↑↓→  Tab  lịch: chọn ngày, Tab chọn   │
+ │             dòng                        │
+ │  PgUp PgDn  lịch: sang tháng khác       │
+ │  Home       lịch: về hôm nay            │
+ │  ⏎  /x      lịch: dòng đã xong, hoặc    │
+ │             chưa                        │
  │                          còn nữa ↓  ↑ ↓ │
  ╰─────────────────────────────────────────╯

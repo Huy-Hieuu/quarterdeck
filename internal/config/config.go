@@ -11,6 +11,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -85,6 +86,13 @@ type Config struct {
 		Every   int      `json:"every_seconds,omitempty"`
 		Timeout int      `json:"timeout_seconds,omitempty"`
 	} `json:"team,omitzero"`
+
+	// The person's own calendar: a command that prints its events, read only.
+	Calendar struct {
+		Command []string `json:"command"`
+		Every   int      `json:"every_seconds,omitempty"`
+		Timeout int      `json:"timeout_seconds,omitempty"`
+	} `json:"calendar,omitzero"`
 
 	Lavish struct {
 		Off     bool     `json:"off"`
@@ -233,6 +241,12 @@ func (c *Config) fill() {
 	if len(c.Team.Command) > 0 {
 		def(&c.Team.Every, 60)
 		def(&c.Team.Timeout, 60)
+	}
+	if len(c.Calendar.Command) > 0 {
+		c.Calendar.Command = slices.Clone(c.Calendar.Command)
+		c.Calendar.Command[0] = Expand(c.Calendar.Command[0])
+		def(&c.Calendar.Every, 300)
+		def(&c.Calendar.Timeout, 10)
 	}
 	def(&c.Lavish.Every, 60)
 	def(&c.Lavish.Timeout, 10)
