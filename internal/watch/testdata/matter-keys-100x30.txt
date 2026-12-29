@@ -1,30 +1,30 @@
  ╭─ Phím ──────────────────────────────────────────────────────────── chuột và chạm làm được hết ─╮
  │                                                                                                │
- │  Mạch việc                                       /h         gửi lại lời chưa tới               │
- │  1-9        trả lời câu đang mở                  /c         chốt bằng lời của bạn              │
- │  ⏎          vì sao, và mọi chi tiết của câu      /x         bỏ qua: first mate tự xử lý        │
- │             đang mở                              /w         chưa hiểu: nhờ viết lại thẻ        │
- │  .          phần còn lại của mạch, hoặc tổng     /o         mở liên kết                        │
- │             quan, và quay lại                    /m         đến thẻ mới                        │
- │  /s         câu hỏi của tất cả các mạch                                                        │
- │  ↑ ↓        dòng trước, dòng sau                 Trang khác                                    │
- │  →  ←       vào trang, mở dòng                   /a         đội và việc: theo agent, theo      │
- │  Esc        lùi một bước: dòng, mạch, tất cả                mate, sổ việc, 7 ngày, ghi chú     │
- │  /p         ghim dòng đang chọn, hoặc ghi một    /q         quota                              │
- │             dòng                                 /d         lịch                               │
- │  /y         chép dòng đang chọn                  /+  /e     thêm một hẹn                       │
- │  /x         dòng đang chọn đã xong, hoặc chưa    /b         từ lúc bạn vắng                    │
- │             xong                                 //         tìm                                │
- │  /u         đã xem hết các mạch: bỏ dấu tin      /          mọi lệnh trong một bảng            │
- │             mới                                                                                │
- │                                                  Màn hình                                      │
- │  Trên thẻ quyết định                             /<  />     phần giữa hẹp lại, rộng ra         │
- │  1-9        chọn                                 /[  /]     ẩn, hiện danh sách và cột bên      │
- │  a-z        nhắn mate, hoặc hỏi trợ lý           /|         độ rộng thường                     │
- │  Tab        xem trước từng lựa chọn trên hình    /f         tập trung: giữ hết tin mới trong   │
- │  ⏎          chọn cái đang xem                               2 giờ                              │
- │  ← →        thẻ trước, thẻ sau                   /g         đổi màu                            │
- │  ⌫  /z      hoàn tác                             /r         tải lại, và lên bản mới            │
- │  PgDn PgUp  đọc tiếp, đọc lại                    Esc        đóng cái đang mở                   │
+ │  Mạch việc                                       /x         bỏ qua: first mate tự xử lý        │
+ │  1-9        trả lời câu đang mở                  /w         chưa hiểu: nhờ viết lại thẻ        │
+ │  ⏎          vì sao, và mọi chi tiết của câu      /o         mở liên kết                        │
+ │             đang mở                              /m         đến thẻ mới                        │
+ │  .          phần còn lại của mạch, hoặc tổng                                                   │
+ │             quan, và quay lại                    Trang khác                                    │
+ │  /s         câu hỏi của tất cả các mạch          /a         đội và việc: theo agent, theo      │
+ │  ↑ ↓        dòng trước, dòng sau                            mate, sổ việc, 7 ngày, ghi chú     │
+ │  →  ←       vào trang, mở dòng                   /q         quota                              │
+ │  Esc        lùi một bước: dòng, mạch, tất cả     /d         lịch                               │
+ │  /p         ghim dòng đang chọn, hoặc ghi một    /+  /e     thêm một hẹn                       │
+ │             dòng                                 ←↑↓→  Tab  lịch: chọn ngày, Tab chọn dòng     │
+ │  /y         chép dòng đang chọn                  PgUp PgDn  lịch: sang tháng khác              │
+ │  /x         dòng đang chọn đã xong, hoặc chưa    Home       lịch: về hôm nay                   │
+ │             xong                                 ⏎  /x      lịch: dòng đã xong, hoặc chưa      │
+ │  /u         đã xem hết các mạch: bỏ dấu tin      /b         từ lúc bạn vắng                    │
+ │             mới                                  //         tìm                                │
+ │                                                  /          mọi lệnh trong một bảng            │
+ │  Trên thẻ quyết định                                                                           │
+ │  1-9        chọn                                 Màn hình                                      │
+ │  a-z        nhắn mate, hoặc hỏi trợ lý           /<  />     phần giữa hẹp lại, rộng ra         │
+ │  Tab        xem trước từng lựa chọn trên hình    /[  /]     ẩn, hiện danh sách và cột bên      │
+ │  ⏎          chọn cái đang xem                    /|         độ rộng thường                     │
+ │  ← →        thẻ trước, thẻ sau                   /f         tập trung: giữ hết tin mới trong   │
+ │  ⌫  /z      hoàn tác                                        2 giờ                              │
+ │  PgDn PgUp  đọc tiếp, đọc lại                    /g         đổi màu                            │
  │                                                                                 còn nữa ↓  ↑ ↓ │
  ╰────────────────────────────────────────────────────────────────────────────────────────────────╯

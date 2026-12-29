@@ -11,27 +11,27 @@
   ◆ Storage                            2 │▎                          PDF mới.                                                                                           │
                                          │▎   3   Đọc trước          PDF mở ra ở đây, chưa gửi gì.                                                                      │
   ● 2 mạch có tin mới                    │▎                                                                                                                             │
-  ● 2 chưa đọc                           │▎  ★ Báo giá trả lời đủ những gì Dana hỏi, và tới tay cô ấy kịp lúc.                                                          │
  ╭─ Phím ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── chuột và chạm làm được hết ─╮
  │                                                                                                                                                                     │
- │  Mạch việc                                              ⏎          chọn cái đang xem                           /d         lịch                                      │
- │  1-9        trả lời câu đang mở                         ← →        thẻ trước, thẻ sau                          /+  /e     thêm một hẹn                              │
- │  ⏎          vì sao, và mọi chi tiết của câu đang mở     ⌫  /z      hoàn tác                                    /b         từ lúc bạn vắng                           │
- │  .          phần còn lại của mạch, hoặc tổng quan,      PgDn PgUp  đọc tiếp, đọc lại                           //         tìm                                       │
- │             và quay lại                                 y  n       trả lời đề nghị của trợ lý                  /          mọi lệnh trong một bảng                   │
- │  /s         câu hỏi của tất cả các mạch                 /v         phóng to hình, hoặc bản ghi                                                                      │
- │  ↑ ↓        dòng trước, dòng sau                        /0         để sau                                      Màn hình                                             │
- │  →  ←       vào trang, mở dòng                          /h         gửi lại lời chưa tới                        /<  />     phần giữa hẹp lại, rộng ra                │
- │  Esc        lùi một bước: dòng, mạch, tất cả            /c         chốt bằng lời của bạn                       /[  /]     ẩn, hiện danh sách và cột bên             │
- │  /p         ghim dòng đang chọn, hoặc ghi một dòng      /x         bỏ qua: first mate tự xử lý                 /|         độ rộng thường                            │
- │  /y         chép dòng đang chọn                         /w         chưa hiểu: nhờ viết lại thẻ                 /f         tập trung: giữ hết tin mới trong 2 giờ    │
- │  /x         dòng đang chọn đã xong, hoặc chưa xong      /o         mở liên kết                                 /g         đổi màu                                   │
- │  /u         đã xem hết các mạch: bỏ dấu tin mới         /m         đến thẻ mới                                 /r         tải lại, và lên bản mới                   │
- │                                                                                                                Esc        đóng cái đang mở                          │
- │  Trên thẻ quyết định                                    Trang khác                                             Ctrl-C     thoát                                     │
- │  1-9        chọn                                        /a         đội và việc: theo agent, theo mate, sổ                                                           │
- │  a-z        nhắn mate, hoặc hỏi trợ lý                             việc, 7 ngày, ghi chú                                                                            │
- │  Tab        xem trước từng lựa chọn trên hình           /q         quota                                                                                            │
+ │  Mạch việc                                              ← →        thẻ trước, thẻ sau                          ←↑↓→  Tab  lịch: chọn ngày, Tab chọn dòng            │
+ │  1-9        trả lời câu đang mở                         ⌫  /z      hoàn tác                                    PgUp PgDn  lịch: sang tháng khác                     │
+ │  ⏎          vì sao, và mọi chi tiết của câu đang mở     PgDn PgUp  đọc tiếp, đọc lại                           Home       lịch: về hôm nay                          │
+ │  .          phần còn lại của mạch, hoặc tổng quan,      y  n       trả lời đề nghị của trợ lý                  ⏎  /x      lịch: dòng đã xong, hoặc chưa             │
+ │             và quay lại                                 /v         phóng to hình, hoặc bản ghi                 /b         từ lúc bạn vắng                           │
+ │  /s         câu hỏi của tất cả các mạch                 /0         để sau                                      //         tìm                                       │
+ │  ↑ ↓        dòng trước, dòng sau                        /h         gửi lại lời chưa tới                        /          mọi lệnh trong một bảng                   │
+ │  →  ←       vào trang, mở dòng                          /c         chốt bằng lời của bạn                                                                            │
+ │  Esc        lùi một bước: dòng, mạch, tất cả            /x         bỏ qua: first mate tự xử lý                 Màn hình                                             │
+ │  /p         ghim dòng đang chọn, hoặc ghi một dòng      /w         chưa hiểu: nhờ viết lại thẻ                 /<  />     phần giữa hẹp lại, rộng ra                │
+ │  /y         chép dòng đang chọn                         /o         mở liên kết                                 /[  /]     ẩn, hiện danh sách và cột bên             │
+ │  /x         dòng đang chọn đã xong, hoặc chưa xong      /m         đến thẻ mới                                 /|         độ rộng thường                            │
+ │  /u         đã xem hết các mạch: bỏ dấu tin mới                                                                /f         tập trung: giữ hết tin mới trong 2 giờ    │
+ │                                                         Trang khác                                             /g         đổi màu                                   │
+ │  Trên thẻ quyết định                                    /a         đội và việc: theo agent, theo mate, sổ      /r         tải lại, và lên bản mới                   │
+ │  1-9        chọn                                                   việc, 7 ngày, ghi chú                       Esc        đóng cái đang mở                          │
+ │  a-z        nhắn mate, hoặc hỏi trợ lý                  /q         quota                                       Ctrl-C     thoát                                     │
+ │  Tab        xem trước từng lựa chọn trên hình           /d         lịch                                                                                             │
+ │  ⏎          chọn cái đang xem                           /+  /e     thêm một hẹn                                                                                     │
  │                                                                                                                                                                     │
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
                                          │                                                                                                                              │
