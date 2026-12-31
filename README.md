@@ -265,6 +265,7 @@ Open <http://127.0.0.1:4180/>.
 - **Team** has a time line with one lane per agent.
   Grey is past work, red is time lost to a block, amber is time spent waiting for you.
 - **Quota** shows what is left of the session (5 hours) and of the week per account, when each is full again, and how many saved resets you have and when they end.
+  The org of an account stands after its name (`dana · Team-1`), so two logins of one email are told apart.
 - **On a phone** the page stands in one column and has the same round button and ring as the live view.
 - **Dates** shows what is coming and what is done or not, as one list.
   The month with its days and the events of your own calendar are in the terminal only.
@@ -706,6 +707,7 @@ On `matters` the chosen row is the question that is open, or the matter when non
 `selected` is the chosen row and `screen` has the rows of the section, each with a `key`, a `kind`, a `title` and what the row has: `state`, `mate`, `waits`, `since`, `when`, `who`, `link`, and on a task of the team `clearable` and `why`.
 The tasks send every piece of work, also what the page folds away.
 An account has `session` and `week`, the two limits apart, and `left_percent` is the tightest of them; a limit the account does not have is left out.
+The `title` of an account has its org too (`dana · Team-1`), and `id` tells accounts with the same `key` apart: `move` takes it in place of the `key`.
 With [`accounts`](#accounts-and-sessions) the quota also has rows of the kind `session`, each with the `account` it uses.
 An account also has `estimate`, a sentence that says how long it lasts at the speed of the last hours, and `runs_out`, the moment of it, when it runs out before it is full again.
 `talk` is the end of the conversation in this section.

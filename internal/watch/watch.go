@@ -796,13 +796,13 @@ func (u *ui) notice(was, is *model.Snapshot) {
 	before := map[string]model.Account{}
 	for _, a := range was.Accounts {
 		if a.Known {
-			before[a.Name] = a
+			before[a.Label()] = a
 		}
 	}
 	for _, a := range is.Accounts {
-		if old, ok := before[a.Name]; ok && a.Known && a.Left >= old.Left+20 {
+		if old, ok := before[a.Label()]; ok && a.Known && a.Left >= old.Left+20 {
 			u.refillFrom = old
-			u.play(refilling, a.Name)
+			u.play(refilling, a.Label())
 		}
 	}
 	if was.Plan == nil || is.Plan == nil {

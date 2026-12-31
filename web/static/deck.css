@@ -298,7 +298,7 @@ kbd{font:11px/1 var(--mono);opacity:.62;margin-left:8px}
 .ql .r:last-child{border-bottom:1px solid var(--line)}
 .big{font:600 26px/32px var(--mono);letter-spacing:-.04em}
 .ql .nm{font-weight:550;display:flex;align-items:center;gap:8px}
-.ql .nm small{font-size:12px;color:var(--run);font-weight:500}
+.ql .nm>small{font-size:12px;color:var(--run);font-weight:500}
 .ql .bar{height:5px;width:100%;margin:5px 0 4px}.ql .lims{margin-top:8px}.ql .lim{width:112px}.ql .lim small{display:block;white-space:nowrap}
 .rs{line-height:20px}.rs .pips{margin-bottom:6px}.rs .pips i{width:13px;height:13px}
 .rs em{font-style:normal;color:var(--mut);display:block}.rs em.soon,.low .rs em{color:var(--you)}
@@ -674,3 +674,10 @@ kbd{font:11px/1 var(--mono);opacity:.62;margin-left:8px}
   body.ringing{overflow:hidden;-webkit-user-select:none;user-select:none}
 }
 @media(prefers-reduced-motion:no-preference){.dial>svg,.dial button{animation:ring .12s ease-out}.dial>svg{transform-origin:var(--at)}@keyframes ring{from{opacity:0;transform:scale(.88)}}}
+
+/* an account and its org: the org gives way first, from its start */
+.acc{display:inline-flex;align-items:baseline;gap:4px;min-width:0;max-width:100%;white-space:nowrap}
+.acc>span{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+.acc small{color:var(--mut);font-size:inherit;font-weight:400;width:auto;flex:none}
+.acc .org{flex:0 1000 auto;min-width:2.4em;overflow:hidden;text-overflow:ellipsis;direction:rtl}
+.slim .acc small,.qa .acc small{opacity:.7}

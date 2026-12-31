@@ -34,6 +34,10 @@ export function dayName(s, now, long) {
 }
 export const when = (s, now, long = true) => (hm(s) + ' ' + dayName(s, now, long)).trim();
 
+// an account is named with its org: two accounts may share a name. The org is cut before the name, and keeps its end
+export const label = a => a.name + (a.org ? ' · ' + a.org : '');
+export const named = a => `<span class="acc" title="${esc(label(a))}"><span>${esc(a.name)}</span>${a.org ? `<small>·</small><small class="org"><bdi>${esc(a.org)}</bdi></small>` : ''}</span>`;
+
 // the saved resets, as in internal/say/facts.go; the same test compares the two
 const count = n => n + ' ' + t(n === 1 ? 'reset' : 'resets'), left = (s, now) => s > now ? ', ' + t('timeLeft', {t: span(s - now)}) : '';
 export const soon = (a, now) => a.expiring > 0 && a.expires > now && a.expires - now < 86400;
@@ -41,7 +45,7 @@ export const resets = a => count(a.resets) + (a.expiring ? ', ' + t(a.resets ===
 export const until = (a, now, short) => a.expiring ? `${short ? '' : wday(a.expires) + ' '}${day(a.expires)} ${hm(a.expires)}` + left(a.expires, now) : '';
 export function ending(list, now) { // the resets that end within a day, in one line
   const near = list.filter(a => soon(a, now)), at = Math.min(...near.map(a => a.expires)), first = near.filter(a => a.expires === at), n = first.reduce((s, a) => s + a.expiring, 0);
-  return n ? `${count(n)} ${t(n === 1 ? 'expires' : 'expireMany')} ${wday(at)} ${day(at)} ${hm(at)}${left(at, now)} · ${first.map(a => a.name).join(', ')}` : '';
+  return n ? `${count(n)} ${t(n === 1 ? 'expires' : 'expireMany')} ${wday(at)} ${day(at)} ${hm(at)}${left(at, now)} · ${first.map(label).join(', ')}` : '';
 }
 // the limits of an account, as in internal/say/facts.go
 export function limits(a) {

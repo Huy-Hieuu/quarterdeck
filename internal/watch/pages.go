@@ -282,7 +282,7 @@ func (u *ui) quotaPage(g *grid, x, y, w, h int) {
 	// The session, the week, and on the right how fast it went and whether it
 	// lasts. The names of the columns stand once, above them.
 	const aside = 17
-	nw := u.accountNames(13) + 1
+	nw := u.accountNames(min(24, max(13, w-64))) + 1
 	cw := max(14, min(34, (w-nw-aside-6)/2))
 	at := [2]int{1 + nw, 1 + nw + cw + 3}
 	gx := at[1] + cw + 3
@@ -329,7 +329,7 @@ func (u *ui) quotaPage(g *grid, x, y, w, h int) {
 			if a.NoLogin {
 				ink = p.Mut
 			}
-			g.Text(1, y, cut(a.Name, nw-1), ink, look{At: bold})
+			u.nameText(g, 1, y, nw-1, a, ink, look{At: bold})
 			if !a.NoLogin {
 				u.quotaRow(g, y, w, a, limits, at, gx, cw, down)
 			}
@@ -456,7 +456,7 @@ func (u *ui) dates() []model.Date {
 	}
 	for _, a := range u.snap.Accounts {
 		if a.Use && a.Expires > u.now().Unix() {
-			out = append(out, model.Date{ID: "quota/" + a.Name, When: a.Expires - 1, Title: u.words.T("useFirst", "n", a.Name), From: "quota"})
+			out = append(out, model.Date{ID: "quota/" + a.Name, When: a.Expires - 1, Title: u.words.T("useFirst", "n", a.Label()), From: "quota"})
 		}
 	}
 	plan.Sort(out)

@@ -347,6 +347,7 @@ type Account struct {
 	Provider string `json:"provider,omitempty"`
 	Default  bool   `json:"default,omitempty"` // sessions without a choice of their own use it
 	Name     string `json:"name"`
+	Org      string `json:"org,omitempty"` // its org in short, else what tells it from another of the same name
 	Left     int    `json:"left"`
 	Known    bool   `json:"known"`
 	Resets   int    `json:"resets"`   // saved resets
@@ -394,6 +395,14 @@ type Try struct {
 	As    string `json:"as,omitempty"`   // the account it ended with, "" when omp named none
 	Want  string `json:"want,omitempty"` // and the one it was meant for
 	Why   string `json:"why,omitempty"`
+}
+
+// Label is the name with the org after it. No two accounts share one.
+func (a *Account) Label() string {
+	if a.Org == "" {
+		return a.Name
+	}
+	return a.Name + " · " + a.Org
 }
 
 // Usable reports whether a session can be moved to the account.

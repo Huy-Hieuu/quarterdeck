@@ -130,7 +130,7 @@ func (f *hostile) Snapshot(time.Time) *model.Snapshot {
 		},
 		Quiet: []string{"quiet"}, Marks: []string{"mark"},
 		Done:     []model.Finished{{Agent: "shop", Task: "t-done", Name: "f-name", Text: "f-text", At: now - 500, Links: links("f-link")}},
-		Accounts: []model.Account{{Name: "acc", Known: true, Left: 5, Session: &model.Limit{Left: 5, Refill: now + 3600}, Week: &model.Limit{Left: 80, Refill: now + 2*86400}, Resets: 2, Expiring: 1, Expires: now + 86400, Refill: now + 2*86400, Active: true}, {Name: "acc2"}},
+		Accounts: []model.Account{{Name: "acc", Org: "org", Known: true, Left: 5, Session: &model.Limit{Left: 5, Refill: now + 3600}, Week: &model.Limit{Left: 80, Refill: now + 2*86400}, Resets: 2, Expiring: 1, Expires: now + 86400, Refill: now + 2*86400, Active: true}, {Name: "acc2"}},
 		Week: model.Week{Daily: "daily", Weekly: "weekly",
 			Effect:    []model.Effect{{Name: "eff", Done: 3, Working: 9, Blocked: 4}, {Name: "eff2", Done: 1}},
 			Repeats:   []model.Repeat{{Name: "cause", Count: 3, Why: "r-why", Fix: "r-fix", State: "run"}, {Name: "r-odd", Count: 1, State: "r-state"}},
@@ -342,7 +342,7 @@ func TestRecordTextNeverBecomesHTML(t *testing.T) {
 	}
 	for _, s := range strings.Fields("full full-name full-q shop data what waits raw chip opt det reply why opt2 det2 reply2 recommend failed ans-f ans-c turn-q turn-a turn-src turn-q2 asked by " +
 		"plain-q loose-q old-q note-q t-you t-copied t-bad t-bad-name t-why t-note t-link t-raw t-run-name t-now2 t-wait-name seg-run seg-bad seg-odd seg-now cause " +
-		"waiton f-name f-text src-ok src-note src-bad src-down src-odd src-state quiet acc eff daily weekly r-why r-fix r-odd fric fr-why fr-fix fresh-q " +
+		"waiton f-name f-text src-ok src-note src-bad src-down src-odd src-state quiet acc org eff daily weekly r-why r-fix r-odd fric fr-why fr-fix fresh-q " +
 		"p-one p-sub p-two p-say p-new p-newsub p-set p-point p-when p-late p-later p-bar p-unit f-now f-same f-step f-end f-other flowing-q d-title d-who d-prep d-some") {
 		if !seen[s] {
 			t.Errorf("the text %q was on no screen, so this test says nothing about it", s)

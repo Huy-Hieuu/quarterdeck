@@ -339,7 +339,7 @@ func (u *ui) screenOf(sec string) (s agent.Screen, chosen *agent.Row) {
 		list := u.accounts(0)
 		for i := range list {
 			a := &list[i]
-			r := agent.Row{Key: a.Name, Kind: "account", Title: a.Name, Resets: a.Resets, ResetEnds: stamp(a.Expires), FullAgain: stamp(a.Refill), Forecast: u.forecast(a),
+			r := agent.Row{Key: a.Name, ID: a.ID, Kind: "account", Title: a.Label(), Resets: a.Resets, ResetEnds: stamp(a.Expires), FullAgain: stamp(a.Refill), Forecast: u.forecast(a),
 				Estimate: u.estimate(a), RunsOut: stamp(runsOut(a, u.now().Unix()))}
 			if a.Known && !a.NoLogin {
 				left := a.Left

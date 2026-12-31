@@ -184,3 +184,64 @@ func TestTakeAPreset(t *testing.T) {
 	})
 	s.wants("moving to light")
 }
+
+// One email can have a login in more than one org. The name says which one is
+// meant, and a choice goes to that one.
+func TestOneNameInTwoOrgs(t *testing.T) {
+	login := func(org, id string, left string) string {
+		return `{"provider":"anthropic","metadata":{"accountId":"p-1","email":"dana@example.com","orgId":"` + id + `","orgName":"` + org + `"},
+		 "limits":[{"window":{"id":"7d","durationMs":604800000},"amount":{"remainingFraction":` + left + `}}]}`
+	}
+	reports := `{"reports":[` + login("Acme Corp - Team-1", "o-1", "0.9") + "," + login("Acme Corp - Team-2", "o-2", "0.4") + "," + login("dana@example.com's Organization", "o-3", "0.7") + `]}`
+	list, _, err := source.Quota(context.Background(), source.QuotaOptions{Omp: []string{"printf", "%s", reports}, Axi: []string{"false"}, Timeout: 10 * time.Second})
+	if err != nil || len(list) != 3 || list[0].Name != "dana" || list[1].Name != "dana" || list[0].ID == list[1].ID || list[2].Label() != "dana" {
+		t.Fatalf("%+v %v", list, err)
+	}
+	s := newStage(t, "en", "")
+	s.feed(func(n *model.Snapshot) {
+		n.Accounts = list
+		for i := range n.Sessions {
+			n.Sessions[i].Provider, n.Sessions[i].Account = "claude", list[0].ID
+		}
+	})
+	both := func(what, screen string) {
+		t.Helper()
+		if !strings.Contains(screen, "dana · Team-1") || !strings.Contains(screen, "dana · Team-2") || strings.Contains(screen, "Acme") {
+			t.Errorf("%s does not tell them apart\n%s", what, screen)
+		}
+	}
+	both("the home", s.paint(170, 50).String())
+	s.press("/q")
+	for _, size := range [][2]int{{140, 42}, {80, 30}, {45, 44}} {
+		both("the page of the accounts", s.paint(size[0], size[1]).String())
+	}
+	s.press("enter", "down", "enter") // the first session of the first account
+	if s.going == nil || s.going.sure {
+		t.Fatalf("%+v", s.going)
+	}
+	for _, w := range []int{140, 45} {
+		both("the picker", s.paint(w, 44).String())
+	}
+	s.press("2")
+	if s.going.to != list[1].ID {
+		t.Errorf("the second one was chosen: %+v", s.going)
+	}
+	s.wants("Move to dana · Team-2?")
+	s.going = nil
+	if rows, _ := s.screenOf("quota"); rows.Rows[1].Title != "dana · Team-2" || rows.Rows[1].ID != list[1].ID {
+		t.Errorf("the agent cannot tell which one it is: %+v", rows.Rows[1])
+	}
+	said := &asked{}
+	if s.proposeMove(said, &agent.Move{Account: "dana", Default: true}); said.err == "" || s.going != nil {
+		t.Error("a name that two accounts share was taken")
+	}
+	if s.proposeMove(&asked{}, &agent.Move{Account: list[1].ID, Default: true}); s.going == nil || s.going.to != list[1].ID {
+		t.Errorf("the second one was named: %+v", s.going)
+	}
+	s.going = nil
+	s.bare = true // the page without the sessions
+	s.feed(func(n *model.Snapshot) { n.Accounts = list })
+	for _, w := range []int{140, 100, 45} {
+		both("the quota page", s.paint(w, 44).String())
+	}
+}
