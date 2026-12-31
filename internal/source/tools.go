@@ -1,6 +1,7 @@
 package source
 
 import (
+	"cmp"
 	"context"
 	_ "embed"
 	"encoding/csv"
@@ -14,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/words"
 )
@@ -165,6 +167,7 @@ func merge(omp, axi []account, o QuotaOptions) []model.Account {
 		}
 		out = append(out, a.Account)
 	}
+	tellApart(out)
 	// Accounts with saved resets first, those without a login last.
 	rank := func(a model.Account) int {
 		switch {
@@ -177,6 +180,56 @@ func merge(omp, axi []account, o QuotaOptions) []model.Account {
 	}
 	slices.SortStableFunc(out, func(a, b model.Account) int { return rank(a) - rank(b) })
 	return out
+}
+
+// shortOrg is the last part of the name of an org: "Team-1" of "Acme - Team-1".
+// It is "" for the org that only stands for the person, which has the name of
+// the email or, with Codex, the id of the account.
+func shortOrg(name, id, account, email string) string {
+	name = strings.TrimSpace(cell.Clean(name))
+	if id != "" && id == account || strings.EqualFold(name, email+"'s Organization") {
+		return ""
+	}
+	if i := strings.LastIndex(name, " - "); i >= 0 {
+		return strings.TrimSpace(name[i+3:])
+	}
+	return name
+}
+
+// tellApart adds to accounts that still look the same the first thing they
+// differ in, at last a number.
+func tellApart(list []model.Account) {
+	same := map[string][]*model.Account{}
+	for i := range list {
+		same[list[i].Label()] = append(same[list[i].Label()], &list[i])
+	}
+	for _, twins := range same {
+		if len(twins) < 2 {
+			continue
+		}
+		for _, org := range []func(int, *model.Account, *model.Sign) string{
+			func(_ int, a *model.Account, s *model.Sign) string {
+				_, domain, _ := strings.Cut(s.Email, "@")
+				return a.Org + " " + domain
+			},
+			func(_ int, a *model.Account, _ *model.Sign) string { return a.Org + " " + a.Provider },
+			func(_ int, _ *model.Account, s *model.Sign) string { return s.Org },
+			func(i int, a *model.Account, _ *model.Sign) string { return a.Org + " " + strconv.Itoa(i+1) },
+		} {
+			var orgs []string
+			for i, a := range twins {
+				if s := strings.TrimSpace(cell.Clean(org(i, a, cmp.Or(a.Sign, &model.Sign{})))); !slices.Contains(orgs, s) {
+					orgs = append(orgs, s)
+				}
+			}
+			if len(orgs) == len(twins) {
+				for i, a := range twins {
+					a.Org = orgs[i]
+				}
+				break
+			}
+		}
+	}
 }
 
 func parseOmp(b []byte) ([]account, error) {
@@ -235,6 +288,7 @@ func parseOmp(b []byte) ([]account, error) {
 		m := r.Metadata
 		a := account{provider: provider(r.Provider), email: m.Email}
 		a.ID, a.Provider = pinID(r.Provider, m.Account, m.Email, m.Org, m.Project), a.provider
+		a.Org = shortOrg(m.OrgName, m.Org, m.Account, m.Email)
 		a.login = Login{ID: a.ID, Provider: r.Provider, Email: m.Email, Org: m.Org}
 		a.credential = m.ID
 		if m.Email != "" || m.Account != "" { // else it is a key
@@ -268,7 +322,7 @@ func parseOmp(b []byte) ([]account, error) {
 	for _, g := range v.Gone {
 		if k := (who{g.Provider, g.Email, g.Org}); g.Email == "" || !have[k] { // else the person signed in again
 			have[k] = true
-			a := account{Account: model.Account{ID: pinID(g.Provider, g.Account, g.Email, g.Org, g.Project), Provider: provider(g.Provider), NoLogin: true}, provider: provider(g.Provider), email: g.Email, credential: g.ID}
+			a := account{Account: model.Account{ID: pinID(g.Provider, g.Account, g.Email, g.Org, g.Project), Provider: provider(g.Provider), Org: shortOrg(g.OrgName, g.Org, g.Account, g.Email), NoLogin: true}, provider: provider(g.Provider), email: g.Email, credential: g.ID}
 			if g.Type == "" || g.Type == "oauth" {
 				a.Sign = &model.Sign{Provider: g.Provider, Email: g.Email, Org: g.OrgName, OrgID: g.Org, At: g.Since / 1000, Ends: g.Ended / 1000}
 			}

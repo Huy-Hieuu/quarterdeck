@@ -313,7 +313,7 @@ func (v *View) Quota(most int) []cell.Line {
 	names, label, saved := 0, 0, 0
 	for i := range v.Accounts {
 		a := &v.Accounts[i]
-		names = max(names, cell.T(cell.Plain, a.Name).Width())
+		names = max(names, cell.Width(a.Label()))
 		for _, l := range say.Limits(a) {
 			if l != nil {
 				label = max(label, cell.Width(v.W.LimitName(l)))
@@ -347,12 +347,23 @@ func (v *View) Quota(most int) []cell.Line {
 		default:
 			rows = v.below(a, label, v.Width-at)
 		}
-		name := append(cell.Line{cell.Gap(indent)}, cell.Line{cell.T(cell.Bold, a.Name)}.Pad(names+gap)...)
-		for j, r := range rows {
-			if j > 0 {
-				name = cell.Line{cell.Gap(at)}
+		name, org := say.Named(a, names)
+		under := ""
+		if org == "" && a.Org != "" { // no room beside the name: it stands below it
+			under = cell.CutStart(a.Org, names)
+			if len(rows) == 1 {
+				rows = append(rows, cell.Line{})
 			}
-			out = append(out, append(name, r...).Cut(v.Width))
+		}
+		for j, r := range rows {
+			first := cell.Line{}
+			switch j {
+			case 0:
+				first = cell.Line{cell.T(cell.Bold, name), cell.T(cell.Dim, org)}
+			case 1:
+				first = cell.Line{cell.T(cell.Dim, under)}
+			}
+			out = append(out, append(append(cell.Line{cell.Gap(indent)}, first.Pad(names+gap)...), r...).Cut(v.Width))
 		}
 	}
 	return out

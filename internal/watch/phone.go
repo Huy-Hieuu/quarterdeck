@@ -213,9 +213,9 @@ func (u *ui) quotaColumn(g *grid, x, y, w, h int) {
 		if a.NoLogin {
 			row(1, func(g *grid, y int, l look) {
 				l.At = bold
-				e := g.Text(1, y, cut(a.Name, w), p.Mut, l)
+				e := u.nameText(g, 1, y, w, a, p.Mut, l)
 				l.At = 0
-				g.Text(e, y, cut(address(a), w+1-e), p.Mut, l)
+				g.Text(e, y, address(a, w+1-e), p.Mut, l)
 			})
 			continue
 		}
@@ -241,9 +241,9 @@ func (u *ui) quotaColumn(g *grid, x, y, w, h int) {
 				ink = p.You
 			}
 			l.At = bold
-			at := g.Text(1, y, cut(a.Name, w-wd(word)-1), p.Ink, l)
+			at := u.nameText(g, 1, y, w-wd(word)-1, a, p.Ink, l)
 			l.At = 0
-			at = g.Text(at, y, cut(address(a), w-wd(word)-at), p.Mut, l)
+			at = g.Text(at, y, address(a, w-wd(word)-at), p.Mut, l)
 			g.Right(w+1, y, cut(word, w-at), ink, l)
 			for i, l := range limits {
 				u.limit(g, 1, y+1+i, columns, a, l)

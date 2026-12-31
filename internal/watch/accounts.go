@@ -78,7 +78,7 @@ func (u *ui) accountBy(id string) *model.Account {
 
 func (u *ui) accountName(id string) string {
 	if a := u.accountBy(id); a != nil {
-		return a.Name
+		return a.Label()
 	}
 	return u.words.T("accNobody")
 }
@@ -89,7 +89,10 @@ func (u *ui) accountOf(mate, task string) string {
 	for i := range u.snap.Sessions {
 		x := &u.snap.Sessions[i]
 		if task != "" && x.Task == task || task == "" && x.Task == "" && x.Mate == mate {
-			return u.accountName(x.Account)
+			if a := u.accountBy(x.Account); a != nil {
+				return a.Name
+			}
+			return u.words.T("accNobody")
 		}
 	}
 	return ""
@@ -334,7 +337,7 @@ func (u *ui) moveTo(i int) {
 		return
 	}
 	if why := u.cannot(&list[i]); why != "" {
-		u.warn(list[i].Name+": "+why, toastFor)
+		u.warn(list[i].Label()+": "+why, toastFor)
 		return
 	}
 	u.going.to, u.going.sure = list[i].ID, true
@@ -433,7 +436,7 @@ func (u *ui) proposeMove(s *asked, v *agent.Move) {
 	}
 	var a *model.Account
 	for i := range u.snap.Accounts {
-		if x := &u.snap.Accounts[i]; x.ID != "" && x.Name == v.Account && (m.provider == "" || x.Provider == m.provider) {
+		if x := &u.snap.Accounts[i]; x.ID != "" && (x.Name == v.Account || x.ID == v.Account) && (m.provider == "" || x.Provider == m.provider) {
 			ok = ok && a == nil // two of one name: which one is meant is not clear
 			a, m.to, m.provider = x, x.ID, x.Provider
 		}
@@ -442,7 +445,7 @@ func (u *ui) proposeMove(s *asked, v *agent.Move) {
 	case !ok || a == nil && (v.Account != "" || v.Default):
 		s.err = u.words.T("accBad")
 	case a != nil && u.cannot(a) != "":
-		s.err = a.Name + ": " + u.cannot(a)
+		s.err = a.Label() + ": " + u.cannot(a)
 	case u.view != "quota": // the person went on: nothing opens behind the page
 		s.err = u.words.T("askStopped")
 	default:
@@ -585,9 +588,9 @@ func (u *ui) accountPane(g *grid, x, y, w, h int, list []model.Account, at int) 
 				star = " ★"
 			}
 			l.At = bold
-			e := g.Text(1, y, cut(a.Name, w-wd(right)-wd(star)-1), ink, l)
+			e := u.nameText(g, 1, y, w-wd(right)-wd(star)-1, a, ink, l)
 			l.At = 0
-			e = g.Text(e, y, cut(address(a), w-e-wd(right)-wd(star)), p.Mut, l)
+			e = g.Text(e, y, address(a, w-e-wd(right)-wd(star)), p.Mut, l)
 			g.Text(e, y, star, p.Done, l)
 			g.Right(w+1, y, right, p.Mut, l)
 			for j, x := range limits {
@@ -624,7 +627,7 @@ func (u *ui) sessionPane(g *grid, x, y, w, h int, a *model.Account) {
 		}})
 	}
 	add(piece{1, func(g *grid, y int) {
-		e := g.Text(1, y, cut(a.Name, w), p.Ink, look{At: bold})
+		e := u.nameText(g, 1, y, w, a, p.Ink, look{At: bold})
 		if a.Default {
 			g.Text(e, y, cut(" ★ "+t("accIsDefault"), w-e), p.Done, look{})
 		}
@@ -791,7 +794,11 @@ func (u *ui) movePane(g *grid, x, y, w, h int) {
 		}
 		for _, s := range list[:min(len(list), most)] {
 			out = append(out, piece{1, func(g *grid, y int) {
-				right, name := u.accountName(s.Account), s.Name
+				right, name := u.words.T("accNobody"), s.Name
+				if a := u.accountBy(s.Account); a != nil {
+					is, org := say.Named(a, w/2)
+					right = is + org
+				}
 				if m.preset != "" {
 					right = modelWords(s.Model, s.Level, s.Preset)
 				}
@@ -848,7 +855,7 @@ func (u *ui) movePane(g *grid, x, y, w, h int) {
 			}
 			e := g.Text(1, y, num(i+1)+"  ", p.Key, look{Zn: l.Zn, At: bold})
 			g.Right(w+1, y, right, p.Mut, l)
-			g.Text(e, y, cut(a.Name, w-wd(right)-e), ink, l)
+			u.nameText(g, e, y, w-wd(right)-e, &a, ink, l)
 			if why != "" {
 				g.Text(e, y+1, cut(why, w-e), p.You, l)
 			}

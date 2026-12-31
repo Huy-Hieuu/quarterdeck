@@ -60,7 +60,7 @@ func (u *ui) login(a *model.Account) {
 		return
 	}
 	if i := slices.IndexFunc(u.snap.Accounts, func(x model.Account) bool { return waits(&x) }); i >= 0 {
-		u.warn(t("loginBusy", "n", u.snap.Accounts[i].Name), toastFor)
+		u.warn(t("loginBusy", "n", u.snap.Accounts[i].Label()), toastFor)
 		return
 	}
 	u.tells("login", map[string]any{"id": a.ID}, t("loginNot"), func() {})
@@ -160,13 +160,32 @@ func (u *ui) loginRows(a *model.Account, w int, zone string) (r loginRows) {
 	return r
 }
 
-// address is what stands beside the name of an account: whose login it is.
-func address(a *model.Account) string {
+// nameText writes the name of an account in w cells, and its org after it, dimmer.
+func (u *ui) nameText(g *grid, x, y, w int, a *model.Account, ink color, l look) int {
+	name, org := say.Named(a, w)
+	x = g.Text(x, y, name, ink, l)
+	dim := u.p.Mut
+	if ink == dim {
+		dim = u.p.Faint
+	}
+	l.At = 0
+	return g.Text(x, y, org, dim, l)
+}
+
+// address is what stands beside the name of an account in w cells: whose login
+// it is. After an org it stands whole or not at all.
+func address(a *model.Account, w int) string {
 	if a.Sign == nil || a.Sign.Email == "" {
 		return ""
 	}
-	if rest, ok := strings.CutPrefix(a.Sign.Email, a.Name+"@"); ok {
-		return "@" + rest
+	if a.Org != "" {
+		if wd(a.Sign.Email) < w {
+			return " " + a.Sign.Email
+		}
+		return ""
 	}
-	return " " + a.Sign.Email
+	if rest, ok := strings.CutPrefix(a.Sign.Email, a.Name+"@"); ok {
+		return cut("@"+rest, w)
+	}
+	return cut(" "+a.Sign.Email, w)
 }

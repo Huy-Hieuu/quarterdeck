@@ -6,6 +6,7 @@ import "github.com/Huy-Hieuu/quarterdeck/internal/card"
 // is set.
 type Row struct {
 	Key   string `json:"key"`             // names the row in a refresh
+	ID    string `json:"id,omitempty"`    // of an account: two of them may share a key
 	Kind  string `json:"kind"`            // decision, mate, task, account, session, date or job
 	Title string `json:"title"`           // the words on the screen
 	State string `json:"state,omitempty"` // running, stuck, waiting_for_you, unread, waiting, planned, done, idle

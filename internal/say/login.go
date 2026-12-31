@@ -82,7 +82,7 @@ func (w *Words) Logins(list []model.Account, now int64, room int) string {
 		default:
 			when = w.Day(a.Sign.Ends)
 		}
-		long, short = append(long, a.Name+" "+when), append(short, a.Name)
+		long, short = append(long, a.Label()+" "+when), append(short, a.Label())
 	}
 	if s := w.T("loginNote") + " " + strings.Join(long, ", "); cell.Width(s) <= room {
 		return s

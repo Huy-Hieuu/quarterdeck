@@ -820,7 +820,7 @@ func (u *ui) sideQuota(g *grid, x, y, w, end int, down bool, title func(names st
 		if tall {
 			name = p.Ink
 		}
-		at := g.Text(x, y, cut(a.Name, room), name, look{})
+		at := u.nameText(g, x, y, room, a, name, look{})
 		if a.Expiring > 0 && !a.NoLogin {
 			ink, strong := u.resetInk(a)
 			if ink == p.Mut {

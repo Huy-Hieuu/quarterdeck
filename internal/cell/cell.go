@@ -140,6 +140,22 @@ func Cut(s string, w int) string {
 	return strings.TrimRight(prefix(s, w-1), " ") + "…"
 }
 
+// CutStart is Cut that keeps the end of s.
+func CutStart(s string, w int) string {
+	if Width(s) <= w {
+		return s
+	}
+	if w <= 0 {
+		return ""
+	}
+	for i := range s {
+		if Width(s[i:]) < w {
+			return "…" + strings.TrimLeft(s[i:], " ")
+		}
+	}
+	return "…"
+}
+
 // Wrap breaks a clean text into lines of at most w cells, between words when it can.
 func Wrap(s string, w int) []string {
 	w = max(w, 2) // a wide character needs two

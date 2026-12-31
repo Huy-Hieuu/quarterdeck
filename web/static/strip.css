@@ -192,7 +192,7 @@ kbd{font:inherit;font-size:11px;font-weight:400;opacity:.75}
 a{color:inherit;text-decoration:none}
 .ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .tbl>.ell,.qt>.ell{display:block;line-height:33px}
-.qt>.ell{line-height:28px;max-width:110px}
+.qt>.ell{line-height:28px;max-width:clamp(110px,38vw,180px)}
 .voice b{display:flex;align-items:baseline;min-width:0}
 .voice .tx .more{display:inline;flex:none}
 .voice b .ell{color:var(--text);font-size:var(--fs);font-weight:600}
@@ -257,3 +257,9 @@ button.lab{height:44px}
 #try{padding:8px 12px}#try button{height:40px}#try hr{display:none}#try output{margin:0;width:100%;padding:4px 9px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* an account and its org: the org gives way first, from its start */
+.acc{display:inline-flex;align-items:baseline;gap:4px;min-width:0;max-width:100%;white-space:nowrap}
+.acc>span{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+.acc small{color:var(--dim);font-size:inherit;font-weight:400;width:auto;flex:none}
+.acc .org{flex:0 1000 auto;min-width:2.4em;overflow:hidden;text-overflow:ellipsis;direction:rtl}

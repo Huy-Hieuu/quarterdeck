@@ -849,7 +849,7 @@ func (u *ui) resetInk(a *model.Account) (color, paint.Attr) {
 
 // limitLeft is what is left of a limit, on its way when it was filled just now.
 func (u *ui) limitLeft(a *model.Account, l *say.Limit) float64 {
-	if u.on(refilling, a.Name) {
+	if u.on(refilling, a.Label()) {
 		for _, was := range say.Limits(&u.refillFrom) {
 			if was != nil && was.Key == l.Key && was.Left < l.Left {
 				return float64(was.Left) + float64(l.Left-was.Left)*ease(u.part(refilling))
@@ -943,11 +943,11 @@ func (u *ui) thumb(g *grid, x, y, h, all, at int) {
 	}
 }
 
-// accountNames is the room for the names: what the longest one needs, up to most.
+// accountNames is the room for the names with their orgs: what the longest one needs, up to most.
 func (u *ui) accountNames(most int) int {
 	n := 7
 	for _, a := range u.snap.Accounts {
-		n = max(n, min(wd(a.Name), most))
+		n = max(n, min(wd(a.Label()), most))
 	}
 	return n
 }

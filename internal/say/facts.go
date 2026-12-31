@@ -186,6 +186,22 @@ func (w *Words) timeLeft(at, now int64) string {
 	return ", " + w.T("timeLeft", "t", w.Span(at-now))
 }
 
+// Named is the name of an account and its org, " · Team-1", in room cells. The
+// org is cut before the name and keeps its end: "Team-1" and "Team-2" differ
+// there. Its last cells stay when there is room for both, as two accounts may
+// share a long name.
+func Named(a *model.Account, room int) (name, org string) {
+	least := 3 + min(cell.Width(a.Org), 4)
+	if a.Org == "" || room < 2*least {
+		least = 0
+	}
+	name = cell.Cut(a.Name, room-least)
+	if room -= cell.Width(name) + 3; a.Org == "" || room < 2 {
+		return name, ""
+	}
+	return name, " · " + cell.CutStart(a.Org, room)
+}
+
 // Ending says in one line of at most room cells which resets end within a day:
 // how many end first, when, and whose they are. It is empty without one.
 func (w *Words) Ending(list []model.Account, now int64, room int) string {
@@ -198,7 +214,7 @@ func (w *Words) Ending(list []model.Account, now int64, room int) string {
 		case a.Expires != first:
 			n, first, names = 0, a.Expires, nil
 		}
-		n, names = n+a.Expiring, append(names, a.Name)
+		n, names = n+a.Expiring, append(names, a.Label())
 	}
 	if n == 0 {
 		return ""
