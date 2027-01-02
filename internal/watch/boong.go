@@ -136,13 +136,17 @@ func (u *ui) home(g *grid) {
 		u.queue(g, l.lx, 2, l.lw, H-4)
 	}
 	if u.view == "matter" {
-		u.matterColumn(g, l.cx, 2, l.cw, H-4)
+		y := 2
+		if u.alone() && u.ending(g, l.cx, 1, l.cw, 1) > 0 && H > 30 { // it is no part of the title
+			y = 3
+		}
+		u.matterColumn(g, l.cx, y, l.cw, H-2-y)
 	} else {
 		u.talkColumn(g, l.cx, 2, l.cw, H-4)
 	}
 	if l.sw > 0 {
 		u.side(g, l.sx, 2, l.sw, H-4)
-	} else {
+	} else if !u.alone() {
 		u.ending(g, l.cx, 1, l.cw, 1)
 	}
 	u.grips(g, l, 2, H-4)
@@ -202,7 +206,8 @@ func (u *ui) phone(g *grid) {
 		u.status(g, 1, 0, W-2)
 		top := 2
 		if !u.short {
-			top = max(top, 1+u.ending(g, 1, 1, W-2, 1+btoi(view > 30)))
+			n := u.ending(g, 1, 1, W-2, 1+btoi(view > 30))
+			top = max(top, 1+n+btoi(n > 0 && view > 30 && u.alone()))
 		}
 		u.matterColumn(g, 1, top, W-2, view-top)
 		return
@@ -405,6 +410,47 @@ func (u *ui) drawToast(g *grid, x, y, w int) {
 	g.Text(x+2, y, cut(text, w-2), u.p.Ink, look{})
 }
 
+// downOf is something that cannot be read now. hurt says that the page is
+// wrong because of it.
+type downOf struct {
+	text string
+	hurt bool
+}
+
+// downs are the sources that cannot be read, in the words of the person.
+func (u *ui) downs() (out []downOf) {
+	t := u.words.T
+	if u.offline {
+		out = append(out, downOf{t("offline"), true})
+	}
+	for _, src := range u.snap.Sources {
+		if src.State != "down" {
+			continue
+		}
+		switch src.Name {
+		case "cards":
+			out = append(out, downOf{t("cardsBad"), false})
+		case "subjects":
+			out = append(out, downOf{t("subjectsBad"), false})
+		case "work file":
+			out = append(out, downOf{t("workBad"), false})
+		case "matters":
+			if why, since := u.mattersBad(); why != "" { // it is the home: this is said loud
+				if since != "" {
+					why += " · " + t("mOldSince", "t", since)
+				}
+				out = append(out, downOf{why, true})
+			}
+		default:
+			out = append(out, downOf{src.Name + " " + t("down"), true})
+		}
+	}
+	if k := u.opt.Config.Odd; k != "" {
+		out = append(out, downOf{t("oddKey", "k", cell.Clean(k)), false})
+	}
+	return out
+}
+
 // status is the first line: does anything need the person?
 func (u *ui) status(g *grid, x, y, w int) {
 	p, t, s := u.p, u.words.T, u.snap
@@ -414,7 +460,11 @@ func (u *ui) status(g *grid, x, y, w int) {
 	index := len(u.matters()) > 0
 	b := look{At: bold}
 	if w >= 60 {
-		x = g.Text(x, y, "quarterdeck", p.Ink, b) + 3
+		z := look{At: bold}
+		if index && !u.onFirst() { // the way home, for a finger too
+			z.Zn = u.zone("home", func() { u.openFirst("") })
+		}
+		x = g.Text(x, y, "quarterdeck", p.Ink, z) + 3
 	}
 	// What only counts steps aside where the line is short: the clock and
 	// what is stuck keep their room, and no word runs into them.
@@ -423,35 +473,19 @@ func (u *ui) status(g *grid, x, y, w int) {
 		limit -= wd("✕ "+num(stuck)+" "+t("stuck")) + 3
 	}
 	down, hurt := "", true // what is wrong with what is read
-	if u.offline {
-		down = t("offline")
+	if list := u.downs(); len(list) > 0 {
+		down, hurt = list[0].text, list[0].hurt
 	}
-	for _, src := range s.Sources {
-		if down == "" && src.State == "down" {
-			switch src.Name {
-			case "cards":
-				down, hurt = t("cardsBad"), false
-			case "subjects":
-				down, hurt = t("subjectsBad"), false
-			case "work file":
-				down, hurt = t("workBad"), false
-			case "matters":
-				if why, since := u.mattersBad(); why != "" { // it is the home: this is said loud
-					if down = why; since != "" {
-						down += " · " + t("mOldSince", "t", since)
-					}
-				}
-			default:
-				down = src.Name + " " + t("down")
-			}
+	if u.onFirst() { // the page says what waits and what is broken, once
+		if w < 60 {
+			x = g.Text(x, y, "quarterdeck", p.Ink, b) + 3
 		}
-	}
-	if down == "" && u.opt.Config.Odd != "" {
-		down, hurt = t("oddKey", "k", cell.Clean(u.opt.Config.Odd)), false
+		stuck, down, news = 0, "", nil
 	}
 	// This line says how things stand, and nothing else: the pages are one key
 	// away, and a press on a number opens what it counts.
 	switch l := (look{}); {
+	case u.onFirst():
 	case index: // the questions, and apart from them what asks nothing
 		wait := u.waiting()
 		l.Zn = u.zone("all", func() { u.openMatter(homeAll) })

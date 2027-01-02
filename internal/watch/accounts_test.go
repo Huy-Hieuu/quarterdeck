@@ -143,7 +143,7 @@ func TestSessionsThatCannotBeRead(t *testing.T) {
 		s.feed(func(n *model.Snapshot) { n.Sessions, n.Sources = nil, []model.Source{x.src} })
 		s.show("quota")
 		for _, w := range []int{140, 45} {
-			if text := s.paint(w, 40).String(); strings.Contains(text, "Không đọc được phiên") != x.want {
+			if text := s.paint(w, 40).String(); strings.Contains(text, "Không đọc được các việc đang mở") != x.want {
 				t.Errorf("%d %+v\n%s", w, x.src, text)
 			}
 		}
@@ -155,7 +155,7 @@ func TestSessionsThatCannotBeRead(t *testing.T) {
 func TestTakeAPreset(t *testing.T) {
 	s := newStage(t, "en", "")
 	s.press("/q", "enter", "down", "enter")
-	s.wants("Which preset of models?", "light", "haiku-5 · low")
+	s.wants("Which model preset?", "light", "haiku-5 · low")
 	n := len(s.targets())
 	s.press(num(n + 3))
 	if s.names() != "first mate" || !s.going.sure || s.going.preset != "deep" {

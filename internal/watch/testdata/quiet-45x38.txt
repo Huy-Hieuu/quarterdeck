@@ -1,6 +1,6 @@
  ✕ 1 kẹt                               14:19
- ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
- ▲ login: spare đã hết, lab ~27/12
+ ▲ 1 reset hết hạn T6 05:59 · studio
+ ▲ đăng nhập: spare đã hết hạn, lab ~27/12
 
 
 
@@ -32,7 +32,7 @@
 
 
 
-      Giữ rồi trượt, hoặc chạm một cái
+          Giữ rồi trượt, hoặc chạm
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘

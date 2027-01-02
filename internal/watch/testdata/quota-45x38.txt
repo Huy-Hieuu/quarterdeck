@@ -1,20 +1,20 @@
-╭─ Account ──────────────────────── ✕ đóng ─╮
+╭─ Tài khoản ────────────────────── ✕ đóng ─╮
 │                                           │
 │ studio@example.com ★               4 việc │
 │ Phiên ■■■■■■■■■■■■■■■  71%  đầy 16:30     │
 │ Tuần  ■■■■■■■■■■■■■■■  88%  đầy 16:00 T7  │
-│ login hết hạn 24/11/2027       đăng nhập  │
+│ đăng nhập hết hạn 24/11/2027   đăng nhập  │
 │                                           │
 │ lab@example.com                    1 việc │
 │ Phiên ■■■■■■■■■■■■■■■  64%  đầy 18:00     │
 │ Tuần  ■■■■■■■■■■■■■■■   8%  đầy 06:00 T2  │
-│ login hết hạn ~27/12           đăng nhập  │
+│ đăng nhập hết hạn ~27/12       đăng nhập  │
 │ ước tính, đăng nhập 30/11                 │
 │                                           │
 │ work@example.com                   2 việc │
 │ Phiên ■■■■■■■■■■■■■■■ 100%  đang đầy      │
 │ Tuần  ■■■■■■■■■■■■■■■  36%  đầy 11:00 mai │
-│ login hết hạn ~11/1            đăng nhập  │
+│ đăng nhập hết hạn ~11/1        đăng nhập  │
 │ ước tính, đăng nhập 15/12                 │
 │                                           │
 │ grok@example.com                          │
@@ -22,7 +22,7 @@
 │ đăng nhập 94 ngày trước        đăng nhập  │
 │                                           │
 │ spare@example.com                         │
-│ login hết hạn từ 23/12         đăng nhập  │
+│ đăng nhập hết hạn từ 23/12     đăng nhập  │
 │                                           │
 │                                           │
 │                                           │
@@ -32,7 +32,7 @@
 │                                           │
 │                                           │
 ╰───────────────────────────────────────────╯
-      Giữ rồi trượt, hoặc chạm một cái
+          Giữ rồi trượt, hoặc chạm
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘

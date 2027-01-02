@@ -121,7 +121,7 @@ func TestOneMateOpensInFull(t *testing.T) {
 		}
 	}
 	s.to("Parked 2")
-	if screen := s.paint(150, 42).String(); !strings.Contains(screen, "waits for review") {
+	if screen := s.paint(150, 42).String(); !strings.Contains(screen, " waits for ") {
 		t.Errorf("the pane does not say what the row waits for\n%s", screen)
 	}
 	for _, back := range []string{"left", "esc"} {
@@ -233,13 +233,13 @@ func TestHowLongItLasts(t *testing.T) {
 		}
 		got[r.RunsOut != ""] = r.Estimate
 	}
-	if want := "khoảng 20 giờ nữa, theo tốc độ 3 giờ qua"; got[true] != want {
+	if want := "hết sau khoảng 20 giờ, theo tốc độ 3 giờ qua"; got[true] != want {
 		t.Errorf("with readings: %q, want %q", got[true], want)
 	}
-	if want := "chưa đủ số đo, cần khoảng một giờ nữa"; got[false] != want {
+	if want := "chưa đủ số đo, hãy chờ khoảng một giờ nữa"; got[false] != want {
 		t.Errorf("without readings: %q, want %q", got[false], want)
 	}
-	if screen := s.paint(150, 42).String(); !strings.Contains(screen, "cạn trong 20 giờ") {
+	if screen := s.paint(150, 42).String(); !strings.Contains(screen, "hết trong 20 giờ") {
 		t.Errorf("the row of the account does not say the estimate\n%s", screen)
 	}
 	s.feed(func(n *model.Snapshot) { // full again in two hours: it does not run out

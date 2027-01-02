@@ -130,7 +130,7 @@ func TestLabelsAndLanes(t *testing.T) {
 			tasks, states = append(tasks, a.Task), append(states, a.State)
 		}
 		for want, got := range map[string][]string{
-			"waits for client/for client, waits for UAT deploy/for UAT deploy, your comment is not read/your comment is not read, done/done, 11:00/11:00, silent 2 h/silent 2 h": labels,
+			"waits for client/for client, waits for UAT deploy/for UAT deploy, your comment is not read/your comment is not read, done/done, 11:00/11:00, no news for 2 h/no news for 2 h": labels,
 			"b, d, e, ": tasks, "bad, done, wait, idle": states,
 		} {
 			if strings.Join(got, ", ") != want {

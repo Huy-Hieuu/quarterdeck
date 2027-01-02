@@ -1,38 +1,39 @@
- quarterdeck   ◆ 9 câu đợi bạn   ○ 2 việc bạn tự làm   ✕ 1 kẹt                                                                                                      14:19
-                                           ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
+ quarterdeck   ◆ 9 câu hỏi chờ bạn   ○ 4 việc bạn tự làm   ✕ 1 kẹt                                                                                                  14:19
+                                           ▲ 1 reset hết hạn T6 25/12 05:59, còn 16 giờ · studio · đăng nhập: spare đã hết hạn, lab ~27/12
   Có câu hỏi                             │ ◆ Corner Shop · Khách hàng · Mia                                                                           đổi 58 phút trước │
                                          │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-  ≡ Tất cả                             9 │                                                                                                                              │
-                                         │▎  Ai được dùng tìm kiếm đơn hàng mới trước?                                                                                  │
+  ≡ Tất cả câu hỏi                     9 │                                                                                                                              │
+                                         │▎  Chọn ai dùng tìm kiếm mới trước?                                                                                           │
   ◆ Dana Cakes                         2 │▎                                                                                                                             │
   ◆ Corner Shop                        3 │▎   1   Nhân viên        Agent bật cho 11 nhân viên ngay hôm nay.              nên chọn                                       │
-  ◆ Shop App                           1 │▎   2   Một phần khách   Agent bật cho một phần mười khách, chọn ngẫu nhiên.                                                  │
-  ◆ Norling                            1 │▎   3   Tất cả           Agent bật cho tất cả và tắt tìm kiếm cũ.                                                             │
-  ◆ Storage                            2 │▎                                                                                                                             │
-                                         │▎  ★ 11 người này tìm đơn cả ngày, nên có lỗi là biết ngay mà khách không thấy.                                               │
-  ● 2 mạch có tin mới                    │▎  ↶ Nhân viên: Một nút bật tắt, về như cũ trong một phút                                                                     │
-  ● 2 chưa đọc                           │▎                                                                                                                             │
-  ○ 3 mạch đang yên                      │▎  Chuyện là        Nhân viên và khách tìm đơn hàng cũ theo tên hoặc số đơn. Tìm kiếm                                         │
-                                         │▎                   cũ mất tám giây, bản mới mất một giây. Ví dụ gõ "Lan, tháng 5" là                                         │
-                                         │▎                   ra ngay cả bốn đơn.                                                                                       │
-                                         │▎                   Khách sẽ nhìn thấy thay đổi này, và agent không tự quyết thứ khách                                        │
-                                         │▎                   thấy.                                                                                                     │
-                                         │▎  Nếu chọn 1       + Họ đỡ mất giờ nhất, và báo lỗi cho mình                                                                 │
+  ◆ Shop App                           1 │▎   2   Một phần khách   Agent bật cho một phần mười khách. Agent chọn khách                                                  │
+  ◆ Norling                            1 │▎                        ngẫu nhiên.                                                                                          │
+  ◆ Storage                            2 │▎   3   Tất cả           Agent bật cho tất cả và tắt tìm kiếm cũ.                                                             │
+                                         │▎                                                                                                                             │
+  ● 2 chủ đề có tin mới                  │▎  ★ 11 người này tìm đơn cả ngày, nên có lỗi là biết ngay mà khách không thấy.                                               │
+  ● 2 chưa đọc                           │▎  ↶ Nhân viên: Hoàn tác được trong một phút bằng một nút                                                                     │
+  ○ 3 chủ đề không có tin                │▎                                                                                                                             │
+                                         │▎  Đây là           Nhân viên và khách tìm đơn hàng cũ theo tên hoặc số đơn. Tìm kiếm                                         │
+                                         │▎                   cũ mất tám giây, bản mới mất một giây. Ví dụ, gõ "Lan, tháng 5" thì                                       │
+                                         │▎                   thấy ngay cả bốn đơn.                                                                                     │
+                                         │▎                   Khách sẽ nhìn thấy thay đổi này, và agent không tự quyết định thứ                                         │
+                                         │▎                   khách thấy.                                                                                               │
+                                         │▎  Nếu chọn 1       + Họ đỡ mất giờ nhất, và báo lỗi cho đội                                                                  │
                                          │▎                   - Khách phải chờ thêm một tuần                                                                            │
-                                         │▎                   ↶ Một nút bật tắt, về như cũ trong một phút                                                               │
+                                         │▎                   ↶ Hoàn tác được trong một phút bằng một nút                                                               │
                                          │▎  Nếu chọn 2       + Biết khách dùng ra sao                                                                                  │
-                                         │▎                   - Có lỗi thì khách nhìn thấy                                                                              │
-                                         ┃▎                   ↶ Một nút bật tắt, về như cũ trong một phút                                                               ‹
+                                         ┃▎                   - Có lỗi thì khách nhìn thấy                                                                              ‹
+                                         ┃▎                   ↶ Hoàn tác được trong một phút bằng một nút                                                               ‹
                                          ┃▎  Nếu chọn 3       + Hôm nay ai cũng tìm nhanh hơn                                                                           ‹
-                                         ┃▎                   - Không còn bản cũ để quay về ngay                                                                        ‹
-                                         │▎                   ↶ Khoảng một giờ, vì phải dựng lại chỉ mục cũ                                                             │
-                                         │▎  Nếu chưa quyết   Không có gì hỏng. Mọi người vẫn phải chờ tám giây cho mỗi lần tìm.                                        │
+                                         │▎                   - Bạn không quay về bản cũ ngay được                                                                      │
+                                         │▎                   ↶ Mất khoảng một giờ, vì agent phải dựng lại chỉ mục cũ                                                   │
+                                         │▎  Nếu chưa chọn    Không có gì hỏng. Mọi người vẫn phải chờ tám giây cho mỗi lần tìm.                                        │
                                          │▎  Chưa rõ          Chưa thử với hơn 200 người dùng cùng lúc.                                                                 │
-                                         │▎  Từ               shop-api · đợi 2 giờ                                                                                      │
+                                         │▎  Từ               shop-api · chờ 2 giờ                                                                                      │
                                          │▎                   ↗ git.example.com/shop/pull/214                                                                           │
                                          │▎  /v               cả thẻ, có hình và phần trao đổi                                                                          │
                                          │                                                                                                                              │
-                                         │   ↓ 2 câu nữa                                                                                                                │
+                                         │   ↓ 2 câu hỏi nữa                                                                                                            │
                                          │                                                                                                                              │
                                          │                                                                                                                              │
                                          │                                                                                                                              │
@@ -44,7 +45,6 @@
                                          │                                                                                                                              │
                                          │                                                                                                                              │
                                          │                                                                                                                              │
-                                         │                                                                                                                              │
-                                         │ . ● 2 mới · 2 việc tự làm · 2 vừa nói · 1 đã chốt · 1 đợi người khác · 1 ghi nhớ                                             │
+                                         │ . ● 2 mới · 3 việc tự làm · 2 vừa nói · 1 đã quyết định · 1 chờ người khác · 1 ghi nhớ                                       │
 
-                                           1 2 3 trả lời   ⏎ thu gọn   ↑ ↓ câu khác   ← danh sách   . cả mạch   / lệnh   ? phím
+                                           1 2 3 trả lời   ⏎ thu gọn   ↑ ↓ câu khác   ← danh sách   . cả chủ đề   / lệnh   ? phím

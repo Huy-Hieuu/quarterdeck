@@ -17,7 +17,7 @@
 │                                           │
 │ Disk full                           7 lần │
 │                                           │
-│ Bạn hay vướng                             │
+│ Điều làm bạn chậm                         │
 │                                           │
 │ Tests pass, the page is broken     14 lần │
 │ vì nobody opened the page                 │
@@ -32,7 +32,7 @@
 │                                           │
 │                                           │
 ╰───────────────────────────────────────────╯
-      Giữ rồi trượt, hoặc chạm một cái
+          Giữ rồi trượt, hoặc chạm
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘

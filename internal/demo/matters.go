@@ -37,8 +37,8 @@ func matters(now time.Time, lang string, calm bool) []model.Matter {
 					Options: []model.Choice{
 						{Label: in("Send it", "Gửi"), Then: in("Dana has it in a minute", "Dana nhận được ngay"), Reply: in("send the answer about the photos", "gửi câu trả lời về ảnh"), Recommended: true},
 						{Label: in("Change it first", "Sửa trước"), Then: in("nothing is sent yet", "chưa gửi gì"), Reply: in("do not send the answer about the photos, I change it first", "chưa gửi câu trả lời về ảnh, tôi sửa trước")}},
-					Because: in("She asked this morning, and it is the last thing she waits for.", "Chị ấy hỏi từ sáng, và chỉ còn đợi câu này."),
-					Undo:    model.UndoNo, Risk: in("a message that is sent stays sent", "gửi rồi không rút được")}},
+					Because: in("Dana asked this morning. She waits only for this answer.", "Dana hỏi từ sáng. Chị ấy chỉ còn chờ câu này."),
+					Undo:    model.UndoNo, Risk: in("nobody can recall a sent message", "thư đã gửi thì không rút lại được")}},
 			{ID: "d-dec-1", Kind: model.ItemDecided, At: ago(41 * m), Text: in("The order page shows six cakes, not the whole list.", "Trang đặt bánh chỉ hiện sáu loại bánh, không phải cả danh sách.")},
 			{ID: "d-dec-2", Kind: model.ItemDecided, At: ago(7 * m), Text: in("The lemon cake is the first photo.", "Bánh chanh là ảnh đầu trang.")},
 			{ID: "d-wait-1", Kind: model.ItemOthers, Who: "Dana", At: ago(2 * day), Text: in("sends the opening hours of the shop by the river", "gửi giờ mở cửa của tiệm bên sông")},
@@ -50,8 +50,8 @@ func matters(now time.Time, lang string, calm bool) []model.Matter {
 	dana.At, dana.Seen = ago(6*m), ago(45*m)
 
 	shop := model.Matter{ID: "shop", Title: "Corner Shop", Group: clients, With: "Mia", Match: []string{"Corner Shop"},
-		Now:  in("Mia sends the contract back when it is signed. The shop page waits for its first photo.", "Mia sẽ gửi lại hợp đồng khi ký xong. Trang cửa hàng còn chờ ảnh đầu trang."),
-		Next: in("Choose the photo, then the page can go live.", "Chọn ảnh, rồi trang có thể lên."),
+		Now:  in("After Mia signs the contract, she sends it back. The shop page waits for its first photo.", "Khi ký xong hợp đồng, Mia sẽ gửi lại. Trang cửa hàng còn chờ ảnh đầu trang."),
+		Next: in("Choose the photo. Then the page can go online.", "Hãy chọn ảnh. Sau đó trang mới lên mạng được."),
 		Items: []model.Item{
 			{ID: "s-said-1", Kind: model.ItemSaid, Who: "Mia", At: ago(130 * m), Text: in("“I send the contract back as soon as it is signed.”", "“Ký xong tôi gửi lại hợp đồng ngay.”")},
 			{ID: "s-sent-1", Kind: model.ItemSent, Who: you, Mine: true, At: ago(3 * h), Text: in("Sent Mia the contract, page 3 is hers to sign", "Gửi Mia hợp đồng, trang 3 để chị ký")},
@@ -65,17 +65,18 @@ func matters(now time.Time, lang string, calm bool) []model.Matter {
 						{Label: in("Large plan", "Gói lớn"), Then: in("$110 a month", "110 $ mỗi tháng"), Reply: in("the large plan for the search", "máy tìm kiếm: gói lớn"), Value: num(8000), Lose: in("most of it is never used", "phần lớn không dùng tới")}},
 					Measure: in("orders a day", "đơn mỗi ngày"), Need: 2500,
 					Because: in("Enough for the holidays, at less than half the price of the large one.", "Đủ cho ngày lễ, chưa bằng nửa giá gói lớn."),
-					Undo:    model.UndoYes, Risk: in("another plan takes 10 minutes", "đổi gói mất 10 phút"),
-					About:  in("The search shows a product while its name is typed. Today there are 1,300 orders a day.", "Máy tìm kiếm hiện món hàng khi khách đang gõ tên. Hôm nay có 1.300 đơn mỗi ngày."),
-					Unsure: in("The number of the large plan is worked out, not measured.", "Số của gói lớn là tính ra, chưa đo.")}},
-			{ID: "s-sign", Kind: model.ItemYou, At: ago(4 * h), Due: in("Friday", "thứ Sáu"), Do: in("Sign page 3 of the contract", "Ký trang 3 của hợp đồng"), Text: in("Print page 3 of the contract, sign it and send Mia a photo of it", "In trang 3 của hợp đồng, ký rồi gửi ảnh cho Mia")},
+					Undo:    model.UndoYes, Risk: in("a change of plan takes 10 minutes", "đổi gói mất 10 phút"),
+					About:  in("The search shows a product while the customer types its name. Today there are 1,300 orders a day.", "Máy tìm kiếm hiện món hàng khi khách đang gõ tên. Hôm nay có 1.300 đơn mỗi ngày."),
+					Unsure: in("We calculated the number of the large plan. We did not measure it.", "Số của gói lớn là số tính ra. Chưa ai đo thật.")}},
+			{ID: "s-sign", Kind: model.ItemYou, At: ago(4 * h), Due: in("tomorrow", "ngày mai"), Do: in("Sign page 3 of the contract", "Ký trang 3 của hợp đồng"), Text: in("Print page 3 of the contract, sign it and send Mia a photo of it", "In trang 3 của hợp đồng, ký rồi gửi ảnh cho Mia")},
+			{ID: "s-fair", Kind: model.ItemYou, At: ago(5 * day), Due: time.Unix(ago(2*day), 0).Format("02/01"), Do: in("Ask the winter fair for a table", "Hỏi hội chợ mùa đông một bàn bày hàng"), Text: in("Ask the winter fair if Corner Shop gets a table near the door.", "Hỏi hội chợ mùa đông xem Corner Shop có được bàn gần cửa không.")},
 			{ID: "s-date", Kind: model.ItemDate, At: ago(3 * h), Due: in("in 2 days, 17:00", "2 ngày nữa, 17:00"), Text: in("the signed contract is due", "hạn nhận hợp đồng đã ký")},
 		}}
 	shop.At, shop.Seen = ago(58*m), ago(3*h)
 
 	storage := model.Matter{ID: "storage", Title: "Storage", Group: own, Match: []string{"Storage"},
-		Now:  in("A trial restore from the new storage brought back 40 of 40 orders.", "Khôi phục thử từ kho mới lấy lại đủ 40 trên 40 đơn."),
-		Next: in("Say whether PROD switches tonight.", "Cho biết PROD có chuyển tối nay không."),
+		Now:  in("A trial restore from the new storage brought back 40 of 40 orders.", "Lần khôi phục thử từ kho mới trả về đủ 40 trên 40 đơn."),
+		Next: in("Decide if PROD switches to the new storage tonight.", "Hãy quyết định tối nay PROD có chuyển sang kho mới không."),
 		Items: []model.Item{
 			{ID: "st-said", Kind: model.ItemSaid, Who: "data", At: ago(19 * h), Text: in("“Trial restore: 40 of 40 orders came back right, in 12 minutes.”", "“Khôi phục thử: đúng 40 trên 40 đơn, mất 12 phút.”")},
 			{ID: "st-dec", Kind: model.ItemDecided, At: ago(2 * day), Text: in("The old copies stay for 30 days after the switch.", "Bản sao cũ được giữ 30 ngày sau khi chuyển.")},
@@ -84,15 +85,16 @@ func matters(now time.Time, lang string, calm bool) []model.Matter {
 	storage.At, storage.Seen = ago(19*h), ago(18*h)
 
 	app := model.Matter{ID: "app", Title: "Shop App", Group: own, Match: []string{"Shop App"},
-		Now: in("The beta is tested on six phones. Only the upload with your account is missing.", "Bản beta đã thử trên sáu máy. Chỉ còn thiếu bước tải lên bằng tài khoản của bạn."),
+		Now: in("Upload the beta with your account. The team tested it on six phones.", "Hãy tải bản beta lên bằng tài khoản của bạn. Đội đã thử nó trên sáu máy."),
 		Items: []model.Item{
 			{ID: "a-said", Kind: model.ItemSaid, Who: "mobile", At: ago(141 * m), Text: in("“The upload on the store needs your own account.”", "“Tải lên store cần tài khoản của chính bạn.”")},
+			{ID: "a-menu", Kind: model.ItemYou, At: ago(3 * h), Do: in("Merge the page with the new menu (1482)", "Merge trang có menu mới (1482)"), Text: in("Merge change 1482. It puts the new menu on the start page of the app, and all tests pass.", "Merge thay đổi 1482. Thay đổi này đưa menu mới lên trang đầu của app, và mọi test đều đạt."), URL: "https://git.example.com/app/pull/1482"},
 			{ID: "a-date", Kind: model.ItemDate, At: ago(3 * day), Due: in("in 4 days", "4 ngày nữa"), Text: in("last day for the beta in the store", "hạn nộp bản beta lên store")},
 		}}
 	app.At, app.Seen = ago(141*m), ago(2*h)
 
 	norling := model.Matter{ID: "norling", Title: "Norling", Group: clients, With: "Ana",
-		Now:  in("The sketch of the planting calendar is sent. Ana shows it to her gardeners first.", "Bản phác lịch trồng cây đã gửi. Ana đưa cho các thợ vườn xem trước."),
+		Now:  in("Ana has the sketch of the planting calendar. She shows it to her gardeners first.", "Ana đã nhận bản phác lịch trồng cây. Chị ấy đưa cho các thợ vườn xem trước."),
 		Next: in("Nothing to do until Ana sends the list of spring plants.", "Chưa cần làm gì cho tới khi Ana gửi danh sách cây mùa xuân."),
 		Items: []model.Item{
 			{ID: "n-sent", Kind: model.ItemSent, Who: you, Mine: true, At: ago(5 * h), Text: in("Sent the sketch of the planting calendar", "Gửi bản phác lịch trồng cây"),
@@ -103,8 +105,8 @@ func matters(now time.Time, lang string, calm bool) []model.Matter {
 			{ID: "n-wait-2", Kind: model.ItemOthers, Who: "Ana", At: ago(5 * h), Text: in("asks her gardeners which months are the busy ones", "hỏi các thợ vườn tháng nào bận nhất")},
 			{ID: "n-dec-1", Kind: model.ItemDecided, At: ago(6 * h), Text: in("One page for each month, not one long list.", "Mỗi tháng một trang, không phải một danh sách dài.")},
 			{ID: "n-dec-2", Kind: model.ItemDecided, At: ago(5 * h), Text: in("Plant names in plain words, the Latin name small beside them.", "Tên cây viết bằng lời thường, tên Latin nhỏ bên cạnh.")},
-			{ID: "n-print", Kind: model.ItemYou, At: ago(7 * h), Text: in("Change the print shop for the calendar? The old one was late twice in November, the new one costs 8 % more and delivers the same day, and nobody has seen a page of it yet. To agree, reply \"change the print shop\".",
-				"Đổi nhà in cho cuốn lịch không? Nhà in cũ trễ 2 lần trong tháng 11, nhà mới đắt hơn 8 % nhưng giao trong ngày, và chưa ai xem tờ in nào của họ. Đồng ý thì nhắn \"đổi nhà in\".")},
+			{ID: "n-print", Kind: model.ItemYou, At: ago(7 * h), Text: in("Change the print shop for the calendar? The old one was late twice in November; the new one costs 8 % more, and nobody has seen its pages yet. If you agree, reply \"change the print shop\".",
+				"Đổi nhà in cho cuốn lịch không? Nhà in cũ trễ 2 lần trong tháng 11; nhà mới đắt hơn 8 %, và chưa ai xem tờ in của họ. Nếu đồng ý, hãy nhắn \"đổi nhà in\".")},
 			{ID: "n-date", Kind: model.ItemDate, At: ago(7 * h), Due: in("in 2 days, 15:00", "2 ngày nữa, 15:00"), Text: in("look through the calendar with Ana", "xem cuốn lịch cùng Ana")},
 		}}
 	norling.At, norling.Seen = ago(5*h), ago(4*h)

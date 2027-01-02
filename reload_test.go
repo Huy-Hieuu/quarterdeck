@@ -72,7 +72,7 @@ echo '{"generatedAt":"2030-01-01T00:00:00Z","providers":[{"provider":"codex","st
 	os.Remove(s.pid)
 	tool(44)
 	s.press("/r")
-	s.see("44%", "seen "+time.Now().Format("15:"))
+	s.see("44%", "checked "+time.Now().Format("15:"))
 	if s.process() != "" {
 		t.Error("the program started again without a reason")
 	}
@@ -85,13 +85,13 @@ echo '{"generatedAt":"2030-01-01T00:00:00Z","providers":[{"provider":"codex","st
 	c := p.read(".config/quarterdeck/config.json")
 	p.write(".config/quarterdeck/config.json", strings.Replace(c, "{", `{"lang":"vi",`, 1))
 	s.press("/r")
-	s.see("2 đợi bạn", "44%")
+	s.see("2 chờ bạn", "44%")
 	s.restarted(pid)
 	s.until("all is read", func(t string) bool { return !strings.Contains(t, "đang tải lại") })
 
 	p.write(".config/quarterdeck/config.json", `{"lang":7}`)
 	s.press("/r")
-	s.see("Cấu hình mới có lỗi", "lang", "2 đợi bạn")
+	s.see("Cấu hình mới có lỗi", "lang", "2 chờ bạn")
 	s.press("\x03")
 	s.back("0")
 }
@@ -119,7 +119,7 @@ func TestReloadStartsTheNewProgram(t *testing.T) {
 	s.click("new version · /r")
 	s.restarted(pid)
 	s.open("Open the shop?", "2 / 2")
-	s.see("┃ half a rr thougrht", "seen "+time.Now().Format("15:"))
+	s.see("┃ half a rr thougrht", "checked "+time.Now().Format("15:"))
 	s.press("!") // the cursor is where it was
 	s.see("thougr!ht")
 	if strings.Contains(s.text(), "new version") {
@@ -179,16 +179,16 @@ func TestReloadBesideServe(t *testing.T) {
 	s.open("Ship the cart?", "1 / 2")
 	pid := s.process()
 	s.press("/r")
-	s.see("seen " + time.Now().Format("15:"))
+	s.see("checked " + time.Now().Format("15:"))
 	next(p.build())
 	os.Remove(s.pid)
 	s.press("/r")
 	s.restarted(pid)
-	s.see("Ship the cart?", "seen "+time.Now().Format("15:"))
+	s.see("Ship the cart?", "checked "+time.Now().Format("15:"))
 	c := p.read(".config/quarterdeck/config.json")
 	p.write(".config/quarterdeck/config.json", strings.Replace(c, "first mate", "second mate", 1))
 	s.press("/r")
-	s.see("Another quarterdeck reads the records, with the old version or settings")
+	s.see("Another open quarterdeck has an old version or config")
 	s.press("\x03")
 	s.back("0")
 }
@@ -198,22 +198,22 @@ func TestReloadAfterTheConfigChanged(t *testing.T) {
 	p := newPlace(t, nil)
 	p.fleet()
 	one, _ := p.installed(130, 36)
-	one.see("first mate · waits 1 h")
+	one.see("first mate · waited 1 h")
 	c := p.read(".config/quarterdeck/config.json")
 	p.write(".config/quarterdeck/config.json", strings.Replace(c, "first mate", "second mate", 1))
 	two := terminal(t, 130, 36, p.env, "watch")
-	two.see("first mate · waits 1 h") // the first one still reads for both
+	two.see("first mate · waited 1 h") // the first one still reads for both
 	one.press("/r")
-	one.see("second mate · waits 1 h")
-	two.see("second mate · waits 1 h")
+	one.see("second mate · waited 1 h")
+	two.see("second mate · waited 1 h")
 	two.press("/r")
-	two.see("seen " + time.Now().Format("15:"))
+	two.see("checked " + time.Now().Format("15:"))
 
 	// A key of a later version is named, and nothing stops.
 	p.write(".config/quarterdeck/config.json", strings.Replace(c, "{", `{"later_key":[1],`, 1))
 	one.until("all is read", func(t string) bool { return !strings.Contains(t, "reloading") })
 	one.press("/r")
-	one.see("first mate · waits 1 h", "later_key")
+	one.see("first mate · waited 1 h", "later_key")
 	if out, errs, ok := p.run(); !ok || !strings.Contains(out, "2 waiting for you") || !strings.Contains(errs, "later_key") {
 		t.Errorf("%v\n%s\n%s", ok, out, errs)
 	}

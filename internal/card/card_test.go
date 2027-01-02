@@ -125,8 +125,8 @@ func TestCheckNamesWhatIsTooLong(t *testing.T) {
 // A choice that does not say what it gives and takes sends the person back to
 // ask, so the check names each part that is missing.
 func TestCheckNamesMissingContext(t *testing.T) {
-	says := Check([]byte(`{"id":"a","project":"P","question":"Move?","about":"One. Two. Three. Four. Five 1.5.","options":[{"label":"Yes","recommended":true,"gain":"g","does":"` + strings.Repeat("d", 161) + `"},{"label":"No","lose":"l","undo":"` + strings.Repeat("u", 91) + `"}]}`))
-	for _, want := range []string{"about has 5 sentences", "wait is missing", "because is missing", "lose of option 1 is missing", "gain of option 2 is missing", "a sentence of does of option 1 has 161", "undo of option 2 has 91"} {
+	says := Check([]byte(`{"id":"a","project":"P","question":"Move?","about":"One. Two. Three. Four. Five 1.5.","options":[{"label":"Yes","recommended":true,"gain":"g","does":"` + strings.Repeat("do ", 21) + `"},{"label":"No","lose":"l","undo":"` + strings.Repeat("u", 91) + `"}]}`))
+	for _, want := range []string{"about has 5 sentences, at most 3", "wait is missing", "because is missing", "lose of option 1 is missing", "gain of option 2 is missing", "does of option 1 has a sentence of 21 words, at most 20", "undo of option 2 has 91"} {
 		if !strings.Contains(says, want) {
 			t.Errorf("no %q in %q", want, says)
 		}

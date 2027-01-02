@@ -45,6 +45,10 @@ func (u *ui) sideOff() bool {
 // right one first. On a screen with more room than the middle can use the
 // sides grow a little, and the rest is air on both sides of the middle.
 func (u *ui) lay(W int) places {
+	if u.alone() {
+		cw := min(W-2, firstWide+2)
+		return places{lgrip: -1, sgrip: -1, mx: 1, mw: W - 2, cx: (W - cw) / 2, cw: cw}
+	}
 	lw, sw := usual(W)
 	if u.panes.List > 0 {
 		lw = u.panes.List
@@ -231,7 +235,7 @@ func (u *ui) foldPart(name string) {
 
 // paned reports that the three parts are on the screen now.
 func (u *ui) paned() bool {
-	return !u.narrow && u.shown != nil && (u.view == "" || u.view == "matter")
+	return !u.narrow && u.shown != nil && (u.view == "" || u.view == "matter" && !u.alone())
 }
 
 // widen gives the middle more room, or less: the two sides share the change.

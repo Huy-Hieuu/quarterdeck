@@ -34,12 +34,12 @@ func (s *stage) fill(n int) {
 		noAsks(x)
 		for i := range n {
 			x.Asks = append(x.Asks, model.Ask{ID: fmt.Sprintf("dana-q%02d", i), Rev: "1", Agent: "first mate", Question: fmt.Sprintf("Câu hỏi số %d là gì?", i+1),
-				Context: card.Context{Because: "Vì đó là cách ít việc nhất"}, Since: s.clock.Unix() - int64(60*(n-i)),
-				Options: []model.Option{{Label: "Đồng ý", Reply: "đồng ý", Rec: true, Effect: card.Effect{Does: "làm luôn hôm nay", Undo: "Đổi lại lúc nào cũng được"}}, {Label: "Để vậy", Reply: "để vậy", Effect: card.Effect{Does: "không đổi gì"}}}})
+				Context: card.Context{Because: "Vì đó là cách ít việc nhất"}, Since: s.clock.Unix() - int64(60*(i+1)), // the newest is the first
+				Options: []model.Option{{Label: "Đồng ý", Reply: "đồng ý", Rec: true, Effect: card.Effect{Does: "làm luôn hôm nay", Undo: "Hoàn tác lúc nào cũng được"}}, {Label: "Để vậy", Reply: "để vậy", Effect: card.Effect{Does: "không đổi gì"}}}})
 		}
 		m := &x.Matters[slices.IndexFunc(x.Matters, func(m model.Matter) bool { return m.ID == "dana" })]
 		m.Match = append(m.Match, "dana-")
-		m.Items = append(m.Items, model.Item{ID: "old", Kind: model.ItemYou, Text: oldText, At: s.clock.Unix() - 60})
+		m.Items = append(m.Items, model.Item{ID: "old", Kind: model.ItemYou, Text: oldText, At: s.clock.Unix() - int64(60*(n+1))})
 		deck.Questions(x, "first mate")
 	})
 }
@@ -95,7 +95,7 @@ func TestADigitAnswersOneQuestion(t *testing.T) {
 	if s.busy || s.held != "" || s.typing != "" {
 		t.Fatalf("a digit in the same breath answered %q", s.held)
 	}
-	s.has(t, s.paint(s.w, s.h).String(), "Câu hỏi số 1 là gì? → Đồng ý", "lấy lại")
+	s.has(t, s.paint(s.w, s.h).String(), "Câu hỏi số 1 là gì? → Đồng ý", "hoàn tác")
 	s.wait(200 * time.Millisecond)
 	s.key(tty.Key{Rune: '2'})
 	if !s.busy || s.held != "dana-q01" || s.chosen != 1 {
@@ -177,7 +177,7 @@ func TestThirtyQuestions(t *testing.T) {
 		if n := strings.Count(text, "Câu hỏi số"); n > foldMost+1 || n < 4 {
 			t.Errorf("%v: %d questions are on the screen\n%s", size, n, text)
 		}
-		s.has(t, text, "câu nữa")
+		s.has(t, text, "câu hỏi nữa")
 		s.press("right")
 		for i := range 30 {
 			s.isOpen(fmt.Sprintf("Câu hỏi số %d là gì?", i+1))
@@ -205,7 +205,7 @@ func TestAllQuestionsAreOnOnePage(t *testing.T) {
 		text := s.paint(s.w, s.h).String()
 		s.wait(time.Second)
 		s.isOpen("Câu hỏi số 30 là gì?")
-		s.has(t, text, "◆ 31 câu đợi bạn", "◆ Tất cả", "Storage", "câu nữa")
+		s.has(t, text, "◆ 31 câu hỏi chờ bạn", "◆ Tất cả", "Storage", "câu hỏi nữa")
 		if s.w > 100 {
 			s.has(t, text, "Có câu hỏi", "≡ Tất cả")
 		}
@@ -246,7 +246,7 @@ func TestAChoreIsNoQuestion(t *testing.T) {
 		model.Item{ID: "q", Kind: model.ItemYou, Text: "Close it?"},
 		model.Item{ID: "sign", Kind: model.ItemYou, Text: "Print page 3, sign it and send a photo of it", Do: "Sign page 3", Due: "Friday"})
 	text := s.paint(s.w, s.h).String()
-	s.has(t, text, "◆ 1 câu đợi bạn", "○ 1 việc bạn tự làm", ". 1 việc tự làm")
+	s.has(t, text, "◆ 1 câu hỏi chờ bạn", "○ 1 việc bạn tự làm", ". 1 việc tự làm")
 	if strings.Contains(text, "Sign page 3") {
 		t.Errorf("the chore stands between the questions\n%s", text)
 	}
@@ -278,7 +278,7 @@ func TestBarsNeedANeed(t *testing.T) {
 	for _, w := range []int{150, 45} {
 		s := asksOnly(t, w, 45, model.Item{ID: "q", Kind: model.ItemYou, Text: "Which plan?", Ask: &q})
 		text := s.paint(s.w, s.h).String()
-		s.has(t, text, "5.000", "2.000", "cần 2.500 orders a day", "$45 a month", "↶ Đổi lại được: takes 10 minutes")
+		s.has(t, text, "5.000", "2.000", "cần 2.500 orders a day", "$45 a month", "↶ Hoàn tác được: takes 10 minutes")
 		if marks := strings.Count(text, "┃━") + strings.Count(text, "┃─"); w == 150 && marks != 2 {
 			t.Errorf("%d bars mark what is needed\n%s", marks, text)
 		}
@@ -298,7 +298,7 @@ func TestAMessageIsReadBeforeItGoes(t *testing.T) {
 		Undo: model.UndoNo, Risk: "it stays sent", Options: []model.Choice{{Label: "Send", Reply: "send it", Recommended: true}, {Label: "Wait", Reply: "wait"}}}}
 	for _, w := range []int{150, 45} {
 		s := asksOnly(t, w, 45, send, model.Item{ID: "q", Kind: model.ItemYou, Text: "Close it?"})
-		s.has(t, s.paint(s.w, s.h).String(), "Send Dana the answer?", "Gửi cho Dana", "│ First line.", "│ Last line.", "! Không lấy lại được: it stays sent")
+		s.has(t, s.paint(s.w, s.h).String(), "Send Dana the answer?", "Gửi cho Dana", "│ First line.", "│ Last line.", "! Không hoàn tác được: it stays sent")
 		s.press("right", "down")
 		s.isOpen("Close it?")
 		s.has(t, s.paint(s.w, s.h).String(), "→ Send !")
@@ -313,7 +313,7 @@ func TestOldWordsAreFolded(t *testing.T) {
 		s := questioned(t, 0)
 		s.w, s.h = size[0], size[1]
 		text := s.paint(s.w, s.h).String()
-		s.has(t, text, "Bảng giá mới đang chờ", "Đồng ý", "gửi \"giữ giá cũ\"", "Viết lại cho rõ", "Người viết chưa nói có lấy lại")
+		s.has(t, text, "Bảng giá mới đang chờ", "Đồng ý", "gửi \"giữ giá cũ\"", "Viết lại cho rõ", "Người viết chưa nói có hoàn tác")
 		if strings.Contains(text, "nếu không có gì khác") || strings.Contains(text, "nên chọn") {
 			t.Errorf("the words are not folded\n%s", text)
 		}
@@ -380,10 +380,10 @@ func TestQuestionsArePressed(t *testing.T) {
 // When nothing says that an answer can be undone, the page says that.
 func TestAMissingUndoIsSaid(t *testing.T) {
 	s := questioned(t, 1)
-	s.has(t, s.paint(s.w, s.h).String(), "↶ Đổi lại lúc nào cũng được")
+	s.has(t, s.paint(s.w, s.h).String(), "↶ Hoàn tác lúc nào cũng được")
 	for i := range s.snap.Asks[0].Options {
 		s.snap.Asks[0].Options[i].Undo = ""
 	}
 	s.stale()
-	s.has(t, s.paint(s.w, s.h).String(), "Người viết chưa nói có lấy lại được không")
+	s.has(t, s.paint(s.w, s.h).String(), "Người viết chưa nói có hoàn tác được không")
 }

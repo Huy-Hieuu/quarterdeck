@@ -79,7 +79,7 @@ func (u *ui) section() string {
 // askKey names the talk with the agent that is on the screen: each matter has
 // its own, so an answer about one client is not found under another.
 func (u *ui) askKey() string {
-	if u.view == "matter" && u.matter != homeAll && u.matter != homeRest {
+	if u.view == "matter" && one(u.matter) {
 		return "matters/" + u.matter
 	}
 	return u.section()
@@ -205,7 +205,9 @@ func (u *ui) typed(k tty.Key) {
 			}
 			return
 		case r == ' ':
-			u.wheel(10)
+			if !u.closeRow() {
+				u.wheel(10)
+			}
 			return
 		case r == '.' && u.view == "matter" && u.matter != homeRest:
 			u.showRest()
@@ -283,11 +285,11 @@ func (u *ui) orders() [][]order {
 	a := u.asked()
 	card := (u.view == "" || u.view == "pic" || u.view == "matter") && a != nil
 	home := order{'s', low("homeName"), func() { u.toSection("") }, false}
-	if len(u.matters()) > 0 { // home is the page with all questions
+	if len(u.matters()) > 0 { // home is the first page, and Esc goes there
 		home = order{'s', low("everyAsk"), func() { u.openMatter(homeAll) }, false}
 	}
 	item := u.chosenHalt()
-	inMatter := u.view == "matter" && u.matter != homeAll && u.matter != homeRest
+	inMatter := u.view == "matter" && one(u.matter)
 	noPanes := !u.paned()
 	rows := [][]order{{
 		home,
@@ -320,6 +322,8 @@ func (u *ui) orders() [][]order {
 		{'?', t("kKeys"), func() { u.help = true }, false},
 	}}
 	if len(u.matters()) > 0 {
+		wait := u.waiting()
+		rows[0] = slices.Insert(rows[0], 1, order{'j', low("pastName"), u.showPast, len(wait.asks)+len(wait.chores) == wait.asksNow+wait.choresNow})
 		rows[2] = slices.Insert(rows[2], 1, order{'u', t("kSeeAll"), u.seeAll, u.newMatters() == 0})
 	}
 	if u.view == "fleet" && u.withCrew() {

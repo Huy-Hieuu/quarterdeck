@@ -1,14 +1,14 @@
-╭─ Account ──────────────────────── ✕ đóng ─╮
+╭─ Tài khoản ────────────────────── ✕ đóng ─╮
 │                                           │
 │▎studio@example.com ★               4 việc▐│
 │▎Phiên ■■■■■■■■■■■■■■■  71%  đầy 16:30    ▐│
 │▎Tuần  ■■■■■■■■■■■■■■■  88%  đầy 16:00 T7 ▐│
-│▎login hết hạn 24/11/2027       đăng nhập ▐│
+│▎đăng nhập hết hạn 24/11/2027   đăng nhập ▐│
 │                                          ▐│
 │ lab@example.com                    1 việc▐│
 │ Phiên ■■■■■■■■■■■■■■■  64%  đầy 18:00    ▐│
 │ Tuần  ■■■■■■■■■■■■■■■   8%  đầy 06:00 T2 ▐│
-│ login hết hạn ~27/12           đăng nhập  │
+│ đăng nhập hết hạn ~27/12       đăng nhập  │
 │ ước tính, đăng nhập 30/11                 │
 │                                           │
 │ work@example.com                   2 việc │
@@ -24,15 +24,15 @@
 │   studio còn 71% của phiên (đầy lại       │
 │   16:30) và 88% của tuần (đầy lại T7      │
 │   26/12 16:00): đủ dùng đến lúc đầy       │
-│   lại, theo tốc độ 3 giờ qua. Còn 2       │
-│   lần reset.                              │
+│   lại, theo tốc độ 3 giờ qua. Reset       │
+│   đã lưu: 2.                              │
 │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    │
 │                                           │
 │╭─ Hỏi về studio ─────────────────────────╮│
-││ Cho hết việc shop-api sang lab          ││
+││ Chuyển tất cả việc shop-api sang lab    ││
 │╰─────────────────────────────────────────╯│
 ╰───────────────────────────────────────────╯
-      Giữ rồi trượt, hoặc chạm một cái
+          Giữ rồi trượt, hoặc chạm
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘

@@ -234,15 +234,15 @@ func (f *Fleet) Snapshot(now time.Time) *model.Snapshot {
 		}
 		hold(first, "offer-dana", "", "", 35, "QUESTION: Send the offer to Dana? ABOUT: Dana runs three bakeries and wants an order page for her cakes. She decides before the weekend. "+
 			"RECOMMEND: Send, the dates still fit. ANSWER: 'send' ($1,900, four weeks, a two-page PDF), 'move the start to' and a date (the PDF is updated first, then you see it again) or 'read it first' (opens the PDF, nothing is sent). "+
-			"MINUTES: 1 LINK: https://example.com/offer-dana")
+			"MINUTES: 1 DUE: "+clock(2, 12, 0).Format("2006-01-02")+" LINK: https://example.com/offer-dana")
 		hold(data, "move-backups", "", "", 19*60, "QUESTION: Switch the backups to the new storage on PROD? ABOUT: Every night a copy of all data is saved. The new storage costs half, and a full restore from it worked. "+
 			"RECOMMEND: Switch, the restore took 12 minutes. ANSWER: 'switch' (starts tonight, the old copies stay for 30 days) or 'not now' (both run side by side, asked again in a week). "+
 			"MINUTES: 1 LINK: https://git.example.com/data/pull/91")
 		hold(shop, "order-search", "", "", 95, "QUESTION: Who gets the new order search first? ABOUT: The search is ready behind a switch. The old one stays for everybody else. "+
-			"RECOMMEND: Staff, they search all day. ANSWER: 'staff' (eleven people, from today), 'a share of customers' and a number (in percent, picked at random) or 'everyone' (the old search is switched off). "+
+			"RECOMMEND: Staff, they search all day. ANSWER: 'staff' (eleven people, from today), 'a share of customers' and a number (in percent, chosen at random) or 'everyone' (the old search is switched off). "+
 			"MINUTES: 2 LINK: https://example.com/order-search")
-		hold(mobile, "store-beta", "", "", 3*24*60, "QUESTION: When will you upload the beta to the store? ABOUT: The app is tested and the store page is written. The upload needs a sign-in with your account. "+
-			"RECOMMEND: Tomorrow morning, the review takes a day. ANSWER: 'now' (opens the guide, the first step is the sign-in), 'tomorrow morning' (asked again after 09:00) or 'later' (the mobile agent stays idle). "+
+		hold(mobile, "store-beta", "", "", 3*24*60, "QUESTION: When will you upload the beta to the store? ABOUT: The app is tested and the store page is written. The upload needs a login with your account. "+
+			"RECOMMEND: Tomorrow morning, the review takes a day. ANSWER: 'now' (opens the guide, the first step is the login), 'tomorrow morning' (asked again after 09:00) or 'later' (the mobile agent stays idle). "+
 			"MINUTES: 10 LINK: https://example.com/store-guide")
 		hold(data, "old-databases", "Delete old test databases", "storage", 44*60, "QUESTION: Delete three old test databases? ABOUT: Nobody has opened them since spring, and they fill a third of the disk. "+
 			"RECOMMEND: Delete, a last copy is saved. ANSWER: 'delete' (frees 40 GB, the copy stays for a month) or 'show me first' (opens the list with the last use of each). MINUTES: 1")
@@ -378,15 +378,15 @@ var canned = map[string][]qa{
 		{"Can I change it after sending?", "Yes. The offer is open for 14 days and says that both sides may change it.", "the offer"},
 	},
 	"move-backups": {
-		{"What is the risk?", "Little. The old backups run until the new storage has a full week of copies.", "the plan"},
-		{"How do we go back?", "Turn the switch off. The old storage still has every copy of the last 30 days.", "the plan"},
+		{"What is the risk?", "The risk is low. The old backups run until the new storage has a full week of copies.", "the plan"},
+		{"How do I undo it?", "Turn the switch off. The old storage still has every copy of the last 30 days.", "the plan"},
 	},
 	"order-search": {
 		{"What changes for them?", "They can search by name, street or cake, and the result comes in one second.", "the task"},
 		{"Can I stop it?", "Yes. One switch brings back the old search at once.", "the task"},
 	},
 	"store-beta": {
-		{"Why can the agent not do it?", "The store asks for a sign-in with your own account and your phone.", "the store guide"},
+		{"Why can the agent not do it?", "The store asks for a login with your own account and your phone.", "the store guide"},
 	},
 	"old-databases": {
 		{"What is in them?", "Test orders from three projects that ended in spring. No customer data.", "the list"},

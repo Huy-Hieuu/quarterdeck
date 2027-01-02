@@ -59,7 +59,7 @@ func FuzzClean(f *testing.F) {
 }
 
 func TestWidth(t *testing.T) {
-	for s, want := range map[string]int{"abc": 3, "Đợi bạn": 7, "Đo\u031b\u0323i ba\u0323n": 7, "日本語": 6, "한국": 4, "\u1112\u1161\u11ab": 2, "✅ ok": 5, "✓ ◆": 3, "🚀": 2, "ｆ": 2} {
+	for s, want := range map[string]int{"abc": 3, "Chờ bạn": 7, "Đo\u031b\u0323i ba\u0323n": 7, "日本語": 6, "한국": 4, "\u1112\u1161\u11ab": 2, "✅ ok": 5, "✓ ◆": 3, "🚀": 2, "ｆ": 2} {
 		if Width(s) != want {
 			t.Errorf("%q: %d, want %d", s, Width(s), want)
 		}

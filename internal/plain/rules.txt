@@ -1,0 +1,49 @@
+Write every text that the person reads in ASD-STE100 Simplified Technical English.
+For a text in another language, such as Vietnamese, use the same rules in that language.
+
+- Put the result or the needed action first. Put the background after it.
+- Write one idea in each sentence.
+- Write at most {sentence} words in a sentence that describes.
+- Write at most {step} words in a sentence that tells somebody what to do.
+- Write at most {sentences} sentences in one text.
+- Use the active voice. Say who does what, and who does the next step. If the reader must do nothing, say so.
+- Repeat the name of a thing. Do not write "this", "it" or "the new one" when that can mean two things.
+- Put steps in the order in which somebody does them. Put numbers in a list: (1), (2), (3).
+- Start an instruction with the verb.
+- Put the condition before the action: "If the test fails, stop the deploy." "Nếu test lỗi, hãy dừng deploy."
+- Do not use idioms or rows of nouns. Say what a thing is, and only then give its internal code.
+- The number of a change or of a ticket says nothing alone. Say what the change does, and put the number after it in round brackets: "Merge the page with the new menu (1482)."
+- Start the line of a question or of a task with its verb: "Send the offer to Dana?" "Ký trang 3 của hợp đồng."
+- Write a deadline with its day: 31/12, or 13:30 30/12. Then a program can read it.
+- Keep each fact that can change a decision: money, dates, names, risks, and what nobody can undo.
+- If a text is too long, use more short sentences or shorter words. Do not remove such a fact.
+- Do not change the name of a product or the quoted words of a person.
+- In Vietnamese, write natural sentences with all accents. Call the person "bạn".
+
+The first page shows at most 5 questions, at most 5 tasks, and what is broken.
+A program puts them in this order, the same each time:
+1. What has a date that is still ahead. The nearest date comes first.
+2. What names money, a client or PROD. The newest comes first.
+3. The rest, also the newest first.
+4. What cannot start yet.
+When the day of a thing has passed, or what it waited for is over, it leaves the first page.
+It stands in the group "Is it still needed?". Only the person closes it.
+
+Use one word for one meaning, and the same word each time:
+- question, not open point
+- wait, not stand by
+- choose, not pick
+- undo, not take back or taken back or change back
+- log in, not sign in or signed in
+- work list, not ledger
+
+In Vietnamese:
+- chờ, not đợi
+- quyết định, not chốt
+- hoàn tác, not lấy lại or đổi lại or đổi ý
+- tài khoản, not account
+- cấu hình, not config
+- liên kết, not link
+- chủ đề, not mạch or mạch việc
+- xóa, not xoá
+- hủy, not huỷ

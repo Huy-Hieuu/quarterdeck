@@ -223,8 +223,9 @@ func (w *Words) Ending(list []model.Account, now int64, room int) string {
 	if n > 1 {
 		verb = "expireMany"
 	}
-	for _, day := range []string{w.Weekday(first) + " " + w.Day(first) + " ", w.Weekday(first) + " ", ""} {
-		out = w.count(n) + " " + w.T(verb) + " " + day + HM(first) + w.timeLeft(first, now) + whose
+	day, left := w.Weekday(first)+" ", w.timeLeft(first, now)
+	for _, at := range []string{day + w.Day(first) + " " + HM(first) + left, day + HM(first) + left, day + HM(first)} {
+		out = w.count(n) + " " + w.T(verb) + " " + at + whose
 		if cell.Width(out) <= room {
 			break
 		}

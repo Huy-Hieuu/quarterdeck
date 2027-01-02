@@ -220,7 +220,7 @@ func TestTomorrowWithANearDeadline(t *testing.T) {
 	})
 	s.on(id)
 	s.choose(1)
-	if s.held != "" || s.cur != id || !strings.Contains(s.toast, "due before") {
+	if s.held != "" || s.cur != id || !strings.Contains(s.toast, "before tomorrow") {
 		t.Errorf("held %q, open %q, %q", s.held, s.cur, s.toast)
 	}
 	s.press("down", "up")
@@ -251,7 +251,7 @@ func TestOnlyTwoThingsInterrupt(t *testing.T) {
 	rang(false, "")
 	s.clock = s.clock.Add(61 * time.Minute)
 	s.remind()
-	rang(true, "Decide by 17:19: In time?")
+	rang(true, "Decide before 17:19: In time?")
 	s.feed(add)
 	rang(false, "")
 	broken = true
@@ -314,7 +314,7 @@ func TestCardGivesItsBackground(t *testing.T) {
 			s.wheel(4)
 			s.paint(size[0], size[1])
 		}
-		for _, want := range []string{"Background", "Lastword.", "Gain", "Lose", "lastundo", "Why this one", "If you do not decide", "Not sure yet", "not measured.", "git.example.com/data/pull/91", "more ↓"} {
+		for _, want := range []string{"Background", "Lastword.", "Gain", "Lose", "lastundo", "Why this choice", "If you do nothing", "Not known yet", "when the shop is busy.", "git.example.com/data/pull/91", "more ↓"} {
 			if !strings.Contains(seen, want) {
 				t.Errorf("%v: no %q", size, want)
 			}
@@ -334,7 +334,7 @@ func TestOldCardSaysWhatItLacks(t *testing.T) {
 	a := s.current()
 	a.About, a.Project, a.Name = "", "Shop · Storage", "Storage"
 	text := s.paint(170, 50).String()
-	if !strings.Contains(text, "This card does not give enough background yet") || strings.Contains(text, "Storage · Storage") {
+	if !strings.Contains(text, "This card does not have enough background") || strings.Contains(text, "Storage · Storage") {
 		t.Error(text)
 	}
 }
@@ -356,7 +356,7 @@ func TestFocusKeepsNewThingsAway(t *testing.T) {
 	if len(s.open()) != before || s.bell || strings.Contains(text, "Stop the press?") {
 		t.Fatalf("it came through: %d of %d, bell %v", len(s.open()), before, s.bell)
 	}
-	hasAll(t, text, "· 1 kept", "· 1 cannot wait")
+	hasAll(t, text, " · 1 hidden", "· 1 urgent")
 	snap.Marks = nil
 	s.update(snap)
 	if len(s.open()) != before+1 || !s.bell {

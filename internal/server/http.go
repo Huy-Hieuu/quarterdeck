@@ -118,7 +118,7 @@ func (h *Hub) Handler(web fs.FS) (http.Handler, error) {
 			h.Changed()
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusConflict)
-			w.Write([]byte("{\"err\":\"stale\",\"message\":\"This decision changed. Review it and choose again.\"}\n"))
+			w.Write([]byte("{\"err\":\"stale\",\"message\":\"This question changed. Read it again, then choose.\"}\n"))
 			return
 		}
 		reply(w, err == nil)

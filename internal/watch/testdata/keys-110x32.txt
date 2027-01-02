@@ -1,32 +1,32 @@
- quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
-                                 ▲ 1 reset hết 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
-  ↑↓ Cần bạn quyết             │ ◆ data · đợi 19 giờ                                                    1 / 7▐
- ╭─ Phím ────────────────────────────────────────────────────────────────────── chuột và chạm làm được hết ─╮
+ quarterdeck   ◆ 7 chờ bạn   2 chưa đọc   ✕ 1 kẹt   việc khác ổn                        kiểm tra 14:17  14:19
+                                 ▲ 1 reset hết hạn T6 05:59, còn 16 giờ · studio · đăng nhập: spare, lab
+  ↑↓ Chờ bạn quyết định        │ ◆ data · chờ 19 giờ                                                    1 / 7▐
+ ╭─ Phím ───────────────────────────────────────────────────── bạn cũng làm được tất cả bằng chuột và chạm ─╮
  │                                                                                                          │
- │  Trên thẻ quyết định                                  /q         quota                                   │
- │  1-9        chọn                                      /d         lịch                                    │
- │  a-z        nhắn mate, hoặc hỏi trợ lý                /+  /e     thêm một hẹn                            │
- │  Tab        xem trước từng lựa chọn trên hình         ←↑↓→  Tab  lịch: chọn ngày, Tab chọn dòng          │
- │  ⏎          chọn cái đang xem                         PgUp PgDn  lịch: sang tháng khác                   │
- │  ← →        thẻ trước, thẻ sau                        Home       lịch: về hôm nay                        │
- │  ⌫  /z      hoàn tác                                  ⏎  /x      lịch: dòng đã xong, hoặc chưa           │
- │  PgDn PgUp  đọc tiếp, đọc lại                         /b         từ lúc bạn vắng                         │
- │  y  n       trả lời đề nghị của trợ lý                //         tìm                                     │
- │  /v         phóng to hình, hoặc bản ghi               /          mọi lệnh trong một bảng                 │
+ │  Trên thẻ quyết định                                  /d         lịch                                    │
+ │  1-9        chọn                                      /+  /e     thêm một hẹn                            │
+ │  a-z        nhắn mate, hoặc hỏi trợ lý                ←↑↓→  Tab  lịch: chọn ngày, Tab chọn dòng          │
+ │  Tab        xem trước từng lựa chọn trên hình         PgUp PgDn  lịch: sang tháng khác                   │
+ │  ⏎          chọn cái đang xem                         Home       lịch: về hôm nay                        │
+ │  ← →        thẻ trước, thẻ sau                        ⏎  /x      lịch: đánh dấu dòng là xong hoặc chưa   │
+ │  ⌫  /z      hoàn tác                                             xong                                    │
+ │  PgDn PgUp  đọc tiếp, đọc ngược lại                   /b         tin mới từ lúc bạn vắng                 │
+ │  y  n       đồng ý hoặc từ chối đề nghị của trợ lý    //         tìm                                     │
+ │  /v         xem hình lớn hoặc bản ghi gốc             /          tất cả lệnh                             │
  │  /0         để sau                                                                                       │
- │  /h         gửi lại lời chưa tới                      Màn hình                                           │
- │  /c         chốt bằng lời của bạn                     /<  />     phần giữa hẹp lại, rộng ra              │
- │  /x         bỏ qua: first mate tự xử lý               /[  /]     ẩn, hiện danh sách và cột bên           │
- │  /w         chưa hiểu: nhờ viết lại thẻ               /|         độ rộng thường                          │
- │  /o         mở liên kết                               /f         tập trung: giữ hết tin mới trong 2 giờ  │
+ │  /h         gửi lại tin chưa gửi được                 Màn hình                                           │
+ │  /c         quyết định bằng lời của bạn               /<  />     thu hẹp hoặc mở rộng cột giữa           │
+ │  /x         bỏ qua: first mate tự quyết định          /[  /]     ẩn hoặc hiện danh sách và cột bên       │
+ │  /w         chưa hiểu: yêu cầu viết lại thẻ           /|         độ rộng thường                          │
+ │  /o         mở liên kết                               /f         tập trung: ẩn tin mới trong 2 giờ       │
  │  /m         đến thẻ mới                               /g         đổi màu                                 │
- │                                                       /r         tải lại, và lên bản mới                 │
- │  Trang khác                                           Esc        đóng cái đang mở                        │
+ │                                                       /r         tải lại và chạy bản mới                 │
+ │  Trang khác                                           Esc        đóng phần đang mở                       │
  │  /a         đội và việc: theo agent, theo mate, sổ    Ctrl-C     thoát                                   │
  │             việc, 7 ngày, ghi chú                                                                        │
+ │  /q         quota                                                                                        │
  │                                                                                                          │
  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-    Khôi phục thử từ    23 giờ │ ╰──────────────────────────────────────────────────────────────────────────╯
-    kho mới                    │                                           3 ghi chú của agent, không cần bạn
+    kho mới                    │                                    3 ghi chú của agent, bạn không cần làm gì
 
                                  1-9 chọn   a-z trao đổi   Tab xem trước   ↑ ↓ thẻ   / lệnh   ? phím

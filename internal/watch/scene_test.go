@@ -43,7 +43,14 @@ type stage struct {
 func newStage(t *testing.T, lang, theme string) *stage { return stageWith(t, lang, theme, false) }
 
 // matterStage is a stage whose demo also has its matters: the list is theirs.
-func matterStage(t *testing.T, lang, theme string) *stage { return stageWith(t, lang, theme, true) }
+// It stands on the page with all questions.
+func matterStage(t *testing.T, lang, theme string) *stage {
+	s := stageWith(t, lang, theme, true)
+	s.openMatter(homeAll)
+	s.trail = nil
+	s.paint(s.w, s.h)
+	return s
+}
 
 func stageWith(t *testing.T, lang, theme string, matters bool) *stage {
 	cfg := config.Default()

@@ -1,32 +1,32 @@
- quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
-                                 ▲ 1 reset hết 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
-  ↑↓ Cần bạn quyết             │ ◆ data · đợi 19 giờ                                                    1 / 7
+ quarterdeck   ◆ 7 chờ bạn   2 chưa đọc   ✕ 1 kẹt   việc khác ổn                        kiểm tra 14:17  14:19
+                                 ▲ 1 reset hết hạn T6 05:59, còn 16 giờ · studio · đăng nhập: spare, lab
+  ↑↓ Chờ bạn quyết định        │ ◆ data · chờ 19 giờ                                                    1 / 7
                                │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
   Storage                      │   Storage · Backups
- ▎  Chuyển bản sao lưu  19 giờ │   Chuyển bản sao lưu sang kho mới trên PROD?
- ▎  sang kho mới trên PROD?    │
-    Xoá ba database thử 2 ngày │   Bối cảnh
-    đã cũ?                     │   Mỗi đêm toàn bộ dữ liệu cửa hàng được sao lưu một bản, để hỏng ổ đĩa thì
-                               │   mất nhiều nhất một ngày. Hiện bản sao nằm ở kho cũ, giá 80 $ một tháng.
-  Dana Cakes                   │   Tuần trước chúng tôi lấy lại thử 40 đơn hàng từ kho mới, và cả 40 đơn
-    Gửi báo giá cho    35 phút │   đều đúng.
-    Dana?                      │   Agent không được tự đổi PROD hay hợp đồng trả tiền.
-                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
-  Shop App                     │
-    Khi nào bạn tải bản 3 ngày ┃ Để sau, đến khi nào?                                                     esc
-    beta lên store?            ┃
-                               ┃   1   Sáng mai
-  Corner Shop                  │       Hỏi lại lúc 08:00
-    Ai được dùng tìm     2 giờ │
-    kiếm đơn hàng mới trước?   │   2   Tuần sau
-    Ảnh nào mở đầu trang 5 giờ │       Hỏi lại ngày 31/12
-    cửa hàng?                  │
-    Gửi Mia hợp đồng đã 1 ngày │   3   Khi có thay đổi
-    ký                         │       Hiện lại khi bản ghi đổi
+ ▎  Chuyển sao lưu sang 19 giờ │   Chuyển sao lưu sang kho mới trên PROD?
+ ▎  kho mới trên PROD?         │
+    Xóa ba database thử 2 ngày │   Bối cảnh
+    đã cũ?                     │   Mỗi đêm agent sao lưu toàn bộ dữ liệu cửa hàng. Hiện bản sao nằm ở kho
+                               │   cũ, giá 80 $ một tháng. Tuần trước chúng tôi khôi phục thử 40 đơn từ kho
+  Dana Cakes                   │   mới, và cả 40 đơn đều đúng.
+    Gửi báo giá cho    35 phút │   Agent không được tự đổi PROD hay hợp đồng trả tiền.
+    Dana?                      │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+                               │
+  Shop App                     │ Để sau đến khi nào?                                                      esc
+    Khi nào bạn tải bản 3 ngày ┃
+    beta lên store?            ┃   1   Sáng mai
+                               ┃       Hỏi lại lúc 08:00
+  Corner Shop                  │
+    Chọn ai dùng tìm     2 giờ │   2   Tuần sau
+    kiếm mới trước?            │       Hỏi lại ngày 31/12
+    Chọn ảnh mở đầu      5 giờ │
+    trang cửa hàng?            │   3   Khi có thay đổi
+    Gửi Mia hợp đồng đã 1 ngày │       Hiện lại khi bản ghi gốc đổi
+    ký                         │
                                │
   Chưa đọc                     │
     Trang thanh toán mới 2 giờ │
     Khôi phục thử từ    23 giờ │
-    kho mới                    │                                           3 ghi chú của agent, không cần bạn
+    kho mới                    │                                    3 ghi chú của agent, bạn không cần làm gì
 
                                  1-9 chọn   a-z trao đổi   Tab xem trước   ↑ ↓ thẻ   / lệnh   ? phím

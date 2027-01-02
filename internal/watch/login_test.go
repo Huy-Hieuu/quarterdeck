@@ -103,7 +103,7 @@ func TestLoginByMouseAndKey(t *testing.T) {
 				t.Error("a double click ends its own login")
 			}
 			s.clickOn("login:" + s.accountRow("lab")) // one at a time
-			if s.busy || !strings.Contains(s.toast, "spare first") {
+			if s.busy || !strings.Contains(s.toast, "login of spare") {
 				t.Errorf("%q", s.toast)
 			}
 			s.wait(3 * time.Second)
@@ -142,14 +142,14 @@ func TestHomeWarnsOfALogin(t *testing.T) {
 
 func TestLoginSaysHowItWent(t *testing.T) {
 	for want, try := range map[string]model.Try{
-		"signed in as lab@example.com":         {State: model.TryDone, As: "lab@example.com"},
-		"signed in as mia@example.com, not":    {State: model.TryOther, As: "mia@example.com", Want: "lab@example.com"},
-		"lab@example.com: this login is still": {State: model.TryOther, As: "mia@example.com", Want: "lab@example.com"},
-		"login failed: access denied":          {State: model.TryFailed, Why: "access denied"},
-		"login stopped: nobody finished it":    {State: model.TryLate},
-		"browser is open: log in as lab@":      {State: model.TryWait, Want: "lab@example.com"},
-		"code for the page: AB12-CD34":         {State: model.TryWait, Want: "lab@example.com", Code: "AB12-CD34"},
-		"signed in, omp did not say as whom":   {State: model.TryDone},
+		"logged in as lab@example.com":                {State: model.TryDone, As: "lab@example.com"},
+		"logged in as mia@example.com, not":           {State: model.TryOther, As: "mia@example.com", Want: "lab@example.com"},
+		"Log in again as lab@example.com":             {State: model.TryOther, As: "mia@example.com", Want: "lab@example.com"},
+		"login stopped with an error: access denied":  {State: model.TryFailed, Why: "access denied"},
+		"login stopped: nobody completed it":          {State: model.TryLate},
+		"browser is open: log in as lab@":             {State: model.TryWait, Want: "lab@example.com"},
+		"code for the page: AB12-CD34":                {State: model.TryWait, Want: "lab@example.com", Code: "AB12-CD34"},
+		"logged in, but omp did not name the account": {State: model.TryDone},
 	} {
 		s := newStage(t, "en", "")
 		s.press("/q", "down", "down")

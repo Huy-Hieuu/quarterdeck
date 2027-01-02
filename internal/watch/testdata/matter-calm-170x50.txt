@@ -1,8 +1,8 @@
- quarterdeck   ◆ 9 câu đợi bạn   ○ 2 việc bạn tự làm   ✕ 1 kẹt                                                                                                      14:19
-                                           ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
-  Có câu hỏi                             │ ≡ Mạch đang yên · không có gì đợi, không có gì mới                                                                           │
+ quarterdeck   ◆ 9 câu hỏi chờ bạn   ○ 4 việc bạn tự làm   ✕ 1 kẹt                                                                                                  14:19
+                                           ▲ 1 reset hết hạn T6 25/12 05:59, còn 16 giờ · studio · đăng nhập: spare đã hết hạn, lab ~27/12
+  Có câu hỏi                             │ ≡ Chủ đề không có tin · không có gì chờ bạn, không có tin mới                                                                │
                                          │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-  ≡ Tất cả                             9 │                                                                                                                              │
+  ≡ Tất cả câu hỏi                     9 │                                                                                                                              │
                                          │ ○ Bản tin                                                                                                           1 ngày   │
   ◆ Dana Cakes                         2 │   Thư tháng 12 đã gửi tới 412 người đọc.                                                                                     │
   ◆ Corner Shop                        3 │                                                                                                                              │
@@ -10,9 +10,9 @@
   ◆ Norling                            1 │   Bản xuất chờ khung giờ thử của cơ quan thuế.                                                                               │
   ◆ Storage                            2 │                                                                                                                              │
                                          │ ○ Ảnh sản phẩm                                                                                                      1 ngày   │
-  ● 2 mạch có tin mới                    │   Cả 600 ảnh đã đúng kích cỡ.                                                                                                │
+  ● 2 chủ đề có tin mới                  │   Cả 600 ảnh đã đúng kích cỡ.                                                                                                │
   ● 2 chưa đọc                           │                                                                                                                              │
- ▎○ 3 mạch đang yên                      │                                                                                                                              │
+ ▎○ 3 chủ đề không có tin                │                                                                                                                              │
                                          │                                                                                                                              │
                                          │                                                                                                                              │
                                          │                                                                                                                              │

@@ -1,17 +1,17 @@
 ╭─ Sổ việc ──────────────────────── ✕ đóng ─╮
 │                                           │
-│ ● Kiểm lần cuối 14:17 · 2 phút trước     ▐│
+│ ● Kiểm tra lần cuối 14:17 · 2 phút trước ▐│
 │                                          ▐│
 │  ◆ 7   ✕ 1   ● 2   ○ 2   · 2   ✓ 3       ▐│
 │                                          ▐│
-│ Đợi bạn ─────────────────────────────── 7▐│
-│▎◆ Storage · Chuyển bản sao…    đợi 19 giờ▐│
+│ Chờ bạn ─────────────────────────────── 7▐│
+│▎◆ Storage · Chuyển sao lưu…    chờ 19 giờ▐│
 │▎  data hỏi · Mở thẻ ›                    ▐│
-│ ◆ Storage · Xoá ba database…   đợi 2 ngày▐│
-│ ◆ Dana Cakes · Gửi báo giá…   đợi 35 phút▐│
-│ ◆ Shop App · Khi nào bạn tả…   đợi 3 ngày▐│
-│ ◆ Corner Shop · Ai được dùng…   đợi 2 giờ▐│
-│ ◆ Ảnh nào mở đầu trang cửa…   Corner Shop▐│
+│ ◆ Storage · Xóa ba database…   chờ 2 ngày▐│
+│ ◆ Dana Cakes · Gửi báo giá…   chờ 35 phút▐│
+│ ◆ Shop App · Khi nào bạn tả…   chờ 3 ngày▐│
+│ ◆ Corner Shop · Chọn ai dùng…   chờ 2 giờ▐│
+│ ◆ Chọn ảnh mở đầu trang cử…   Corner Shop▐│
 │ ◆ Gửi Mia hợp đồng đã ký      Corner Shop▐│
 │                                          ▐│
 │ Kẹt ─────────────────────────────────── 1▐│
@@ -21,18 +21,18 @@
 │ ● Ghi chú phát hành              Bản beta▐│
 │ ● Tìm kiếm đơn                   Cửa hàng▐│
 │                                          ▐│
-│ Đợi người khác ──────────────────────── 2▐│
+│ Chờ người khác ──────────────────────── 2▐│
 │ ○ Duyệt ảnh chụp màn hì…   Mia · từ 22/12▐│
 │ ○ Ảnh sản phẩm mới       khách · từ 21/12▐│
 │                                          ▐│
 │ Chưa làm ────────────────────────────── 2▐│
 │ · Tắt kho sao lưu cũ                05/01▐│
-│ · Mời 20 người thử bản beta      chưa hẹn▐│
+│ · Mời 20 người thử bản be…   chưa có ngày▐│
 │                                          ▐│
 │ Đã xong ─────────────────────────────── 3 │
 │ ✓ Trang thanh toán mới    hôm nay 12:49 ↗ │
 ╰───────────────────────────────────────────╯
-      Giữ rồi trượt, hoặc chạm một cái
+          Giữ rồi trượt, hoặc chạm
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘

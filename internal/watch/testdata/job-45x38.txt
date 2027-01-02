@@ -1,38 +1,38 @@
- ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt    14:19
- ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
- ▲ login: spare đã hết, lab ~27/12
+ ◆ 7 chờ bạn   2 chưa đọc   ✕ 1 kẹt    14:19
+ ▲ 1 reset hết hạn T6 05:59 · studio
+ ▲ đăng nhập: spare đã hết hạn, lab ~27/12
  ◆ first mate · trước 17:00 T7         7 / 7
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
    Corner Shop
    Gửi Mia hợp đồng đã ký
    Bạn cần làm: ký trang 3 rồi gửi lại
-   Thẻ này còn thiếu bối cảnh
+   Thẻ này chưa đủ bối cảnh
    ↗ git.example.com/offers/contract
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
    1   Đã làm xong
-       first mate lo tiếp
+       first mate làm tiếp
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
    2   Để mai
        Hỏi lại lúc 08:00
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
-   /c  Chốt bằng lời của bạn
+   /c  Quyết định bằng lời của bạn
 
    x   Bỏ qua           0   Để sau
 
-   w   Chưa hiểu, viết lại
+   w   Chưa hiểu: viết lại
 
 
 
 
  ╭─ Nhắn first mate ───────────────────────╮
- │ Lời của bạn tới thẳng first mate. Chư…  │
+ │ Tin của bạn gửi thẳng cho first mate…   │
  ╰─────────────────────────────────────────╯
- Kế tiếp: Cửa hàng · Trang thanh toán mới +7
-      Giữ rồi trượt, hoặc chạm một cái
+ Tiếp theo: Cửa hàng · Trang thanh toán… +7
+          Giữ rồi trượt, hoặc chạm
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘

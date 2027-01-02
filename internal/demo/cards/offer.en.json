@@ -4,7 +4,7 @@
   "why": "Dana runs three bakeries and wants an order page for her cakes. She decides before the weekend.",
   "about": "Dana runs three bakeries and takes cake orders by phone. She wants a page where people order and pay, and she got one other offer already. Ours says $1,900 and four weeks, on two pages.",
   "needs": "It goes out in your name and fixes a price.",
-  "wait": "Dana decides before the weekend, and without an offer she takes the other one.",
+  "wait": "Dana decides before the weekend. If she has no offer from us, she takes the other one.",
   "because": "It answers all that Dana asked for, and it reaches her in time.",
   "unsure": "We do not know the price of the other offer.",
   "options": [
@@ -25,11 +25,11 @@
       "does": "The agent sends the PDF to Dana from your mailbox within a minute.",
       "gain": "She has it before she decides",
       "lose": "The price and the four weeks are fixed",
-      "undo": "A sent offer cannot be taken back, only corrected"
+      "undo": "You cannot undo it. You can only send a correction"
     },
     {
       "label": "Start later",
-      "why": "The PDF is changed first, then you see it again.",
+      "why": "The agent changes the PDF, then shows it to you.",
       "reply": "move the start by one week",
       "flow": [
         "Change the PDF",

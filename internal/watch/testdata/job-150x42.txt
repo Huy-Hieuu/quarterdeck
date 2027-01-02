@@ -1,42 +1,42 @@
- quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                                                                      kiểm 14:17  14:19
+ quarterdeck   ◆ 7 chờ bạn   2 chưa đọc   ✕ 1 kẹt   việc khác ổn                                                                kiểm tra 14:17  14:19
 
-  ↑↓ Cần bạn quyết             │ ◆ first mate · trước 17:00 T7                                                 7 / 7 │ a Đội               2 đang làm
+  ↑↓ Chờ bạn quyết định        │ ◆ first mate · trước 17:00 T7                                                 7 / 7 │ a Đội               2 đang làm
                                │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │ ● first mate            studio
   Storage                      │   Corner Shop                                                                       │   Release notes
-    Chuyển bản sao lưu  19 giờ │   Gửi Mia hợp đồng đã ký                                                            │ ● shop-api Order search   work
-    sang kho mới trên PROD?    │   Bạn cần làm: ký trang 3 rồi gửi lại                                               │ ○ data Invoice export      lab
-    Xoá ba database thử 2 ngày │   Thẻ này còn thiếu bối cảnh                                                        │ ◆ mobile Store beta
+    Chuyển sao lưu sang 19 giờ │   Gửi Mia hợp đồng đã ký                                                            │ ● shop-api Order search   work
+    kho mới trên PROD?         │   Bạn cần làm: ký trang 3 rồi gửi lại                                               │ ○ data Invoice export      lab
+    Xóa ba database thử 2 ngày │   Thẻ này chưa đủ bối cảnh                                                          │ ◆ mobile Store beta
     đã cũ?                     │   ↗ git.example.com/offers/contract                                                 │ ○ laptop-2 Photos
                                │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
   Dana Cakes                   │                                                                                     │ q Quota
     Gửi báo giá cho    35 phút │   1   Đã làm xong                                                                   │ studio           □ 25/12 05:59
-    Dana?                      │       first mate lo tiếp                                                            │ Phiên ■■■■■■■■■  71% 16:30
+    Dana?                      │       first mate làm tiếp                                                           │ Phiên ■■■■■■■■■  71% 16:30
                                │                                                                                     │ Tuần  ■■■■■■■■■  88% 16:00 T7
   Shop App                     │   2   Để mai                                                                        │
     Khi nào bạn tải bản 3 ngày │       Hỏi lại lúc 08:00                                                             │ lab              □ 26/12 00:00
     beta lên store?            │                                                                                     │ Phiên ■■■■■■■■■  64% 18:00
                                │                                                                                     │ Tuần  ■■■■■■■■■   8% 06:00 T2
   Corner Shop                  │                                                                                     │
-    Ai được dùng tìm     2 giờ │                                                                                     │ work             □ 28/12 00:00
-    kiếm đơn hàng mới trước?   ┃                                                                                     ┃ Phiên ■■■■■■■■■ 100% đang đầy
-    Ảnh nào mở đầu trang 5 giờ ┃                                                                                     ┃ Tuần  ■■■■■■■■■  36% 11:00 mai
-    cửa hàng?                  ┃                                                                                     ┃
+    Chọn ai dùng tìm     2 giờ │                                                                                     │ work             □ 28/12 00:00
+    kiếm mới trước?            ┃                                                                                     ┃ Phiên ■■■■■■■■■ 100% đang đầy
+    Chọn ảnh mở đầu      5 giờ ┃                                                                                     ┃ Tuần  ■■■■■■■■■  36% 11:00 mai
+    trang cửa hàng?            ┃                                                                                     ┃
  ▎  Gửi Mia hợp đồng đã 1 ngày │                                                                                     │ grok
  ▎  ký                         │                                                                                     │ Tuần  ■■■■■■■■■  62% 09:00 CN
                                │                                                                                     │
-  Chưa đọc                     │                                                                                     │ spare      hết phiên đăng nhập
-    Trang thanh toán mới 2 giờ │                                                                                     │ 1 reset hết 05:59, còn 16 giờ
-    Khôi phục thử từ    23 giờ │                                                                                     │ · studio
-    kho mới                    │                                                                                     │ login: spare đã hết, lab
-                               │                                                                                     │ ~27/12
+  Chưa đọc                     │                                                                                     │ spare     đăng nhập đã hết hạn
+    Trang thanh toán mới 2 giờ │                                                                                     │ 1 reset hết hạn T6 05:59 ·
+    Khôi phục thử từ    23 giờ │                                                                                     │ studio
+    kho mới                    │                                                                                     │ đăng nhập: spare đã hết hạn,
+                               │                                                                                     │ lab ~27/12
                                │                                                                                     │
                                │                                                                                     │ d Lịch
                                │                                                                                     │ 19:30 Gọi Mia về hợp đồng
-                               │                                                                                     │ Mai   Chốt bảng giá mùa đông
-                               │                                                                                     │ Mai   Dùng reset để dành của
-                               │ ╭─ Nhắn first mate ───────────────────────────────────────────────────────────────╮ │       lab
-                               │ │ Lời của bạn tới thẳng first mate. Chưa chốt gì cả.                              │ │ T2 28/12 Hạn nộp bản beta lên
-                               │ ╰─────────────────────────────────────────────────────────────────────────────────╯ │       store
-                               │                                                  3 ghi chú của agent, không cần bạn │
+                               │                                                                                     │ Mai   Thống nhất bảng giá mùa
+                               │                                                                                     │       đông
+                               │ ╭─ Nhắn first mate ───────────────────────────────────────────────────────────────╮ │ Mai   Dùng reset đã lưu của
+                               │ │ Tin của bạn gửi thẳng cho first mate. Bạn chưa quyết định gì.                   │ │       lab
+                               │ ╰─────────────────────────────────────────────────────────────────────────────────╯ │ T2 28/12 Hạn nộp bản beta lên
+                               │                                           3 ghi chú của agent, bạn không cần làm gì │       store
 
                                  1-9 chọn   a-z trao đổi   Tab xem trước   ↑ ↓ thẻ   ⌫ hoàn tác   / lệnh   ? phím

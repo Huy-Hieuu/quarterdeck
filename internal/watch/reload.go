@@ -79,7 +79,7 @@ func (p Program) check(ctx context.Context) (key string, err error) {
 	case ctx.Err() != nil:
 		return "", errors.New("no answer")
 	case err != nil && says == "":
-		return "", plain(err)
+		return "", pathless(err)
 	case err != nil || !ok:
 		says = strings.TrimPrefix(says, "quarterdeck: ")
 		if p.Config != "" { // one line has no room for the folder
@@ -90,8 +90,8 @@ func (p Program) check(ctx context.Context) (key string, err error) {
 	return key, nil
 }
 
-// plain is an error without the path, which the person knows.
-func plain(err error) error {
+// pathless is an error without the path, which the person knows.
+func pathless(err error) error {
 	var p *os.PathError
 	if errors.As(err, &p) {
 		return p.Err

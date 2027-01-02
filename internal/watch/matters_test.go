@@ -97,20 +97,20 @@ func TestMattersAnswerWhereThingsStand(t *testing.T) {
 	if s.view != "matter" || s.matter != homeAll {
 		t.Fatalf("the start shows %q %q", s.view, s.matter)
 	}
-	s.has(t, text, "◆ Tất cả", "Có câu hỏi", "2 mạch có tin mới", "Dana Cakes", "Corner Shop", "Shop App", "Storage", "Norling", "3 mạch đang yên",
+	s.has(t, text, "◆ Tất cả", "Có câu hỏi", "2 chủ đề có tin mới", "Dana Cakes", "Corner Shop", "Shop App", "Storage", "Norling", "3 chủ đề không có tin",
 		"Gửi báo giá cho Dana?", "nên chọn", "Gửi Dana câu trả lời về ảnh?")
 	s.press(".")
-	s.has(t, s.paint(170, 50).String(), "Tổng quan", "Việc bạn tự làm 2", "Dana đã chọn sáu ảnh bánh", "Gửi báo giá cho Dana?")
+	s.has(t, s.paint(170, 50).String(), "Tổng quan", "Việc bạn tự làm 4", "Dana đã chọn sáu ảnh bánh", "Gửi báo giá cho Dana?")
 	s.press(".", "down")
 	if s.matter != "dana" {
 		t.Fatalf("down opens %q", s.matter)
 	}
 	text = s.paint(170, 50).String()
-	s.has(t, text, "Gửi báo giá cho Dana?", "nên chọn", "Gửi Dana câu trả lời về ảnh?", "3 vừa nói", "2 đã chốt", "2 đợi người khác", "2 ghi nhớ")
+	s.has(t, text, "Gửi báo giá cho Dana?", "nên chọn", "Gửi Dana câu trả lời về ảnh?", "3 vừa nói", "2 đã quyết định", "2 chờ người khác", "2 ghi nhớ")
 	s.press(".")
 	text = s.paint(170, 50).String()
 	s.has(t, text, "Vừa nói", "Dana “Bánh chanh đứng đầu nhé, khách hỏi nó nhiều nhất.”", "bạn Hỏi ảnh nào đứng đầu",
-		"Đã chốt", "Đợi người khác", "Dana gửi giờ mở cửa của tiệm bên sông", "Ghi nhớ", "Gửi câu trả lời về ảnh, rồi hỏi giờ")
+		"Đã quyết định", "Chờ người khác", "Dana gửi giờ mở cửa của tiệm bên sông", "Ghi nhớ", "Gửi câu trả lời về ảnh, rồi hỏi giờ")
 	for _, cut := range []string{"…"} { // at this width nothing of the list or of the side is cut off
 		for _, row := range strings.Split(text, "\n") {
 			if strings.Contains(row, cut) && !strings.Contains(row, "xem cả") {
@@ -151,7 +151,7 @@ func TestMatterIsSeenAfterAMoment(t *testing.T) {
 		t.Errorf("what was read is still counted as new\n%s", text)
 	}
 	s.press("up") // all matters
-	if text := s.paint(170, 50).String(); !strings.Contains(text, "1 mạch có tin mới") {
+	if text := s.paint(170, 50).String(); !strings.Contains(text, "1 chủ đề có tin mới") {
 		t.Errorf("the count did not follow\n%s", text)
 	}
 }
@@ -193,6 +193,10 @@ func TestTheListIsAnIndexOfMatters(t *testing.T) {
 		t.Fatalf("Esc goes up to %q %q", s.view, s.matter)
 	}
 	s.press("esc")
+	if s.view != "matter" || s.matter != homeFirst {
+		t.Fatalf("Esc goes on to %q %q", s.view, s.matter)
+	}
+	s.press("esc")
 	if s.quit || !strings.Contains(s.toast, "Ctrl-C") {
 		t.Errorf("Esc at the top: quit %v, %q", s.quit, s.toast)
 	}
@@ -207,7 +211,7 @@ func TestMatterRowsOpen(t *testing.T) {
 	if s.sel != 0 {
 		t.Fatalf("→ chose row %d", s.sel)
 	}
-	const behind = "Nếu chưa quyết"
+	const behind = "Nếu chưa chọn"
 	if text := s.paint(170, 50).String(); strings.Contains(text, behind) {
 		t.Fatalf("the details are open from the start\n%s", text)
 	}
@@ -249,7 +253,7 @@ func TestMattersKeepTheirPlace(t *testing.T) {
 	if now := order(); !slices.Equal(was, now) {
 		t.Errorf("the list moved: %v, then %v", was, now)
 	}
-	s.has(t, s.paint(170, 50).String(), "3 mạch có tin mới")
+	s.has(t, s.paint(170, 50).String(), "3 chủ đề có tin mới")
 	s.press(".")
 	s.has(t, s.paint(170, 50).String(), "Ana: Danh sách cây đã xong.")
 }
@@ -274,10 +278,10 @@ func TestMattersGreetOnlyWhoWasAway(t *testing.T) {
 	}
 	s.wait(greetAfter + time.Minute)
 	news(s)
-	if s.view != "matter" || s.matter != homeAll {
+	if s.view != "matter" || s.matter != homeFirst {
 		t.Fatalf("someone who was away is shown %q %q", s.view, s.matter)
 	}
-	s.press("down")
+	s.openMatter("dana")
 	s.toCard()
 	s.write("gần xong")
 	s.wait(greetAfter + time.Minute)
@@ -464,7 +468,7 @@ func TestTheChoiceStaysOnItsRow(t *testing.T) {
 			deck.Questions(n, "first mate")
 		})
 		s.paint(s.w, s.h)
-		if h := s.chosenHalt(); h == nil || h.key != key || s.sel != at+btoi(rest) { // a new question goes under those that were there
+		if h := s.chosenHalt(); h == nil || h.key != key || s.sel != at+1 {
 			t.Fatalf("the choice was on %q at %d, and is at %d", key, at, s.sel)
 		}
 	}

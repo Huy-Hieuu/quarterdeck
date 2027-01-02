@@ -1,22 +1,23 @@
- ◆ 7 đợi bạn   1 mới   ✕ 1 kẹt         14:19
- ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
- ▲ login: spare đã hết, lab ~27/12
+ ◆ 7 chờ bạn   1 mới   ✕ 1 kẹt         14:19
+ ▲ 1 reset hết hạn T6 05:59 · studio
+ ▲ đăng nhập: spare đã hết hạn, lab ~27/12
  ✓ Đã chọn: Bây giờ            ↶ hoàn tác 6s
  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸──────────
 
- ◆ shop-api · đợi 2 giờ                5 / 7▐
+ ◆ shop-api · chờ 2 giờ                5 / 7▐
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
    Corner Shop · Order search               ▐
-   Ai được dùng tìm kiếm đơn hàng mới       ▐
-   trước?                                   ▐
+   Chọn ai dùng tìm kiếm mới trước?         ▐
                                             ▐
-   Bối cảnh
+   Bối cảnh                                 ▐
    Nhân viên và khách tìm đơn hàng cũ theo
    tên hoặc số đơn. Tìm kiếm cũ mất tám
-   giây, bản mới mất một giây. Ví dụ gõ
-   "Lan, tháng 5" là ra ngay cả bốn đơn.
+   giây, bản mới mất một giây. Ví dụ, gõ
+   "Lan, tháng 5" thì thấy ngay cả bốn
+   đơn.
    Khách sẽ nhìn thấy thay đổi này, và
-   agent không tự quyết thứ khách thấy.
+   agent không tự quyết định thứ khách
+   thấy.
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
   Hiện tại  Người tìm ▸ Tìm kiếm cũ
@@ -25,14 +26,13 @@
             ▸ Đơn hàng
             ✓ 1 giây, ít rủi ro
   2         1/10 khách ▸ Tìm kiếm mới
-            ▸ Đơn hàng
                                    còn nữa ↓
-  1 Nhân…   2 Một p…   3 Tất cả   /c Chốt
+  1 Nhân…   2 Một…   3 Tất…   /c Quyết định
  ╭─ Nhắn shop-api ─────────────────────────╮
- │ Lời của bạn tới thẳng shop-api. Chưa…   │
+ │ Tin của bạn gửi thẳng cho shop-api…     │
  ╰─────────────────────────────────────────╯
- Kế tiếp: Corner Shop · Ảnh nào mở đầu t… +7
-      Giữ rồi trượt, hoặc chạm một cái
+ Tiếp theo: Corner Shop · Chọn ảnh mở đầ… +7
+          Giữ rồi trượt, hoặc chạm
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘

@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
+	"github.com/Huy-Hieuu/quarterdeck/internal/first"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/paint"
 	"github.com/Huy-Hieuu/quarterdeck/internal/say"
@@ -67,7 +68,7 @@ func Run(ctx context.Context, o Options) error {
 		}
 		u = newUI(o)
 		u.unpack(l)
-		u.warn(u.words.T("newFails", "m", plain(failed).Error()), 3*toastFor)
+		u.warn(u.words.T("newFails", "m", pathless(failed).Error()), 3*toastFor)
 	}
 	for _, s := range u.lost {
 		fmt.Println(cell.Line{cell.T(cell.Plain, u.words.T("failed")+":", s)})
@@ -253,11 +254,14 @@ type ui struct {
 	sizing string // the edge the arrow keys move now, or ""
 
 	// The matters, see matters.go.
-	matter     string           // the one in the middle, or all of them
-	fromMatter bool             // a page was opened from it, and Esc goes back to it
-	upRow      string           // the row of the page of all matters that the open one was opened from
-	rowKey     string           // what the chosen row of the page shows, so that the choice stays on it
-	wantRow    string           // a row that is chosen as soon as it is on the page again
+	matter     string                      // the one in the middle, or all of them
+	fromMatter bool                        // a page was opened from it, and Esc goes back to it
+	upRow      string                      // the row of the page of all matters that the open one was opened from
+	rowKey     string                      // what the chosen row of the page shows, so that the choice stays on it
+	wantRow    string                      // a row that is chosen as soon as it is on the page again
+	places     map[first.Thing]first.Place // where things stand in the order of the first page, as read in this minute
+	placed     int64
+	closedAt   time.Time        // when a row that has passed was closed last
 	restOn     bool             // the page shows what the matter keeps, and not its questions
 	whyOn      bool             // the open question shows its details
 	lit        string           // the open question, by the name of its row
@@ -1278,13 +1282,23 @@ func (u *ui) back() {
 		u.fromFind = false
 		u.showFind()
 		u.sel = at
+	case u.view == "matter" && u.matter == homeAll && u.restOn && (u.upRow == homeFirst || u.upRow == homePast):
+		u.openMatter(u.upRow)
 	case u.view == "matter" && u.restOn:
 		u.showRest()
 	case u.view == "matter" && u.whyOn:
 		u.showWhy()
+	case u.view == "matter" && u.matter == homeAll && (u.upRow == homeFirst || u.upRow == homePast): // back to the row it was opened from
+		to, row := u.upRow, u.lit
+		u.openMatter(to)
+		u.sel, u.rowKey = 0, row
+	case u.view == "matter" && u.matter == homePast:
+		u.showPast()
 	case u.view == "matter" && u.sel >= 0 && u.listed && u.upRow == "":
 		u.rowTo(-1)
-	case u.view == "matter" && u.matter != homeAll: // up to all of them, on the row it was opened from
+	case u.view == "matter" && u.matter == homeAll:
+		u.openFirst("")
+	case u.view == "matter" && u.matter != homeFirst: // up to all of them, on the row it was opened from
 		row := u.upRow
 		u.openMatter(homeAll)
 		if row != "" {
@@ -1294,13 +1308,13 @@ func (u *ui) back() {
 		u.hush(u.words.T("quitHow"))
 	case u.view == "" && u.seen < 0 && (u.narrow || len(u.trail) == 0) && u.matterOf(u.current()) != nil: // up to the matter of the card
 		a, at := u.current(), u.matter
-		if at != homeAll { // from the questions of all matters it goes back there
+		if one(at) || at == homeRest { // from the questions of all matters it goes back there
 			at = u.matterOf(a).ID
 		}
 		u.openMatter(at)
 		u.sel, u.rowKey = 0, askKey(a.ID)
 	case u.view == "" && len(u.matters()) > 0 && len(u.trail) == 0:
-		u.openMatter(homeAll)
+		u.openFirst("")
 	case u.agent >= 0:
 		u.agent = -1
 	case u.view == "tasks" && u.mateOpen != "":
@@ -1564,9 +1578,9 @@ func (u *ui) backTo(id string) {
 	if a := u.find(id); a != nil && a.Open() && a.Fold != "closed" {
 		switch m := u.matterOf(a); {
 		case u.view != "matter" || u.matter == homeRest:
-		case u.matter == homeAll && u.restOn:
+		case u.onFirst() || u.matter == homePast || u.matter == homeAll && u.restOn:
 			u.openMatter(homeAll)
-		case u.matter != homeAll && m != nil && (m.ID != u.matter || u.restOn):
+		case one(u.matter) && m != nil && (m.ID != u.matter || u.restOn):
 			u.openMatter(m.ID)
 		}
 		u.turnTo(id)

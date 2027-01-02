@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
+	"github.com/Huy-Hieuu/quarterdeck/internal/plain"
 	"github.com/Huy-Hieuu/quarterdeck/internal/words"
 )
 
@@ -191,7 +192,6 @@ const (
 	guideWhy      = 160
 	guideProject  = 20
 	guideTopic    = 28
-	guideSentence = 160
 	guideEffect   = 90
 	guideLabel    = 40
 	guideDetail   = 48
@@ -238,22 +238,18 @@ func check(b []byte, lanes bool) string {
 			out = append(out, what+" is missing: without it the person has to ask back")
 		}
 	}
-	said := func(what, s string, most int) {
-		list := sentences(s)
-		if most > 0 && len(list) > most {
-			out = append(out, fmt.Sprintf("%s has %d sentences, at most %d", what, len(list), most))
-		}
-		for _, x := range list {
-			long("a sentence of "+what, x, guideSentence)
+	said := func(what, s string, words, sentences int) {
+		for _, x := range plain.Check(s, words, sentences) {
+			out = append(out, what+" "+x)
 		}
 	}
 	need("about", c.About)
 	need("wait", c.Wait)
-	said("about", c.About, 4)
-	said("needs", c.Needs, 2)
-	said("wait", c.Wait, 0)
-	said("because", c.Because, 2)
-	said("unsure", c.Unsure, 0)
+	said("about", c.About, plain.Sentence, plain.Sentences)
+	said("needs", c.Needs, plain.Sentence, 2)
+	said("wait", c.Wait, plain.Sentence, plain.Sentences)
+	said("because", c.Because, plain.Sentence, 2)
+	said("unsure", c.Unsure, plain.Sentence, plain.Sentences)
 	if n := len(c.Options); n < 2 || n > 3 {
 		out = append(out, fmt.Sprintf("%d options, 2 or 3 are best", n))
 	}
@@ -269,7 +265,7 @@ func check(b []byte, lanes bool) string {
 		of := fmt.Sprintf(" of option %d", i+1)
 		need("gain"+of, o.Gain)
 		need("lose"+of, o.Lose)
-		said("does"+of, o.Does, 0)
+		said("does"+of, o.Does, plain.Step, plain.Sentences)
 		long("gain"+of, o.Gain, guideEffect)
 		long("lose"+of, o.Lose, guideEffect)
 		long("undo"+of, o.Undo, guideEffect)
@@ -303,22 +299,6 @@ func check(b []byte, lanes bool) string {
 		p.check(long, func(s string) { out = append(out, "pic: "+s) })
 	}
 	return strings.Join(out, "; ")
-}
-
-// sentences cuts a text where a sentence ends: a sign and a space after it, so
-// a number or the name of a file is not cut.
-func sentences(s string) (out []string) {
-	for s = strings.TrimSpace(s); s != ""; {
-		end := len(s)
-		for i := range len(s) - 1 {
-			if strings.IndexByte(".?!", s[i]) >= 0 && s[i+1] == ' ' {
-				end = i + 1
-				break
-			}
-		}
-		out, s = append(out, s[:end]), strings.TrimSpace(s[end:])
-	}
-	return out
 }
 
 func (p *Pic) check(long func(string, string, int), say func(string)) {

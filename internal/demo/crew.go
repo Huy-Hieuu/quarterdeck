@@ -42,10 +42,10 @@ func (f *Fleet) crew(now time.Time) []model.Crew {
 			merged("shop-api/old-endpoints", 1500, in("Remove unused endpoints", "Bỏ các endpoint không dùng"), "Unused endpoints are gone.", "#198", "shop/pull/198"),
 		}},
 		{Name: "data", Tasks: []model.CrewTask{
-			task("data/invoice-export", model.CrewWaiting, 72, in("the tax office", "cục thuế"), in("Invoice export", "Xuất hoá đơn"), "The tax office opens its test system from 07:30 to 08:30.", open, link("#88", "data/pull/88")),
+			task("data/invoice-export", model.CrewWaiting, 72, in("the tax office", "cục thuế"), in("Invoice export", "Xuất hóa đơn"), "The tax office opens its test system from 07:30 to 08:30.", open, link("#88", "data/pull/88")),
 			task("data/move-backups", model.CrewWaiting, 130, you, in("Move the backups to the new storage", "Chuyển sao lưu sang kho mới"), "The first full copy is in the new storage and a restore works.",
 				in("merged, and PROD still has to be switched after your yes", "đã merge, còn bước chuyển PROD sau khi bạn đồng ý"), link("#91", "data/pull/91")),
-			task("data/old-databases", model.CrewWaiting, 2640, you, in("Delete three old test databases", "Xoá ba database test cũ"), "Nobody has opened them since spring.", in("a question to you is open", "còn câu hỏi bạn chưa trả lời"), nil),
+			task("data/old-databases", model.CrewWaiting, 2640, you, in("Delete three old test databases", "Xóa ba database test cũ"), "Nobody has opened them since spring.", in("a question to you is open", "còn câu hỏi bạn chưa trả lời"), nil),
 		}},
 		{Name: "mobile", Tasks: []model.CrewTask{
 			task("mobile/store-beta", model.CrewWaiting, 141, you, in("Send the beta to the app store", "Gửi bản beta lên kho ứng dụng"), "The upload on the store needs your own account.", open, nil),

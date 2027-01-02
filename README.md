@@ -5,7 +5,7 @@ Type one command, read the state, go on with your work.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/terminal-light.png">
-  <img src="docs/terminal-dark.png" alt="A terminal: quarterdeck prints five decisions, one stuck task, five agents and the quota of four accounts, then quarterdeck show 1 prints the first decision with its options">
+  <img src="docs/terminal-dark.png" alt="A terminal: quarterdeck prints eight decisions, one stuck task, five agents and the quota of four accounts, then quarterdeck show 1 prints the first decision with its options">
 </picture>
 
 It answers three things at a glance: what waits for you, what is stuck, and what the rest is doing.
@@ -37,6 +37,7 @@ For your own fleet, write a [config](#config) and type `quarterdeck`.
 | `quarterdeck date "call Ana friday 9pm"` | notes a date of yours |
 | `quarterdeck card check card.json` | says what is wrong with a [decision card](#decision-cards) |
 | `quarterdeck snapshot` | reads every source now and prints JSON |
+| `quarterdeck rules` | the [writing rules](#writing-rules) for all text on the screen, `--json` with the limits |
 | `quarterdeck help` | all commands and flags |
 
 The overview is short: a long list ends with "+N more", and `--all` prints every row.
@@ -50,28 +51,33 @@ When there is none, it reads the sources first, which can take a few seconds, an
 ### The live view
 
 `quarterdeck watch` stays open and lets you answer.
-With [matters](#matters) it opens on the questions, one at a time:
+With [matters](#matters) it opens on one page that says what to decide, what to do and what is broken:
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/home-light.png">
-  <img src="docs/home-dark.png" alt="The first page of the live view: one line of state on top, on the left the matters that ask something with the number of their questions, in the middle all questions, the first one open with its answers under each other, what follows from each, why one is recommended and whether it can be undone, and the others one line each">
+  <img src="docs/home-dark.png" alt="The first page of the live view: under today's date the questions to decide now, one line each, then the things to do now with their dates, then what is broken, and a line that says how many rows have passed their day">
 </picture>
 
 Choose one matter and only its own questions are left:
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/watch-light.png">
-  <img src="docs/watch-dark.png" alt="One matter in the live view: its first question is open, each answer has a bar with a mark at what is needed, and all else of the matter is one line at the foot">
+  <img src="docs/watch-dark.png" alt="One matter in the live view: one of its questions is open, each answer has a bar with a mark at what is needed, and all else of the matter is one line at the foot">
 </picture>
 
 - **You never lose the thread.**
-  With [`matters`](#matters) the view opens on the questions of all your clients and projects, what is due first on top: a digit answers the open one, and the next one opens in its place.
+  With [`matters`](#matters) the view opens on a first page that fits on one screen: what you must decide now, what you must do now, and what is broken, with at most five rows each.
+  Under a group stands how many more there are and the key that shows them.
+  The order is fixed in code and asks no model: first what has a date that is still ahead, then what names money, a client or PROD, then the newest, and last what cannot start yet.
+  When the day of a question or a task has passed, or what it waited for is over, it leaves that page and waits under `/j`, "Is it still needed?": `Space` closes the chosen row, `Backspace` brings it back, and nothing closes by itself.
+  `Enter` opens a row, and `Esc` goes back to it.
+  `/s` shows the questions of all your clients and projects in the same order: a digit answers the open one, and the next one opens in its place.
   `Backspace` takes the answer back, and an answer that nobody can undo later waits three times as long before it is sent.
   The other questions are a line each, with the answer that is recommended and a red `!` where that one cannot be undone; `↑` and `↓` or a click open another one.
   Choose a matter in the list to see only its own questions.
   Where the writer gave numbers and how much is needed, each answer has a bar with a mark at the need; without both there is no bar.
-  What you do by hand, such as signing a page, is no question: it is counted apart and stands behind `.`, where `/x` ticks it off.
-  `.` on that first page opens the overview: for each matter where it stands, who said what last, what waits for you, what you pinned, what waits for others, and the next step, always in this order.
+  What you do by hand, such as signing a page, is no question: it is counted apart and stands behind `.`, where `/x` marks it as done.
+  `.` on the first page or on all questions opens the overview: for each matter where it stands, who said what last, what waits for you, what you pinned, what waits for others, and the next step, always in this order.
   Nothing is cut short there: the page scrolls, and `PgDn` goes one screen on and stops where a matter starts.
   A matter that changed since you saw it has a green bar, the list counts them, and `/u` says that you saw them all.
   On the first day nothing is new: news starts from your first look.
@@ -85,7 +91,7 @@ Choose one matter and only its own questions are left:
   What opens a question or a card never answers it: for a moment after it came a digit, a click and `Enter` do nothing, and a digit with letters after it is a message.
   `/p` pins the chosen row where it stands, so that it is never folded away, and `/p` again takes the pin off.
   The row "+ Write a line of your own for this matter" keeps a note of yours; `/y` copies the row.
-  `/x` ticks off a line that waits for you when you did it yourself, and `Backspace` brings it back.
+  `/x` marks a line that waits for you as done when you did it yourself, and `Backspace` brings it back.
   Type to ask [your own agent](#ask-your-own-agent) about the matter.
 - **Three parts, and the middle is the widest.**
   Drag the edge of the list or of the right side with the mouse.
@@ -121,7 +127,7 @@ Choose one matter and only its own questions are left:
   The talk and the words you did not send stay with their item.
 - **`/` then one key is a command**, and the list of them is on the screen while `/` waits.
   The digits `1` to `9` pick a choice while the box is empty.
-- **Ask your own agent in every section**: team, tasks, quota, dates and the ledger have the same box, with an [`agent` command](#ask-your-own-agent).
+- **Ask your own agent in every section**: team, tasks, quota, dates and the work list have the same box, with an [`agent` command](#ask-your-own-agent).
   Choose a row and type, and the question goes out with the section, the row and what is on the screen.
   The answer comes piece by piece beside the section, and a row the agent changed is marked for a moment.
   What cannot be taken back is one line that names exactly what happens, and waits for `y` or `n`.
@@ -130,7 +136,7 @@ Choose one matter and only its own questions are left:
 - **Not yours, or not clear?**
   `/x` tells the agent to handle it, `/w` asks it to write the card again in plain words.
 - **Without the list**, folded away or in a small window, one line under the chat says what comes next, and how many more.
-  `/l`, or a click on that number, opens all of them in the ledger.
+  `/l`, or a click on that number, opens all of them in the work list.
   `Enter` on a waiting row there opens it, and `Esc` goes back to the same row.
 - **Team, quota and dates** stand small beside the chat when the window is wide enough, and each opens as a page.
 - **The tasks of each mate** (`/t`) are one short group for every mate: what truly runs now, what is stuck, what waits for you, and what was done today or this week, three rows of each.
@@ -150,16 +156,16 @@ Choose one matter and only its own questions are left:
   What still waits for you comes first, `Enter` opens it, and shows the full text of anything older.
 - **Dates** (`/d`) is a month, with weeks from Monday, and the day you chose beside it.
   Today is in brackets, and the line above the month says which weekday and date it is.
-  Each day has a count and one sign: `✓` all done, `○` something open, `!` something overdue, `·` nothing to tick.
+  Each day has a count and one sign: `✓` all done, `○` something open, `!` something overdue, `·` nothing to mark.
   The day lists your dates, those of your agents, the work and the decisions due then, and what was done on it, in time order, each with a sign for done or open.
   The arrows choose a day, `PgUp` and `PgDn` the month, `Home` is today, and `Tab` walks the lines of the day.
-  `Enter` or `/x` ticks an open date off, and `/x` on a ticked one opens it again.
+  `Enter` or `/x` marks an open date as done, and `/x` on a done one opens it again.
   What is overdue stays on top of today until it is done.
-  With a [`calendar` command](#your-own-calendar) the events of your own calendar stand there too: they are never ticked, they have passed, run now or come.
+  With a [`calendar` command](#your-own-calendar) the events of your own calendar stand there too: you never mark them as done, they have passed, run now or come.
   In a narrow window the day stands below the month, and the month gets smaller first.
   Press `/+` and type one line, such as `call Ana friday 9pm`; you see how it was read before you save it.
   When a date with a time arrives, it becomes a card.
-- **The work ledger** (`/l`) says what is done, what runs, what waits for whom and what nobody started.
+- **The work list** (`/l`) says what is done, what runs, what waits for whom and what nobody started.
   Work whose last check is older than 30 minutes is drawn as not checked, never as done.
 
 <picture>
@@ -182,7 +188,7 @@ Mouse and touch do everything the keys do.
 | `Tab` | light what the next choice leads to |
 | `Enter` | take the previewed choice, open or end a row |
 | any letter | write: to the agent that asks, or in a section and on a matter to your own agent |
-| `.` | on a matter: all that is folded at its foot, and back to the questions; on all questions: the overview of the matters, and back |
+| `.` | on a matter: all that is folded at its foot, and back to the questions; on the first page and on all questions: the overview of the matters, and back |
 | the arrows | next, previous: decision, row or section; with matters `↑` `↓` read the open card |
 | `Backspace` | undo |
 | `y` `n` | yes or no to what your agent proposes |
@@ -190,7 +196,7 @@ Mouse and touch do everything the keys do.
 | `/z` | undo |
 | `/0` | later: tomorrow, next week, or until it changes |
 | `/c` | decide in your own words |
-| `/x` | skip: the agent closes it or handles it; on a matter, for a line without answers: it is done, and on a line under "ticked off" it is not done after all |
+| `/x` | skip: the agent closes it or handles it; on a matter, for a line without answers: it is done, and on a line under "marked as done" it is not done after all |
 | `/w` | not clear: have the card written again |
 | `/h` | send a message again that did not arrive |
 | `/v` | the picture in full (the lanes of a flow as boxes), or the record; on a matter: the whole card of the question |
@@ -198,9 +204,10 @@ Mouse and touch do everything the keys do.
 | `←` `↑` `↓` `→` | on the dates: the day before or after, the week before or after |
 | `PgUp` `PgDn` `Home` | on the dates: the month before or after, today |
 | `Tab` `Shift-Tab` | on the dates: the next or the last line of the chosen day |
-| `Enter` `/x` | on the dates: tick the chosen date off, or open its decision; `/x` on a ticked date opens it again |
-| `/s` `/a` `/q` `/d` | home (all questions, when there are matters), team and work, quota, dates |
-| `/t` `/l` `/n` `/i` | straight to one of the pages of team and work: tasks of each mate, work ledger, 7 days, notes between agents |
+| `Enter` `/x` | on the dates: mark the chosen date as done, or open its decision; `/x` on a done date opens it again |
+| `/s` `/a` `/q` `/d` | the questions (of all matters, when there are any), team and work, quota, dates |
+| `/j` `Space` | the questions and tasks whose day has passed; there, the space bar closes the chosen row |
+| `/t` `/l` `/n` `/i` | straight to one of the pages of team and work: tasks of each mate, work list, 7 days, notes between agents |
 | `/p` `/y` | on a matter: pin the chosen row or a note of yours (again to take it off), copy the row |
 | `/u` | you saw all matters: the marks of news go |
 | `/b` | what came since you were away, or today: the matters first, each with its new lines |
@@ -429,7 +436,7 @@ A `you` or a `draft` with a `do` is something only your hands can do, such as si
 
 | Key of `ask` | Meaning | Best length |
 | --- | --- | --- |
-| `q` | one question; no brackets, no second question | 48 |
+| `q` | one question that starts with a verb; no second question, and no brackets but those of a number at the end | 48 |
 | `kind` | `choose`, `yesno`, `approve`, or `send` for a message that goes out: its words stand in the `body` of the item | |
 | `options` | 1 to 9 answers, two or three are best; each has a `label`, what follows in `then`, what is sent in `reply` (without it the label), `"recommended": true` on at most one, a number in `value`, and `gain` and `lose` for the details | `label` 20, `then` 40 |
 | `because` | why one is recommended; not shown when none is | 60 |
@@ -440,6 +447,9 @@ A `you` or a `draft` with a `do` is something only your hands can do, such as si
 | `about`, `changed`, `unsure`, `history` | the background, what is new, what is not certain, and a list of what happened before: only in the details | |
 
 `due` of the item says until when, in words, best in 24 cells.
+Write the day in it, as in `31/12`, `13:30 30/12`, `2026-12-31` or `tomorrow`: the first page puts the nearest day on top, and takes a row away when its day has passed.
+With `"over": true` the writer says that what the row waited for is over, such as a call, and that nobody said if it is still needed.
+The number of a change or a ticket goes to the end of the row in round brackets, as in `Merge the page with the new menu (1482)`: the page shows it behind the words in a quiet colour.
 Nothing is made up for a field that is not there: without `undo` the page says that the writer did not say it, two recommended answers count as none, and numbers without `need` and `measure`, or missing on one answer, have no bar.
 An `ask` without a question, without answers, with two answers that send the same, or a `send` without a `body` is not used: the item stays a line of plain words and is counted in the quiet note.
 Such a line offers the reply it names itself, as in: reply "go on".
@@ -469,12 +479,12 @@ A pointer that only passes is no sign that you read.
 Whether the window has the focus is what your terminal reports: where it reports nothing (tmux without `focus-events on`), the 2 minutes alone decide.
 A matter that came new and was never opened stays news until you look, however long that takes.
 New lines behind the foot of a matter are counted there, and the matter stays new until `.` has shown them.
-They are never folded away behind "more before this", those further down the page are counted until you go there, and `/u` marks all matters as seen.
+They are never folded away behind "older", those further down the page are counted until you go there, and `/u` marks all matters as seen.
 The first time quarterdeck reads your matters nothing counts as news.
 An answer you give on a decision card stands under "Decided" of its matter as long as the fleet still lists the card.
 To keep it longer, the program that writes the file adds it as a `decided` item: quarterdeck does not write into your matters.
-What you saw, your pins and what you ticked off are kept by quarterdeck in `matters.json` in `~/.local/state/quarterdeck`, not in your file, so the program that writes the file never has to read them.
-A line you ticked off goes to a folded group at the foot of its page, where `/x` brings it back, and it comes back by itself when your program changes its `text`.
+What you saw, your pins and what you marked as done are kept by quarterdeck in `matters.json` in `~/.local/state/quarterdeck`, not in your file, so the program that writes the file never has to read them.
+A line you marked as done goes to a folded group at the foot of its page, where `/x` brings it back, and it comes back by itself when your program changes its `text`.
 Without `matters` the live view is the list of decisions it always was.
 
 ### Your own commands
@@ -592,15 +602,15 @@ When you signed in to another account it names both, and the row keeps its old l
 The same button cancels, nothing waits longer than 10 minutes, and no login goes on after quarterdeck ends.
 There is one login at a time.
 
-Below the quota each row says when its login ends:
+Below the quota each row says when its login expires:
 
 | The row says | Means |
 | --- | --- |
-| "login ends 13 Jan" | the provider named that day |
-| "login ends ~13 Jan", "estimate, logged in 17 Dec" | an Anthropic login: 27 days after you logged in, because others like it stopped after 27 to 28 days |
-| "login may end any day" | that estimate is over, and the login still works |
+| "login expires 13 Jan" | the provider named that day |
+| "login expires ~13 Jan", "estimate, logged in 17 Dec" | an Anthropic login: 27 days after you logged in, because others like it stopped after 27 to 28 days |
+| "login may expire any day" | that estimate is over, and the login still works |
 | "logged in 94 days ago" | nothing says when it ends, as with Codex and xAI |
-| "login ended 23 Dec" | omp cannot renew it any more |
+| "login expired 23 Dec" | omp cannot renew it any more |
 
 The dates come from the file of omp, with the `sqlite3` program and read only.
 quarterdeck asks it for the dates by name and never for a token.
@@ -683,7 +693,7 @@ A task it calls `clearing` says so until the list no longer has it.
 
 ### Ask your own agent
 
-With an `agent` command the team, the tasks, the quota, the dates and the ledger of the live view have a box, and so has the home screen when no decision is open.
+With an `agent` command the team, the tasks, the quota, the dates and the work list of the live view have a box, and so has the home screen when no decision is open.
 A question about a decision still goes to the agent that asks it, never to this command.
 quarterdeck starts the command once for each question and gives it this as JSON on its input:
 
@@ -693,7 +703,7 @@ quarterdeck starts the command once for each question and gives it this as JSON 
   "selected": { "key": "lab", "kind": "account", "title": "lab", "left_percent": 8,
     "session": { "left_percent": 64, "full_again": "2026-12-24T17:20:00+07:00" }, "week": { "left_percent": 8, "full_again": "2026-12-26T16:00:00+07:00" },
     "saved_resets": 1, "forecast": "empty in 1 h",
-    "estimate": "about 1 h left, at the speed of the last 3 h", "runs_out": "2026-12-24T15:20:00+07:00", "full_again": "2026-12-26T16:00:00+07:00" },
+    "estimate": "empty in about 1 h, at the speed of the last 3 h", "runs_out": "2026-12-24T15:20:00+07:00", "full_again": "2026-12-26T16:00:00+07:00" },
   "screen": { "rows": [{ "key": "studio", "kind": "account", "title": "studio", "left_percent": 71, "saved_resets": 2 }] },
   "talk": [{ "q": "Is a saved reset left?", "a": "Saved resets: studio 2 and lab 1." }],
   "question": "How long does it last?",
@@ -718,7 +728,7 @@ The command writes one JSON object on each line:
 | --- | --- |
 | `{"type":"status","text":"reading the quota"}` | what it looks at now, shown as one quiet line |
 | `{"type":"text","text":"About one hour."}` | a piece of the answer; the pieces are joined as they come |
-| `{"type":"action","say":"Use 1 saved reset of lab. It cannot be taken back.","do":{...}}` | a proposal: the view shows `say` and waits for `y` or `n` |
+| `{"type":"action","say":"Use 1 saved reset of lab. You cannot undo this.","do":{...}}` | a proposal: the view shows `say` and waits for `y` or `n` |
 | `{"type":"clear","tasks":["shop-api/order-index"]}` | a proposal to clear tasks, with the `key` of rows that have `"clearable":true`: the view lists their names, waits for `y` and runs the [`team` command](#tasks-of-the-team) |
 | `{"type":"move","move":{"account":"lab","sessions":["shop"]}}` | a proposal on the page of the accounts, with the `key` of its rows: the view lists what moves, waits for `y` and runs the [`accounts` command](#accounts-and-sessions); `"default":true` in place of `sessions` changes the default |
 | `{"type":"refresh","section":"quota","mark":"lab"}` | it changed something: the view reads again and marks the row with this `key` |
@@ -748,11 +758,11 @@ Your first mate, or any script, writes one JSON file for each decision into the 
   "project": "Storage",
   "topic": "Backups",
   "question": "Switch the backups to the new storage?",
-  "about": "Every night a copy of all shop data is saved. Today it goes to the old storage for $80 a month. Last week we brought back 40 orders from the new one, and all were right.",
+  "about": "Every night an agent saves a copy of all shop data in the old storage for $80 a month. Last week we restored 40 orders from the new storage. All of them were correct.",
   "needs": "The agent may not change a paid contract by itself.",
-  "wait": "Both storages are paid until you decide. The old contract renews on the 31st.",
+  "wait": "You pay for both storages until you decide. The old contract renews on the 31st.",
   "because": "The restore test passed, and it halves the price from the first day.",
-  "unsure": "How long a full restore takes at noon was not measured.",
+  "unsure": "Nobody measured how long a full restore takes at noon.",
   "options": [
     {
       "label": "Switch", "recommended": true, "reply": "switch",
@@ -780,20 +790,33 @@ When none of them names it, the card says "project unknown", never a guess.
 The name of the file does not matter, as long as it ends with `.json`.
 The words of the card replace those of the record, and the full record stays one key away.
 
+### Writing rules
+
+All text on the screen follows one set of rules, made from ASD-STE100 Simplified Technical English and used in the same way for Vietnamese.
+`quarterdeck rules` prints them with the list of words to use.
+Give them to every agent that writes a card, a matter or a work file, so that there is one copy and not one in each prompt.
+In short: the result or the needed action comes first, one sentence has one idea, and one word has one meaning.
+`quarterdeck rules --json` has the same as `text`, with the limits as numbers: `sentence` (25 words), `step` (20 words) and `sentences` (3 for one item).
+A quoted passage counts as one word, because the words of other people stay as they are.
+
+`quarterdeck card check` measures these limits, and the built-in prompts that answer a question or write a card again ask once more when an answer breaks them.
+
+### Fields of a card
+
 Write a card as if you ask your manager: everything needed to decide, in full sentences and plain words.
 
 | field | what it says | length |
 | --- | --- | --- |
 | `question` | what to decide | up to 110 characters |
-| `about` | what the thing is, how it is today, one real example | 1 to 4 sentences |
+| `about` | what the thing is, how it is today, one real example | 1 to 3 sentences |
 | `needs` | why the person has to decide and not the agent | 1 or 2 sentences |
-| `wait` | what happens without a decision, with the date if there is one | sentences |
+| `wait` | what happens without a decision, with the date if there is one | up to 3 sentences |
 | `because` | why the recommended choice is recommended | 1 or 2 sentences |
-| `unsure` | what was not checked, may be left out | sentences |
-| `does` of an option | what happens right after it is picked, and who does it | sentences |
-| `gain`, `lose`, `undo` of an option | what it gives, what it costs, whether it can be changed back | up to 90 characters |
+| `unsure` | what was not checked, may be left out | up to 3 sentences |
+| `does` of an option | what happens right after it is picked, and who does it | up to 3 sentences of 20 words |
+| `gain`, `lose`, `undo` of an option | what it gives, what it costs, whether you can undo it | up to 90 characters |
 
-A sentence has up to 160 characters.
+A sentence has up to 25 words.
 The card shows all of it, and scrolls with the wheel, `PgUp`, `PgDn` and the space bar when it is higher than the screen.
 With two or more options `quarterdeck card check` wants `about`, `wait`, and `gain` and `lose` of every option, and `because` when one is recommended.
 An older card with only `why` still works and says that background is missing.
@@ -895,7 +918,7 @@ Give work an `id` when its title may change: the answer and the talk belong to t
 `checked` is when somebody last looked, for the whole file or for one piece of work.
 
 A day of the month in the live view counts a date, a piece of work with a `date` and a decision with a day as open until it is done.
-A date you tick off is kept with the minute you did it.
+A date you mark as done is kept with the minute you did it.
 Work with the state `done` stands on the day of its `at`, and what an agent reports as finished on the day it said so.
 quarterdeck never makes up when something was done: what has no such time is not on a day.
 
@@ -1002,7 +1025,7 @@ quarterdeck never makes up options.
 - It never sends a reply or calls a model unless you configured the command for it.
 - It never loads anything from another server: no fonts, no scripts, no tracking.
 
-It keeps a few small files in `~/.local/state/quarterdeck`: the last snapshot, what you answered and saw, your pins and what you ticked off, your own dates, the widths of the three parts, whether you used the round button, and which process keeps the answers.
+It keeps a few small files in `~/.local/state/quarterdeck`: the last snapshot, what you answered and saw, your pins and what you marked as done, your own dates, the widths of the three parts, whether you used the round button, and which process keeps the answers.
 The folder is yours alone, and quarterdeck does not start when other users can write to it.
 
 ## Memory and CPU

@@ -1,33 +1,33 @@
-╭─ Việc theo từng mate ──────────── ✕ đóng ─╮
+╭─ Việc của từng mate ───────────── ✕ đóng ─╮
 │                                           │
 │ first mate · studio ─────── ● 2  ◆ 3  ✓ 3▐│
 │  đang làm                                ▐│
 │   ● Ghi chú phát hành            Bản beta▐│
 │   ● Tìm kiếm đơn                 Cửa hàng▐│
-│  đợi bạn                                 ▐│
-│   ◆ Ảnh nào mở đầu trang cử…  Corner Shop▐│
+│  chờ bạn                                 ▐│
+│   ◆ Chọn ảnh mở đầu trang c…  Corner Shop▐│
 │   ◆ Gửi Mia hợp đồng đã ký    Corner Shop▐│
-│   ◆ Gửi báo giá cho Dana?     đợi 35 phút▐│
+│   ◆ Gửi báo giá cho Dana?     chờ 35 phút▐│
 │  hôm nay                                 ▐│
 │   ✓ Trang thanh toán mới            12:49▐│
 │  tuần này                                ▐│
 │   ✓ Khôi phục thử từ kho mới           T4▐│
 │   ✓ Sửa lỗi đăng nhập                  T3▐│
-│   ○ đang đợi 2  ·  sắp làm 2             ▐│
+│   ○ đang chờ 2  ·  sắp làm 2             ▐│
 │                                          ▐│
 │ data · studio ────────────────── ◆ 2  ✓ 1▐│
-│  đợi bạn                                 ▐│
-│   ◆ Chuyển bản sao lưu sang…   đợi 19 giờ▐│
-│   ◆ Xoá ba database thử đã c…  đợi 2 ngày▐│
+│  chờ bạn                                 ▐│
+│   ◆ Chuyển sao lưu sang kho…   chờ 19 giờ▐│
+│   ◆ Xóa ba database thử đã c…  chờ 2 ngày▐│
 │  hôm nay                                 ▐│
 │   ✓ Backups                         12:09▐│
-│   ○ đang đợi 1                            │
+│   ○ đang chờ 1                            │
 │                                           │
 │ shop-api · studio ───────── ✕ 1  ◆ 1  ✓ 1 │
 │  kẹt                                      │
 │   ✕ Refunds              chờ bank · 2 giờ │
-│  đợi bạn                                  │
-│   ◆ Ai được dùng tìm kiếm đơn…  đợi 2 giờ │
+│  chờ bạn                                  │
+│   ◆ Chọn ai dùng tìm kiếm mới…  chờ 2 giờ │
 │                                           │
 │▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄  │
 │   ◆ Lịch       ✓ Sổ việc     ≡ 7 ngày     │

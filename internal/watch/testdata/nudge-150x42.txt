@@ -1,33 +1,33 @@
- quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                                                                      kiểm 14:17  14:19
+ quarterdeck   ◆ 7 chờ bạn   2 chưa đọc   ✕ 1 kẹt   việc khác ổn                                                                kiểm tra 14:17  14:19
  ╭─ /a Đội · /t Việc · /l Sổ việc · /n 7 ngày · /i Ghi chú của agent ─────────────── esc đóng ─╮    Trợ lý ──────────────────────────────────────────
  │                                                                                             │
  │ first mate · studio ───────────────────────────────────────────────────────── ● 2  ◆ 3  ✓ 3 │
  │  đang làm  ● Ghi chú phát hành                                                     Bản beta │
  │            ● Tìm kiếm đơn                                                          Cửa hàng │
- │  đợi bạn   ◆ Ảnh nào mở đầu trang cửa hàng?                                     Corner Shop │
+ │  chờ bạn   ◆ Chọn ảnh mở đầu trang cửa hàng?                                    Corner Shop │
  │            ◆ Gửi Mia hợp đồng đã ký                                             Corner Shop │
- │            ◆ Gửi báo giá cho Dana?                                              đợi 35 phút │
+ │            ◆ Gửi báo giá cho Dana?                                              chờ 35 phút │
  │  hôm nay   ✓ Trang thanh toán mới                                                     12:49 │
  │  tuần này  ✓ Khôi phục thử từ kho mới                                                    T4 │
  │            ✓ Sửa lỗi đăng nhập                                                           T3 │
- │            ○ đang đợi 2  ·  sắp làm 2                                                       │
+ │            ○ đang chờ 2  ·  sắp làm 2                                                       │
  │                                                                                             │
  │ data · studio ──────────────────────────────────────────────────────────────────── ◆ 2  ✓ 1 │
- │  đợi bạn   ◆ Chuyển bản sao lưu sang kho mới trên PROD?                          đợi 19 giờ │
- │            ◆ Xoá ba database thử đã cũ?                                          đợi 2 ngày │
+ │  chờ bạn   ◆ Chuyển sao lưu sang kho mới trên PROD?                              chờ 19 giờ │
+ │            ◆ Xóa ba database thử đã cũ?                                          chờ 2 ngày │
  │  hôm nay   ✓ Backups                                                                  12:09 │
- │            ○ đang đợi 1                                                                     │
+ │            ○ đang chờ 1                                                                     │
  │                                                                                             │
  │ shop-api · studio ─────────────────────────────────────────────────────────── ✕ 1  ◆ 1  ✓ 1 │
  │▎ kẹt       ✕ Refunds                                                       chờ bank · 2 giờ │
- │  đợi bạn   ◆ Ai được dùng tìm kiếm đơn hàng mới trước?                            đợi 2 giờ │                              ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │  chờ bạn   ◆ Chọn ai dùng tìm kiếm mới trước?                                     chờ 2 giờ │                              ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
  │  hôm nay   ✓ Order search: smaller index                                              12:48 │                                việc này kẹt ở đâu
  │                                                                                             │                                ↳ Refunds
  │ mobile · work ───────────────────────────────────────────────────────────────────────── ◆ 1 │                              ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
- │  đợi bạn   ◆ Khi nào bạn tải bản beta lên store?                                 đợi 3 ngày │    ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │  chờ bạn   ◆ Khi nào bạn tải bản beta lên store?                                 chờ 3 ngày │    ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
  │                                                                                             │      "Refunds" đang kẹt. chờ bank.
  │ laptop-2 ─────────────────────────────────────────────────────────────────────────────────  │    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
- │            ○ đang đợi 1                                                                     │
+ │            ○ đang chờ 1                                                                     │
  │                                                                                             │                            ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
  │                                                                                             │                              nhắc bạn ấy làm tiếp
  │                                                                                             │                              ↳ Refunds
@@ -36,7 +36,7 @@
  │                                                                                             │      y có   n không
  │                                                                                             │
  │                                                                                             │   ╭─ Hỏi về Refunds ───────────────────────────────╮
- │                                                                                             │   │ Việc này kẹt ở đâu? Nhắc bạn ấy làm tiếp       │
+ │                                                                                             │   │ Vì sao việc này kẹt? Nhắc mate làm tiếp        │
  │                                                                                             │   ╰────────────────────────────────────────────────╯
  ╰─────────────────────────────────────────────────────────────────────────────────────────────╯
  y có   n không   ↑ ↓ dòng   ⏎ một mate   ← → mục   / lệnh   ? phím   Esc quay lại

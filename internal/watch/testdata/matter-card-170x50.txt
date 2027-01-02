@@ -1,50 +1,50 @@
- quarterdeck   ◆ 9 câu đợi bạn   ○ 2 việc bạn tự làm   ✕ 1 kẹt                                                                                                      14:19
-                                           ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
+ quarterdeck   ◆ 9 câu hỏi chờ bạn   ○ 4 việc bạn tự làm   ✕ 1 kẹt                                                                                                  14:19
+                                           ▲ 1 reset hết hạn T6 25/12 05:59, còn 16 giờ · studio · đăng nhập: spare đã hết hạn, lab ~27/12
   Có câu hỏi                             │ ‹ ● Dana Cakes · Dana: “Bánh chanh đứng đầu nhé, khách hỏi nó nhiều nhất.”                                               Esc │
                                          │                                                                                                                              │
-  ≡ Tất cả                             9 │ ◆ first mate · đợi 35 phút                                                                                            1 / 10▐│
+  ≡ Tất cả câu hỏi                     9 │ ◆ first mate · trước 23:59 T7                                                                                         1 / 10▐│
                                          │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐│
   ◆ Dana Cakes                         2 │   Dana Cakes · Offer for Dana                                                                                               ▐│
   ◆ Corner Shop                        3 │   Gửi báo giá cho Dana?                                                                                                     ▐│
   ◆ Shop App                           1 │                                                                                                                             ▐│
   ◆ Norling                            1 │   Bối cảnh                                                                                                                  ▐│
-  ◆ Storage                            2 │   Dana có ba tiệm bánh và đang nhận đặt bánh qua điện thoại. Cô ấy muốn một trang để khách đặt và trả tiền, và đã có một    ▐│
-                                         │   báo giá của bên khác. Báo giá của mình là 1.900 USD, làm bốn tuần, dài hai trang.                                         ▐│
-  ● 2 mạch có tin mới                    │   Báo giá đi dưới tên bạn và chốt luôn mức giá.                                                                             ▐│
+  ◆ Storage                            2 │   Dana có ba tiệm bánh và đang nhận đặt bánh qua điện thoại. Chị ấy muốn một trang để khách đặt và trả tiền, và đã có một   ▐│
+                                         │   báo giá của bên khác. Báo giá của bạn là 1.900 USD, làm trong bốn tuần, dài hai trang.                                    ▐│
+  ● 2 chủ đề có tin mới                  │   Báo giá gửi đi dưới tên bạn và cố định mức giá.                                                                           ▐│
   ● 2 chưa đọc                           │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐│
-  ○ 3 mạch đang yên                      │                                                                                                                             ▐│
+  ○ 3 chủ đề không có tin                │                                                                                                                             ▐│
                                          │  1  Gửi báo giá ▸ Dana đọc 2 ngày ▸ Bắt đầu tuần 2                                                    ✓ Kịp trước cuối tuần ▐│
                                          │  2  Sửa ngày trong PDF ▸ Gửi báo giá ▸ Dana đọc 2 ngày ▸ Bắt đầu tuần 3                                      ▲ Trễ một tuần ▐│
                                          │  3  Bạn đọc PDF ▸ Gửi báo giá ▸ Dana đọc 2 ngày                                                       ○ Chưa gửi gì hôm nay ▐│
                                          │                                                                                                                             ▐│
                                          │ ▎ 1   Gửi                                                                                                         nên chọn  ▐│
                                          │ ▎     Agent gửi PDF cho Dana từ hộp thư của bạn trong một phút.                                                             ▐│
-                                         │ ▎     Được     Dana có báo giá trước khi quyết                                                                              ▐│
-                                         │ ▎     Mất      Giá và thời hạn bốn tuần coi như đã chốt                                                                     ▐│
-                                         │ ▎     Đổi lại  Gửi rồi không lấy lại được, chỉ gửi bản sửa                                                                  ▐│
+                                         │ ▎     Được      Dana có báo giá trước khi quyết định                                                                        ▐│
+                                         │ ▎     Mất       Bạn không đổi được giá và thời hạn bốn tuần nữa                                                             ▐│
+                                         │ ▎     Hoàn tác  Không hoàn tác được, bạn chỉ gửi thêm được bản sửa                                                          ▐│
                                          ┃                                                                                                                             ▐‹
                                          ┃   2   Lùi ngày bắt đầu                                                                                                      ▐‹
                                          ┃       Agent lùi ngày bắt đầu một tuần rồi cho bạn xem PDF mới.                                                              ▐‹
-                                         │       Được     Bạn đỡ gấp lúc bắt đầu                                                                                       ▐│
-                                         │       Mất      Có thể không kịp trước cuối tuần                                                                             ▐│
-                                         │       Đổi lại  Vẫn giữ PDF đầu tiên                                                                                         ▐│
+                                         │       Được      Bạn đỡ gấp lúc bắt đầu                                                                                      ▐│
+                                         │       Mất       Có thể không kịp trước cuối tuần                                                                            ▐│
+                                         │       Hoàn tác  Vẫn giữ PDF đầu tiên                                                                                        ▐│
                                          │                                                                                                                             ▐│
                                          │   3   Đọc trước                                                                                                             ▐│
                                          │       PDF mở ra ở đây, chưa gửi gì.                                                                                         ▐│
-                                         │       Được     Bạn đọc hết trước khi gửi                                                                                    ▐│
-                                         │       Mất      Việc này chờ tới khi bạn quay lại                                                                            ▐│
-                                         │       Đổi lại  Không có gì phải đổi lại                                                                                     ▐│
+                                         │       Được      Bạn đọc hết trước khi gửi                                                                                   ▐│
+                                         │       Mất       Việc này chờ tới khi bạn quay lại                                                                           ▐│
+                                         │       Hoàn tác  Không có gì cần hoàn tác                                                                                    ▐│
                                          │                                                                                                                             ▐│
                                          │ Vì sao nên chọn                                                                                                             ▐│
-                                         │ Báo giá trả lời đủ những gì Dana hỏi, và tới tay cô ấy kịp lúc.                                                              │
+                                         │ Báo giá trả lời đủ những gì Dana hỏi, và Dana nhận được kịp lúc.                                                             │
                                          │                                                                                                                              │
-                                         │ Nếu chưa quyết                                                                                                               │
-                                         │ Dana quyết trước cuối tuần. Không có báo giá của mình thì cô ấy chọn bên kia.                                                │
+                                         │ Nếu chưa chọn                                                                                                                │
+                                         │ Dana quyết định trước cuối tuần. Nếu không nhận được báo giá của bạn, chị ấy chọn bên kia.                                   │
                                          │                                                                                                                              │
                                          │                                                                                                              PgDn đọc tiếp ↓ │
                                          │ ╭─ Nhắn first mate ────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │
-                                         │ │ Lời của bạn tới thẳng first mate. Chưa chốt gì cả.                                                                       │ │
+                                         │ │ Tin của bạn gửi thẳng cho first mate. Bạn chưa quyết định gì.                                                            │ │
                                          │ ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │
-                                         │                                                                                           3 ghi chú của agent, không cần bạn │
+                                         │                                                                                    3 ghi chú của agent, bạn không cần làm gì │
 
-                                           1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím   Esc về mạch
+                                           1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím   Esc về chủ đề

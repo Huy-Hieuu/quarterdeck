@@ -1,11 +1,11 @@
- ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt    14:19
- ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
- ▲ login: spare đã hết, lab ~27/12
- Storage · Chuyển bản sao lưu sang kho mới
- trên PROD?
+ ◆ 7 chờ bạn   2 chưa đọc   ✕ 1 kẹt    14:19
+ ▲ 1 reset hết hạn T6 05:59 · studio
+ ▲ đăng nhập: spare đã hết hạn, lab ~27/12
+ Storage · Chuyển sao lưu sang kho mới trên
+ PROD?
  ───────────────────────────────────────────
 
-   w   Chưa hiểu, viết lại
+   w   Chưa hiểu: viết lại
 
 
                 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
@@ -27,12 +27,12 @@
  ● data đang trả lời ···                    ▐
                                             ▐
 
-  1 Chuyển   2 Chưa   /c Chốt
+  1 Chuyển   2 Chưa   /c Quyết định
  ┏━ Nhắn data ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
- ┃ Lời của bạn tới thẳng data. Chưa chốt…  ┃
+ ┃ Tin của bạn gửi thẳng cho data. Bạn…    ┃
  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- Kế tiếp: Storage · Xoá ba database thử… +7
-      Giữ rồi trượt, hoặc chạm một cái
+ Tiếp theo: Storage · Xóa ba database th… +7
+          Giữ rồi trượt, hoặc chạm
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘
