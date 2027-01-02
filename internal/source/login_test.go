@@ -51,8 +51,8 @@ func TestDatesOfTheLogins(t *testing.T) {
 		}
 		return p
 	}
-	table := "create table auth_credentials(id integer primary key, credential_type text, data text, updated_at integer);"
-	whole := db("whole.db", table+`insert into auth_credentials values
+	table := "create table auth_credentials(id integer primary key, credential_type text, data text, updated_at integer, provider text not null default 'anthropic');"
+	whole := db("whole.db", table+`insert into auth_credentials(id,credential_type,data,updated_at) values
 	 (1,'oauth','{"access":"never-shown","refresh":"never-shown","authorizedAt":1777777000000,"expires":1777800000000}',1777777000),
 	 (2,'oauth','sealed',1777777000), (3,'api_key','{"key":"never-shown"}',1777777000), (4,'oauth','{"authorizedAt":"soon"}',1777777000)`)
 	got := grants(context.Background(), whole, 10*time.Second)
@@ -95,6 +95,31 @@ func TestQuotaListsEveryLoginThatEnded(t *testing.T) {
 	}
 	if hidden := merge(omp, nil, QuotaOptions{Hide: []string{"old", "refused@example.com"}}); len(hidden) != 2 {
 		t.Errorf("hidden accounts are shown: %+v", hidden)
+	}
+}
+
+// omp keeps the logins of MCP tools in the same place. They are no accounts.
+func TestToolLoginsAreNoAccounts(t *testing.T) {
+	const tool = "mcp_oauth:profile:default:https://tools.example.com/mcp"
+	omp, err := parseOmp([]byte(`{"reports":[{"provider":"anthropic","metadata":{"email":"dana@example.com"},"limits":[]},{"provider":"` + tool + `","metadata":{},"limits":[]}],
+	 "disabledCredentials":[{"id":1,"provider":"` + tool + `","type":"oauth","disabledAtMs":1777777000000},{"id":2,"provider":"anthropic","type":"oauth","email":"old@example.com"}],
+	 "accountsWithoutUsage":[{"id":3,"provider":"` + tool + `","type":"oauth","usageAuthRejected":true}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := merge(omp, nil, QuotaOptions{}); len(got) != 2 || got[0].Name != "claude" || got[1].Name != "old" {
+		t.Errorf("%+v", got)
+	}
+	if _, err := exec.LookPath("sqlite3"); err != nil {
+		t.Skip("no sqlite3")
+	}
+	db := filepath.Join(t.TempDir(), "agent.db")
+	if out, err := exec.Command("sqlite3", db, `create table auth_credentials(id integer primary key, provider text, credential_type text, data text, updated_at integer);
+	 insert into auth_credentials values (1,'`+tool+`','oauth','{}',1777777000), (2,'anthropic','oauth','{}',1777777000)`).CombinedOutput(); err != nil {
+		t.Fatalf("%s %v", out, err)
+	}
+	if got := grants(context.Background(), db, 10*time.Second); len(got) != 1 || got[2].ID != 2 {
+		t.Errorf("%+v", got)
 	}
 }
 
