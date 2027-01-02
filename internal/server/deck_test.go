@@ -51,7 +51,12 @@ let news = 0;
 const more = async () => { news++; await fetch('/zz/more', {method: 'POST'}); await until('a new one', () => { list(); return $('.list [data-ask=new' + news + ']') || $('[data-fold=more]')?.textContent.includes(news); }); };
 const said = () => [...document.querySelectorAll('.them:not(.think)')].map(e => e.textContent);
 async function run() {
-  await until('the page', () => at() === 'a');
+  // The page opens with what to do now, five rows of a group, and the arrows walk them.
+  const rows = () => [...document.querySelectorAll('.fr')].map(e => e.dataset.row).join('');
+  await until('the page', () => $('.fr')); is('no card yet', at(), undefined); is('the first five', rows(), 'abcde'); is('and the count', $('.asks .rest').textContent, '1 more, press S to see them');
+  key('s'); is('all of them', rows(), 'abcdef'); key('Escape'); is('and back', rows(), 'abcde');
+  key('ArrowDown'); key('ArrowDown', document.activeElement); document.activeElement.click(); is('the second one', at(), 'b');
+  key('Escape'); is('Esc closes the card', at(), undefined); is('on its row', document.activeElement.dataset.row, 'b'); $('.fr').click(); is('the first one', at(), 'a');
   go('c'); type('.field textarea', 'half a thought'); key('Escape', $('.field textarea'));
   key('1'); is('after c', at(), 'd');
   await more(); is('new ones above, right after the answer', at(), 'd');

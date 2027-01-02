@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
+	"github.com/Huy-Hieuu/quarterdeck/internal/first"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/paint"
 	"github.com/Huy-Hieuu/quarterdeck/internal/say"
@@ -423,26 +424,9 @@ func (u *ui) downs() (out []downOf) {
 	if u.offline {
 		out = append(out, downOf{t("offline"), true})
 	}
-	for _, src := range u.snap.Sources {
-		if src.State != "down" {
-			continue
-		}
-		switch src.Name {
-		case "cards":
-			out = append(out, downOf{t("cardsBad"), false})
-		case "subjects":
-			out = append(out, downOf{t("subjectsBad"), false})
-		case "work file":
-			out = append(out, downOf{t("workBad"), false})
-		case "matters":
-			if why, since := u.mattersBad(); why != "" { // it is the home: this is said loud
-				if since != "" {
-					why += " · " + t("mOldSince", "t", since)
-				}
-				out = append(out, downOf{why, true})
-			}
-		default:
-			out = append(out, downOf{src.Name + " " + t("down"), true})
+	for i := range u.snap.Sources {
+		if text, hurt := first.Down(&u.snap.Sources[i], u.opt.Config.Matters.File, u.now().Unix(), u.words); text != "" {
+			out = append(out, downOf{text, hurt})
 		}
 	}
 	if k := u.opt.Config.Odd; k != "" {

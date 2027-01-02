@@ -50,11 +50,6 @@ func (u *ui) soon(a *model.Ask) int64 {
 	return 0
 }
 
-// covers reports a row of the work file that is only another word for a decision.
-func covers(a, row *model.Ask) bool {
-	return a.Question == row.Question || row.Waits != "" && slices.ContainsFunc(a.Options, func(o model.Option) bool { return strings.TrimSpace(o.Reply) == row.Waits })
-}
-
 // arrange puts the list in order: what is due within a day first, then project
 // by project, and last what is only there to be read. Only a move of the person
 // calls it.
@@ -225,7 +220,6 @@ func (u *ui) ways(a *model.Ask) {
 	if server.Stays(a, u.morning().Unix()) {
 		later.Detail = t("tooSoon")
 	}
-	a.Chore = true
 	a.Options = []model.Option{{Label: t("didIt"), Detail: t("didItWhy", "a", a.Agent), Reply: t("didReply")}, later}
 }
 

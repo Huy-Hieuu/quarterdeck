@@ -148,7 +148,7 @@ func TestOverview(t *testing.T) {
 			out, errs, ok := p.run("--demo", "--lang", lang)
 			clean(t, "overview", out)
 			rows := strings.Split(strings.TrimSuffix(out, "\n"), "\n")
-			if !ok || errs != "" || len(rows) > 28 { // up to three rows for each account
+			if !ok || errs != "" || len(rows) > 28 { // it fits on one screen
 				t.Errorf("%s %d: %d rows, ok %v, %s\n%s", lang, cols, len(rows), ok, errs, out)
 			}
 			for _, r := range rows {
@@ -156,8 +156,8 @@ func TestOverview(t *testing.T) {
 					t.Errorf("%s %d: a row of %d cells: %q", lang, cols, n, r)
 				}
 			}
-			for _, want := range map[string][]string{"en": {"5 waiting for you", "1 stuck", " 1 Storage · Switch the", "first mate", "8%", "2 resets, ", "login expired"},
-				"vi": {"5 chờ bạn", "1 kẹt", " 1 Storage · Chuyển sao lưu", "first mate", "8%", "2 reset, ", "đăng nhập đã hết hạn"}}[lang] {
+			for _, want := range map[string][]string{"en": {"Today, ", "▲ 1 reset expires Sun", "▲ login: spare has ended", "Decide now", " 1 Send the offer to Dana?", "1 more, run quarterdeck --all", "Do now", "✕ Check Refunds: waits for bank"},
+				"vi": {"Hôm nay, ", "▲ 1 reset hết hạn CN", "▲ đăng nhập: spare đã hết hạn", "Cần quyết định", " 1 Gửi báo giá cho Dana?", "còn 1, chạy quarterdeck --all", "Cần làm", "✕ Kiểm tra Refunds: chờ bank"}}[lang] {
 				if !strings.Contains(out, want) {
 					t.Errorf("%s %d: no %q in\n%s", lang, cols, want, out)
 				}
@@ -171,11 +171,11 @@ func TestOverview(t *testing.T) {
 
 func TestShow(t *testing.T) {
 	p := newPlace(t, nil)
-	out, _, ok := p.run("show", "1", "--demo")
+	out, _, ok := p.run("show", "2", "--demo")
 	if !ok || !strings.HasPrefix(out, "Storage · Backups\nSwitch the backups to the new storage on PROD?\n") || !strings.Contains(out, "\n    Recommended\n") || !strings.Contains(out, "\nhttps://git.example.com/data/pull/91\n") {
 		t.Errorf("ok %v\n%s", ok, out)
 	}
-	for args, want := range map[string]string{"show 99 --demo": "There is no question 99. 5 wait for you.", "show": "give the number", "show x": `"x" is not a number`,
+	for args, want := range map[string]string{"show 99 --demo": "There is no question 99. 7 wait for you.", "show": "give the number", "show x": `"x" is not a number`,
 		"fly": `unknown command "fly"`, "--fly": "not defined", "show 1 2": `unexpected argument "2"`, "watch --demo": "needs a terminal"} {
 		out, errs, ok := p.run(strings.Fields(args)...)
 		if ok || out != "" || !strings.Contains(errs, want) {
@@ -191,9 +191,11 @@ func TestShow(t *testing.T) {
 
 func TestEmptyFleet(t *testing.T) {
 	p := newPlace(t, map[string]any{"firstmate_homes": []string{}})
-	out, _, ok := p.run()
-	if !ok || !strings.Contains(out, "Nothing waits for you") || !strings.Contains(out, "No agents yet") || !strings.Contains(out, "No quota data yet") {
-		t.Errorf("ok %v\n%s", ok, out)
+	for args, want := range map[string]string{"": "No question waits for you", "--all": "No quota data yet"} {
+		out, _, ok := p.run(strings.Fields(args)...)
+		if !ok || !strings.Contains(out, want) || !strings.Contains(out, "No agents yet") {
+			t.Errorf("%q: ok %v\n%s", args, ok, out)
+		}
 	}
 }
 
@@ -205,7 +207,7 @@ func TestMissingConfigIsSaid(t *testing.T) {
 	}
 	p.write("other.json", `{"lang":"vi","firstmate_homes":[],"rex":{"off":true},"quota":{"off":true},"lavish":{"off":true}}`)
 	p.env = append(p.env, "QUARTERDECK_CONFIG="+filepath.Join(p.dir, "other.json"))
-	if out, _, ok := p.run(); !ok || !strings.Contains(out, "Không có gì chờ bạn") {
+	if out, _, ok := p.run(); !ok || !strings.Contains(out, "Không có câu hỏi nào chờ bạn") {
 		t.Errorf("ok %v\n%s", ok, out)
 	}
 }
@@ -254,7 +256,7 @@ func TestColourOnlyOnATerminal(t *testing.T) {
 	p := newPlace(t, nil)
 	for env, want := range map[string]bool{"A=1": true, "NO_COLOR=1": false, "TERM=dumb": false} {
 		s := terminal(t, 90, 30, append(p.env, env), "--demo")
-		s.see("grok", "status 0")
+		s.see("Refunds", "status 0")
 		s.back("0")
 		s.mu.Lock()
 		if got := s.vt.coloured; got != want {
@@ -271,7 +273,7 @@ func TestTheSnapshotOfAServerIsUsed(t *testing.T) {
 	p.fleet()
 	p.serve()
 	start := time.Now()
-	out, errs, ok := p.run()
+	out, errs, ok := p.run("--all")
 	if took := time.Since(start); !ok || took > 5*time.Second {
 		t.Errorf("%v, ok %v, %s", took, ok, errs)
 	}
@@ -286,11 +288,11 @@ func TestTheSnapshotOfAServerIsUsed(t *testing.T) {
 func TestASnapshotIsUsedOnlyWhileItIsNew(t *testing.T) {
 	p := newPlace(t, nil)
 	p.fleet()
-	if out, _, _ := p.run(); !strings.Contains(out, "2 waiting for you") {
+	if out, _, _ := p.run("--all"); !strings.Contains(out, "2 waiting for you") {
 		t.Fatalf("\n%s", out)
 	}
 	os.RemoveAll(filepath.Join(p.dir, "fleet/data"))
-	if out, _, _ := p.run(); !strings.Contains(out, "2 waiting for you") {
+	if out, _, _ := p.run("--all"); !strings.Contains(out, "2 waiting for you") {
 		t.Errorf("a call a moment later reads everything again:\n%s", out)
 	}
 	const file = ".local/state/quarterdeck/snapshot.json"
@@ -304,16 +306,16 @@ func TestASnapshotIsUsedOnlyWhileItIsNew(t *testing.T) {
 		p.write(file, string(b))
 	}
 	change(func(s *model.Snapshot) { s.Now -= 70 })
-	if out, _, _ := p.run(); !strings.Contains(out, "2 waiting for you") || !strings.Contains(out, "1 min ago") {
+	if out, _, _ := p.run("--all"); !strings.Contains(out, "2 waiting for you") || !strings.Contains(out, "1 min ago") {
 		t.Errorf("the age is missing:\n%s", out)
 	}
 	change(func(s *model.Snapshot) { s.Now -= 70 })
-	if out, _, _ := p.run(); !strings.Contains(out, "Nothing waits for you") {
+	if out, _, _ := p.run("--all"); !strings.Contains(out, "Nothing waits for you") {
 		t.Errorf("an old snapshot is still used:\n%s", out)
 	}
 	p.fleet()
 	change(func(s *model.Snapshot) { s.Config = "other" })
-	if out, _, _ := p.run(); !strings.Contains(out, "2 waiting for you") {
+	if out, _, _ := p.run("--all"); !strings.Contains(out, "2 waiting for you") {
 		t.Errorf("the snapshot of another config is used:\n%s", out)
 	}
 }

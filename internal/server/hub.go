@@ -12,6 +12,7 @@ import (
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
 	"github.com/Huy-Hieuu/quarterdeck/internal/deck"
+	"github.com/Huy-Hieuu/quarterdeck/internal/first"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/plan"
 	"github.com/Huy-Hieuu/quarterdeck/internal/say"
@@ -288,6 +289,7 @@ func (h *Hub) overlay(s *model.Snapshot) {
 		s.Away = h.state.Away
 	}
 	say.Fill(s)
+	s.First = first.Page(s, h.cfg.Matters.File, say.In(h.cfg.Lang))
 }
 
 // talk puts what was said about a decision on it.

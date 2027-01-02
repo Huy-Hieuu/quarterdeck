@@ -16,13 +16,14 @@ const CHEV = '<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="
 const FOLDS = ['more', 'old', 'loose', 'putOff']; // what is left is not for the person
 
 let N; // the last snapshot
-const S = {view: 'live', ask: null, insp: null, sheet: false, raw: {}, folds: {}, awayOpen: false, just: null, past: [], fresh: true, pv: -1, date: '', says: '', back: null,
+const S = {view: 'first', ask: null, insp: null, sheet: false, raw: {}, folds: {}, awayOpen: false, just: null, past: [], fresh: true, pv: -1, date: '', says: '', back: null,
   draft: {}, sent: {}, // what is typed, and the messages on their way, by decision
   list: false, seen: new Set(), // the other decisions are listed; the answers he has read
   trail: [], // where he was before, in the phone layout
   final: null, base: '', words: {}, // the decision whose last sentence is on the screen, and the sentences
   mine: {}, order: []}; // answers and undos of this page that a snapshot may not know yet; the decisions as they stood
 
+const home = new Set(['first', 'asks', 'do', 'past', 'live']); // the screens behind "Now"
 const dec = id => N.asks.find(a => a.id === id);
 const listed = () => [...N.asks.filter(a => !a.fold), ...FOLDS.flatMap(f => S.folds[f] ? N.asks.filter(a => a.fold === f) : [])]; // as they stand on the page
 const pending = () => listed().filter(isOpen);
@@ -71,21 +72,75 @@ function fromSeg(ag, s) {
   return {title: s.n || ag.name, agent: '', state: s.s, span: range, now: s.n ? '' : t('noName')};
 }
 
+/* the first page: what to decide, what to do and what is broken, each row in the
+   order and the words of the server */
+const rows = name => N.first[name].filter(r => { const a = r.ask && dec(r.ask); return !a || isOpen(a); }); // less what was answered here a moment ago
+const rowKey = r => r.ask || r.date || r.task || r.item && r.matter + '|' + r.item || r.text;
+const rowBy = key => [...N.first.asks, ...N.first.do, ...N.first.bad, ...N.first.past].find(r => rowKey(r) === key);
+const unfolds = r => r.item && !r.ask; // it has no card: all its words open under it
+function firstRow(r, name) {
+  const key = rowKey(r), past = name === 'past', o = unfolds(r) && S.whole === key, mark = name === 'bad' ? ic('bad') : `<i class="sg${r.do ? ' by' : ''}"></i>`;
+  const body = o && r.body && r.body !== r.text ? `<p>${esc(r.body)}</p>` : '', link = o && r.url ? `<a class="go" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${linkName({url: r.url, label: t('open')})}${OUT}</a>` : '';
+  return `<li><button class="fr" data-row="${esc(key)}"${unfolds(r) ? ` aria-expanded="${o}"` : ''}>${mark}<span>${esc(r.text)}${r.ref ? ` <small>${esc(r.ref)}</small>` : ''}</span>${r.day ? `<em>${esc(r.day)}</em>` : ''}</button>${past && (r.item || r.date) ? `<button class="shut" data-shut="${esc(key)}">${cap(t('close'))}</button>` : ''}${o ? `<div class="whole">${body}<div>${link}${past ? '' : `<button class="shut" data-shut="${esc(key)}">${t('dateDone')}</button>`}</div></div>` : ''}</li>`;
+}
+const GROUPS = {asks: ['firstAsks', 'firstNoAsk', 'S'], do: ['firstDo', 'firstNoDo', '.'], bad: ['firstBad', 'firstNoBad', 'A']};
+const press = (words, key) => esc(words).replace('\0', `<kbd>${key}</kbd>`);
+function first(most = S.whole && S.most || N.first.most) {
+  const group = name => {
+    const [head, none, key] = GROUPS[name], list = rows(name), rest = list.length - most;
+    return `<section class="${name}${list.length ? '' : ' none'}"><h2>${t(head)}</h2>${list.length ? `<ul>${list.slice(0, most).map(r => firstRow(r, name)).join('')}</ul>` : `<p>${ic('done')}${t(none)}</p>`}${rest > 0 ? `<button class="rest" data-v="${name === 'bad' ? 'fleet' : name}">${press(t('firstMore', {n: rest, k: '\0'}), key)}</button>` : ''}</section>`;
+  };
+  const past = rows('past').length, none = !N.agents.length && !N.asks.length && !N.tasks.length;
+  return `<div class="page home"><h1>${esc(t('firstTitle', {d: N.first.day}))}</h1>${N.first.soon.map(s => `<button class="near" data-v="quota">▲ ${esc(s)}</button>`).join('')}
+  ${none ? `<p class="sub"><b>${t('noFleet')}.</b> ${t('noFleetHint')}</p>` : ''}${group('asks')}${group('do')}${group('bad')}
+  ${past ? `<button class="passed" data-v="past"><i class="sg gone"></i><span>${t(past === 1 ? 'pastOne' : 'pastMany', {n: past})}</span><small>${press(t('press', {k: '\0'}), 'J')}</small></button>` : ''}${away()}</div>`;
+}
+// every row of one group; under the questions also the decisions that are folded
+function group(name) {
+  const list = rows(name), head = name === 'past' ? 'pastName' : GROUPS[name][0], none = name === 'past' ? 'pastNone' : GROUPS[name][1], short = twice();
+  return `<div class="page home${name === 'past' ? ' gone' : ''}"><button class="back" data-v="first">${BACK}${cap(t('goBack'))}</button><h1>${t(head)}<span class="mono">${list.length || ''}</span></h1>
+  ${list.length ? `<ul>${list.map(r => firstRow(r, name)).join('')}</ul>` : `<p class="sub">${t(none)}</p>`}${name === 'asks' ? `<div class="folded">${N.asks.filter(a => !a.fold && !isOpen(a)).map(a => row(a, short)).join('')}${folded(a => row(a, short))}</div>` : ''}</div>`;
+}
+// as many rows in each group as fit on the screen, and not fewer than three
+function fit() {
+  const high = () => phone() ? document.documentElement.scrollHeight > innerHeight : $('.page').scrollHeight > $('.page').clientHeight;
+  if (S.whole || S.awayOpen) return; // what he opened may be longer than the screen
+  for (S.most = N.first.most; S.most > 3 && high();) $('#view').innerHTML = first(--S.most);
+}
+function openRow(key) {
+  const r = rowBy(key); if (!r) return;
+  if (r.ask) return dec(r.ask) ? pick(r.ask) : undefined;
+  if (r.date) return go('dates');
+  if (!r.item) return r.task ? go('fleet', 'task|' + r.task) : go('week');
+  S.whole = S.whole === key ? null : key; keep(); focusRow(key);
+}
+const focusRow = key => $$('[data-row]').find(e => e.dataset.row === key)?.focus({preventScroll: true});
+// a thing to do is done, or a row whose day has passed is not needed any more
+async function shut(key) {
+  const r = rowBy(key); if (!r) return;
+  if (r.date) return endDate(r.date);
+  if (!r.item) return openRow(key); // a question ends with an answer
+  const at = {id: r.matter, key: r.item}, done = await post('tick', at);
+  if (!done || done.err) return toast(done?.err || t('err').net);
+  took(t('dateDone') + ': ' + r.text, () => post('tick', {...at, event: 'drop'}));
+}
+
 /* live: the open decision in the middle, and nothing presses on it */
 function live() {
   const n = waiting(), c = cur(), stuck = N.tasks.filter(k => k.state === 'bad'), near = ending(N.accounts, N.now);
-  return `<div class="live${c ? '' : ' free'}">
+  return `<div class="live">
   <div class="status">
+    <button data-v="first">${BACK}<span>${cap(t('goBack'))}</span></button>
     ${n ? `<span>${ic('you')}<span><b class="s-you">${n}</b> ${t('waitYou')}</span></span>` : ''}
     ${stuck.length ? `<button data-stuck>${ic('bad')}<span><b class="s-bad">${stuck.length}</b> ${t('stuck')}</span></button>` : ''}
     ${N.agents.length ? `<span class="ok">${t(N.rest)}</span>` : ''}
   </div>
   ${near ? `<button class="ending" data-v="quota">${esc(near)}</button>` : ''}
-  <div class="chat">${c ? `<div class="stick"><button data-top>${project(c)} · ${esc(c.q)}</button></div>` : ''}<div class="col">${away()}${c ? card(c) : calm()}</div></div>
-  <div class="dock"><div class="col">${c ? dock(c) : ''}${others(c)}</div></div>
+  <div class="chat"><div class="stick"><button data-top>${project(c)} · ${esc(c.q)}</button></div><div class="col">${card(c)}</div></div>
+  <div class="dock"><div class="col">${dock(c)}${others(c)}</div></div>
   <aside class="slim">${side(N, ic)}</aside></div>`;
 }
-const waiting = () => N.asks.filter(a => (!a.fold || a.fold === 'more') && isOpen(a)).length;
+const waiting = () => rows('asks').length;
 
 /* the team: what every agent did in the last hours */
 function fleet() {
@@ -155,21 +210,20 @@ function row(a, short) {
   return `<button class="ask row" data-ask="${esc(a.id)}" data-ref="ask|${esc(a.id)}" title="${esc(a.q)}">${v ? ic('bad') : ''}<span>${v ? t('failed') + ': ' : ''}${project(a)} · ${esc(short(a))}</span>${talked}${news(a) ? '<i class="dot"></i>' : ''}${a.mins >= 5 ? `<span class="mono">${t('min', {n: a.mins})}</span>` : ''}</button>`;
 }
 const messages = n => t('messages')[n === 1 ? 0 : 1].replace('{n}', n);
-function calm() {
-  if (!N.agents.length) return `<div class="calm"><h2>${t('noFleet')}</h2><p>${t('noFleetHint')}</p></div>`;
-  const next = N.tasks.filter(k => k.until > N.now).sort((a, b) => a.until - b.until).slice(0, 5);
-  return `<div class="calm">${ic('done')}<h2>${t('calm')}</h2>${next.map(k => `<button class="nx" data-ref="task|${esc(k.id)}"><span class="mono">${esc(when(k.until, N.now))}</span><b>${esc(k.name)}</b></button>`).join('')}</div>`;
-}
 // The next decision in one quiet line; an answer that came for another one goes
 // first. The rest is a list that opens above it.
 function others(c) {
   const list = pending().filter(a => a !== c), all = pending(), i = all.indexOf(c), next = list.find(news) || [...all.slice(i + 1), ...all.slice(0, Math.max(i, 0))][0];
   const more = N.asks.some(a => a !== c && a !== next && a.fold !== 'closed'), rest = N.asks.filter(a => a.fold === 'note').length;
   if (!next && !more) return '';
-  return `${S.list || !c ? `<div class="list" id="list">${queue(c)}</div>` : ''}<div class="next">${next ? `<button data-ask="${esc(next.id)}" data-ref="ask|${esc(next.id)}">${news(next) ? `<b class="new">${esc(t('hasAnswered', {n: next.agent}))}</b> · ` : `${t('queue')}: `}${project(next)} · ${esc(next.q)}</button>` : ''}${more && c ? `${rest && !S.list ? `<button class="rest" data-list="note">${t(rest === 1 ? 'noteOne' : 'noteMany', {n: rest})}</button>` : ''}<button class="all" data-list aria-expanded="${S.list}" aria-label="${t('decisions')}">${list.length > 1 ? '+' + (list.length - 1) : ''}${CHEV}</button>` : ''}</div>`;
+  return `${S.list ? `<div class="list" id="list">${queue(c)}</div>` : ''}<div class="next">${next ? `<button data-ask="${esc(next.id)}" data-ref="ask|${esc(next.id)}">${news(next) ? `<b class="new">${esc(t('hasAnswered', {n: next.agent}))}</b> · ` : `${t('queue')}: `}${project(next)} · ${esc(next.q)}</button>` : ''}${more ? `${rest && !S.list ? `<button class="rest" data-list="note">${t(rest === 1 ? 'noteOne' : 'noteMany', {n: rest})}</button>` : ''}<button class="all" data-list aria-expanded="${S.list}" aria-label="${t('decisions')}">${list.length > 1 ? '+' + (list.length - 1) : ''}${CHEV}</button>` : ''}</div>`;
 }
 function queue(c) {
-  const short = twice(), one = a => a === c ? '' : row(a, short); let h = N.asks.filter(a => !a.fold).map(one).join('');
+  const short = twice(), one = a => a === c ? '' : row(a, short);
+  return N.asks.filter(a => !a.fold).map(one).join('') + folded(one);
+}
+function folded(one) {
+  let h = '';
   for (const f of FOLDS) {
     const g = N.asks.filter(a => a.fold === f); if (!g.length) continue;
     const o = !!S.folds[f];
@@ -189,7 +243,7 @@ function card(a) {
   return `<article class="ask open${S.fresh ? ' in' : ''}" data-ask="${esc(a.id)}" tabindex="-1" aria-label="${esc(a.q)}">
   <p class="whose">${ic('you')}<b>${esc(a.agent)}</b><span>${a.since ? t('waitsAge', {t: span(N.now - a.since)}) : ''}</span>${all.length > 1 ? `<span class="mono">${all.indexOf(a) + 1} / ${all.length}</span>` : ''}</p>
   <div class="opens"><p class="about">${project(a)}${a.name && a.name !== a.project ? ` · ${esc(a.name)}` : ''}</p><h2>${brk(a.q)}</h2>
-  ${a.body ? `<p class="what body">${esc(a.body)}</p>` : ''}${a.by ? `<p class="what due">${t('answerBy')} ${esc(a.by)}</p>` : ''}${a.what ? `<p class="what">${brk(a.what)}</p>` : ''}${a.waits ? `<p class="what"><b>${t('onHold')}:</b> ${esc(a.waits)}</p>` : ''}
+  ${a.body ? `<p class="what body">${esc(a.body)}</p>` : ''}${a.by ? `<p class="what due">${t('answerBy')} ${esc(a.by.replace(/^(trước|before|by)\s+/i, ''))}</p>` : ''}${a.what ? `<p class="what">${brk(a.what)}</p>` : ''}${a.waits ? `<p class="what"><b>${t('onHold')}:</b> ${esc(a.waits)}</p>` : ''}
   ${a.due > N.now ? `<p class="what due">${t('answerBy')} ${esc(when(a.due, N.now))}</p>` : ''}
   ${links.length || a.raw ? `<div class="goes">${links.map(l => `<a class="go" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${linkName({url: l.url, label: /^[#\w.-]{1,40}$/.test(l.label) || l.label.length < 30 ? l.label : t('open')})}${OUT}</a>`).join('')}${a.raw ? `<button class="go" data-raw>${S.raw[a.id] ? t('hideRecord') : t('record')}</button>` : ''}</div>` : ''}
   ${S.raw[a.id] ? `<pre class="raw">${esc(a.raw)}${a.cut ? `\n[${t('cutText')}]` : ''}</pre>` : ''}</div>
@@ -235,7 +289,7 @@ function talkOf(a) {
 const chips = a => (a.chips || t('chips')).filter(q => !talkOf(a).some(x => x.q === q)).slice(0, talkOf(a).length ? 0 : 3).map(q => `<button data-chip="${esc(q)}">${esc(q)}</button>`).join('');
 
 /* the talk: words in the box are a message, never an answer */
-const box = () => phone() ? document.scrollingElement : $('.chat');
+const box = () => phone() ? document.scrollingElement : $('.chat,.page');
 const atEnd = () => { const b = box(); return b && b.scrollHeight - b.scrollTop - b.clientHeight < 60; };
 const toEnd = () => { const b = box(); if (b) b.scrollTop = b.scrollHeight; };
 // The question stays in sight while the talk is long, and so do the choices.
@@ -387,10 +441,10 @@ function week() {
 
 let online = true;
 function chrome() {
-  $('.tabs').innerHTML = [['live', t('now')], ['fleet', t('fleet')], ['dates', t('dates')], ['quota', 'Quota'], ['week', t('week')]].map(([v, l]) => `<button role="tab" data-v="${v}" aria-selected="${v === S.view}">${l}</button>`).join('');
+  $('.tabs').innerHTML = [['first', t('now')], ['fleet', t('fleet')], ['dates', t('dates')], ['quota', 'Quota'], ['week', t('week')]].map(([v, l]) => `<button role="tab" data-v="${v}" aria-selected="${v === S.view || v === 'first' && home.has(S.view)}">${l}</button>`).join('');
   $('.tabs').setAttribute('aria-label', t('screens')); $('#theme').title = t('theme'); $('#theme').setAttribute('aria-label', t('theme'));
   const bad = online ? (N?.sources || []).filter(s => s.state === 'down') : [], d = $('#down');
-  d.hidden = online && !bad.length;
+  d.hidden = online && (!bad.length || S.view === 'first'); // the first page says it itself
   d.innerHTML = online ? bad.length ? `${ic('bad')}<span>${esc(bad.map(s => s.name).join(', '))}: ${t('down')}</span>` : '' : `${ic('bad')}<span>${t('offline')}${N ? ' ' + t('since', {t: hm(N.now)}) : ''}</span>`;
   d.title = bad.map(s => `${s.name}: ${s.note || ''}`).join('\n');
   syncRing();
@@ -399,15 +453,16 @@ function chrome() {
 }
 function render() {
   if (!N) return;
-  const v = $('#view'), c = cur(); if (S.view === 'closely' && !c) S.view = 'live'; S.ask = c ? c.id : null; S.order = pending().map(a => a.id);
+  const v = $('#view'), c = cur(); if ((S.view === 'closely' || S.view === 'live') && !c) S.view = 'first'; S.ask = c ? c.id : null; S.order = pending().map(a => a.id);
   if (S.final !== S.ask) S.final = null, S.base = '';
   preview.on = S.pv;
-  v.innerHTML = {live, fleet, quota, week, dates: () => dates(N.plan?.dates || [], N.now, S.date, S.says), tasks: () => tasks(N, ic), closely: () => closely(c, N)}[S.view](); chrome();
+  v.innerHTML = {first: () => first(), asks: () => group('asks'), do: () => group('do'), past: () => group('past'), live, fleet, quota, week, dates: () => dates(N.plan?.dates || [], N.now, S.date, S.says), tasks: () => tasks(N, ic), closely: () => closely(c, N)}[S.view](); chrome();
   const fresh = S.fresh; over.ref = over.ask = undefined; S.just = null; S.fresh = false;
   if (S.view === 'live') {
     const el = $('.words'); if (el) size(el);
     if (fresh) place(); far(); read();
   } else if (S.view === 'fleet') { wires(); inspect(S.insp); }
+  else if (S.view === 'first') fit();
 }
 // A talk opens at its last words, a new decision at its question.
 function place() { const c = cur(), b = box(); if (!b) return; if (c && talkOf(c).length) toEnd(); else b.scrollTop = 0; }
@@ -415,13 +470,18 @@ function place() { const c = cur(), b = box(); if (!b) return; if (c && talkOf(c
 function reopen(a) { if (!a) return; delete a.answer; if (a.fold === 'answered') delete a.fold; }
 /* a new snapshot must not disturb what the person is doing */
 function update(s) {
-  const first = !N, before = N; N = s;
+  const start = !N, before = N; N = s;
+  // The rows of the work file that wait are decisions like the others here, and
+  // all of them stand in the order of the first page.
+  const at = new Map([...s.first.asks, ...s.first.do, ...s.first.past].filter(r => r.ask).map((r, i) => [r.ask, i]));
+  for (const {ask} of s.plan?.work || []) if (ask && at.has(ask.id)) s.asks.push(ask.chore ? {...ask, opts: [{l: t('didIt'), d: t('didItWhy', {a: ask.agent}), reply: t('didReply')}]} : ask);
+  s.asks.sort((a, b) => (at.get(a.id) ?? 1e9) - (at.get(b.id) ?? 1e9));
   // What was done here a moment ago wins over a snapshot from before it.
   for (const [id, m] of Object.entries(S.mine)) {
     const a = dec(id); if (!a || s.now > m.at || a.rev !== m.rev) delete S.mine[id];
     else if (m.answer) { a.answer ||= m.answer; if (m.answer.kind) a.fold = 'answered'; } else reopen(a);
   }
-  if (first) return render(), hash();
+  if (start) return render(), hash();
   const open = S.ask && dec(S.ask);
   if (!open || !isOpen(open)) { // answered somewhere else, or gone
     S.ask = beside(S.order, S.ask); if (S.view === 'closely') S.view = 'live';
@@ -433,7 +493,7 @@ function update(s) {
   if (moved.some(a => a.id === S.ask)) last = Date.now();
   if (moved.some(a => a.answer?.state === 'pending' || a.id === S.final)) toast(t('err').stale);
   if (moved.some(a => a.id === S.final)) S.final = null;
-  const f = document.activeElement, dated = f?.matches?.('.add input'), typing = f?.matches?.('.words') && f.id, sel = (typing || dated) && [f.selectionStart, f.selectionEnd], ref = f?.dataset?.ref, card = f?.classList.contains('open');
+  const f = document.activeElement, dated = f?.matches?.('.add input'), typing = f?.matches?.('.words') && f.id, sel = (typing || dated) && [f.selectionStart, f.selectionEnd], ref = f?.dataset?.ref, held = f?.dataset?.row, card = f?.classList.contains('open');
   const chat = box()?.scrollTop, end = S.view === 'live' && atEnd(), page = $('.page')?.scrollTop, raw = $('.raw')?.scrollTop, low = $('.words')?.scrollTop, id = open && isOpen(open) ? S.ask : null, hover = over.ref;
   render();
   const same = S.ask === id;
@@ -443,6 +503,7 @@ function update(s) {
   if (typing && same && $('#' + typing)) { const e = $('#' + typing); e.focus({preventScroll: true}); e.setSelectionRange(...sel); e.scrollTop = low; }
   else if (dated) { const e = $('.add input'); e.focus({preventScroll: true}); e.setSelectionRange(...sel); }
   else if (card || typing) ready();
+  else if (held) focusRow(held);
   else if (ref) $$('[data-ref]').find(e => e.dataset.ref === ref)?.focus({preventScroll: true});
   if (S.view === 'fleet') { if (hover) { over.ref = hover; inspect(hover); } wires(); }
 }
@@ -552,7 +613,7 @@ function before() {
 function back() {
   if (S.view === 'live' && S.final) return endFinal();
   if (S.view === 'fleet' && S.insp) { S.insp = null; return sheet(); }
-  const i = before(), s = S.trail[i] || {view: 'live', ask: S.ask, y: 0};
+  const i = before(), s = S.trail[i] || {view: 'first', ask: S.ask, y: 0};
   S.trail = S.trail.slice(0, Math.max(0, i));
   Object.assign(S, {view: s.view, ask: s.ask || S.ask, final: s.final && S.words[s.final] != null ? s.final : null, base: s.base || '', pv: -1, insp: null, sheet: false, fresh: false});
   render(); scrollTo(0, s.y);
@@ -560,19 +621,19 @@ function back() {
 ring(() => {
   const open = v => () => go(v), p = N ? pending() : [], c = N && cur();
   return [
-    {icon: BACK, word: cap(t('goBack')), name: cap(t('goBack')), off: !N || S.view === 'live' && !S.final && !S.insp && before() < 0, run: back},
+    {icon: BACK, word: cap(t('goBack')), name: cap(t('goBack')), off: !N || S.view === 'first' && before() < 0, run: back},
     {icon: RUNS, word: t('ringTasks'), name: t('ringTasksLong'), off: !N || S.view === 'tasks', run: open('tasks')},
     {icon: READ, word: t('ringRead'), name: t('ringReadLong'), off: !c || S.view === 'closely', run: open('closely')},
     {icon: LEFT, word: t('quotaName'), name: t('quotaName'), off: !N || S.view === 'quota', run: open('quota')},
     {icon: LOAD, word: cap(t('reload')), name: cap(t('reload')), off: !online, run: async () => toast(await post('reload') ? cap(t('reloading')) : t('err').net, false, 2)},
-    {icon: NEXT, word: t('ringNext'), name: t('ringNextLong'), off: p.length < 2, run: () => pick(p[(p.indexOf(c) + 1) % p.length].id)}];
+    {icon: NEXT, word: t('ringNext'), name: t('ringNextLong'), off: p.length < (S.view === 'live' ? 2 : 1), run: () => pick(S.view === 'live' ? p[(p.indexOf(c) + 1) % p.length].id : c.id)}];
 });
 
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || !N) return;
   const d = b.dataset;
   if (d.v) go(d.v);
-  else if (d.mode) { Object.assign(S, {ask: null, insp: null, sheet: false, final: null, draft: {}, words: {}, sent: {}, mine: {}, past: [], awayOpen: false, folds: {}}); $('#toast').hidden = true; await post('demo', {event: d.mode}); go('live'); }
+  else if (d.mode) { Object.assign(S, {ask: null, insp: null, sheet: false, final: null, draft: {}, words: {}, sent: {}, mine: {}, past: [], awayOpen: false, folds: {}}); $('#toast').hidden = true; await post('demo', {event: d.mode}); go('first'); }
   else if (b.id === 'theme') theme();
   else if (b.id === 'down') go('week');
   else if (d.opt) choose(+d.opt);
@@ -580,6 +641,8 @@ document.addEventListener('click', async e => {
   else if ('list' in d) { if (d.list) { S.folds[d.list] = !S.list || !S.folds[d.list]; S.list = S.folds[d.list]; } else S.list = !S.list; keep(); }
   else if ('top' in d) box().scrollTo({top: 0, behavior: 'smooth'});
   else if ('ends' in d) endDate(d.ends);
+  else if (d.row) openRow(d.row);
+  else if (d.shut) shut(d.shut);
   else if (d.chip) tell(cur(), d.chip);
   else if ('again' in d) again(d.again);
   else if (d.way) wayOut(d.way);
@@ -605,6 +668,16 @@ document.addEventListener('click', async e => {
 // draw again, and stay where he reads
 function keep() { const y = box()?.scrollTop; render(); if (y != null && box()) box().scrollTop = y; far(); }
 function sheet() { S.sheet = !!S.insp; $('.fleet')?.classList.toggle('sheet', S.sheet); over.ref = undefined; inspect(S.insp); }
+// the card closes, and its row is there again
+function leave() { const id = S.ask; go('first'); focusRow(id); }
+// The arrows walk the rows of a page, and the space bar closes one whose day has passed.
+function onRows(e, k) {
+  const list = $$('.fr'), i = list.indexOf(document.activeElement), by = {arrowdown: 1, arrowup: -1}[k];
+  if (k === 'j') return go('past');
+  if (k === 'escape') return S.view === 'first' ? undefined : go('first');
+  if (by && list.length) { e.preventDefault(); list[i < 0 ? by > 0 ? 0 : list.length - 1 : Math.min(Math.max(i + by, 0), list.length - 1)].focus(); }
+  else if (k === ' ' && S.view === 'past' && i >= 0) { e.preventDefault(); shut(list[i].dataset.row); }
+}
 const over = e => {
   if (N && S.view === 'live') { const o = e.target.closest?.('.opt'); if (o) preview(+o.dataset.opt); else if (!e.target.closest?.('.pic,.flows')) preview(S.pv); }
   if (!N || S.view !== 'fleet' || phone()) return;
@@ -632,14 +705,14 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat && !/^Arrow/.test(e.key)) return;
-  const k = e.key.toLowerCase(), v = {b: 'live', a: 'fleet', d: 'dates', q: 'quota', n: 'week'}[k];
+  const k = e.key.toLowerCase(), v = {b: 'first', s: 'asks', '.': 'do', a: 'fleet', d: 'dates', q: 'quota', n: 'week'}[k];
   if (v) return go(v);
   if (k === 't') return theme();
   if (k === 'z') return undo();
   if (k === '+' || k === '=') { e.preventDefault(); go('dates'); return $('.add input').focus(); }
   if (S.view === 'fleet' && k === 'escape') { S.insp = null; sheet(); }
-  if (S.view !== 'live') return;
-  if (k === 'escape') { if (S.final) return endFinal(); if (S.list) { S.list = false; keep(); } }
+  if (S.view !== 'live') return onRows(e, k);
+  if (k === 'escape') { if (S.final) return endFinal(); if (!S.list) return leave(); S.list = false; keep(); }
   const p = pending(); if (!p.length) return;
   const mv = {arrowdown: 1, j: 1, arrowup: -1, k: -1}[k];
   if (mv) { e.preventDefault(); const i = p.indexOf(cur()); pick(p[(i + mv + p.length) % p.length].id); }
@@ -651,7 +724,9 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('resize', () => {
   if (!N) return;
-  if (!phone()) { S.trail = []; if (S.view === 'tasks' || S.view === 'closely') go('live'); } // they are screens of the phone layout
+  if (S.view === 'first' && (!phone() || innerWidth !== S.wide)) render(); // the bar of a phone comes and goes while he scrolls
+  S.wide = innerWidth;
+  if (!phone()) { S.trail = []; if (S.view === 'tasks' || S.view === 'closely') go('first'); } // they are screens of the phone layout
   if (S.view === 'fleet') wires();
 });
 document.addEventListener('scroll', far, true);

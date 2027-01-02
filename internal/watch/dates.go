@@ -4,6 +4,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Huy-Hieuu/quarterdeck/internal/first"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/plan"
 	"github.com/Huy-Hieuu/quarterdeck/internal/server"
@@ -12,8 +13,6 @@ import (
 const (
 	interruptBefore = 2 * time.Hour // a decision that is due this soon rings
 	interruptFor    = 12 * time.Second
-	dueBefore       = 15 * 60 // seconds before a date with a time its card opens
-	dueHour         = 9       // the hour at which a date without one is due
 )
 
 // remind turns the dates of the person whose time has come into cards. Such a
@@ -29,14 +28,7 @@ func (u *ui) remind() {
 	list := u.dates()
 	for i := range list {
 		d := &list[i]
-		if d.When == 0 || !d.Yours || d.Tentative {
-			continue
-		}
-		from := d.When - dueBefore
-		if !d.Timed {
-			from = time.Unix(d.When, 0).Add(dueHour * time.Hour).Unix()
-		}
-		if now.Unix() < from {
+		if !first.Came(d, now) {
 			continue
 		}
 		id := "date/" + d.ID + "/" + num(int(d.When))

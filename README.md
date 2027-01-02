@@ -5,7 +5,7 @@ Type one command, read the state, go on with your work.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/terminal-light.png">
-  <img src="docs/terminal-dark.png" alt="A terminal: quarterdeck prints eight decisions, one stuck task, five agents and the quota of four accounts, then quarterdeck show 1 prints the first decision with its options">
+  <img src="docs/terminal-dark.png" alt="A terminal: quarterdeck prints five questions to decide now, three things to do now and what is broken, then quarterdeck show 1 prints the first question with its options">
 </picture>
 
 It answers three things at a glance: what waits for you, what is stuck, and what the rest is doing.
@@ -30,7 +30,7 @@ For your own fleet, write a [config](#config) and type `quarterdeck`.
 
 | Command | Does |
 | --- | --- |
-| `quarterdeck` | prints the overview and ends |
+| `quarterdeck` | prints the first page and ends: what to decide, what to do and what is broken |
 | `quarterdeck show 2` | prints decision 2 in full: what it is, the options, the recommendation, the link |
 | `quarterdeck watch` | the live view, where you can answer |
 | `quarterdeck serve` | the [web page](#on-the-web-page) |
@@ -40,11 +40,14 @@ For your own fleet, write a [config](#config) and type `quarterdeck`.
 | `quarterdeck rules` | the [writing rules](#writing-rules) for all text on the screen, `--json` with the limits |
 | `quarterdeck help` | all commands and flags |
 
-The overview is short: a long list ends with "+N more", and `--all` prints every row.
+The live view and the web page open with the same page, with the same rows in the same order.
+Each group shows at most five rows and says how many more there are.
+What has a day stands first, and what has passed its day is only a count.
+`--all` prints every row, and after them the agents and the quota.
 `--json` gives the same data to a script.
 In a pipe there is no color and no control code, and `NO_COLOR` turns the color off everywhere.
 
-While `serve` or `watch` runs, the overview takes its fresh data and prints in about 13 ms.
+While `serve` or `watch` runs, the command takes its fresh data and prints in about 13 ms.
 Without them it prints data that is up to two minutes old, and says how old it is.
 When there is none, it reads the sources first, which can take a few seconds, and a progress line says what it waits for.
 
@@ -262,13 +265,22 @@ Open <http://127.0.0.1:4180/>.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/deck-light.png">
-  <img src="docs/deck-dark.png" alt="The page: a decision as a chat in the middle with lanes that compare the choices, and team, quota and dates small on the right">
+  <img src="docs/deck-dark.png" alt="The page: under today's date five questions to decide now, one line each, then three things to do now with their dates, then what is broken, and a line that says how many rows have passed their day">
 </picture>
 
-- **Now** is the same chat as in the live view: one decision, what each choice leads to, and your talk with the agent that asks.
+- **Now** is the same first page as in the live view and in the terminal.
+  A click on a question opens its card, and a click on something to do shows all its words, with a button that says it is done.
+  Rows that have passed their day stay on a page of their own until you close each one.
+- **A card** is the same chat as in the live view: one decision, what each choice leads to, and your talk with the agent that asks.
   Press a number to pick a choice, and the short reply is on your clipboard, ready to paste.
   Pointing at a choice lights its lane, and a click on a lane only looks.
   The other decisions are one line at the bottom that opens as a list.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/chat-light.png">
+  <img src="docs/chat-dark.png" alt="A card on the web page: the question, lanes that compare the choices, a box to write to the agent, and team, quota and dates small on the right">
+</picture>
+
 - **Team** has a time line with one lane per agent.
   Grey is past work, red is time lost to a block, amber is time spent waiting for you.
 - **Quota** shows what is left of the session (5 hours) and of the week per account, when each is full again, and how many saved resets you have and when they end.
@@ -278,6 +290,7 @@ Open <http://127.0.0.1:4180/>.
   The month with its days and the events of your own calendar are in the terminal only.
 - **7 days** shows whether the work is split evenly and which errors keep coming back.
 - **The strip** at `/strip` is the same news in a narrow column for the side of your screen.
+  When the decisions do not fit, it shows the first five of the first page and counts the rest.
 
 <p align="center">
   <picture>
@@ -290,7 +303,11 @@ Open <http://127.0.0.1:4180/>.
 | --- | --- |
 | `1` to `9` | pick an option |
 | `z` | undo |
-| `j` `k` or the arrows | next, previous decision |
+| `j` `k` or the arrows | on a card: next, previous decision |
+| the arrows, `Enter` | on the other pages: walk the rows, open one |
+| `s` `.` `j` | on the first page: all questions, everything to do, what has passed its day |
+| `Space` | close a row that has passed its day |
+| `Esc` | back to the first page |
 | `/` | write to the agent, nothing is decided |
 | `c` | decide in your own words |
 | `x` `w` | skip, have the card written again |
@@ -1043,7 +1060,7 @@ Memory is the resident size from `ps` at the end.
 The terminal of `watch` was in front with a working agent on the screen, so its mark was breathing.
 Behind another window it draws nothing until something changes.
 
-The overview takes 13 ms next to a running `serve` or with a recent snapshot (median of 50 and of 20 runs).
+`quarterdeck` takes 13 ms next to a running `serve` or with a recent snapshot (median of 50 and of 20 runs).
 Without any snapshot it took 4.6 to 5.7 seconds in three runs, nearly all of it waiting for the quota and Rex commands.
 You can check your own numbers: a running `serve` tells its CPU seconds on `/api/health`.
 

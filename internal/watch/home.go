@@ -2,14 +2,12 @@ package watch
 
 import (
 	"cmp"
-	"regexp"
 	"slices"
 	"strings"
 	"time"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
 	"github.com/Huy-Hieuu/quarterdeck/internal/first"
-	"github.com/Huy-Hieuu/quarterdeck/internal/say"
 )
 
 // The first page answers three questions on one screen: what the person must
@@ -19,7 +17,6 @@ import (
 const (
 	homeFirst = "!" // the first page
 	homePast  = "<" // what waits for a day or an event that is over
-	firstMost = 5   // rows of a group on the first page
 	firstWide = 92  // cells of that page: the date stays near its words
 )
 
@@ -38,28 +35,7 @@ func (u *ui) alone() bool { return u.onFirst() || u.view == "matter" && u.matter
 // place is where a stop stands in the order of the first page. What was read
 // of its words is kept for a minute.
 func (u *ui) place(s stop) first.Place {
-	x := first.Thing{}
-	if s.m != nil {
-		x.Where = s.m.Title + " \n " + s.m.Group
-	}
-	if a := s.ask; a != nil {
-		x.Text, x.Due, x.Until, x.At = a.Question, a.By, a.Due, a.Since
-		if s.m == nil {
-			x.Where = a.Project
-		}
-		if d := u.dueOf(a); d != nil { // a date that came
-			x.Until = d.When
-			if !d.Timed {
-				x.Until = time.Unix(d.When, 0).AddDate(0, 0, 1).Unix() - 1
-			}
-		}
-	}
-	if i := s.source(); i != nil {
-		x.Over = i.Over
-		if s.ask == nil {
-			x.Text, x.Due, x.At = cmp.Or(i.Do, i.Text), i.Due, i.At
-		}
-	}
+	x := first.About(s.m, s.ask, s.source(), u.dueOf(s.ask))
 	minute := u.now().Unix() / 60
 	if u.places == nil || u.placed != minute {
 		u.places, u.placed = map[first.Thing]first.Place{}, minute
@@ -102,38 +78,20 @@ func (u *ui) showPast() {
 	u.openMatter(homePast)
 }
 
-// dayShort is a deadline in as few words as it needs: the day, and the hour when
-// it has one. Words that name no day say less than the row, and stay away.
-func (u *ui) dayShort(s stop) string {
-	p := s.place
-	switch {
-	case p.When == 0:
-		return ""
-	case p.Tier == first.Later: // from when, in the words of the writer
-		if x := s.source(); x != nil {
-			return cell.Clean(x.Due)
-		}
+// due is the deadline of a stop in the words of its writer.
+func (s stop) due() string {
+	if s.ask != nil {
+		return s.ask.By
 	}
-	now := u.now().Unix()
-	day := u.words.DayMonth(p.When)
-	if say.DayOf(p.When, now) == 0 {
-		day = u.inSentence(u.words.T("today"))
-	}
-	if p.Hour {
-		return say.HM(p.When) + " " + day
-	}
-	return day
+	return s.item.Due
 }
 
 // words of a stop for a row: what it asks or what to do.
 func (s stop) words() string {
-	switch {
-	case s.ask != nil:
+	if s.ask != nil {
 		return cell.Clean(s.ask.Question)
-	case s.item.Do != "":
-		return cell.Clean(s.item.Do)
 	}
-	return inShort(cell.Clean(s.item.Text))
+	return first.Words(s.item)
 }
 
 // toStop opens what a row of the first page stands for: a question on the page
@@ -189,26 +147,14 @@ type broken struct {
 	open func()
 }
 
-// codeOnly finds a name that a program made: it says nothing to a person.
-var codeOnly = regexp.MustCompile(`[0-9a-f]{12}`)
-
 // wrongs are the things that are broken now: what cannot be read, then the
 // tasks that cannot go on.
 func (u *ui) wrongs() (out []broken) {
-	t := u.words.T
 	for _, x := range u.downs() {
 		out = append(out, broken{x.text, nil})
 	}
 	for _, k := range u.stuck() {
-		name, why := cell.Clean(k.Name), cell.Clean(cmp.Or(k.Label, k.Short))
-		if codeOnly.MatchString(name) { // the name of a file, not of a task
-			name = k.Agent
-		}
-		s := t("firstWhy", "n", name)
-		if why != "" && !strings.EqualFold(why, t("stuck")) {
-			s = t("firstSee", "n", name, "w", why)
-		}
-		out = append(out, broken{s, func() { u.toggle("tasks") }})
+		out = append(out, broken{first.Stuck(k, u.words), func() { u.toggle("tasks") }})
 	}
 	return out
 }
@@ -227,7 +173,7 @@ func (u *ui) firstPage(w int) matterPage {
 	}
 	u.inOrder(todo)
 	past := len(wait.asks) + len(wait.chores) - len(asks) - len(todo)
-	for most := firstMost; ; most-- {
+	for most := first.Most; ; most-- {
 		b := &pageBuilder{u: u, w: w}
 		u.firstRows(b, asks, todo, wrong, past, most)
 		if b.at <= u.midH || most == 1 {
@@ -267,7 +213,7 @@ func (u *ui) firstRows(b *pageBuilder, asks, todo []stop, wrong []broken, past, 
 	group := func(head, empty, key string, list []stop, do func()) {
 		b.head(t(head), 0, p.You)
 		for _, s := range list[:min(len(list), most)] {
-			b.stopRow(s, u.dayShort(s), p.You)
+			b.stopRow(s, s.place.Day(s.due(), u.now().Unix(), u.words), p.You)
 		}
 		if len(list) == 0 {
 			none(empty)
@@ -288,7 +234,7 @@ func (u *ui) firstRows(b *pageBuilder, asks, todo []stop, wrong []broken, past, 
 	more(len(wrong)-most, "/t", func() { u.toggle("tasks") })
 	if past > 0 {
 		b.air()
-		r := matterRow{sign: "◌", signInk: p.Mut, lines: b.words(t(map[bool]string{true: "pastOne", false: "pastMany"}[past == 1], "n", num(past)), 3, 0, 2, p.Mut, 0), part: "/j", partInk: p.Key}
+		r := matterRow{sign: "◌", signInk: p.Mut, lines: b.words(t(map[bool]string{true: "pastOne", false: "pastMany"}[past == 1], "n", num(past))+" "+t("press", "k", "/j"), 3, 0, 2, p.Mut, 0), part: "/j", partInk: p.Key}
 		r.halt = halt{key: homePast, open: u.showPast, word: t("kOpen")}
 		b.row(r)
 	}
@@ -304,14 +250,7 @@ func (u *ui) pastPage(w int) matterPage {
 	list := slices.Concat(wait.asks[wait.asksNow:], wait.chores[wait.choresNow:])
 	u.inOrder(list)
 	for _, s := range list {
-		due := ""
-		switch x := s.source(); {
-		case x != nil:
-			due = x.Due
-		case s.place.When > 0:
-			due = u.words.DayMonth(s.place.When)
-		}
-		b.stopRow(s, cell.Clean(due), p.Mut)
+		b.stopRow(s, s.place.Passed(s.due(), u.words), p.Mut)
 	}
 	if len(list) == 0 {
 		b.add(piece{1, func(g *grid, y int) {

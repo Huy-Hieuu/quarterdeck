@@ -193,7 +193,7 @@ func (b *builder) yours() {
 			a.Task, a.Since = j.ID, j.Round // the name under which the first mate goes on
 		}
 		if j.State == "you" {
-			a.Waits, a.Due = j.Act, j.Due
+			a.Waits, a.Due, a.Chore = j.Act, j.Due, len(a.Options) == 0
 		} else {
 			a.Unread = true
 		}

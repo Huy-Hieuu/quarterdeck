@@ -9,10 +9,9 @@ import (
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/agent"
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
+	"github.com/Huy-Hieuu/quarterdeck/internal/first"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/paint"
-	"github.com/Huy-Hieuu/quarterdeck/internal/plain"
-	"github.com/Huy-Hieuu/quarterdeck/internal/say"
 	"github.com/Huy-Hieuu/quarterdeck/internal/words"
 )
 
@@ -520,10 +519,7 @@ func (u *ui) clock(at int64) string {
 	if at == 0 {
 		return ""
 	}
-	if now := u.now().Unix(); say.DayOf(at, now) != 0 {
-		return u.words.DayMonth(at)
-	}
-	return say.HM(at)
+	return u.words.Clock(at, u.now().Unix())
 }
 
 func (u *ui) ago(at int64) string {
@@ -744,14 +740,6 @@ func (b *pageBuilder) words(s string, before, after, most int, ink color, at pai
 		out = append(out, line{text: r, ink: ink, at: at})
 	}
 	return out
-}
-
-// inShort is the first sentence of a text, with a sign when there is more.
-func inShort(s string) string {
-	if list := plain.Cut(s); len(list) > 1 {
-		return list[0] + " …"
-	}
-	return s
 }
 
 // chores are the rows of what the person does by hand and nobody asks about.
@@ -976,7 +964,7 @@ func (u *ui) brief(m *model.Matter, w int) matterPage {
 		key := itemKey(m.ID, x.ID)
 		begin := x.Text
 		if x.URL == "" { // a link opens the page it leads to, so its words have no other place
-			begin = inShort(x.Text)
+			begin = first.Short(x.Text)
 		}
 		whole, short := b.words(x.Text, before, after, 0, p.Ink, 0), b.words(begin, before, after, most, p.Ink, 0)
 		more := len(short) < len(whole) || begin != x.Text
@@ -1215,16 +1203,16 @@ func (u *ui) overview(calm bool, w int) matterPage {
 			if s.ask != nil {
 				f.mine = append(f.mine, s.ask.Question)
 			} else {
-				f.mine = append(f.mine, inShort(s.item.Text))
+				f.mine = append(f.mine, first.Short(s.item.Text))
 			}
 		}
 		for k := range m.Items {
 			if x := &m.Items[k]; x.Kind == model.ItemOthers && !x.Done {
-				f.theirs = append(f.theirs, strings.TrimSpace(x.Who+": "+inShort(x.Text)))
+				f.theirs = append(f.theirs, strings.TrimSpace(x.Who+": "+first.Short(x.Text)))
 			}
 		}
 		if x := m.Last(); x != nil {
-			f.said = u.whoSaid(x) + ": " + inShort(x.Text)
+			f.said = u.whoSaid(x) + ": " + first.Short(x.Text)
 		}
 		for _, x := range u.pinsOf(m.ID) {
 			f.kept = append(f.kept, x.Text)
@@ -1267,7 +1255,7 @@ func (u *ui) overview(calm bool, w int) matterPage {
 				r.lines[0] = line{text: with, ink: p.Mut}
 			}
 		}
-		for _, s := range fold(inShort(m.Now), w-3, 3) {
+		for _, s := range fold(first.Short(m.Now), w-3, 3) {
 			r.lines = append(r.lines, line{text: s, ink: ink})
 		}
 		if f.said != "" {
@@ -1294,7 +1282,7 @@ func (u *ui) overview(calm bool, w int) matterPage {
 			hang("◌", strings.Join(f.theirs, " · "), 2, p.Run, p.Mut)
 		}
 		if m.Next != "" {
-			hang("→", inShort(m.Next), 2, p.Key, p.Mut)
+			hang("→", first.Short(m.Next), 2, p.Key, p.Mut)
 		}
 		return r
 	}
@@ -1371,32 +1359,12 @@ func (u *ui) mattersBad() (why, since string) {
 	if u.snap == nil {
 		return "", ""
 	}
-	for _, src := range u.snap.Sources {
-		if src.Name != "matters" || src.State != "down" {
-			continue
-		}
-		t := u.words.T
-		switch {
-		case src.Note == model.NoMatters:
-			why = t("mNoFile")
-			if f := u.opt.Config.Matters.File; f != "" { // where it is looked for
-				if home, _ := os.UserHomeDir(); home != "" && strings.HasPrefix(f, home+"/") {
-					f = "~" + f[len(home):]
-				}
-				why = t("mattersFile", "f", f)
-			}
-		case src.Note == model.NoMattersCommand:
-			why = t("mNoCommand")
-		case strings.HasPrefix(src.Note, "cannot use"): // some of it could not be used: the rest is as new as it gets
-			return "", ""
-		default:
-			why = t("mattersBad")
-		}
-		if src.At > 0 {
-			since = u.clock(src.At)
+	for i := range u.snap.Sources {
+		if src := &u.snap.Sources[i]; src.Name == "matters" && src.State == "down" {
+			return first.MattersDown(src, u.opt.Config.Matters.File, u.now().Unix(), u.words)
 		}
 	}
-	return why, since
+	return "", ""
 }
 
 // pinsOf are the pins of a matter, the newest first.

@@ -40,7 +40,11 @@ func (v *View) Card(a *model.Ask) []cell.Line {
 	}
 	c.out = append(c.out, head.Cut(c.Width))
 	c.text(cell.Bold, nil, 0, a.Question)
-	c.text(cell.Dim, nil, 0, a.Agent+", "+w.T("waited")+" "+w.Span(v.Now-a.Since))
+	who := a.Agent
+	if a.Since > 0 {
+		who += ", " + w.T("waited") + " " + w.Span(v.Now-a.Since)
+	}
+	c.text(cell.Dim, nil, 0, who)
 	if a.What != "" {
 		c.text(cell.Plain, nil, 0, a.What)
 	}

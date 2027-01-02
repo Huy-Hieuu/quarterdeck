@@ -93,6 +93,14 @@ func (w *Words) DayMonth(s int64) string {
 	return w.Day(s)
 }
 
+// Clock is the hour of something of today, and else its day.
+func (w *Words) Clock(s, now int64) string {
+	if dayOf(s, now) != 0 {
+		return w.DayMonth(s)
+	}
+	return HM(s)
+}
+
 // Month is a month with its year, for the head of a calendar.
 func (w *Words) Month(s int64) string {
 	d := date(s)
