@@ -474,7 +474,7 @@ func (u *ui) open() []*model.Ask {
 			if u.keptAway(a) {
 				continue
 			}
-			if (a.ID == u.held || a.Open() && u.answered[a.ID] == 0) && !(a.Work && slices.ContainsFunc(out[:cards], func(b *model.Ask) bool { return covers(b, a) })) {
+			if (a.ID == u.held || a.Open() && u.answered[a.ID] == 0) && !(a.Work && slices.ContainsFunc(out[:cards], func(b *model.Ask) bool { return b.Covers(a) })) {
 				out = append(out, a)
 			}
 		}

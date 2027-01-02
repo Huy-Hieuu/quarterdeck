@@ -4,7 +4,7 @@ const touch = matchMedia('(max-width:640px) and (pointer:coarse)'), narrow = mat
 const LEVELS = t('levels'), SAY = 0, MARK = 1, QUIET = 2, NEW = 1800;
 const rules = {bad: SAY, ask: MARK, stuck: MARK, done: QUIET, ...store.get('rules', {})};
 let N, D, past = [], toastT, flyT, online = true;
-const S = {open: null, anim: null, quota: false, rest: true, all: false, sheet: null, rail: store.get('rail', false), more: false, toast: null, fly: null, fresh: false, shownDone: store.get('done', 0), said: '', keys: null};
+const S = {open: null, anim: null, quota: false, rest: true, all: false, sheet: null, rail: store.get('rail', false), more: false, tight: false, toast: null, fly: null, fresh: false, shownDone: store.get('done', 0), said: '', keys: null};
 
 /* signs: different in shape, not only in colour */
 const sv = (b, c) => `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--${c})" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
@@ -29,7 +29,10 @@ const I = {
 
 /* what the snapshot means for this page */
 function derive() {
-  const marked = k => (N.marks || []).includes(k), asks = N.asks.filter(a => !a.fold), open = asks.filter(isOpen), more = N.asks.filter(a => a.fold === 'more' && isOpen(a));
+  const marked = k => (N.marks || []).includes(k), asks = N.asks.filter(a => !a.fold), all = asks.filter(isOpen), at = new Map(N.first.asks.map((r, i) => [r.ask, i]));
+  // Too many for the strip: the first ones of the first page, in its order, and the rest folded.
+  const open = S.tight ? [...all].sort((a, b) => (at.get(a.id) ?? 1e9) - (at.get(b.id) ?? 1e9)).slice(0, N.first.most) : all;
+  const more = N.asks.filter(a => (a.fold === 'more' || !a.fold && !open.includes(a)) && isOpen(a));
   const askOf = k => asks.find(a => a.task === k.id);
   const rest = N.tasks.map(k => {
     const a = askOf(k);
@@ -49,7 +52,7 @@ function derive() {
   N.done.filter(d => d.at > N.now - NEW).slice(0, 1).forEach(d => add('done:' + d.task + d.at, rules.done, {kind: 'done', g: G.done(), a: d.name, b: d.text}));
   const news = N.away && !marked('away:' + N.away.from) ? N.done.filter(d => d.at >= N.away.from) : [];
   const stuck = rest.filter(k => k.state === 'bad');
-  return {open, more, rest, alerts, news, low, used: low && marked(lowKey), stuck, outage: Object.keys(down), mark: rules.done < QUIET && N.done[0]?.at > Math.max(S.shownDone, N.now - NEW)};
+  return {open, more, count: all.length, rest, alerts, news, low, used: low && marked(lowKey), stuck, outage: Object.keys(down), mark: rules.done < QUIET && N.done[0]?.at > Math.max(S.shownDone, N.now - NEW)};
 }
 const ORDER = {bad: 0, run: 1, wait: 2, done: 3}, glyph = k => G[k.state === 'bad' ? 'stuck' : k.state](k.step);
 const btn = (act, arg, body, cls = '', more = '') => `<button class="${cls}" data-act="${act}" data-arg="${esc(arg)}" ${more}>${body}</button>`;
@@ -63,7 +66,7 @@ function item(id, g, name, meta, body, quiet, lead = '') {
 const direct = a => (a.opts || []).filter(o => !o.input).slice(0, 3); // an option that needs typing is answered in the deck
 function askRow(a) {
   const k = N.tasks.find(k => k.id === a.task);
-  return item(a.id, G.you, a.q, N.now - a.since >= 2 * 86400 && S.open !== a.id ? span(N.now - a.since) : '', () =>
+  return item(a.id, G.you, a.q, a.since && N.now - a.since >= 2 * 86400 && S.open !== a.id ? span(N.now - a.since) : '', () =>
     `${a.what || a.waits ? `<p class="clamp">${brk(a.what || a.waits)}</p>` : ''}${steps(k ? k.step : -1, a.mins ? t('min', {n: a.mins}) : '')}
     <div class="acts">${direct(a).map((o, i) => btn('ans', a.id + '\n' + i, `${esc(cut(o.l, 34))}<kbd>${i + 1}</kbd>`, 'btn' + (o.rec ? ' pri' : ''), `title="${esc(o.d)}"`)).join('')}${deckLink(a.id, direct(a).length ? t('more1') : t('inDeck'), 'btn')}</div>
     <div class="acts ways">${['skip', 'rewrite'].map(k => btn('way', a.id + '\n' + k, `${t(k)}<kbd>${k === 'skip' ? 'X' : 'W'}</kbd>`, 'btn')).join('')}</div>`, false, project(a) + ' · ');
@@ -148,6 +151,8 @@ function draw() {
   else if (!S.sheet && lastSheet) $(`[data-act=sheet][data-arg=${lastSheet}]`)?.focus({preventScroll: true});
   else if (key) $(key)?.focus({preventScroll: true});
   lastSheet = S.sheet; S.anim = null; S.fresh = false;
+  const line = $('.sec .row')?.offsetHeight, tight = line ? D.count > N.first.most && D.count * line > Math.min($('.scroll').clientHeight, innerHeight) : S.tight;
+  if (tight !== S.tight) { S.tight = tight; return draw(); }
   const y = $('#try'); y.hidden = !N.demo;
   if (N.demo) y.innerHTML = `<span>${t('try')}</span>` + [['normal', t('normal')], ['away', t('back8')], ['calm', t('nothingWaits')]].map(([k, l]) => btn('mode', k, cap(l), '', `aria-pressed="${N.demo === k}"`)).join('') + '<hr>' + [['outage', t('eNow')], ['question', t('eAsk')], ['finished', t('eDone')]].map(([k, l]) => btn('event', k, cap(l))).join('') + `<output>${esc(S.said)}</output>`;
 }
@@ -179,7 +184,7 @@ const ACT = {
   undo() { const p = past.pop(); if (!p) return; S.toast = null; say(t('undone')); if (p.id) ACT.back(p.id); else setMark(p.key, 0); },
   fixed(key) {
     const v = D.alerts.find(v => v.key === key); if (!v) return;
-    if (v.kind === 'ask') { S.open = S.anim = v.id; if (ask(v.id).fold) S.more = true; draw(); focusOpen(); return setMark(key, -1); }
+    if (v.kind === 'ask') { S.open = S.anim = v.id; if (D.more.some(a => a.id === v.id)) S.more = true; draw(); focusOpen(); return setMark(key, -1); }
     past.push({key}); toast(t('noted')); setMark(key, -1);
   },
   later(key) {
@@ -223,7 +228,7 @@ document.addEventListener('keydown', e => {
   if (d) go(() => { const R = [...document.querySelectorAll('#strip .scroll [data-act=open]')], i = R.indexOf(document.activeElement); R[i < 0 ? (d > 0 ? 0 : R.length - 1) : Math.max(0, Math.min(R.length - 1, i + d))]?.focus(); });
 });
 for (const m of [touch, narrow]) m.addEventListener('change', draw);
-addEventListener('resize', () => { if (N && !!$('#rail') !== railed()) draw(); });
+addEventListener('resize', () => { if (N) draw(); });
 listen(s => {
   // An open card whose text changed closes: a pick for the old text must not answer the new one.
   const moved = N ? N.asks.filter(a => s.asks.some(b => b.id === a.id && b.rev !== a.rev)) : [];

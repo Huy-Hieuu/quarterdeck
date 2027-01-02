@@ -28,6 +28,7 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
 	"github.com/Huy-Hieuu/quarterdeck/internal/config"
 	"github.com/Huy-Hieuu/quarterdeck/internal/demo"
+	"github.com/Huy-Hieuu/quarterdeck/internal/first"
 	"github.com/Huy-Hieuu/quarterdeck/internal/live"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/plain"
@@ -45,7 +46,7 @@ var web embed.FS
 
 const usage = `quarterdeck - the state of your AI agents, and what waits for you
 
-  quarterdeck            print the overview and end
+  quarterdeck            print the first page: what to decide, what to do and what is broken
   quarterdeck show <n>   print the card of question n
   quarterdeck watch      open the live view
   quarterdeck serve      open the web page on http://127.0.0.1:4180/, the narrow strip on /strip
@@ -59,8 +60,8 @@ const usage = `quarterdeck - the state of your AI agents, and what waits for you
   --demo           show an invented fleet, without a config
   --config file    default: $QUARTERDECK_CONFIG, then ~/.config/quarterdeck/config.json
   --lang en|vi     use this language, not the one in the config
-  --all            overview: print every row
-  --json           overview, show, rules: print JSON, not text
+  --all            first page: print every row, then the agents and the quota
+  --json           first page, show, rules: print JSON, not text
   --theme name     watch: dem, tokyo, am, giay, ro or ansi
   --motion how     watch: less or full; over ssh it is less
   --port n         serve: use another port
@@ -280,6 +281,7 @@ func (a *app) print(ctx context.Context, n int) error {
 	}
 	s.Lang = a.cfg.Lang // the file may be from a server in another language
 	say.Fill(s)
+	s.First = first.Page(s, a.cfg.Matters.File, say.In(s.Lang))
 	v := screen.New(s, width(), time.Now().Unix())
 	var rows []cell.Line
 	if n == 0 {

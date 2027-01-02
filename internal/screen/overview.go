@@ -1,25 +1,23 @@
 // Package screen draws a snapshot in terminal cells: the overview that is
-// printed, one decision in full, and the parts the live view is made of.
+// printed, and one decision in full.
 package screen
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
+	"github.com/Huy-Hieuu/quarterdeck/internal/first"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/say"
 )
 
-// How many rows a list has before it ends with "+N more".
-const (
-	maxStuck    = 3
-	maxAgents   = 7
-	maxAccounts = 5
-)
-
 // Widest is the longest row that is easy to follow with the eye.
 const Widest = 110
+
+// pageWidth keeps the day of a row of the first page near its words.
+const pageWidth = 92
 
 const narrow = 60 // below this the column with the agent is left out
 
@@ -67,72 +65,186 @@ func (v *View) At(width int) *View {
 	return &w
 }
 
-// Waiting lists the decisions `show` counts: the ones on screen first, then
-// the folded ones in the same order.
+// Waiting lists the decisions `show` counts: the ones of the first page in its
+// order, then the folded ones.
 func (v *View) Waiting() []*model.Ask {
+	at := map[string]int{}
+	for _, list := range [][]model.FirstRow{v.First.Asks, v.First.Do, v.First.Past} {
+		for _, r := range list {
+			if r.Ask != "" {
+				at[r.Ask] = len(at) + 1
+			}
+		}
+	}
 	var out []*model.Ask
-	for i := range v.Asks {
-		if a := &v.Asks[i]; a.Open() && a.Fold != "closed" && a.Fold != "note" {
+	for a := range v.Every() {
+		if a.Open() && a.Fold != "closed" && a.Fold != "note" && (!a.Work || at[a.ID] > 0) {
 			out = append(out, a)
 		}
+	}
+	slices.SortStableFunc(out, func(a, b *model.Ask) int {
+		x, y := at[a.ID], at[b.ID]
+		if x > 0 && y > 0 {
+			return x - y
+		}
+		return min(y, 1) - min(x, 1) // what is not there stands after the others
+	})
+	return out
+}
+
+// Overview is the first page: what to decide, what to do and what is broken,
+// each with its first rows and the count of the rest. all prints every row of
+// it, and after it the folded decisions, the agents and the quota.
+func (v *View) Overview(all bool) []cell.Line {
+	numbers := map[string]int{}
+	waits := v.Waiting()
+	for i, a := range waits {
+		numbers[a.ID] = i + 1
+	}
+	if all {
+		return v.everything(waits, numbers)
+	}
+	v = v.At(min(v.Width, pageWidth))
+	t := v.W.T
+	out := lines{spread(cell.Line{cell.T(cell.Bold, t("firstTitle", "d", v.First.Day))}, v.clock(), v.Width)}
+	for _, s := range first.Soon(v.Snapshot, v.Width-2, v.W) {
+		out = append(out, cell.Line{cell.T(cell.You, "▲ "+s)}.Cut(v.Width))
+	}
+	if len(v.Agents)+len(waits)+len(v.Tasks) == 0 {
+		out = append(append(out, nil), v.Fleet()...)
+	}
+	group := func(head, empty string, ink cell.Style, rows []model.FirstRow, lead func(r model.FirstRow) cell.Line) {
+		out = append(out, nil, cell.Line{cell.T(cell.Bold|ink, t(head))})
+		for _, r := range rows[:min(len(rows), v.First.Most)] {
+			out = append(out, v.firstRow(lead(r), r, 2)...)
+		}
+		if len(rows) == 0 {
+			out = append(out, cell.Line{cell.Gap(1), glyphs[model.Done], cell.Gap(1), cell.T(cell.Dim, t(empty))}.Cut(v.Width))
+		}
+		if n := len(rows) - v.First.Most; n > 0 {
+			out = append(out, cell.Line{cell.Gap(3), cell.T(cell.Dim, t("firstRun", "n", strconv.Itoa(n), "k", allCommand))}.Cut(v.Width))
+		}
+	}
+	bad := cell.Bad
+	if len(v.First.Bad) == 0 {
+		bad = cell.Dim
+	}
+	group("firstAsks", "firstNoAsk", cell.You, v.First.Asks, func(r model.FirstRow) cell.Line { return v.lead(r, numbers) })
+	group("firstDo", "firstNoDo", cell.You, v.First.Do, func(r model.FirstRow) cell.Line { return v.lead(r, nil) })
+	group("firstBad", "firstNoBad", bad, v.First.Bad, func(model.FirstRow) cell.Line { return sign(glyphs[model.Bad]) })
+	if n := len(v.First.Past); n > 0 {
+		key := "pastMany"
+		if n == 1 {
+			key = "pastOne"
+		}
+		out = append(out, nil)
+		lead := sign(cell.T(cell.Dim, "◌"))
+		for _, s := range cell.Wrap(t(key, "n", strconv.Itoa(n))+" "+t("runIt", "k", allCommand), v.Width-3) {
+			out = append(out, append(lead, cell.T(cell.Dim, s)))
+			lead = cell.Line{cell.Gap(3)}
+		}
+
 	}
 	return out
 }
 
-// Overview is the whole picture. all shows every row of every list.
-func (v *View) Overview(all bool) []cell.Line {
-	limit := func(n int) int {
-		if all {
-			return 1 << 30
-		}
-		return n
+// allCommand prints every row.
+const allCommand = "quarterdeck --all"
+
+func sign(s cell.Span) cell.Line { return cell.Line{cell.Gap(1), s, cell.Gap(1)} }
+
+// lead is the number `show` takes for a row, or a sign when it has none.
+func (v *View) lead(r model.FirstRow, numbers map[string]int) cell.Line {
+	switch n := numbers[r.Ask]; {
+	case n > 0:
+		return number(n)
+	case r.Do:
+		return sign(cell.T(cell.You, "○"))
 	}
+	return sign(glyphs[model.You])
+}
+
+// firstRow is a row of the first page in at most so many lines: its words, the
+// number of a change after them, and its day at the right edge.
+func (v *View) firstRow(lead cell.Line, r model.FirstRow, most int) (out lines) {
+	day := cell.T(cell.You, r.Day)
+	room := v.Width - lead.Width()
+	if n := day.Width(); n > 0 {
+		room -= min(n, v.edge()) + 2
+	}
+	rows := cell.Wrap(strings.TrimSpace(r.Text+" "+r.Ref), room)
+	for i, s := range rows {
+		if i == most {
+			break
+		}
+		if i == most-1 && len(rows) > most {
+			s = cell.Cut(strings.Join(rows[i:], " "), room)
+		}
+		body := cell.Line{cell.T(cell.Plain, s)}
+		if words, ok := strings.CutSuffix(s, r.Ref); ok && r.Ref != "" && i == len(rows)-1 {
+			body = cell.Line{cell.T(cell.Plain, strings.TrimSpace(words)), cell.Gap(1), cell.T(cell.Dim, r.Ref)}
+		}
+		if i > 0 {
+			lead, day = cell.Line{cell.Gap(lead.Width())}, cell.Span{}
+		}
+		out = append(out, v.columns(lead, body, day))
+	}
+	return out
+}
+
+// everything is every row of every list.
+func (v *View) everything(waits []*model.Ask, numbers map[string]int) []cell.Line {
 	out := lines{v.Header()}
 	if down := v.Down(); down != nil {
 		out = append(out, down)
-	}
-	folded := map[string]int{}
-	for i, a := range v.Waiting() {
-		if a.Fold != "" && !all {
-			folded[a.Fold]++
-			continue
-		}
-		out = append(out, v.Row(number(i+1), a))
-	}
-	if more := v.Folded(folded); more != nil {
-		out = append(out, append(cell.Line{cell.Gap(3)}, more...).Cut(v.Width))
-	}
-	var notes lines
-	for i := range v.Asks {
-		if a := &v.Asks[i]; a.Fold == "note" {
-			notes = append(notes, cell.Line{cell.Gap(3), cell.T(cell.Dim, a.Name+": "+a.Question)}.Cut(v.Width))
-		}
-	}
-	if len(notes) > 0 {
-		out = append(out, cell.Line{cell.Gap(3), cell.T(cell.Dim, v.W.Notes(len(notes)))}.Cut(v.Width))
-		if all { // asked for on purpose
-			out = append(out, notes...)
-		}
 	}
 	part := func(rows lines) {
 		if len(rows) > 0 {
 			out = append(append(out, nil), rows...)
 		}
 	}
-	part(v.Stuck(limit(maxStuck)))
-	part(v.Fleet(limit(maxAgents)))
-	part(v.Quota(limit(maxAccounts)))
+	group := func(head string, rows lines) {
+		if len(rows) > 0 {
+			part(append(lines{{cell.T(cell.Bold|cell.You, v.W.T(head))}}, rows...))
+		}
+	}
+	list := func(from []model.FirstRow) (rows lines) {
+		for _, r := range from {
+			rows = append(rows, v.firstRow(v.lead(r, numbers), r, 1<<30)...)
+		}
+		return rows
+	}
+	apart := map[string]bool{} // what stands in another group
+	for _, r := range slices.Concat(v.First.Do, v.First.Past) {
+		apart[r.Ask] = true
+	}
+	var asks, notes lines
+	for i, a := range waits {
+		if !apart[a.ID] {
+			asks = append(asks, v.Row(number(i+1), a))
+		}
+	}
+	asks = append(asks, list(slices.DeleteFunc(slices.Clone(v.First.Asks), func(r model.FirstRow) bool { return r.Ask != "" }))...)
+	group("firstAsks", asks)
+	group("firstDo", list(v.First.Do))
+	group("pastName", list(v.First.Past))
+	for i := range v.Asks {
+		if a := &v.Asks[i]; a.Fold == "note" {
+			notes = append(notes, cell.Line{cell.Gap(3), cell.T(cell.Dim, a.Name+": "+a.Question)}.Cut(v.Width))
+		}
+	}
+	if len(notes) > 0 {
+		part(append(lines{cell.Line{cell.Gap(3), cell.T(cell.Dim, v.W.Notes(len(notes)))}.Cut(v.Width)}, notes...))
+	}
+	part(v.Stuck())
+	part(v.Fleet())
+	part(v.Quota())
 	return out
 }
 
 // Header says how it stands in one row.
 func (v *View) Header() cell.Line {
-	n, stuck := 0, 0
-	for i := range v.Asks {
-		if a := &v.Asks[i]; a.Open() && (a.Fold == "" || a.Fold == "more") {
-			n++
-		}
-	}
+	n, stuck := len(v.First.Asks), 0
 	for _, t := range v.Tasks {
 		if t.State == model.Bad {
 			stuck++
@@ -156,6 +268,11 @@ func (v *View) Header() cell.Line {
 	if v.Rest != "" {
 		add(cell.T(cell.Dim, v.W.T(v.Rest)))
 	}
+	return spread(l, v.clock(), v.Width)
+}
+
+// clock is when the snapshot was made, and how old it is.
+func (v *View) clock() cell.Line {
 	at := cell.Line{cell.T(cell.Dim, say.HM(v.Now))}
 	if old := v.Read - v.Now; old >= 60 {
 		ago := cell.T(cell.You, v.W.T("ago", "t", v.W.Span(old)))
@@ -163,7 +280,7 @@ func (v *View) Header() cell.Line {
 			at = cell.Line{ago}
 		}
 	}
-	return spread(l, at, v.Width)
+	return at
 }
 
 // Down names the sources that gave no answer, nil when all did.
@@ -178,20 +295,6 @@ func (v *View) Down() cell.Line {
 		return nil
 	}
 	return cell.Line{glyphs[model.Bad], cell.Gap(1), cell.T(cell.Dim, strings.Join(names, ", ")+":", v.W.T("down"))}.Cut(v.Width)
-}
-
-// Folded counts the decisions that are not on screen.
-func (v *View) Folded(n map[string]int) cell.Line {
-	var parts []string
-	for _, f := range []string{"more", "old", "loose", "putOff"} {
-		if n[f] > 0 {
-			parts = append(parts, strconv.Itoa(n[f])+" "+v.W.T(f))
-		}
-	}
-	if parts == nil {
-		return nil
-	}
-	return cell.Line{cell.T(cell.Dim, "+"+strings.Join(parts, ", "))}
 }
 
 // Row is one decision in short.
@@ -227,27 +330,26 @@ func (v *View) age(a *model.Ask) cell.Span {
 	if a.Due > v.Now {
 		return cell.T(cell.You, v.W.T("by", "t", v.W.When(a.Due, v.Now, false)))
 	}
+	if a.Since == 0 { // its record does not say when it came
+		return cell.Span{}
+	}
 	return cell.T(cell.Dim, v.W.Span(v.Now-a.Since))
 }
 
 // Stuck lists the tasks that cannot go on.
-func (v *View) Stuck(most int) []cell.Line {
+func (v *View) Stuck() []cell.Line {
 	var out lines
-	n := 0
 	for i := range v.Tasks {
 		t := &v.Tasks[i]
-		if t.State != model.Bad {
-			continue
-		}
-		if n++; n <= most {
+		if t.State == model.Bad {
 			out = append(out, v.row(cell.Line{glyphs[model.Bad], cell.Gap(2)}, v.about(t.Name, cell.Bold, t.Now, true), t.Agent, cell.T(cell.Bad, t.Label), v.labels))
 		}
 	}
-	return v.more(out, n)
+	return out
 }
 
 // Fleet has one row per agent.
-func (v *View) Fleet(most int) []cell.Line {
+func (v *View) Fleet() []cell.Line {
 	if len(v.Agents) == 0 {
 		return lines{{cell.T(cell.Bold, v.W.T("noFleet"))}, cell.Line{cell.T(cell.Dim, v.W.T("noFleetHint"))}.Cut(v.Width)}
 	}
@@ -256,12 +358,8 @@ func (v *View) Fleet(most int) []cell.Line {
 		names = max(names, cell.T(cell.Plain, a.Name).Width())
 	}
 	names = min(names, v.Width/4)
-	keep := v.busiest(most)
 	var out lines
-	for i, a := range v.Agents {
-		if !keep[i] {
-			continue
-		}
+	for _, a := range v.Agents {
 		lead := append(cell.Line{glyph(a.State), cell.Gap(2)}, append(cell.Line{cell.T(cell.Bold, a.Name)}.Pad(names), cell.Gap(2))...)
 		body, right := cell.Line{cell.T(cell.Dim, v.W.T("noAgents"))}, cell.Span{}
 		for j := range v.Tasks {
@@ -276,27 +374,13 @@ func (v *View) Fleet(most int) []cell.Line {
 		}
 		out = append(out, v.columns(lead, body, right))
 	}
-	return v.more(out, len(v.Agents))
-}
-
-// busiest picks the agents to show when there is no room for all: the ones
-// that do nothing go first. The order on screen does not change.
-func (v *View) busiest(most int) map[int]bool {
-	keep := map[int]bool{}
-	for _, quiet := range []bool{false, true} {
-		for i, a := range v.Agents {
-			if len(keep) < most && quiet == (a.State == model.Idle || a.State == model.Wait) {
-				keep[i] = true
-			}
-		}
-	}
-	return keep
+	return out
 }
 
 // Quota shows every account: what is left of the session and of the week, when
 // each is full again, the saved resets and their end. The limits stand side by
 // side when there is room, else below each other.
-func (v *View) Quota(most int) []cell.Line {
+func (v *View) Quota() []cell.Line {
 	head := cell.T(cell.Bold, "Quota")
 	if len(v.Accounts) == 0 {
 		word := "notRead"
@@ -333,10 +417,6 @@ func (v *View) Quota(most int) []cell.Line {
 	beside := col-label-6 >= 8 // cells for the bar
 	out := lines{{head}}
 	for i := range v.Accounts {
-		if i == most {
-			out = append(out, cell.Line{cell.Gap(3), cell.T(cell.Dim, "+"+strconv.Itoa(len(v.Accounts)-i), v.W.T("more"))})
-			break
-		}
 		a := &v.Accounts[i]
 		var rows lines
 		switch {
@@ -469,14 +549,6 @@ func (v *View) about(name string, style cell.Style, now string, label bool) cell
 func number(n int) cell.Line {
 	s := cell.T(cell.You, strconv.Itoa(n))
 	return cell.Line{cell.Gap(2 - s.Width()), s, cell.Gap(1)}
-}
-
-// more adds the count of the rows that have no room.
-func (v *View) more(rows lines, all int) lines {
-	if n := all - len(rows); n > 0 {
-		return append(rows, cell.Line{cell.Gap(3), cell.T(cell.Dim, "+"+strconv.Itoa(n), v.W.T("more"))})
-	}
-	return rows
 }
 
 // row has a fixed start, a text that takes the free room, the agent, and a

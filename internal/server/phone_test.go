@@ -22,10 +22,11 @@ Element.prototype.setPointerCapture = () => {}; // there is no real finger to ho
 const send = (el, type, [x, y]) => el.dispatchEvent(new PointerEvent(type, {pointerId: 7, isPrimary: true, pointerType: 'touch', clientX: x, clientY: y, bubbles: true}));
 const mid = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
 const click = (el, [x, y]) => el.dispatchEvent(new MouseEvent('click', {detail: 1, clientX: x, clientY: y, bubbles: true}));
-const view = () => $('.jobs') ? 'tasks' : $('.closely') ? 'closely' : $('.ql') ? 'quota' : $('.live') ? 'live' : '';
+const view = () => $('.page.home') ? 'first' : $('.jobs') ? 'tasks' : $('.closely') ? 'closely' : $('.ql') ? 'quota' : $('.live') ? 'live' : '';
 const open = () => !$('.dial').hidden, card = () => $('.ask.open')?.dataset.ask;
 async function run() {
-  for (let i = 0; i < 100 && !$('.ask.open'); i++) await nap(50);
+  for (let i = 0; i < 100 && !$('.fr'); i++) await nap(50);
+  ok(view() === 'first' && document.documentElement.scrollWidth <= innerWidth, 'the page starts with ' + view()); $('.fr').click();
   const b = $('#ring'), dial = $('.dial'), home = mid(b), first = card();
   const slide = to => { send(b, 'pointerdown', home); send(b, 'pointermove', to); send(b, 'pointerup', to); };
   const tap = (el, at) => { send(el, 'pointerdown', at); send(el, 'pointerup', at); click(el, at); };
@@ -45,9 +46,10 @@ async function run() {
   slide(at[0]); slide(at[0]); ok(view() === 'live' && card() === first && Math.abs(scrollY - y) < 2, 'back at ' + view() + ' ' + card() + ' ' + scrollY + ', not ' + y);
   slide(at[5]); const second = card(); ok(second !== first, 'next stays here');
   slide(at[0]); ok(card() === first && $('.field textarea').value === 'half a thought', 'the typed words are lost');
+  slide(at[0]); ok(view() === 'first', 'back from the first card leads to ' + view());
   tap(b, home); ok($('[data-ring="0"]').getAttribute('aria-disabled') === 'true', 'back is possible at the start');
   tap(dial, at[0]); ok(open(), 'a dim item closes the ring'); tap(dial, home);
-  $('.field textarea').focus(); ok(!b.offsetParent, 'the button is there over the keyboard');
+  $('.fr').click(); $('.field textarea').focus(); ok(!b.offsetParent, 'the button is there over the keyboard');
   await fetch('/zz/report', {method: 'POST', body: JSON.stringify(wrong)});
 }
 if (innerWidth < 960) run().catch(e => fetch('/zz/report', {method: 'POST', body: JSON.stringify([...wrong, '' + e.stack])}));

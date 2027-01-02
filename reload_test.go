@@ -214,7 +214,7 @@ func TestReloadAfterTheConfigChanged(t *testing.T) {
 	one.until("all is read", func(t string) bool { return !strings.Contains(t, "reloading") })
 	one.press("/r")
 	one.see("first mate · waited 1 h", "later_key")
-	if out, errs, ok := p.run(); !ok || !strings.Contains(out, "2 waiting for you") || !strings.Contains(errs, "later_key") {
+	if out, errs, ok := p.run("--all"); !ok || !strings.Contains(out, "2 waiting for you") || !strings.Contains(errs, "later_key") {
 		t.Errorf("%v\n%s\n%s", ok, out, errs)
 	}
 	for _, s := range []*session{one, two} {

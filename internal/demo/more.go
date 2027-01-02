@@ -129,7 +129,7 @@ func upcoming(now time.Time, lang string, asking bool) *model.Plan {
 		end := func(tone, en, vi string) *card.End { return &card.End{Text: in(en, vi), Tone: tone} }
 		p.Work = append(p.Work,
 			model.Job{Title: in("Choose the backup storage", "Chọn kho sao lưu"), Group: copies, State: "you", Card: "data/move-backups"},
-			model.Job{Title: in("Which photo opens the shop page?", "Chọn ảnh mở đầu trang cửa hàng?"), Group: "Corner Shop", State: "you", At: ago(5 * time.Hour), Own: &card.Card{
+			model.Job{Title: in("Which photo opens the shop page?", "Chọn ảnh mở đầu trang cửa hàng?"), Group: "Corner Shop", State: "you", At: ago(310 * time.Minute), Own: &card.Card{
 				Why: in("The page is ready. Only its first photo is missing.", "Trang đã xong, chỉ còn thiếu ảnh đầu trang."),
 				Options: []card.Option{
 					{Label: in("The bread", "Ổ bánh mì"), Why: in("It is there already and loads fast.", "Có sẵn và tải nhanh."), Reply: "bread", Recommended: true, Flow: []string{in("Use the photo", "Dùng ảnh có sẵn"), in("Page goes online", "Đưa trang lên")}, End: end("good", "Online today", "Lên ngay hôm nay")},

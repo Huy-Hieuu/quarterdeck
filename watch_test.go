@@ -281,7 +281,7 @@ func TestWatchWithAServer(t *testing.T) {
 	if got := p.read("sent"); strings.Contains(got, "not yet") {
 		t.Errorf("sent after undo: %q", got)
 	}
-	out, _, _ := p.run()
+	out, _, _ := p.run("--all")
 	if !strings.Contains(out, "1 waiting for you") {
 		t.Errorf("the overview disagrees:\n%s", out)
 	}

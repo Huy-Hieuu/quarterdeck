@@ -23,7 +23,7 @@ const say = q => { const el = $('#talk'); el.value = q; el.dispatchEvent(new Eve
 const at = () => $('.ask.open')?.dataset.ask, me = () => $$('.me>p').map(e => e.textContent).join(), state = () => $$('.me').at(-1)?.querySelector('small')?.textContent || '';
 const act = (what, id = '') => fetch('/zz/' + what + '?id=' + id, {method: 'POST'});
 async function run() {
-  await until('the page', () => at() === 'a');
+  await until('the page', () => $('.fr')); $('.fr').click(); await until('the card', () => at() === 'a');
   is('who gets it', $('.field label').textContent, 'Write to shop');
   say('Why now?'); say('keep it short'); say('keep it short');
   is('all three stand there', me(), 'Why now?,keep it short,keep it short'); is('honest', state().startsWith('Sending to shop'), true);

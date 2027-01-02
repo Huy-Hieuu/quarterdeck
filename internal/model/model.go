@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"iter"
 	"slices"
+	"strings"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/card"
 	"github.com/Huy-Hieuu/quarterdeck/internal/words"
@@ -51,6 +52,34 @@ type Snapshot struct {
 	Team     []Crew     `json:"team,omitzero"`     // every task the mates hold, when a team command says so
 	Matters  []Matter   `json:"matters,omitzero"`  // what the person follows over days, when a file or a command says so
 	Pins     []Pin      `json:"pins,omitzero"`     // what the person keeps in sight on them
+	First    *First     `json:"first,omitempty"`   // the first page; the server fills it in
+}
+
+// First is the first page: every row of its groups in order, in words that are
+// ready to show. A page shows the first Most of each and counts the rest.
+type First struct {
+	Day  string     `json:"day"` // today
+	Most int        `json:"most"`
+	Soon []string   `json:"soon"` // what ends at an account: a saved reset, a login
+	Asks []FirstRow `json:"asks"` // what to decide
+	Do   []FirstRow `json:"do"`   // what to do by hand
+	Bad  []FirstRow `json:"bad"`  // what is broken
+	Past []FirstRow `json:"past"` // what waits for a day or an event that is over
+}
+
+// FirstRow is one row of the first page and what it stands for.
+type FirstRow struct {
+	Text   string `json:"text"`
+	Ref    string `json:"ref,omitempty"`    // the number of a change or a ticket, after the words
+	Day    string `json:"day,omitempty"`    // its deadline
+	Do     bool   `json:"do,omitempty"`     // something to do by hand, no question
+	Ask    string `json:"ask,omitempty"`    // the decision it opens
+	Date   string `json:"date,omitempty"`   // a date of the person that came
+	Matter string `json:"matter,omitempty"` // an item of this matter
+	Item   string `json:"item,omitempty"`
+	Task   string `json:"task,omitempty"` // a task that cannot go on
+	Body   string `json:"body,omitempty"` // all the words of an item that has no card
+	URL    string `json:"url,omitempty"`
 }
 
 // The states of a CrewTask.
@@ -533,6 +562,11 @@ type Job struct {
 	Urgent bool     `json:"-"`
 	Log    bool     `json:"-"` // it is from the log of subjects
 	Round  int64    `json:"-"` // when its question or answer was written there
+}
+
+// Covers reports a row of the work file that is only another word for this decision.
+func (a *Ask) Covers(row *Ask) bool {
+	return a.Question == row.Question || row.Waits != "" && slices.ContainsFunc(a.Options, func(o Option) bool { return strings.TrimSpace(o.Reply) == row.Waits })
 }
 
 // Every goes through all that may wait for the person: the decisions, then the

@@ -35,7 +35,8 @@ const payload = `~' zz-a='1' " zz-b="1"><zz-evil zz-c></zz-evil><script>zz()</sc
 // only the terminal shows those as a card.
 var codes = map[string]bool{"Snapshot.Run": true, "Snapshot.Demo": true, "Snapshot.Lang": true, "Ask.Fold": true, "Ask.Matter": true, "Ask.Item": true, "Option.Way": true, "Ask.Rev": true, "Ask.Home": true, "Ask.Title": true,
 	"Turn.Err": true, "Turn.On": true, "Answer.State": true, "Answer.Rev": true, "Task.State": true, "Agent.State": true, "Seg.State": true, "Task.Wait": true, "Task.From": true,
-	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Was": true, "Answer.Ask": true, "Answer.Kind": true, "Pic.ID": true, "Ask.Talk": true, "Ask.Mine": true, "Context.About": true, "Context.Needs": true, "Context.Wait": true, "Context.Because": true, "Context.Unsure": true, "Effect.Does": true, "Effect.Gain": true, "Effect.Lose": true, "Effect.Undo": true, "Ask.Says": true, "Ask.Stand": true, "Ask.Next": true, "Past.Text": true, "Date.From": true, "Job.State": true, "Piece.Key": true, "Piece.State": true, "Account.ID": true, "Account.Provider": true}
+	"Agent.Task": true, "Snapshot.Rest": true, "Snapshot.Config": true, "Pic.Kind": true, "Ask.Was": true, "Answer.Ask": true, "Answer.Kind": true, "Pic.ID": true, "Ask.Talk": true, "Ask.Mine": true, "Context.About": true, "Context.Needs": true, "Context.Wait": true, "Context.Because": true, "Context.Unsure": true, "Effect.Does": true, "Effect.Gain": true, "Effect.Lose": true, "Effect.Undo": true, "Ask.Says": true, "Ask.Stand": true, "Ask.Next": true, "Past.Text": true, "Date.From": true, "Job.State": true, "Piece.Key": true, "Piece.State": true, "Account.ID": true, "Account.Provider": true,
+	"Item.Kind": true, "Item.Who": true, "Matter.Next": true, "Matter.With": true, "Matter.Now": true, "Matter.Group": true, "Matter.Match": true}
 
 // poison adds the payload to every text of a snapshot and notes which fields
 // had one. Equal texts stay equal, so names still match.
@@ -138,6 +139,9 @@ func (f *hostile) Snapshot(time.Time) *model.Snapshot {
 		Away: &model.Away{From: now - 9*3600, To: now - 60},
 		Plan: &model.Plan{Dates: []model.Date{{ID: "w1", Title: "d-title", When: now + 86400, Timed: true, Who: "d-who", Prep: "d-prep", Act: "d-act", Raw: "d-raw", From: "agent"}, {ID: "w2", Title: "d-some", From: "agent", Tentative: true}},
 			Work: []model.Job{{Title: "job", Group: "job-group", Waits: "job-waits", Act: "job-act", Mate: "job-mate", Mine: "job-mine", Says: []string{"job-says"}, Stand: "job-stand", Next: "job-next", Past: []model.Past{{Text: "job-past"}}, ID: "job-id", Card: "job-card", Proof: &words.Link{Label: "job-link", URL: "https://x.example/?job"}, State: "running"}}},
+		Matters: []model.Matter{{ID: "garden", Title: "m-title", At: now, Items: []model.Item{
+			{ID: "i1", Kind: model.ItemYou, Do: "i-do", Text: "i-text", Body: "i-body", URL: "https://x.example/?item", At: now - 60},
+			{ID: "i2", Kind: model.ItemYou, Do: "i-gone", Text: "i-past", Due: "i-due", Over: true, At: now - 90}}}},
 		Board: []model.Lane{{Mate: "shop", Rows: []model.Piece{{Key: "shop/t-run", Title: "b-title", State: "run", Since: now - 900, At: now - 300}}}},
 	}
 	if f.more.Load() {
@@ -200,24 +204,24 @@ const check = e => {
 const note = () => { for (const m of document.documentElement.outerHTML.toLowerCase().matchAll(/~([\w-]+)~/g)) seen.add(m[1]); };
 new MutationObserver(l => l.forEach(m => { m.addedNodes.forEach(check); if (m.type === 'attributes') check(m.target); })).observe(document, {childList: true, subtree: true, attributes: true});
 const nap = ms => new Promise(r => setTimeout(r, ms));
-const late = b => b.matches('[data-fold]') ? -1 : b.matches('[data-act=rail],[data-act=unrail]') ? 3 : b.matches('[data-act=ans],.use,.seen,[data-act=seen],[data-act=later],[data-act=fixed]') ? 2 : b.matches('[data-v],#down,[data-act=sheet],[data-act=close]') ? 1 : 0;
+const late = b => b.matches('[data-fold]') ? -1 : b.matches('[data-act=rail],[data-act=unrail]') ? 3 : b.matches('[data-act=ans],.use,[data-shut],.seen,[data-act=seen],[data-act=later],[data-act=fixed]') ? 2 : b.matches('[data-v],#down,[data-act=sheet],[data-act=close]') ? 1 : 0;
 const where = () => (document.querySelector('.ask.open')?.dataset.ask || document.querySelector('#strip .open button')?.dataset.arg || '') + document.querySelector('[role=tab][aria-selected=true]')?.dataset.v;
 const key = b => where() + JSON.stringify(b.dataset) + b.id + b.className;
 async function run() {
-  for (let i = 0; i < 100 && !document.querySelector('.ask.open,#strip .row'); i++) await nap(50);
+  for (let i = 0; i < 100 && !document.querySelector('.fr,#strip .row'); i++) await nap(50);
   check(document.documentElement); note();
-  let steps = 0, back = 0;
+  let steps = 0, back = 0, idle = false;
   for (; steps < 700; steps++) {
     for (const h of document.querySelectorAll('[data-ref]')) { const k = 'h' + h.dataset.ref; if (!done.has(k)) { done.add(k); h.dispatchEvent(new MouseEvent('mouseover', {bubbles: true})); note(); } }
     const b = [...document.querySelectorAll('button:not([disabled])')].filter(b => !done.has(key(b)) && !b.matches('[data-opt],[data-way],[data-act=way],#theme,[data-act=theme]')).sort((a, b) => late(a) - late(b))[0];
     if (!b) { // this screen is done: back to the first one, as long as that opens something new
-      const home = document.querySelector('[data-v=live][aria-selected=false]'); if (!home || back++ > 9) break;
-      home.click(); continue;
+      const home = document.querySelector('[data-v=first]'); if (!home || idle || back++ > 20) break;
+      home.click(); idle = true; continue;
     }
-    done.add(key(b)); b.click(); await nap(2); note();
+    done.add(key(b)); idle = false; b.click(); await nap(2); note();
   }
   for (const i of [1, 0]) { // pick each option of the full card; a click right after another one does not count
-    document.querySelector('[data-v=live]')?.click(); if (!document.querySelector('button[data-ask^="~full"]')) document.querySelector('.all')?.click(); document.querySelector('button[data-ask^="~full"]')?.click(); await nap(600);
+    document.querySelector('[data-v=first]')?.click(); document.querySelector('[data-row^="~full"]')?.click(); await nap(600);
     document.querySelector('[data-opt="' + i + '"]')?.click(); await nap(50); note();
   }
   const rail = document.querySelector('[data-act=rail]');
@@ -343,7 +347,7 @@ func TestRecordTextNeverBecomesHTML(t *testing.T) {
 	for _, s := range strings.Fields("full full-name full-q shop data what waits raw chip opt det reply why opt2 det2 reply2 recommend failed ans-f ans-c turn-q turn-a turn-src turn-q2 asked by " +
 		"plain-q loose-q old-q note-q t-you t-copied t-bad t-bad-name t-why t-note t-link t-raw t-run-name t-now2 t-wait-name seg-run seg-bad seg-odd seg-now cause " +
 		"waiton f-name f-text src-ok src-note src-bad src-down src-odd src-state quiet acc org eff daily weekly r-why r-fix r-odd fric fr-why fr-fix fresh-q " +
-		"p-one p-sub p-two p-say p-new p-newsub p-set p-point p-when p-late p-later p-bar p-unit f-now f-same f-step f-end f-other flowing-q d-title d-who d-prep d-some") {
+		"p-one p-sub p-two p-say p-new p-newsub p-set p-point p-when p-late p-later p-bar p-unit i-do i-body i-due i-gone f-now f-same f-step f-end f-other flowing-q d-title d-who d-prep d-some") {
 		if !seen[s] {
 			t.Errorf("the text %q was on no screen, so this test says nothing about it", s)
 		}

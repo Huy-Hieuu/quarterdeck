@@ -8,7 +8,9 @@ import (
 	"time"
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/deck"
+	"github.com/Huy-Hieuu/quarterdeck/internal/first"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/say"
 	"github.com/Huy-Hieuu/quarterdeck/internal/tty"
 )
 
@@ -151,4 +153,47 @@ func TestWhatHasPassedWaitsForThePerson(t *testing.T) {
 	if h := s.chosenHalt(); !s.onFirst() || h == nil || h.key != homePast {
 		t.Errorf("Esc led to %q, row %v", s.matter, h)
 	}
+}
+
+// The web page and the overview take their rows from first.Page. They must
+// name the same things in the same order as the live view.
+func TestTheLiveViewHasTheRowsOfTheOtherPages(t *testing.T) {
+	now := time.Date(2026, 12, 24, 14, 19, 0, 0, time.Local).Unix()
+	check := func(s *stage, page *model.First) {
+		t.Helper()
+		names := func(groups ...[]model.FirstRow) (out []string) {
+			for _, rows := range groups {
+				for _, r := range rows[:min(len(rows), first.Most)] {
+					out = append(out, r.Text)
+				}
+			}
+			return out
+		}
+		shown := func(list []halt) (out []string) {
+			for _, h := range list {
+				if h.key != homePast {
+					out = append(out, h.text)
+				}
+			}
+			return out
+		}
+		s.midH = 100 // room for every row
+		if got, want := shown(s.firstPage(firstWide).halts), names(page.Asks, page.Do, page.Bad); !slices.Equal(got, want) {
+			t.Errorf("the live view has\n%q\nthe other pages\n%q", got, want)
+		}
+		if got, want := shown(s.pastPage(firstWide).halts), names(page.Past); !slices.Equal(got, want) {
+			t.Errorf("passed: the live view has\n%q\nthe other pages\n%q", got, want)
+		}
+	}
+	s, page := stageWith(t, "vi", "dem", true), (*model.First)(nil)
+	s.feed(func(x *model.Snapshot) {
+		say.Fill(x)
+		page = first.Page(x, "", s.words)
+	})
+	check(s, page)
+	s = firstStage(t, 170, 50, asks("late", "Gửi thiệp?", "20/12", now-9*24*3600), asks("soon", "Đặt hoa?", "trước 10:00 26/12", now-9*24*3600), asks("prod", "Chuyển lên PROD?", "", now-8*24*3600),
+		model.Item{ID: "b", Kind: model.ItemYou, At: now - 60, Over: true, Do: "Nhắn khi về tới nhà", Text: "Nhắn khi về tới nhà"},
+		model.Item{ID: "c", Kind: model.ItemYou, At: now - 60, Due: "24/12", Do: "Gọi cho Dana", Text: "Gọi cho Dana"},
+		model.Item{ID: "d", Kind: model.ItemDraft, At: now - 30, Text: "Chào Dana. Bánh đã xong.", Body: "Chào Dana."})
+	check(s, first.Page(s.snap, "", s.words))
 }
