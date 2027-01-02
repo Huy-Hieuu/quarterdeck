@@ -1,15 +1,15 @@
- quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
-                                 ▲ 1 reset hết 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
-  ↑↓ Cần bạn quyết             │ ◆ first mate · đợi 35 phút                                             3 / 7▐
+ quarterdeck   ◆ 7 chờ bạn   2 chưa đọc   ✕ 1 kẹt   việc khác ổn                        kiểm tra 14:17  14:19
+                                 ▲ 1 reset hết hạn T6 05:59, còn 16 giờ · studio · đăng nhập: spare, lab
+  ↑↓ Chờ bạn quyết định        │ ◆ first mate · trước 23:59 T7                                          3 / 7▐
                                │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
   Storage                      │   Dana Cakes · Offer for Dana                                               ▐
-    Chuyển bản sao lưu  19 giờ │   Gửi báo giá cho Dana?                                                     ▐
-    sang kho mới trên PROD?    │                                                                             ▐
-    Xoá ba database thử 2 ngày │   Bối cảnh                                                                  ▐
-    đã cũ?                     │   Dana có ba tiệm bánh và đang nhận đặt bánh qua điện thoại. Cô ấy muốn     ▐
+    Chuyển sao lưu sang 19 giờ │   Gửi báo giá cho Dana?                                                     ▐
+    kho mới trên PROD?         │                                                                             ▐
+    Xóa ba database thử 2 ngày │   Bối cảnh                                                                  ▐
+    đã cũ?                     │   Dana có ba tiệm bánh và đang nhận đặt bánh qua điện thoại. Chị ấy muốn    ▐
                                │   một trang để khách đặt và trả tiền, và đã có một báo giá của bên khác.    ▐
-  Dana Cakes                   │   Báo giá của mình là 1.900 USD, làm bốn tuần, dài hai trang.               ▐
- ▎  Gửi báo giá cho    35 phút │   Báo giá đi dưới tên bạn và chốt luôn mức giá.                             ▐
+  Dana Cakes                   │   Báo giá của bạn là 1.900 USD, làm trong bốn tuần, dài hai trang.          ▐
+ ▎  Gửi báo giá cho    35 phút │   Báo giá gửi đi dưới tên bạn và cố định mức giá.                           ▐
  ▎  Dana?                      │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
                                │
   Shop App                     │  1  Gửi báo giá ▸ Dana đọc 2 ngày ▸ Bắt đầu tuần 2    ✓ Kịp trước cuối tuần
@@ -17,16 +17,16 @@
     beta lên store?            ┃     ▲ Trễ một tuần
                                ┃  3  Bạn đọc PDF ▸ Gửi báo giá ▸ Dana đọc 2 ngày       ○ Chưa gửi gì hôm nay
   Corner Shop                  │
-    Ai được dùng tìm     2 giờ │ ▎ 1   Gửi                                                         nên chọn
-    kiếm đơn hàng mới trước?   │ ▎     Agent gửi PDF cho Dana từ hộp thư của bạn trong một phút.
-    Ảnh nào mở đầu trang 5 giờ │ ▎     Được     Dana có báo giá trước khi quyết
-    cửa hàng?                  │ ▎     Mất      Giá và thời hạn bốn tuần coi như đã chốt
-    Gửi Mia hợp đồng đã 1 ngày │ ▎     Đổi lại  Gửi rồi không lấy lại được, chỉ gửi bản sửa
+    Chọn ai dùng tìm     2 giờ │ ▎ 1   Gửi                                                         nên chọn
+    kiếm mới trước?            │ ▎     Agent gửi PDF cho Dana từ hộp thư của bạn trong một phút.
+    Chọn ảnh mở đầu      5 giờ │ ▎     Được      Dana có báo giá trước khi quyết định
+    trang cửa hàng?            │ ▎     Mất       Bạn không đổi được giá và thời hạn bốn tuần nữa
+    Gửi Mia hợp đồng đã 1 ngày │ ▎     Hoàn tác  Không hoàn tác được, bạn chỉ gửi thêm được bản sửa
     ký                         │                                                              PgDn đọc tiếp ↓
-                               │  1 Gửi   2 Lùi ngày bắt đầu   3 Đọc trước   /c Chốt
+                               │  1 Gửi   2 Lùi ngày bắt đầu   3 Đọc trước   /c Quyết định
   Chưa đọc                     │ ╭─ Nhắn first mate ────────────────────────────────────────────────────────╮
-    Trang thanh toán mới 2 giờ │ │ Lời của bạn tới thẳng first mate. Chưa chốt gì cả.                       │
+    Trang thanh toán mới 2 giờ │ │ Tin của bạn gửi thẳng cho first mate. Bạn chưa quyết định gì.            │
     Khôi phục thử từ    23 giờ │ ╰──────────────────────────────────────────────────────────────────────────╯
-    kho mới                    │                                           3 ghi chú của agent, không cần bạn
+    kho mới                    │                                    3 ghi chú của agent, bạn không cần làm gì
 
                                  1-9 chọn   a-z trao đổi   Tab xem trước   ↑ ↓ thẻ   / lệnh   ? phím

@@ -1,10 +1,10 @@
- ◆ 9 câu đợi bạn   ✕ 1 kẹt             14:19
- ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
- ▲ login: spare đã hết, lab ~27/12
- ◆ Tất cả
+ ◆ 9 câu hỏi chờ bạn   ✕ 1 kẹt         14:19
+ ▲ 1 reset hết hạn T6 05:59 · studio
+ ▲ đăng nhập: spare đã hết hạn, lab ~27/12
+ ‹ ◆ Tất cả câu hỏi
  ───────────────────────────────────────────
 
-▎ Dana Cakes
+▎ Dana Cakes               trước T7 26/12
 ▎ Gửi báo giá cho Dana?
 ▎
 ▎  1   Gửi                       nên chọn
@@ -17,22 +17,22 @@
 ▎      PDF mở ra ở đây, chưa gửi gì.
 ▎
 ▎ ★ Báo giá trả lời đủ những gì Dana hỏi,
-▎   và tới tay cô ấy kịp lúc.
-▎ ↶ Gửi: Gửi rồi không lấy lại được, chỉ
-▎   gửi bản sửa
+▎   và Dana nhận được kịp lúc.
+▎ ↶ Gửi: Không hoàn tác được, bạn chỉ gửi
+▎   thêm được bản sửa
 
  ◇ Gửi Dana câu trả lời về ảnh?
    → Gửi !
- ◇ Ai được dùng tìm kiếm đơn hàng mới
-   trước?
+ ◇ Chọn ai dùng tìm kiếm mới trước?
    → Nhân viên
  ◇ Chọn gói nào cho máy tìm kiếm?
    → Gói vừa
-   ↓ 5 câu nữa
+   ↓ 5 câu hỏi nữa
+
 
 
  . Tổng quan
-      Giữ rồi trượt, hoặc chạm một cái
+          Giữ rồi trượt, hoặc chạm
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘

@@ -1,4 +1,4 @@
-╭─ Việc theo từng mate ──────────── ✕ đóng ─╮
+╭─ Việc của từng mate ───────────── ✕ đóng ─╮
 │                                           │
 │ ← tất cả mate                             │
 │                                           │
@@ -8,11 +8,11 @@
 │▎  ● Tìm kiếm đơn                 Cửa hàng │
 │▎    Cửa hàng · tìm ra một đơn cũ trong    │
 │▎    một giây                              │
-│  đợi bạn                                  │
-│   ◆ Ảnh nào mở đầu trang cử…  Corner Shop │
+│  chờ bạn                                  │
+│   ◆ Chọn ảnh mở đầu trang c…  Corner Shop │
 │   ◆ Gửi Mia hợp đồng đã ký    Corner Shop │
-│   ◆ Gửi báo giá cho Dana?     đợi 35 phút │
-│  đang đợi                                 │
+│   ◆ Gửi báo giá cho Dana?     chờ 35 phút │
+│  đang chờ                                 │
 │   ○ Duyệt ảnh chụp màn hình  Mia · 2 ngày │
 │   ○ Ảnh sản phẩm mới       khách · 3 ngày │
 │  hôm nay                                  │
@@ -30,9 +30,9 @@
 │                                           │
 │                                           │
 │                                           │
-│▎ Việc này kẹt ở đâu? Nhắc bạn ấy làm tiếp │
+│▎ Vì sao việc này kẹt? Nhắc mate làm tiếp  │
 ╰───────────────────────────────────────────╯
-      Giữ rồi trượt, hoặc chạm một cái
+          Giữ rồi trượt, hoặc chạm
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘

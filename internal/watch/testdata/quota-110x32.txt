@@ -1,30 +1,30 @@
- quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
-     ╭─ /q Account ────────────────────────────────────────────────────────────────────────── esc đóng ─╮
+ quarterdeck   ◆ 7 chờ bạn   2 chưa đọc   ✕ 1 kẹt   việc khác ổn                        kiểm tra 14:17  14:19
+     ╭─ /q Tài khoản ──────────────────────────────────────────────────────────────────────── esc đóng ─╮
      │                                                                                                  │
      │ studio@example.com ★            4 việc  │  studio ★ mặc định                                     │
      │ Phiên ■■■■■■■■■■■■  71%  đầy 16:30      │  đủ đến 16:30                                          │
-     │ Tuần  ■■■■■■■■■■■■  88%  đầy 16:00 T7   │  2 reset, sớm nhất hết                                 │
-     │ login hết hạn 24/11/2027    đăng nhập   │  T6 25/12 05:59, còn 16 giờ                            │
+     │ Tuần  ■■■■■■■■■■■■  88%  đầy 16:00 T7   │  2 reset, sớm nhất hết hạn                             │
+     │ đăng nhập hết hạn           đăng nhập   │  T6 25/12 05:59, còn 16 giờ                            │
+     │ 24/11/2027                              │                                                        │
+     │                                         │  /k đăng nhập bằng studio@example.com                  │
+     │ lab@example.com                 1 việc  │  đăng nhập hết hạn 24/11/2027               đăng nhập  │
+     │ Phiên ■■■■■■■■■■■■  64%  đầy 18:00      │                                                        │
+     │ Tuần  ■■■■■■■■■■■■   8%  đầy 06:00 T2   │  ○ data                                     rảnh 1 giờ │
+     │ đăng nhập hết hạn ~27/12    đăng nhập   │    opus-5 · high                                       │
+     │ ước tính, đăng nhập 30/11               │                                                        │
+     │                                         │  ● first mate                                 đang làm │
+     │ work@example.com                2 việc  │    opus-5 · high                                       │
+     │ Phiên ■■■■■■■■■■■■ 100%  đang đầy       │    ↳ 1 agent phụ: Link check                           │
+     │ Tuần  ■■■■■■■■■■■■  36%  đầy 11:00 mai  │                                                        │
+     │ đăng nhập hết hạn ~11/1     đăng nhập   │  ● Release notes                              đang làm │
+     │ ước tính, đăng nhập 15/12               │    first mate · opus-5 · high                          │
      │                                         │                                                        │
-     │ lab@example.com                 1 việc  │  /k đăng nhập bằng studio@example.com                  │
-     │ Phiên ■■■■■■■■■■■■  64%  đầy 18:00      │  login hết hạn 24/11/2027                   đăng nhập  │
-     │ Tuần  ■■■■■■■■■■■■   8%  đầy 06:00 T2   │                                                        │
-     │ login hết hạn ~27/12        đăng nhập   │  ○ data                                     nghỉ 1 giờ │
-     │ ước tính, đăng nhập 30/11               │    opus-5 · high                                       │
-     │                                         │                                                        │
-     │ work@example.com                2 việc  │  ● first mate                                đang chạy │
-     │ Phiên ■■■■■■■■■■■■ 100%  đang đầy       │    opus-5 · high                                       │
-     │ Tuần  ■■■■■■■■■■■■  36%  đầy 11:00 mai  │    ↳ 1 agent phụ: Link check                           │
-     │ login hết hạn ~11/1         đăng nhập   │                                                        │
-     │ ước tính, đăng nhập 15/12               │  ● Release notes                             đang chạy │
-     │                                         │    first mate · opus-5 · high                          │
-     │ grok@example.com                        │                                                        │
-     │ Tuần  ■■■■■■■■■■■■  62%  đầy 09:00 CN   │  ○ shop-api                               nghỉ 25 phút │
-     │ đăng nhập 94 ngày trước     đăng nhập   │    opus-5 · high                                       │
+     │ grok@example.com                        │  ○ shop-api                               rảnh 25 phút │
+     │ Tuần  ■■■■■■■■■■■■  62%  đầy 09:00 CN   │    opus-5 · high                                       │
+     │ đăng nhập 94 ngày trước     đăng nhập   │                                                        │
      │                                         │                                                        │
      │ spare@example.com                       │                                                        │
-     │ login hết hạn từ 23/12      đăng nhập   │                                                        │
-     │                                         │                                                        │
+     │ đăng nhập hết hạn từ 23/12  đăng nhập   │                                                        │
      │                                         │                                                        │
      │                                         │                                                        │
      │                                         │                                                        │

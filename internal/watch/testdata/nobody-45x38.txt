@@ -10,8 +10,8 @@
 
  Chưa có agent nào
 
- Thêm một firstmate home vào config, hoặc
- chạy với --demo.
+ Hãy thêm một firstmate home vào cấu hình,
+ hoặc chạy với --demo.
 
 
 
@@ -32,7 +32,7 @@
 
 
 
-      Giữ rồi trượt, hoặc chạm một cái
+          Giữ rồi trượt, hoặc chạm
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘

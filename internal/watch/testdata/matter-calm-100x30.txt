@@ -1,6 +1,6 @@
- quarterdeck   ◆ 9 câu đợi bạn   ○ 2 việc bạn tự làm   ✕ 1 kẹt                                14:19
- ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
- ‹ ≡ Mạch đang yên · không có gì đợi, không có gì mới                                             │
+ quarterdeck   ◆ 9 câu hỏi chờ bạn   ○ 4 việc bạn tự làm   ✕ 1 kẹt                            14:19
+ ▲ 1 reset hết hạn T6 25/12 05:59, còn 16 giờ · studio · đăng nhập: spare đã hết hạn, lab ~27/12
+ ‹ ≡ Chủ đề không có tin · không có gì chờ bạn, không có tin mới                                  │
  ──────────────────────────────────────────────────────────────────────────────────────────────── │
                                                                                                   │
 ▎○ Bản tin                                                                               1 ngày   │
@@ -27,4 +27,4 @@
                                                                                                   │
                                                                                                   │
 
- ↑ ↓ dòng   ⏎ mở   /y chép   Esc Tất cả   / lệnh   ? phím
+ ↑ ↓ dòng   ⏎ mở   /y chép   Esc Tất cả câu hỏi   / lệnh   ? phím

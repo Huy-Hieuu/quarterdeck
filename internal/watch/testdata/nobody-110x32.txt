@@ -1,6 +1,6 @@
  quarterdeck                                                                                            14:19
 
-  Không còn gì đợi bạn         │
+  Không có gì chờ bạn          │
                                │
                                │
                                │
@@ -10,7 +10,7 @@
                                │
                                │ Chưa có agent nào
                                │
-                               │ Thêm một firstmate home vào config, hoặc chạy với --demo.
+                               │ Hãy thêm một firstmate home vào cấu hình, hoặc chạy với --demo.
                                │
                                │
                                ┃

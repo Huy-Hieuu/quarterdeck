@@ -1,4 +1,4 @@
- ╭─ Phím ───── chuột và chạm làm được hết ─╮
+ ╭─ Phím ───────────────── chạm cũng được ─╮
  │                                         │
  │  Trên thẻ quyết định                    │
  │  1-9        chọn                        │
@@ -8,17 +8,19 @@
  │  ⏎          chọn cái đang xem           │
  │  ← →        thẻ trước, thẻ sau          │
  │  ⌫  /z      hoàn tác                    │
- │  PgDn PgUp  đọc tiếp, đọc lại           │
- │  y  n       trả lời đề nghị của trợ lý  │
- │  /v         phóng to hình, hoặc bản     │
- │             ghi                         │
+ │  PgDn PgUp  đọc tiếp, đọc ngược lại     │
+ │  y  n       đồng ý hoặc từ chối đề      │
+ │             nghị của trợ lý             │
+ │  /v         xem hình lớn hoặc bản ghi   │
+ │             gốc                         │
  │  /0         để sau                      │
- │  /h         gửi lại lời chưa tới        │
- │  /c         chốt bằng lời của bạn       │
- │  /x         bỏ qua: first mate tự xử    │
- │             lý                          │
- │  /w         chưa hiểu: nhờ viết lại     │
- │             thẻ                         │
+ │  /h         gửi lại tin chưa gửi được   │
+ │  /c         quyết định bằng lời của     │
+ │             bạn                         │
+ │  /x         bỏ qua: first mate tự       │
+ │             quyết định                  │
+ │  /w         chưa hiểu: yêu cầu viết     │
+ │             lại thẻ                     │
  │  /o         mở liên kết                 │
  │  /m         đến thẻ mới                 │
  │                                         │
@@ -32,7 +34,5 @@
  │             dòng                        │
  │  PgUp PgDn  lịch: sang tháng khác       │
  │  Home       lịch: về hôm nay            │
- │  ⏎  /x      lịch: dòng đã xong, hoặc    │
- │             chưa                        │
  │                          còn nữa ↓  ↑ ↓ │
  ╰─────────────────────────────────────────╯

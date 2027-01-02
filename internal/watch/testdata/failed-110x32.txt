@@ -1,14 +1,14 @@
- quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
-                                 ▲ 1 reset hết 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
-  ↑↓ Cần bạn quyết             │ Storage · Chuyển bản sao lưu sang kho mới trên PROD?
+ quarterdeck   ◆ 7 chờ bạn   2 chưa đọc   ✕ 1 kẹt   việc khác ổn                        kiểm tra 14:17  14:19
+                                 ▲ 1 reset hết hạn T6 05:59, còn 16 giờ · studio · đăng nhập: spare, lab
+  ↑↓ Chờ bạn quyết định        │ Storage · Chuyển sao lưu sang kho mới trên PROD?
                                │ ────────────────────────────────────────────────────────────────────────────
-  Storage                      │
- ▎  Chuyển bản sao lưu  19 giờ │ Nếu chưa quyết
- ▎  sang kho mới trên PROD?    │ Hai kho cùng chạy và cùng tính tiền, 120 $ một tháng. Hợp đồng kho cũ tự gia
-    Xoá ba database thử 2 ngày │ hạn thêm một năm vào ngày 31.
-    đã cũ?                     │
-                               │ Chưa rõ
-  Dana Cakes                   │ Chưa đo lấy lại toàn bộ mất bao lâu vào buổi trưa, lúc cửa hàng đông khách.
+  Storage                      │ Nếu chưa chọn
+ ▎  Chuyển sao lưu sang 19 giờ │ Bạn trả tiền cả hai kho cho đến khi bạn quyết định, 120 $ một tháng. Ngày
+ ▎  kho mới trên PROD?         │ 31, hợp đồng kho cũ tự gia hạn thêm một năm.
+    Xóa ba database thử 2 ngày │
+    đã cũ?                     │ Chưa rõ
+                               │ Chưa ai đo khôi phục toàn bộ mất bao lâu vào buổi trưa, lúc cửa hàng đông
+  Dana Cakes                   │ khách.
     Gửi báo giá cho    35 phút │
     Dana?                      │ ↗ git.example.com/data/pull/91
                                │
@@ -16,17 +16,17 @@
     Khi nào bạn tải bản 3 ngày ┃                                                 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
     beta lên store?            ┃                                                   Dana cần trước ngày nào?  ▐
                                ┃                                                 ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
-  Corner Shop                  │                                                          Đã gửi data · 14:19▐
-    Ai được dùng tìm     2 giờ │                                                        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
-    kiếm đơn hàng mới trước?   │                                                          Dana trả bằng gì?  ▐
-    Ảnh nào mở đầu trang 5 giờ │                                                        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
-    cửa hàng?                  │                                   ✕ Chưa gửi được cho data ↻ gửi lại · 14:19▐
+  Corner Shop                  │                                                      Đã gửi cho data · 14:19▐
+    Chọn ai dùng tìm     2 giờ │                                                        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
+    kiếm mới trước?            │                                                          Dana trả bằng gì?  ▐
+    Chọn ảnh mở đầu      5 giờ │                                                        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+    trang cửa hàng?            │                                   ✕ Chưa gửi được cho data ↻ gửi lại · 14:19▐
     Gửi Mia hợp đồng đã 1 ngày │                                                                             ▐
     ký                         │
-                               │  1 Chuyển   2 Chưa   /c Chốt
+                               │  1 Chuyển   2 Chưa   /c Quyết định
   Chưa đọc                     │ ╭─ Nhắn data ──────────────────────────────────────────────────────────────╮
-    Trang thanh toán mới 2 giờ │ │ Lời của bạn tới thẳng data. Chưa chốt gì cả.                             │
+    Trang thanh toán mới 2 giờ │ │ Tin của bạn gửi thẳng cho data. Bạn chưa quyết định gì.                  │
     Khôi phục thử từ    23 giờ │ ╰──────────────────────────────────────────────────────────────────────────╯
-    kho mới                    │                                           3 ghi chú của agent, không cần bạn
+    kho mới                    │                                    3 ghi chú của agent, bạn không cần làm gì
 
                                  1-9 chọn   a-z trao đổi   Tab xem trước   ↑ ↓ thẻ   / lệnh   ? phím

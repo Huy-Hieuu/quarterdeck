@@ -11,7 +11,7 @@
 │ ✓ xong hết  ○ còn việc  ! quá hạn  · khác │
 │                                           │
 │ Mai · Thứ Sáu 25 tháng 12 2026        1 ○ │
-│ ▸   ·   Dùng reset để dành của lab        │
+│ ▸   ·   Dùng reset đã lưu của lab         │
 │ ▸ 15:30 Khám răng                         │
 │         còn 1 hẹn                         │
 │                                           │
@@ -19,20 +19,20 @@
 │                                           │
 │                                           │
 │───────────────────────────────────────────│
-│              ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
-│                dời việc này sang thứ 6    │
-│                ↳ Chốt bảng giá mùa đông   │
-│              ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+│        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│          dời việc này sang thứ 6          │
+│          ↳ Thống nhất bảng giá mùa đông   │
+│        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
 │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄       │
-│   Đã dời "Chốt bảng giá mùa đông"         │
-│   sang T6.                                │
+│   Đã dời "Thống nhất bảng giá mùa         │
+│   đông" sang T6.                          │
 │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀       │
 │                                           │
-│╭─ Hỏi về Chốt bảng giá mùa đông ─────────╮│
-││ Chọn một dòng: dời việc này sang thứ 6  ││
+│╭─ Hỏi về Thống nhất bảng giá mùa đông ───╮│
+││ Chọn một dòng, rồi viết: dời việc này…  ││
 │╰─────────────────────────────────────────╯│
 ╰───────────────────────────────────────────╯
-      Giữ rồi trượt, hoặc chạm một cái
+          Giữ rồi trượt, hoặc chạm
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘

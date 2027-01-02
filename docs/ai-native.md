@@ -25,7 +25,7 @@ In a section, and on a home screen without a decision, it writes to the agent of
 | `y` `n` | yes or no, while the agent waits for it | text |
 | `Esc` | close what is open | stop writing, then clear |
 
-`/` then one key runs a command: `/s` home, `/t` tasks, `/a` team, `/q` quota, `/d` dates, `/l` ledger, `/n` week, `/i` notes, `/c` decide in own words, `/x` skip, `/w` write again, `/0` later, `/v` details, `/z` undo, `/g` colours, `/r` read again.
+`/` then one key runs a command: `/s` all questions, `/j` rows whose day has passed, `/t` tasks, `/a` team, `/q` quota, `/d` dates, `/l` work list, `/n` week, `/i` notes, `/c` decide in own words, `/x` skip, `/w` write again, `/0` later, `/v` details, `/z` undo, `/g` colours, `/r` read again.
 The list of them is on the screen while `/` waits, and `?` shows all keys.
 A choice taken by mistake while writing goes back by itself: a letter right after the digit takes the answer back and both go into the box.
 
@@ -89,7 +89,7 @@ A question about a decision still goes to the mate that owns it.
  ╰────────────────────────────────────────────╯ ╰─╰──────────────────────╯───╯
 ```
 
-Every section has the same box: home, team, tasks, quota, dates and ledger.
+Every section has the same box: home, team, tasks, quota, dates and work list.
 What is typed goes to the agent with the name of the section, the chosen row, and what is on the screen.
 The answer comes in piece by piece beside the section from 118 columns on, and under it when the window is narrower.
 Without an `agent` command the sections have no box, and a letter says so in one line.

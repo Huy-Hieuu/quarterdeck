@@ -90,8 +90,8 @@ func TestCardShowsTheRecordWhenThereIsNothingToChoose(t *testing.T) {
 	a := &model.Ask{Question: "Fine?", Agent: "shop", Since: s.Now - 60, Raw: "needs-decision: Is it fine?", Cut: true, Recommend: "yes",
 		Thread: []model.Turn{{Q: "Why?", A: "Two\nlines", Src: "the report"}, {Q: "And?", Err: "timeout"}}, Answer: &model.Answer{State: "failed", Text: "ok"}}
 	got := text(New(s, 60, s.Now).Card(a))
-	for _, want := range []string{"Fine?\nshop, waited 1 min\n", "Not sent: ok\n", "The agent suggests: yes", "Full record: needs-decision: Is it fine?\n[the text was cut]",
-		"? Why?\n  Two\n  lines\n  from the report\n", "? And?\n  No answer in time.\n"} {
+	for _, want := range []string{"Fine?\nshop, waited 1 min\n", "Not sent: ok\n", "The agent recommends: yes", "Full record: needs-decision: Is it fine?\n[the record is cut short]",
+		"? Why?\n  Two\n  lines\n  from the report\n", "? And?\n  The agent did not answer in time. Ask again.\n"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("no %q in\n%s", want, got)
 		}

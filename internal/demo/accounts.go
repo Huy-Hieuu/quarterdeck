@@ -111,7 +111,7 @@ func (f *Fleet) Switch(_ context.Context, s source.Switch) error {
 	if s.Do == "undo" {
 		n := len(f.before)
 		if n == 0 {
-			return errors.New("nothing to take back")
+			return errors.New("there is no change to undo")
 		}
 		f.choice, f.before = f.before[n-1], f.before[:n-1]
 	} else {

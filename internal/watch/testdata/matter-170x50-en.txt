@@ -1,21 +1,21 @@
- quarterdeck   ◆ 9 questions for you   ○ 2 things to do yourself   ✕ 1 stuck                                                                                        14:19
+ quarterdeck   ◆ 9 questions for you   ○ 4 things to do yourself   ✕ 1 stuck                                                                                        14:19
                                            ▲ 1 reset expires Fri 25 Dec 05:59, 16 h left · studio · login: spare has ended, lab ~27 Dec
   With questions                         │ ◆ Dana Cakes · Clients · Dana                                                                              changed 6 min ago │
                                          │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
   ≡ All questions                      9 │                                                                                                                              │
-                                         │▎  Send the offer to Dana?                                                                                                    │
- ▎◆ Dana Cakes                         2 │▎                                                                                                                             │
-  ◆ Corner Shop                        3 │▎  [1]  Send            The agent sends the PDF to Dana from your mailbox   recommended                                       │
-  ◆ Shop App                           1 │▎                       within a minute.                                                                                      │
-  ◆ Norling                            1 │▎  [2]  Start later     The agent moves the start by one week and shows                                                       │
-  ◆ Storage                            2 │▎                       you the new PDF.                                                                                      │
-                                         │▎  [3]  Read it first   The PDF opens here. Nothing is sent.                                                                  │
-  ● 2 with news                          │▎                                                                                                                             │
-  ● 2 unread                             │▎  ★ It answers all that Dana asked for, and it reaches her in time.                                                          │
-  ○ 3 quiet                              │▎  ↶ Send: A sent offer cannot be taken back, only corrected                                                                  │
+                                         │▎  by Sat 26 Dec                                                                                                              │
+ ▎◆ Dana Cakes                         2 │▎  Send the offer to Dana?                                                                                                    │
+  ◆ Corner Shop                        3 │▎                                                                                                                             │
+  ◆ Shop App                           1 │▎  [1]  Send            The agent sends the PDF to Dana from your mailbox   recommended                                       │
+  ◆ Norling                            1 │▎                       within a minute.                                                                                      │
+  ◆ Storage                            2 │▎  [2]  Start later     The agent moves the start by one week and shows                                                       │
+                                         │▎                       you the new PDF.                                                                                      │
+  ● 2 with news                          │▎  [3]  Read it first   The PDF opens here. Nothing is sent.                                                                  │
+  ● 2 unread                             │▎                                                                                                                             │
+  ○ 3 without news                       │▎  ★ It answers all that Dana asked for, and it reaches her in time.                                                          │
+                                         │▎  ↶ Send: You cannot undo it. You can only send a correction                                                                 │
                                          │                                                                                                                              │
                                          │ ◇ Send Dana the answer about the photos?      → Send it !                                                                    │
-                                         │                                                                                                                              │
                                          │                                                                                                                              │
                                          │                                                                                                                              │
                                          │                                                                                                                              │

@@ -1,11 +1,11 @@
- quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
-                                 ▲ 1 reset hết 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
-  ↑↓ Cần bạn quyết             │ Storage · Chuyển bản sao lưu sang kho mới trên PROD?
+ quarterdeck   ◆ 7 chờ bạn   2 chưa đọc   ✕ 1 kẹt   việc khác ổn                        kiểm tra 14:17  14:19
+                                 ▲ 1 reset hết hạn T6 05:59, còn 16 giờ · studio · đăng nhập: spare, lab
+  ↑↓ Chờ bạn quyết định        │ Storage · Chuyển sao lưu sang kho mới trên PROD?
                                │ ────────────────────────────────────────────────────────────────────────────
   Storage                      │
- ▎  Chuyển bản sao lưu  19 giờ │  Hiện tại  App ▸ Sao lưu mỗi đêm ▸ Kho cũ
- ▎  sang kho mới trên PROD?    │  1         App ▸ Sao lưu mỗi đêm ▸ Kho mới                    ✓ Rẻ bằng nửa
-    Xoá ba database thử 2 ngày │  2         App ▸ Sao lưu mỗi đêm ▸ Kho cũ và kho mới
+ ▎  Chuyển sao lưu sang 19 giờ │  Hiện tại  App ▸ Sao lưu mỗi đêm ▸ Kho cũ
+ ▎  kho mới trên PROD?         │  1         App ▸ Sao lưu mỗi đêm ▸ Kho mới                    ✓ Rẻ bằng nửa
+    Xóa ba database thử 2 ngày │  2         App ▸ Sao lưu mỗi đêm ▸ Kho cũ và kho mới
     đã cũ?                     │            ▲ Trả tiền cả hai kho
                                │                                                                             ▐
   Dana Cakes                   │            1 Chuyển                  2 Chưa                                 ▐
@@ -17,16 +17,16 @@
     beta lên store?            ┃                                                                             ▐
                                ┃                                                                             ▐
   Corner Shop                  │                                                 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
-    Ai được dùng tìm     2 giờ │                                                   Dana cần trước ngày nào?  ▐
-    kiếm đơn hàng mới trước?   │                                                 ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
-    Ảnh nào mở đầu trang 5 giờ │                                                          Đã gửi data · 14:19▐
-    cửa hàng?                  │                                                                             ▐
+    Chọn ai dùng tìm     2 giờ │                                                   Dana cần trước ngày nào?  ▐
+    kiếm mới trước?            │                                                 ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▐
+    Chọn ảnh mở đầu      5 giờ │                                                      Đã gửi cho data · 14:19▐
+    trang cửa hàng?            │                                                                             ▐
     Gửi Mia hợp đồng đã 1 ngày │
-    ký                         │ ┏━ Chốt ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-                               │ ┃ Câu mà agent sẽ nhận                                                     ┃
+    ký                         │ ┏━ Quyết định ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+                               │ ┃ Agent sẽ nhận câu này                                                    ┃
   Chưa đọc                     │ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ⏎ xong ━┛
     Trang thanh toán mới 2 giờ │
-    Khôi phục thử từ    23 giờ │  ⏎ xong, c chốt câu này
-    kho mới                    │                                           3 ghi chú của agent, không cần bạn
+    Khôi phục thử từ    23 giờ │  ⏎ xong, c quyết định bằng câu này
+    kho mới                    │                                    3 ghi chú của agent, bạn không cần làm gì
 
                                  ⏎ xong

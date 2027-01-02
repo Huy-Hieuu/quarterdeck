@@ -1,18 +1,18 @@
- quarterdeck   ◆ 7 đợi bạn   2 chưa đọc   ✕ 1 kẹt   còn lại ổn                              kiểm 14:17  14:19
+ quarterdeck   ◆ 7 chờ bạn   2 chưa đọc   ✕ 1 kẹt   việc khác ổn                        kiểm tra 14:17  14:19
      ╭─ /a Đội · /t Việc · /l Sổ việc · /n 7 ngày · /i Ghi chú của agent ──────────────────── esc đóng ─╮
      │                                                                                                  │
-     │ ● Kiểm lần cuối 14:17 · 2 phút trước                                                            ▐│
+     │ ● Kiểm tra lần cuối 14:17 · 2 phút trước                                                        ▐│
      │                                                                                                 ▐│
-     │  ◆ 7 đợi bạn   ✕ 1 kẹt   ● 2 đang chạy   ○ 2 đợi người khác   · 2 chưa làm   ✓ 3 đã xong        ▐│
+     │  ◆ 7 chờ bạn   ✕ 1 kẹt   ● 2 đang chạy   ○ 2 chờ người khác   · 2 chưa làm   ✓ 3 đã xong        ▐│
      │                                                                                                 ▐│
-     │ Đợi bạn ────────────────────────────────────────────────────────────────────────────────────── 7▐│
-     │▎◆ Storage · Chuyển bản sao lưu sang kho mới trên PROD?                                đợi 19 giờ▐│
+     │ Chờ bạn ────────────────────────────────────────────────────────────────────────────────────── 7▐│
+     │▎◆ Storage · Chuyển sao lưu sang kho mới trên PROD?                                    chờ 19 giờ▐│
      │▎  data hỏi · ⏎ mở thẻ                                                                           ▐│
-     │ ◆ Storage · Xoá ba database thử đã cũ?                                                đợi 2 ngày▐│
-     │ ◆ Dana Cakes · Gửi báo giá cho Dana?                                                 đợi 35 phút▐│
-     │ ◆ Shop App · Khi nào bạn tải bản beta lên store?                                      đợi 3 ngày▐│
-     │ ◆ Corner Shop · Ai được dùng tìm kiếm đơn hàng mới trước?                              đợi 2 giờ▐│
-     │ ◆ Ảnh nào mở đầu trang cửa hàng?                                                     Corner Shop▐│
+     │ ◆ Storage · Xóa ba database thử đã cũ?                                                chờ 2 ngày▐│
+     │ ◆ Dana Cakes · Gửi báo giá cho Dana?                                                 chờ 35 phút▐│
+     │ ◆ Shop App · Khi nào bạn tải bản beta lên store?                                      chờ 3 ngày▐│
+     │ ◆ Corner Shop · Chọn ai dùng tìm kiếm mới trước?                                       chờ 2 giờ▐│
+     │ ◆ Chọn ảnh mở đầu trang cửa hàng?                                                    Corner Shop▐│
      │ ◆ Gửi Mia hợp đồng đã ký                                                             Corner Shop▐│
      │                                                                                                 ▐│
      │ Kẹt ────────────────────────────────────────────────────────────────────────────────────────── 1▐│
@@ -22,7 +22,7 @@
      │ ● Ghi chú phát hành                                                                     Bản beta▐│
      │ ● Tìm kiếm đơn                                                                          Cửa hàng▐│
      │                                                                                                 ▐│
-     │ Đợi người khác ─────────────────────────────────────────────────────────────────────────────── 2▐│
+     │ Chờ người khác ─────────────────────────────────────────────────────────────────────────────── 2▐│
      │ ○ Duyệt ảnh chụp màn hình                                                         Mia · từ 22/12 │
      │ ○ Ảnh sản phẩm mới                                                              khách · từ 21/12 │
      │                                                                                                  │

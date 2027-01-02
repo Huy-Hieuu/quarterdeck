@@ -1,24 +1,23 @@
- ╭─ Phím ───── chuột và chạm làm được hết ─╮
+ ╭─ Phím ───────────────── chạm cũng được ─╮
  │                                         │
- │  Mạch việc                              │
+ │  Chủ đề                                 │
  │  1-9        trả lời câu đang mở         │
- │  ⏎          vì sao, và mọi chi tiết     │
- │             của câu đang mở             │
- │  .          phần còn lại của mạch,      │
- │             hoặc tổng quan, và quay…    │
- │  /s         câu hỏi của tất cả các      │
- │             mạch                        │
+ │  ⏎          đọc vì sao và mọi chi tiết  │
+ │  .          mở các dòng khác của chủ    │
+ │             đề, hoặc tổng quan. Gõ lạ…  │
+ │  /s         tất cả câu hỏi              │
+ │  /j         mục đã qua ngày             │
  │  ↑ ↓        dòng trước, dòng sau        │
  │  →  ←       vào trang, mở dòng          │
- │  Esc        lùi một bước: dòng, mạch,   │
- │             tất cả                      │
+ │  Esc        lùi một bước, rồi về trang  │
+ │             chính                       │
  │  /p         ghim dòng đang chọn, hoặc   │
- │             ghi một dòng                │
+ │             viết ghi chú                │
  │  /y         chép dòng đang chọn         │
- │  /x         dòng đang chọn đã xong,     │
- │             hoặc chưa xong              │
- │  /u         đã xem hết các mạch: bỏ     │
- │             dấu tin mới                 │
+ │  /x         đánh dấu dòng đang chọn là  │
+ │             xong hoặc chưa xong         │
+ │  /u         đánh dấu đã xem tất cả chủ  │
+ │             đề                          │
  │                                         │
  │  Trên thẻ quyết định                    │
  │  1-9        chọn                        │
@@ -28,11 +27,12 @@
  │  ⏎          chọn cái đang xem           │
  │  ← →        thẻ trước, thẻ sau          │
  │  ⌫  /z      hoàn tác                    │
- │  PgDn PgUp  đọc tiếp, đọc lại           │
- │  y  n       trả lời đề nghị của trợ lý  │
- │  /v         phóng to hình, hoặc bản     │
- │             ghi                         │
+ │  PgDn PgUp  đọc tiếp, đọc ngược lại     │
+ │  y  n       đồng ý hoặc từ chối đề      │
+ │             nghị của trợ lý             │
+ │  /v         xem hình lớn hoặc bản ghi   │
+ │             gốc                         │
  │  /0         để sau                      │
- │  /h         gửi lại lời chưa tới        │
+ │  /h         gửi lại tin chưa gửi được   │
  │                          còn nữa ↓  ↑ ↓ │
  ╰─────────────────────────────────────────╯

@@ -49,9 +49,11 @@ func TestWatchMatters(t *testing.T) {
 	p.write(".config/quarterdeck/config.json", string(b))
 	s := terminal(t, 170, 50, p.env, "watch")
 	// The first look is where "new" starts from: nothing shouts on day one.
+	s.see("Decide now", "Answer about the photos", "Ship the cart?", "You have no task", "Check why Pay is stuck")
+	s.press("/s")
 	s.see("All questions", "3 questions for you", "Bakery", "Answer about the photos", "Ship the cart?")
 	s.press(".")
-	s.see("Overview", "nothing new since you looked", "Bakery", "Dana chose six cake photos.", "Garden", "Ship the cart?")
+	s.see("Overview", "no news since you last looked", "Bakery", "Dana chose six cake photos.", "Garden", "Ship the cart?")
 	s.press(".")
 	s.see("Draft, not sent")
 	s.press("\x1b[B") // the first matter
@@ -69,14 +71,14 @@ func TestWatchMatters(t *testing.T) {
 	s.see("Pinned")
 	s.until("the pin stands on its row", starred)
 	s.press("/p") // the same key takes it away again, and there is one row for it all the time
-	s.see("Not pinned any more")
+	s.see("Pin removed")
 	s.until("the pin is gone", func(t string) bool { return !starred(t) })
 	s.press("/p")
 	s.until("the pin stands on its row again", starred)
 	s.press("./x") // the draft was sent by hand: off the list of what waits
 	s.see("Done: Answer about the photos", "No question waits for you.")
 	s.press("\x7f")
-	s.see("Back: Answer about the photos", "Draft, not sent")
+	s.see("Undone: Answer about the photos", "Draft, not sent")
 	s.press("/x")
 	s.see("No question waits for you.")
 	x, y := s.spot("Bakery · Clients")
@@ -94,6 +96,8 @@ func TestWatchMatters(t *testing.T) {
     {"id": "s2", "kind": "said", "who": "Dana", "text": "Great, send it over.", "at": %d}`, now)))
 	p.write("matters.json", strings.Replace(p.read("matters.json"), fmt.Sprintf(`"with": "Dana", "at": %d`, now-300), fmt.Sprintf(`"with": "Dana", "at": %d`, now), 1))
 	s = terminal(t, 170, 50, p.env, "watch")
+	s.see("Decide now")
+	s.press("/s")
 	s.see("All questions", "1 with news")
 	s.press(".")
 	s.see("Overview", "Dana: Great, send it over.")
@@ -108,23 +112,36 @@ func TestWatchMatters(t *testing.T) {
 		t.Errorf("the edge was at %d, and is at %d after a restart", x+8, nx)
 	}
 	p.write("matters.json", "{") // a broken file takes nothing away, and says so
-	s.see("The matters cannot be read", "Dana Great, send it over.")
+	s.see("Quarterdeck cannot read the matters", "Dana Great, send it over.")
 	p.write("matters.json", mattersFile(now, ""))
-	s.until("a good file is read again", func(t string) bool { return !strings.Contains(t, "The matters cannot be read") })
+	s.until("a good file is read again", func(t string) bool { return !strings.Contains(t, "Quarterdeck cannot read the matters") })
 	s.press("\x03")
 	s.back("0")
 }
 
-// The demo opens on the matters, and a decision is still answered the old way.
+// The demo opens on the first page, and Enter goes from a row of it to its
+// question, which is answered as everywhere.
 func TestWatchDemoMatters(t *testing.T) {
 	p := withMatters(newPlace(t, nil))
 	s := terminal(t, 170, 50, p.env, "watch", "--demo")
-	s.see("All questions", "9 questions for you", "2 things to do yourself", "2 with news", "Dana Cakes", "Corner Shop", "3 quiet")
+	s.see("Decide now", "Send the offer to Dana?", "4 more, press /s to see them", "Do now", "Broken", "1 row has passed its day")
+	s.press("\r")
+	s.see("All questions", "1 2 3 answer", "9 questions for you")
+	s.press("\x1b")
+	s.see("Decide now")
+	s.press("/j")
+	s.see("Is it still needed?", "Ask the winter fair for a table")
+	s.press(" ") // the one key that closes it, and the one that brings it back
+	s.see("No row has passed its day")
+	s.press("\x7f")
+	s.see("Ask the winter fair for a table")
+	s.press("/s")
+	s.see("All questions", "9 questions for you", "4 things to do yourself", "2 with news", "Dana Cakes", "Corner Shop", "3 without news")
 	s.press("\x1b[B") // Dana Cakes: its question is open with its answers
 	s.see("Send the offer to Dana?", "recommended", "1 2 3 answer")
 	time.Sleep(900 * time.Millisecond) // the key that opens a question is never also its answer
 	s.press("1")
-	s.see("8 questions for you", "Copied: send", "To Dana, by email", "Cannot be taken back") // the next one is open
+	s.see("8 questions for you", "Copied: send", "To Dana, by email", "You cannot undo this") // the next one is open
 	s.press("\x7f")
 	s.see("9 questions for you", "1 2 3 answer")
 	s.press("/v") // the whole card, and back to where it belongs

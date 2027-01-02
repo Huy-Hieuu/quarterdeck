@@ -30,6 +30,7 @@ import (
 	"github.com/Huy-Hieuu/quarterdeck/internal/demo"
 	"github.com/Huy-Hieuu/quarterdeck/internal/live"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
+	"github.com/Huy-Hieuu/quarterdeck/internal/plain"
 	"github.com/Huy-Hieuu/quarterdeck/internal/plan"
 	"github.com/Huy-Hieuu/quarterdeck/internal/say"
 	"github.com/Huy-Hieuu/quarterdeck/internal/screen"
@@ -45,37 +46,50 @@ var web embed.FS
 const usage = `quarterdeck - the state of your AI agents, and what waits for you
 
   quarterdeck            print the overview and end
-  quarterdeck show <n>   print decision n of the overview in full
-  quarterdeck watch      the live view; answer with 1 to 9
-  quarterdeck serve      the web page on http://127.0.0.1:4180/, the narrow strip on /strip
-  quarterdeck date <words>        note a date: quarterdeck date "call Ana friday 9pm"
-  quarterdeck card check <file>   what is wrong with a decision card, or too long
+  quarterdeck show <n>   print the card of question n
+  quarterdeck watch      open the live view
+  quarterdeck serve      open the web page on http://127.0.0.1:4180/, the narrow strip on /strip
+  quarterdeck date <words>        add a date: quarterdeck date "call Ana friday 9pm"
+  quarterdeck card check <file>   print what you must correct in a decision card
+  quarterdeck rules      print the writing rules for every text that you read here
   quarterdeck snapshot   read every source now and print JSON
   quarterdeck fake-agent an example of the "agent" command, with invented answers
-  quarterdeck help       this text
+  quarterdeck help       print this text
 
-  --demo           an invented fleet, no config needed
+  --demo           show an invented fleet, without a config
   --config file    default: $QUARTERDECK_CONFIG, then ~/.config/quarterdeck/config.json
-  --lang en|vi     instead of the one in the config
-  --all            overview: every row, nothing is left out
-  --json           overview, show: JSON instead of text
-  --theme name     watch: dem, tokyo, am, giay, ro or ansi; /g changes it
+  --lang en|vi     use this language, not the one in the config
+  --all            overview: print every row
+  --json           overview, show, rules: print JSON, not text
+  --theme name     watch: dem, tokyo, am, giay, ro or ansi
   --motion how     watch: less or full; over ssh it is less
-  --port n         serve: another port
-  --state-dir dir  another folder for your answers
+  --port n         serve: use another port
+  --state-dir dir  use another folder for your answers
 
-Keys in watch: just type to write, to the agent that asks a decision or, in a
-section, to your own agent about the chosen row. 1-9 answer, Tab look at what
-a choice changes, Enter take it, arrows other decision, row or section,
-Backspace undo, y or n answer what your agent proposes. / then a key is a
-command: /s home, /a team, /t tasks of each mate, /q quota, /d dates,
-/l what is done, /n week, /i notes, /c decide in your own words, /x skip,
-/w have it written again, /0 later, /v large picture, /h send again, /z undo,
-/k on the team page clear what is done,
-/+ add a date, /e change it, on the dates arrows choose a day, Tab a line of
-it, PgUp and PgDn the month, Home today, /x done, /o open the link,
-/g colors, /r read again and start a new version, /< and /> narrower or
-wider. ? all keys, Esc back, Ctrl-C out. The mouse does all of it too.
+Keys in watch:
+  1-9          answer the question        Tab         preview a choice
+  Enter        send the chosen answer     Backspace   undo
+  arrows       go to another question, row or page
+  y, n         accept or refuse what the assistant proposes
+  ?            show all keys              Esc         close the open part
+  Ctrl-C       quit
+
+Type words to write to the agent that asks. On a page without a question, the
+words go to your assistant.
+
+Type / and a key for a command:
+  /s questions   /a team         /t tasks        /q quota       /d dates
+  /l work list   /n 7 days       /i notes        /v record or large picture
+  /c decide in your own words    /x skip         /0 later       /z undo
+  /j rows whose day has passed (the space bar closes the chosen one)
+  /w ask for a new card          /h send the message again
+  /+ add a date  /e edit a date  /o open the link
+  /k on the team page: clear the tasks that are done
+  /g colors      /r reload       /< narrower     /> wider
+
+On the dates page, choose a day with the arrows and a line with Tab. Use PgUp
+and PgDn for the month, Home for today, and /x to mark a line as done.
+You can also do all of this with the mouse.
 `
 
 func main() {
@@ -140,24 +154,30 @@ func run(args []string) error {
 		return nil
 	case "show":
 		if len(words) == 0 {
-			return errors.New("show needs the number of a decision, such as: quarterdeck show 1")
+			return errors.New("give the number of a question, such as: quarterdeck show 1")
 		}
 		var err error
 		if n, err = strconv.Atoi(words[0]); err != nil {
 			return fmt.Errorf("%q is not a number", words[0])
 		}
 		words = words[1:]
+	case "rules": // a script that writes texts takes the rules and the limits from here
+		if a.json {
+			return printJSON(map[string]any{"text": plain.Rules(), "sentence": plain.Sentence, "step": plain.Step, "sentences": plain.Sentences})
+		}
+		fmt.Print(plain.Rules())
+		return nil
 	case "card":
 		if len(words) < 2 || words[0] != "check" {
-			return errors.New("card needs a file to check, such as: quarterdeck card check offer.json")
+			return errors.New("give a file to check, such as: quarterdeck card check offer.json")
 		}
 		return checkCards(words[1:])
 	case "date":
 		if len(words) == 0 {
-			return errors.New(`date needs words, such as: quarterdeck date "call Ana friday 9pm"`)
+			return errors.New(`give the words of the date, such as: quarterdeck date "call Ana friday 9pm"`)
 		}
 		if a.demo {
-			return errors.New("the demo keeps no dates")
+			return errors.New("the demo cannot keep a date: use this command without --demo")
 		}
 		line, words = strings.Join(words, " "), nil
 	default:
@@ -200,7 +220,7 @@ func run(args []string) error {
 			a.program.Config = full
 		}
 		if a.cfg.Odd != "" && cmd != "watch" { // watch says it on the screen
-			fmt.Fprintf(os.Stderr, "quarterdeck: %s: the key %q is not known and left out\n", a.program.Config, a.cfg.Odd)
+			fmt.Fprintf(os.Stderr, "quarterdeck: %s: the key %q is not known, so quarterdeck does not use it\n", a.program.Config, a.cfg.Odd)
 		}
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -354,7 +374,7 @@ func (a *app) serve(ctx context.Context, stop func()) error {
 	var lock *state.Lock
 	if !a.demo {
 		var err error
-		lock, err = a.file.Own(ctx, func() { log.Print("waiting for the open watch view to hand over") })
+		lock, err = a.file.Own(ctx, func() { log.Print("waiting for the open watch view to give up the state folder") })
 		if ctx.Err() != nil {
 			return nil
 		}
@@ -404,7 +424,7 @@ func (a *app) asked() agent.Agent {
 
 func (a *app) watch(ctx context.Context, stop func()) error {
 	if !tty.Is(os.Stdin) || !tty.Is(os.Stdout) {
-		return errors.New("watch needs a terminal; quarterdeck alone also prints to a pipe")
+		return errors.New("watch needs a terminal: to print to a pipe, use quarterdeck without watch")
 	}
 	stop() // the view handles the signals itself
 	return watch.Run(context.WithoutCancel(ctx), watch.Options{Config: a.cfg, Fleet: a.fleet, File: a.file, Web: pages(), Agent: a.asked(),

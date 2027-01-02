@@ -66,14 +66,14 @@ func upcoming(now time.Time, lang string, asking bool) *model.Plan {
 	raw := in("call Mia ", "gọi Mia ") + call.Format("15:04")
 	p := &model.Plan{File: true, Checked: now.Add(-2 * time.Minute).Unix(), Dates: []model.Date{
 		{ID: "w-call", When: call.Unix(), Timed: true, Title: in("Call Mia about the contract", "Gọi Mia về hợp đồng"), Who: "Mia", Prep: in("read the draft again", "đọc lại bản nháp"), From: "you", Yours: true, Raw: raw},
-		{ID: "w-price", When: at(1, 21, 0), Timed: true, Title: in("Agree on the winter prices", "Chốt bảng giá mùa đông"), Who: "Dana", From: "you", Yours: true},
+		{ID: "w-price", When: at(1, 21, 0), Timed: true, Title: in("Agree on the winter prices", "Thống nhất bảng giá mùa đông"), Who: "Dana", From: "you", Yours: true},
 		{ID: "w-beta", When: at(4, 0, 0), Title: in("Last day for the beta in the store", "Hạn nộp bản beta lên store"), From: "agent", Tentative: true},
 		{ID: "w-launch", When: at(4, 9, 30), Timed: true, Title: in("Launch meeting for the beta", "Họp ra mắt bản beta"), Who: in("mobile team", "nhóm mobile"), From: "agent"},
 		{ID: "w-domain", When: at(6, 0, 0), Title: in("Renew the domain of the shop", "Gia hạn tên miền của shop"), From: "you", Yours: true},
 	}}
 	// What was ticked off, and when: the page of dates shows it on its day.
 	p.Closed = []model.Date{
-		{ID: "w-invoice", When: at(-2, 0, 0), Title: in("Send the invoice to the baker", "Gửi hoá đơn cho tiệm bánh"), From: "you", Yours: true, Done: at(-2, 16, 40)},
+		{ID: "w-invoice", When: at(-2, 0, 0), Title: in("Send the invoice to the baker", "Gửi hóa đơn cho tiệm bánh"), From: "you", Yours: true, Done: at(-2, 16, 40)},
 		{ID: "w-dana", When: at(-1, 10, 0), Timed: true, Title: in("Call Dana about the cake photos", "Gọi Dana về ảnh bánh"), Who: "Dana", From: "you", Yours: true, Done: at(-1, 10, 25)},
 	}
 	// The person's own calendar, as a calendar command would print it.
@@ -104,7 +104,7 @@ func upcoming(now time.Time, lang string, asking bool) *model.Plan {
 		{Title: in("Invite 20 beta testers", "Mời 20 người thử bản beta"), Group: beta, State: "planned"},
 		{Title: in("New checkout page", "Trang thanh toán mới"), Group: shop, State: "done", At: ago(90 * time.Minute), Proof: proof("shop/pull/204")},
 		{Title: in("Trial restore from the new storage", "Khôi phục thử từ kho mới"), Group: copies, State: "done", At: at(-1, 15, 0), Proof: proof("data/pull/88")},
-		{Title: in("Fix the sign-in", "Sửa lỗi đăng nhập"), Group: beta, State: "done", At: at(-2, 11, 0), Proof: proof("mobile/pull/412")},
+		{Title: in("Fix the login", "Sửa lỗi đăng nhập"), Group: beta, State: "done", At: at(-2, 11, 0), Proof: proof("mobile/pull/412")},
 	}
 	if asking { // two answers that nobody read
 		for i, j := range []model.Job{
@@ -129,11 +129,11 @@ func upcoming(now time.Time, lang string, asking bool) *model.Plan {
 		end := func(tone, en, vi string) *card.End { return &card.End{Text: in(en, vi), Tone: tone} }
 		p.Work = append(p.Work,
 			model.Job{Title: in("Choose the backup storage", "Chọn kho sao lưu"), Group: copies, State: "you", Card: "data/move-backups"},
-			model.Job{Title: in("Which photo opens the shop page?", "Ảnh nào mở đầu trang cửa hàng?"), Group: "Corner Shop", State: "you", At: ago(5 * time.Hour), Own: &card.Card{
+			model.Job{Title: in("Which photo opens the shop page?", "Chọn ảnh mở đầu trang cửa hàng?"), Group: "Corner Shop", State: "you", At: ago(5 * time.Hour), Own: &card.Card{
 				Why: in("The page is ready. Only its first photo is missing.", "Trang đã xong, chỉ còn thiếu ảnh đầu trang."),
 				Options: []card.Option{
-					{Label: in("The bread", "Ổ bánh mì"), Why: in("It is there already and loads fast.", "Có sẵn và tải nhanh."), Reply: "bread", Recommended: true, Flow: []string{in("Use the photo", "Dùng ảnh có sẵn"), in("Page goes live", "Đưa trang lên")}, End: end("good", "Live today", "Lên ngay hôm nay")},
-					{Label: in("The bakers", "Hai người thợ"), Why: in("Warmer, but it needs a new photo.", "Ấm hơn, nhưng phải chụp mới."), Reply: "bakers", Flow: []string{in("Take the photo", "Chụp ảnh mới"), in("Cut and light it", "Cắt và chỉnh sáng"), in("Page goes live", "Đưa trang lên")}, End: end("warn", "Two days later", "Chậm hai ngày")},
+					{Label: in("The bread", "Ổ bánh mì"), Why: in("It is there already and loads fast.", "Có sẵn và tải nhanh."), Reply: "bread", Recommended: true, Flow: []string{in("Use the photo", "Dùng ảnh có sẵn"), in("Page goes online", "Đưa trang lên")}, End: end("good", "Online today", "Lên ngay hôm nay")},
+					{Label: in("The bakers", "Hai người thợ"), Why: in("Warmer, but it needs a new photo.", "Ấm hơn, nhưng phải chụp mới."), Reply: "bakers", Flow: []string{in("Take the photo", "Chụp ảnh mới"), in("Cut and light it", "Cắt và chỉnh sáng"), in("Page goes online", "Đưa trang lên")}, End: end("warn", "Two days later", "Chậm hai ngày")},
 				}}},
 			model.Job{Title: in("Send Mia the signed contract", "Gửi Mia hợp đồng đã ký"), Group: "Corner Shop", State: "you", Act: in("sign page 3 and send it back", "ký trang 3 rồi gửi lại"), At: ago(26 * time.Hour), When: at(2, 17, 0), Due: at(2, 17, 0), Proof: proof("offers/contract")})
 	}
@@ -152,20 +152,20 @@ func (f *Fleet) known(id string) []qa {
 var cannedVi = map[string][]qa{
 	"offer-dana": {
 		{"Giá đã gồm gì?", "Thiết kế, trang đặt bánh và một tháng sửa lỗi. Chưa gồm tiền tên miền.", "bản báo giá"},
-		{"Dana cần trước ngày nào?", "Trước cuối tuần. Cô ấy họp với hai tiệm còn lại vào Chủ nhật.", "thư của Dana"},
+		{"Dana cần trước ngày nào?", "Trước cuối tuần. Chị ấy họp với hai tiệm còn lại vào Chủ nhật.", "thư của Dana"},
 	},
 	"move-backups": {
-		{"Có rủi ro gì?", "Ít. Kho cũ vẫn chạy cho đến khi kho mới có đủ một tuần bản sao.", "kế hoạch chuyển kho"},
-		{"Quay lại thế nào?", "Tắt một công tắc là xong. Kho cũ còn giữ mọi bản sao của 30 ngày gần nhất.", "kế hoạch chuyển kho"},
+		{"Có rủi ro gì?", "Rủi ro thấp. Kho cũ vẫn chạy cho đến khi kho mới có đủ một tuần bản sao.", "kế hoạch chuyển kho"},
+		{"Hoàn tác thế nào?", "Tắt một công tắc. Kho cũ còn giữ mọi bản sao của 30 ngày gần nhất.", "kế hoạch chuyển kho"},
 	},
 	"order-search": {
-		{"Lỡ có lỗi thì sao?", "Bật lại tìm kiếm cũ bằng một công tắc. Không đơn nào bị đổi.", "ghi chú của shop-api"},
+		{"Nếu có lỗi thì sao?", "Bật lại tìm kiếm cũ bằng một công tắc. Không đơn nào bị đổi.", "ghi chú của shop-api"},
 	},
 	"store-beta": {
 		{"Mất bao lâu?", "Khoảng mười phút của bạn, rồi store duyệt trong một ngày.", "hướng dẫn phát hành"},
 	},
 	"old-databases": {
 		{"Trong đó có gì?", "Đơn hàng thử của ba dự án đã xong từ mùa xuân. Không có dữ liệu khách.", "danh sách"},
-		{"Lấy lại được không?", "Được, trong một tháng. Bản sao cuối nằm trong kho sao lưu.", "danh sách"},
+		{"Khôi phục được không?", "Được, trong một tháng. Bản sao cuối nằm trong kho sao lưu.", "danh sách"},
 	},
 }

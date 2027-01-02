@@ -1,6 +1,6 @@
- quarterdeck   ✕ 1 kẹt   còn lại ổn                                                                                                 kiểm 14:17  14:19
+ quarterdeck   ✕ 1 kẹt   việc khác ổn                                                                                           kiểm tra 14:17  14:19
 
-  Không còn gì đợi bạn         │                                                                                     │ a Đội               2 đang làm
+  Không có gì chờ bạn          │                                                                                     │ a Đội               2 đang làm
                                │                                                                                     │ ● first mate            studio
                                │                                                                                     │   Release notes
                                │                                                                                     │ ● shop-api Order search   work
@@ -24,19 +24,19 @@
                                │                                                                                     │ grok
                                │                                                                                     │ Tuần  ■■■■■■■■■  62% 09:00 CN
                                │                                                                                     │
-                               │                                                                                     │ spare      hết phiên đăng nhập
-                               │                                                                                     │ 1 reset hết 05:59, còn 16 giờ
-                               │                                                                                     │ · studio
-                               │─────────────────────────────────────────────────────────────────────────────────────│ login: spare đã hết, lab
-                               │                                                                   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │ ~27/12
+                               │                                                                                     │ spare     đăng nhập đã hết hạn
+                               │                                                                                     │ 1 reset hết hạn T6 05:59 ·
+                               │                                                                                     │ studio
+                               │─────────────────────────────────────────────────────────────────────────────────────│ đăng nhập: spare đã hết hạn,
+                               │                                                                   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │ lab ~27/12
                                │                                                                     hôm nay có gì   │
                                │                                                                   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ d Lịch
                                │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                                            │ 19:30 Gọi Mia về hợp đồng
-                               │   Không có gì đợi bạn.                                                              │ Mai   Chốt bảng giá mùa đông
-                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                            │ Mai   Dùng reset để dành của
-                               │                                                                                     │       lab
-                               │╭─ Hỏi ─────────────────────────────────────────────────────────────────────────────╮│ T2 28/12 Hạn nộp bản beta lên
-                               ││ Hỏi gì cũng được: quota, việc, lịch, đội                                          ││       store
-                               │╰───────────────────────────────────────────────────────────────────────────────────╯│
+                               │   Không có gì chờ bạn.                                                              │ Mai   Thống nhất bảng giá mùa
+                               │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                            │       đông
+                               │                                                                                     │ Mai   Dùng reset đã lưu của
+                               │╭─ Hỏi ─────────────────────────────────────────────────────────────────────────────╮│       lab
+                               ││ Hỏi về quota, việc, lịch hoặc đội                                                 ││ T2 28/12 Hạn nộp bản beta lên
+                               │╰───────────────────────────────────────────────────────────────────────────────────╯│       store
 
                                  a-z hỏi   ← → mục   / lệnh   ? phím

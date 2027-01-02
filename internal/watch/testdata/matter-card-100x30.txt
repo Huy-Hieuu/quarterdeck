@@ -1,16 +1,16 @@
- quarterdeck   ◆ 9 câu đợi bạn   ○ 2 việc bạn tự làm   ✕ 1 kẹt                                14:19
- ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
+ quarterdeck   ◆ 9 câu hỏi chờ bạn   ○ 4 việc bạn tự làm   ✕ 1 kẹt                            14:19
+ ▲ 1 reset hết hạn T6 25/12 05:59, còn 16 giờ · studio · đăng nhập: spare đã hết hạn, lab ~27/12
  ‹ ● Dana Cakes · Dana: “Bánh chanh đứng đầu nhé, khách hỏi nó nhiều nhất.”                   Esc │
- ◆ first mate · đợi 35 phút                                                                1 / 10▐│
+ ◆ first mate · trước 23:59 T7                                                             1 / 10▐│
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐│
    Dana Cakes · Offer for Dana                                                                   ▐│
    Gửi báo giá cho Dana?                                                                         ▐│
                                                                                                  ▐│
    Bối cảnh                                                                                      ▐│
-   Dana có ba tiệm bánh và đang nhận đặt bánh qua điện thoại. Cô ấy muốn một trang để khách đặt  ▐│
-   và trả tiền, và đã có một báo giá của bên khác. Báo giá của mình là 1.900 USD, làm bốn tuần,  ▐│
-   dài hai trang.                                                                                 │
-   Báo giá đi dưới tên bạn và chốt luôn mức giá.                                                  │
+   Dana có ba tiệm bánh và đang nhận đặt bánh qua điện thoại. Chị ấy muốn một trang để khách     ▐│
+   đặt và trả tiền, và đã có một báo giá của bên khác. Báo giá của bạn là 1.900 USD, làm trong   ▐│
+   bốn tuần, dài hai trang.                                                                       │
+   Báo giá gửi đi dưới tên bạn và cố định mức giá.                                                │
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
                                                                                                   ‹
   1  Gửi báo giá ▸ Dana đọc 2 ngày ▸ Bắt đầu tuần 2                        ✓ Kịp trước cuối tuần  ‹
@@ -19,12 +19,12 @@
                                                                                                   │
  ▎ 1   Gửi                                                                             nên chọn   │
  ▎     Agent gửi PDF cho Dana từ hộp thư của bạn trong một phút.                                  │
- ▎     Được     Dana có báo giá trước khi quyết                                                   │
+ ▎     Được      Dana có báo giá trước khi quyết định                                             │
                                                                                   PgDn đọc tiếp ↓ │
-  1 Gửi   2 Lùi ngày bắt đầu   3 Đọc trước   /c Chốt                                              │
+  1 Gửi   2 Lùi ngày bắt đầu   3 Đọc trước   /c Quyết định                                        │
  ╭─ Nhắn first mate ────────────────────────────────────────────────────────────────────────────╮ │
- │ Lời của bạn tới thẳng first mate. Chưa chốt gì cả.                                           │ │
+ │ Tin của bạn gửi thẳng cho first mate. Bạn chưa quyết định gì.                                │ │
  ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │
- Kế tiếp: Dana Cakes · Gửi Dana câu trả lời về ảnh? +10        3 ghi chú của agent, không cần bạn │
+ Tiếp theo: Dana Cakes · Gửi Dana câu trả lời về… +10   3 ghi chú của agent, bạn không cần làm gì │
 
- 1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím   Esc về mạch
+ 1-9 chọn   a-z trao đổi   Tab xem trước   ← → thẻ   ⌫ hoàn tác   / lệnh   ? phím   Esc về chủ đề

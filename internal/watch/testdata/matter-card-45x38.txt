@@ -1,20 +1,20 @@
- ◆ 9 câu đợi bạn   ✕ 1 kẹt             14:19
- ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
- ▲ login: spare đã hết, lab ~27/12
+ ◆ 9 câu hỏi chờ bạn   ✕ 1 kẹt         14:19
+ ▲ 1 reset hết hạn T6 05:59 · studio
+ ▲ đăng nhập: spare đã hết hạn, lab ~27/12
  ‹ ● Dana Cakes · Dana: “Bánh chanh đứ…  Esc
- ◆ first mate · đợi 35 phút           1 / 10▐
+ ◆ first mate · trước 23:59 T7        1 / 10▐
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
    Dana Cakes · Offer for Dana              ▐
    Gửi báo giá cho Dana?                    ▐
                                             ▐
    Bối cảnh                                 ▐
    Dana có ba tiệm bánh và đang nhận đặt    ▐
-   bánh qua điện thoại. Cô ấy muốn một
+   bánh qua điện thoại. Chị ấy muốn một
    trang để khách đặt và trả tiền, và đã
    có một báo giá của bên khác. Báo giá
-   của mình là 1.900 USD, làm bốn tuần,
-   dài hai trang.
-   Báo giá đi dưới tên bạn và chốt luôn
+   của bạn là 1.900 USD, làm trong bốn
+   tuần, dài hai trang.
+   Báo giá gửi đi dưới tên bạn và cố định
    mức giá.
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
@@ -27,12 +27,12 @@
   3  Bạn đọc PDF ▸ Gửi báo giá
      ▸ Dana đọc 2 ngày
                                    còn nữa ↓
-  1 Gửi   2 Lùi ngà…   3 Đọc trư…   /c Chốt
+  1 Gửi   2 Lùi…   3 Đọc…   /c Quyết định
  ╭─ Nhắn first mate ───────────────────────╮
- │ Lời của bạn tới thẳng first mate. Chư…  │
+ │ Tin của bạn gửi thẳng cho first mate…   │
  ╰─────────────────────────────────────────╯
- Kế tiếp: Dana Cakes · Gửi Dana câu trả… +10
-      Giữ rồi trượt, hoặc chạm một cái
+ Tiếp theo: Dana Cakes · Gửi Dana câu t… +10
+          Giữ rồi trượt, hoặc chạm
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘

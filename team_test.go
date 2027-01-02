@@ -99,13 +99,13 @@ func TestSkipRewriteAndNotes(t *testing.T) {
 	p.write("fleet/state/swap.status", fmt.Sprintf("needs-decision [at=%d]: A and B swap two cards\n", time.Now().Unix()-600))
 	s := terminal(t, 110, 34, p.env, "watch")
 	s.open("Ship the cart?", "1 / 2")
-	s.see("1 note between agents, nothing for you")
+	s.see("1 note between agents. No action for you")
 	s.press("/i")
 	s.see("Notes between agents", "A and B swap two cards")
 	s.press("\x1b")
 	s.open("Ship the cart?", "1 / 2")
 	s.press("/w")
-	s.open("Open the shop?", "waits 2 h")
+	s.open("Open the shop?", "waited 2 h")
 	s.press("\x7f") // on an empty box the key that deletes takes the last answer back
 	s.open("Ship the cart?", "1 / 2")
 	time.Sleep(1500 * time.Millisecond)
@@ -113,7 +113,7 @@ func TestSkipRewriteAndNotes(t *testing.T) {
 		t.Errorf("sent after undo: %q", got)
 	}
 	s.press("/w")
-	s.open("Open the shop?", "waits 2 h")
+	s.open("Open the shop?", "waited 2 h")
 	time.Sleep(900 * time.Millisecond)
 	s.press("/x")
 	s.until("both are sent", func(string) bool { return strings.Count(p.read("sent"), "\n") == 2 })
@@ -182,7 +182,7 @@ func TestAReplyThatDoesNotArrive(t *testing.T) {
 	if p.read("clip") != "" {
 		t.Error("copied without a word")
 	}
-	s.see("Not sent. The reply is copied: ", "2 waiting for you")
+	s.see("Not sent. Quarterdeck copied the answer: ", "2 waiting for you")
 	if got := p.read("clip"); got != "open it" && got != "ship it" {
 		t.Errorf("copied %q", got)
 	}

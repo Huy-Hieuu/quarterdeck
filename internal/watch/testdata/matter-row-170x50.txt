@@ -1,24 +1,24 @@
- quarterdeck   ◆ 9 câu đợi bạn   ○ 2 việc bạn tự làm   ✕ 1 kẹt                                                                                                      14:19
-                                           ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
+ quarterdeck   ◆ 9 câu hỏi chờ bạn   ○ 4 việc bạn tự làm   ✕ 1 kẹt                                                                                                  14:19
+                                           ▲ 1 reset hết hạn T6 25/12 05:59, còn 16 giờ · studio · đăng nhập: spare đã hết hạn, lab ~27/12
   Có câu hỏi                             │ ◆ Dana Cakes · Khách hàng · Dana                                                                            đổi 6 phút trước │
                                          │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-  ≡ Tất cả                             9 │                                                                                                                              │
-                                         │ ◇ Gửi báo giá cho Dana?                       → Gửi                                                                          │
+  ≡ Tất cả câu hỏi                     9 │                                                                                                                              │
+                                         │ ◆ Gửi báo giá cho Dana?                       → Gửi                       trước T7 26/12                                     │
   ◆ Dana Cakes                         2 │                                                                                                                              │
   ◆ Corner Shop                        3 │▎  Gửi Dana câu trả lời về ảnh?                                                                                               │
   ◆ Shop App                           1 │▎                                                                                                                             │
   ◆ Norling                            1 │▎  Gửi cho Dana, qua email                                                                                                    │
   ◆ Storage                            2 │▎  │ Cảm ơn Dana. Bánh chanh đã đứng đầu trang.                                                                               │
                                          │▎  │                                                                                                                          │
-  ● 2 mạch có tin mới                    │▎  │ Năm bánh còn lại theo đúng thứ tự chị gửi, tên bánh nằm ngay dưới mỗi ảnh.                                               │
+  ● 2 chủ đề có tin mới                  │▎  │ Năm bánh còn lại theo đúng thứ tự chị gửi, tên bánh nằm ngay dưới mỗi ảnh.                                               │
   ● 2 chưa đọc                           │▎  │                                                                                                                          │
-  ○ 3 mạch đang yên                      │▎  │ Còn thiếu một điều: tiệm bên sông mở cửa giờ nào vào Chủ nhật?                                                           │
+  ○ 3 chủ đề không có tin                │▎  │ Còn thiếu một điều: tiệm bên sông mở cửa giờ nào vào Chủ nhật?                                                           │
                                          │▎                                                                                                                             │
                                          │▎   1   Gửi            Dana nhận được ngay                                     nên chọn                                       │
                                          │▎   2   Sửa trước      chưa gửi gì                                                                                            │
                                          │▎                                                                                                                             │
-                                         │▎  ★ Chị ấy hỏi từ sáng, và chỉ còn đợi câu này.                                                                              │
-                                         │▎  ! Không lấy lại được: gửi rồi không rút được                                                                               │
+                                         │▎  ★ Dana hỏi từ sáng. Chị ấy chỉ còn chờ câu này.                                                                            │
+                                         │▎  ! Không hoàn tác được: thư đã gửi thì không rút lại được                                                                   │
                                          │                                                                                                                              │
                                          │                                                                                                                              │
                                          │                                                                                                                              │
@@ -45,6 +45,6 @@
                                          │                                                                                                                              │
                                          │                                                                                                                              │
                                          │                                                                                                                              │
-                                         │ . ● 5 mới · 3 vừa nói · 2 đã chốt · 2 đợi người khác · 2 ghi nhớ                                                             │
+                                         │ . ● 5 mới · 3 vừa nói · 2 đã quyết định · 2 chờ người khác · 2 ghi nhớ                                                       │
 
-                                           1 2 trả lời   ⏎ vì sao   ↑ ↓ câu khác   ← danh sách   . cả mạch   / lệnh   ? phím
+                                           1 2 trả lời   ⏎ vì sao   ↑ ↓ câu khác   ← danh sách   . cả chủ đề   / lệnh   ? phím

@@ -2,10 +2,10 @@
   "id": "data/old-databases",
   "question": "Delete three old test databases?",
   "why": "Nobody has opened them since spring, and the disk is almost full.",
-  "about": "Three databases were made in spring to try out the invoice export. They hold invented invoices, no data of customers. Nobody has opened them since May, and they fill 40 GB of a disk that is 92% full.",
-  "needs": "Deleting data is never done by an agent alone.",
+  "about": "We made three databases in spring to test the invoice export. They hold invented invoices and no customer data. Nobody has opened them since May, and they fill 40 GB of a disk that is 92% full.",
+  "needs": "An agent may never delete data by itself.",
   "wait": "The disk is full in about two weeks, and then the nightly export stops.",
-  "because": "Nothing uses them, and a last copy stays for a month.",
+  "because": "No work uses them, and the agent keeps a last copy for a month.",
   "options": [
     {
       "label": "Delete",

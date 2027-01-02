@@ -1,8 +1,7 @@
-╭─ Đọc kỹ quyết định ────────────── ✕ đóng ─╮
+╭─ Đọc cả câu hỏi ───────────────── ✕ đóng ─╮
 │                                           │
-│ Storage · Backups · data · đợi 19 giờ    ▐│
-│ Chuyển bản sao lưu sang kho mới trên     ▐│
-│ PROD?                                    ▐│
+│ Storage · Backups · data · chờ 19 giờ    ▐│
+│ Chuyển sao lưu sang kho mới trên PROD?   ▐│
 │                                          ▐│
 │  Hiện tại  App ▸ Sao lưu mỗi đêm         ▐│
 │            ▸ Kho cũ                      ▐│
@@ -13,13 +12,12 @@
 │            ▲ Trả tiền cả hai kho         ▐│
 │                                          ▐│
 │ Bối cảnh ─────────────────────────────── ▐│
-│                                           │
-│ Mỗi đêm toàn bộ dữ liệu cửa hàng được sao │
-│ lưu một bản, để hỏng ổ đĩa thì mất nhiều  │
-│ nhất một ngày. Hiện bản sao nằm ở kho cũ, │
-│ giá 80 $ một tháng. Tuần trước chúng tôi  │
-│ lấy lại thử 40 đơn hàng từ kho mới, và cả │
-│ 40 đơn đều đúng.                          │
+│                                          ▐│
+│ Mỗi đêm agent sao lưu toàn bộ dữ liệu cửa │
+│ hàng. Hiện bản sao nằm ở kho cũ, giá 80 $ │
+│ một tháng. Tuần trước chúng tôi khôi phục │
+│ thử 40 đơn từ kho mới, và cả 40 đơn đều   │
+│ đúng.                                     │
 │ Agent không được tự đổi PROD hay hợp đồng │
 │ trả tiền.                                 │
 │                                           │
@@ -27,11 +25,13 @@
 │ Các lựa chọn ────────────────────────── 2 │
 │                                           │
 │ 1  Chuyển · nên chọn                      │
-│ Agent cho bản sao đêm nay chạy sang kho   │
-│ mới lúc 02:00, sáng mai báo lại bạn.      │
+│ Lúc 02:00, agent lưu bản sao đêm nay vào  │
+│ kho mới. Sáng mai agent báo kết quả cho   │
+│ bạn.                                      │
 │ Được: Rẻ bằng nửa, 40 $ một tháng thay vì │
 │ 80 $                                      │
-│ Mất: Kho cũ chỉ còn đọc được, và đóng sau │
+│ Mất: Bạn chỉ còn đọc được kho cũ, và nó   │
+│ đóng sau 30 ngày                          │
 ╰───────────────────────────────────────────╯
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌

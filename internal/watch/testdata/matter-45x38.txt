@@ -1,11 +1,11 @@
- ◆ 9 câu đợi bạn   ✕ 1 kẹt             14:19
- ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
- ▲ login: spare đã hết, lab ~27/12
- ◆ Tất cả
+ ◆ 9 câu hỏi chờ bạn   ✕ 1 kẹt         14:19
+ ▲ 1 reset hết hạn T6 05:59 · studio
+ ▲ đăng nhập: spare đã hết hạn, lab ~27/12
+ ‹ ◆ Tất cả câu hỏi
  ───────────────────────────────────────────
 
- ◇ Gửi báo giá cho Dana?                   ▐
-   → Gửi                                   ▐
+ ◆ Gửi báo giá cho Dana?                   ▐
+   → Gửi                     trước T7 26/… ▐
                                            ▐
 ▎ Dana Cakes                               ▐
 ▎ Gửi Dana câu trả lời về ảnh?             ▐
@@ -24,15 +24,15 @@
 ▎      Dana nhận được ngay                 ▐
 ▎  2   Sửa trước                           ▐
 ▎      chưa gửi gì                         ▐
-▎
-▎ ★ Chị ấy hỏi từ sáng, và chỉ còn đợi
+▎                                          ▐
+▎ ★ Dana hỏi từ sáng. Chị ấy chỉ còn chờ
 ▎   câu này.
-▎ ! Không lấy lại được: gửi rồi không rút
-▎   được
+▎ ! Không hoàn tác được: thư đã gửi thì
+▎   không rút lại được
                                    còn nữa ↓
 
  . Tổng quan
-      Giữ rồi trượt, hoặc chạm một cái
+          Giữ rồi trượt, hoặc chạm
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘

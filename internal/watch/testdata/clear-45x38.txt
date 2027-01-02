@@ -6,9 +6,9 @@
 │ ✓ Bỏ các endpoint không dùng     shop-api │
 │ ✓ Icon cho nền tối                 mobile │
 │                                           │
-│ Mỗi mate kiểm tra lại rồi tự dọn việc của │
-│ mình. Mate chưa chắc thì giữ lại và nói   │
-│ lý do.                                    │
+│ Sau khi bạn gõ y, mỗi mate kiểm tra lại   │
+│ rồi dọn việc của mình. Nếu chưa chắc,     │
+│ mate giữ việc đó và nói lý do.            │
 │                                           │
 │ y dọn   n không                           │
 │                                           │
@@ -32,7 +32,7 @@
 │                                           │
 │                                           │
 ╰───────────────────────────────────────────╯
-      Giữ rồi trượt, hoặc chạm một cái
+          Giữ rồi trượt, hoặc chạm
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘

@@ -38,7 +38,7 @@ func (f Fake) Run(ctx context.Context, r Request, each func(Event)) error {
 	if len(r.Do) > 0 {
 		var d fakeDo
 		if json.Unmarshal(r.Do, &d) != nil {
-			t.fail(t.in("I do not know this action.", "Mình không biết việc này."))
+			t.fail(t.in("I do not know this action.", "Tôi không biết việc này."))
 			return ctx.Err()
 		}
 		t.do(d)
@@ -143,7 +143,7 @@ func (t *teller) list(names []string) string {
 func (t *teller) answer(q string, rows []Row, chosen *Row) {
 	// What only the first mate may do is passed on, in every section.
 	if has(q, "merge", "prod", "pay ", "thanh toan", "tra tien", "gui khach", "client") {
-		t.says("Only the first mate does that. Shall I pass it on?", "Việc đó chỉ first mate làm. Mình chuyển lời nhé?")
+		t.says("Only the first mate does that. Shall I pass it on?", "Việc đó chỉ first mate làm. Tôi chuyển lời nhé?")
 		t.propose("Pass your words on to the first mate", "Chuyển lời của bạn cho first mate", fakeDo{Act: "pass", Text: q})
 		return
 	}
@@ -191,11 +191,11 @@ func (t *teller) quota(q string, rows []Row, chosen *Row) {
 			}
 		}
 		if a == nil {
-			t.says("No saved reset is left.", "Không còn lần reset nào.")
+			t.says("There are no saved resets.", "Không còn reset đã lưu nào.")
 			return
 		}
-		t.says(a.Title+" has "+strconv.Itoa(a.Resets)+" saved. One fills it to 100% at once.", a.Title+" còn "+strconv.Itoa(a.Resets)+" lần. Một lần đưa nó về 100% ngay.")
-		t.propose("Use 1 saved reset of "+a.Title+". It cannot be taken back.", "Dùng 1 lần reset đã lưu của "+a.Title+". Không lấy lại được.", fakeDo{Act: "reset", Key: a.Key, Title: a.Title})
+		t.says(a.Title+" has "+strconv.Itoa(a.Resets)+" saved resets. One reset fills it to 100% at once.", a.Title+" còn "+strconv.Itoa(a.Resets)+" reset đã lưu. Một reset đưa nó về 100% ngay.")
+		t.propose("Use 1 saved reset of "+a.Title+". You cannot undo this.", "Dùng 1 reset đã lưu của "+a.Title+". Không hoàn tác được.", fakeDo{Act: "reset", Key: a.Key, Title: a.Title})
 	case has(q, "reset"):
 		var with []string
 		for _, r := range rows {
@@ -204,10 +204,10 @@ func (t *teller) quota(q string, rows []Row, chosen *Row) {
 			}
 		}
 		if len(with) == 0 {
-			t.says("No saved reset is left.", "Không còn lần reset nào.")
+			t.says("There are no saved resets.", "Không còn reset đã lưu nào.")
 			return
 		}
-		t.says("Saved resets: "+t.list(with)+".", "Số lần reset còn: "+t.list(with)+".")
+		t.says("Saved resets: "+t.list(with)+".", "Reset đã lưu: "+t.list(with)+".")
 	default: // how long it lasts: the estimate of the screen, and when it is full again
 		left := "?"
 		if a.Left != nil {
@@ -231,7 +231,7 @@ func (t *teller) quota(q string, rows []Row, chosen *Row) {
 		}
 		if a.Resets > 0 {
 			n := strconv.Itoa(a.Resets)
-			en, vi = en+" Saved resets: "+n+".", vi+" Còn "+n+" lần reset."
+			en, vi = en+" Saved resets: "+n+".", vi+" Reset đã lưu: "+n+"."
 		}
 		t.says(en, vi)
 	}
@@ -268,7 +268,7 @@ func (t *teller) sessions(q string, rows []Row, chosen *Row) bool {
 			}
 		}
 		if len(with) == 0 {
-			t.says("No open session uses "+to.Title+".", "Chưa có phiên nào dùng "+to.Title+".")
+			t.says("No open session uses "+to.Title+".", "Chưa có việc nào đang mở dùng "+to.Title+".")
 			return true
 		}
 		t.says(to.Title+" is used by "+t.list(with)+".", "Đang dùng "+to.Title+": "+t.list(with)+".")
@@ -285,7 +285,7 @@ func (t *teller) sessions(q string, rows []Row, chosen *Row) bool {
 		ids = []string{chosen.Key}
 	}
 	if ids == nil {
-		t.says("Which work? Name it, or say everything.", "Việc nào? Nói tên việc, hoặc nói tất cả.")
+		t.says("Which work? Name it, or say \"everything\".", "Việc nào? Hãy nói tên việc, hoặc nói \"tất cả\".")
 		return true
 	}
 	t.send(Event{Type: Moves, Move: &Move{Account: to.Key, Sessions: ids}})
@@ -313,8 +313,8 @@ func (t *teller) limits(a *Row) (out []string) {
 
 func stateWords(state string, vi bool) string {
 	en, v := map[string][2]string{
-		Running: {"is running", "đang chạy"}, Stuck: {"is stuck", "đang kẹt"}, ForYou: {"waits for you", "đang đợi bạn"},
-		Waiting: {"waits", "đang đợi"}, Planned: {"is planned", "chưa bắt đầu"}, Finished: {"is done", "đã xong"}, Idle: {"is free", "đang rảnh"},
+		Running: {"is running", "đang chạy"}, Stuck: {"is stuck", "đang kẹt"}, ForYou: {"waits for you", "đang chờ bạn"},
+		Waiting: {"waits", "đang chờ"}, Planned: {"is planned", "chưa bắt đầu"}, Finished: {"is done", "đã xong"}, Idle: {"is free", "đang rảnh"},
 	}[state], ""
 	if v = en[1]; !vi {
 		v = en[0]
@@ -332,7 +332,7 @@ func (t *teller) tasks(q string, rows []Row, chosen *Row) {
 			}
 		}
 		if len(stuck) == 0 {
-			t.says("Nothing is stuck. Choose a row to ask about it.", "Không có việc nào kẹt. Chọn một dòng để hỏi về nó.")
+			t.says("Nothing is stuck. Choose a row to ask about it.", "Không có việc nào kẹt. Hãy chọn một dòng để hỏi về nó.")
 			return
 		}
 		t.says("Stuck: "+t.list(stuck)+".", "Đang kẹt: "+t.list(stuck)+".")
@@ -372,11 +372,11 @@ func (t *teller) dates(q string, rows []Row, chosen *Row) {
 	t.looks("reading the dates", "đang xem lịch")
 	if !has(q, "doi", "move", "chuyen", "sang ", " to ") {
 		n := strconv.Itoa(len(rows))
-		t.says(n+" dates are on the list. Choose one and say where it goes.", "Lịch có "+n+" việc. Chọn một dòng rồi nói dời sang ngày nào.")
+		t.says(n+" dates are on the list. Choose one and say where it goes.", "Lịch có "+n+" hẹn. Hãy chọn một dòng, rồi nói dời sang ngày nào.")
 		return
 	}
 	if chosen == nil {
-		t.says("Choose a row first.", "Chọn một dòng trước đã.")
+		t.says("First choose a row.", "Hãy chọn một dòng trước.")
 		return
 	}
 	for _, d := range days {
@@ -386,7 +386,7 @@ func (t *teller) dates(q string, rows []Row, chosen *Row) {
 		name := say.In(t.in("en", "vi")).Weekday(nextDay(t.now, d.day).Unix())
 		if t.f.Apply == nil || !t.f.Apply("move", chosen.Key, strconv.Itoa(int(d.day))) {
 			t.says("I would move "+quote(chosen.Title)+" to "+name+". This agent is only an example, so nothing changed.",
-				"Mình sẽ dời "+quote(chosen.Title)+" sang "+name+". Đây chỉ là trợ lý mẫu nên chưa có gì đổi.")
+				"Tôi sẽ dời "+quote(chosen.Title)+" sang "+name+". Đây chỉ là trợ lý mẫu nên chưa có gì đổi.")
 			return
 		}
 		t.says("Moved "+quote(chosen.Title)+" to "+name+".", "Đã dời "+quote(chosen.Title)+" sang "+name+".")
@@ -472,17 +472,17 @@ func (t *teller) home(rows []Row) {
 		}
 	}
 	if n == 0 {
-		t.says("Nothing waits for you.", "Không có gì đợi bạn.")
+		t.says("Nothing waits for you.", "Không có gì chờ bạn.")
 		return
 	}
 	c := strconv.Itoa(n)
-	t.says(c+" wait for you. The first: "+quote(first)+".", c+" việc đợi bạn. Đầu tiên: "+quote(first)+".")
+	t.says(c+" wait for you. The first: "+quote(first)+".", c+" việc chờ bạn. Việc đầu tiên: "+quote(first)+".")
 }
 
 // do runs an action the person said yes to.
 func (t *teller) do(d fakeDo) {
 	if d.Act != "reset" && d.Act != "nudge" && d.Act != "pass" { // only what it proposed itself
-		t.fail(t.in("I do not know this action.", "Mình không biết việc này."))
+		t.fail(t.in("I do not know this action.", "Tôi không biết việc này."))
 		return
 	}
 	changed := t.f.Apply != nil && t.f.Apply(d.Act, d.Key, "")
@@ -492,7 +492,7 @@ func (t *teller) do(d fakeDo) {
 	}
 	switch d.Act {
 	case "reset":
-		t.looks("using the saved reset", "đang dùng lần reset")
+		t.looks("using the saved reset", "đang dùng reset đã lưu")
 		t.says("Done: "+d.Title+" is full again."+example, "Xong: "+d.Title+" đã đầy lại."+example)
 		t.send(Event{Type: Refresh, Section: "quota", Mark: d.Key})
 	case "nudge":

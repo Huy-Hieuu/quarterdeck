@@ -1,23 +1,23 @@
- quarterdeck   ◆ 9 câu đợi bạn   ○ 2 việc bạn tự làm   ✕ 1 kẹt                                                                                                      14:19
-                                           ▲ 1 reset hết T6 25/12 05:59, còn 16 giờ · studio · login: spare đã hết, lab ~27/12
+ quarterdeck   ◆ 9 câu hỏi chờ bạn   ○ 4 việc bạn tự làm   ✕ 1 kẹt                                                                                                  14:19
+                                           ▲ 1 reset hết hạn T6 25/12 05:59, còn 16 giờ · studio · đăng nhập: spare đã hết hạn, lab ~27/12
   Có câu hỏi                             │ ◆ Dana Cakes · Khách hàng · Dana                                                                            đổi 6 phút trước │
                                          │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-  ≡ Tất cả                             9 │                                                                                                                              │
+  ≡ Tất cả câu hỏi                     9 │                                                                                                                              │
                                          │ Dana đã chọn sáu ảnh bánh cho trang đặt bánh. Còn thiếu giờ mở cửa của tiệm thứ ba.                                          │
  ▎◆ Dana Cakes                         2 │ → Gửi câu trả lời về ảnh, rồi hỏi giờ mở cửa của tiệm thứ ba.                                                                │
   ◆ Corner Shop                        3 │                                                                                                                              │
-  ◆ Shop App                           1 │ + Ghi một dòng của bạn cho mạch này                                                                                          │
+  ◆ Shop App                           1 │ + Viết ghi chú cho chủ đề này                                                                                                │
   ◆ Norling                            1 │                                                                                                                              │
   ◆ Storage                            2 │ Vừa nói                                                                                                                      │
                                          │▎‹ Dana “Bánh chanh đứng đầu nhé, khách hỏi nó nhiều nhất.”                                                          8 phút   │
-  ● 2 mạch có tin mới                    │▎› bạn Hỏi ảnh nào đứng đầu trang đặt bánh                                                                        ✓ 20 phút   │
+  ● 2 chủ đề có tin mới                  │▎› bạn Hỏi ảnh nào đứng đầu trang đặt bánh                                                                        ✓ 20 phút   │
   ● 2 chưa đọc                           │▎‹ Dana “Đây là sáu tấm ảnh. Bánh óc chó là món mới mùa đông này.”                                                  33 phút   │
-  ○ 3 mạch đang yên                      │                                                                                                                              │
-                                         │ Đã chốt                                                                                                                      │
+  ○ 3 chủ đề không có tin                │                                                                                                                              │
+                                         │ Đã quyết định                                                                                                                │
                                          │▎✓ Bánh chanh là ảnh đầu trang.                                                                                      7 phút   │
                                          │▎✓ Trang đặt bánh chỉ hiện sáu loại bánh, không phải cả danh sách.                                                  41 phút   │
                                          │                                                                                                                              │
-                                         │ Đợi người khác                                                                                                               │
+                                         │ Chờ người khác                                                                                                               │
                                          │ ◌ Dana gửi giờ mở cửa của tiệm bên sông                                                                             2 ngày   │
                                          │ ◌ Dana chụp lại ảnh bánh óc chó dưới ánh sáng ngày                                                                 49 phút   │
                                          │                                                                                                                              │

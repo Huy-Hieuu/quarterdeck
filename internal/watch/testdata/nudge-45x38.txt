@@ -1,13 +1,13 @@
-╭─ Việc theo từng mate ──────────── ✕ đóng ─╮
+╭─ Việc của từng mate ───────────── ✕ đóng ─╮
 │                                           │
 │                                           │
 │ data · studio ────────────────── ◆ 2  ✓ 1 │
-│  đợi bạn                                  │
-│   ◆ Chuyển bản sao lưu sang…   đợi 19 giờ │
-│   ◆ Xoá ba database thử đã c…  đợi 2 ngày │
+│  chờ bạn                                  │
+│   ◆ Chuyển sao lưu sang kho…   chờ 19 giờ │
+│   ◆ Xóa ba database thử đã c…  chờ 2 ngày │
 │  hôm nay                                 ▐│
 │   ✓ Backups                         12:09▐│
-│   ○ đang đợi 1                           ▐│
+│   ○ đang chờ 1                           ▐│
 │                                          ▐│
 │ shop-api · studio ───────── ✕ 1  ◆ 1  ✓ 1▐│
 │  kẹt                                      │
@@ -29,10 +29,10 @@
 │   y có   n không                          │
 │                                           │
 │╭─ Hỏi về Refunds ────────────────────────╮│
-││ Việc này kẹt ở đâu? Nhắc bạn ấy làm…    ││
+││ Vì sao việc này kẹt? Nhắc mate làm…     ││
 │╰─────────────────────────────────────────╯│
 ╰───────────────────────────────────────────╯
-      Giữ rồi trượt, hoặc chạm một cái
+          Giữ rồi trượt, hoặc chạm
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘

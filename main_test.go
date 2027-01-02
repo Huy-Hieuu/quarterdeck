@@ -157,7 +157,7 @@ func TestOverview(t *testing.T) {
 				}
 			}
 			for _, want := range map[string][]string{"en": {"5 waiting for you", "1 stuck", " 1 Storage · Switch the", "first mate", "8%", "2 resets, ", "login expired"},
-				"vi": {"5 đợi bạn", "1 kẹt", " 1 Storage · Chuyển bản", "first mate", "8%", "2 reset, ", "hết phiên"}}[lang] {
+				"vi": {"5 chờ bạn", "1 kẹt", " 1 Storage · Chuyển sao lưu", "first mate", "8%", "2 reset, ", "đăng nhập đã hết hạn"}}[lang] {
 				if !strings.Contains(out, want) {
 					t.Errorf("%s %d: no %q in\n%s", lang, cols, want, out)
 				}
@@ -175,7 +175,7 @@ func TestShow(t *testing.T) {
 	if !ok || !strings.HasPrefix(out, "Storage · Backups\nSwitch the backups to the new storage on PROD?\n") || !strings.Contains(out, "\n    Recommended\n") || !strings.Contains(out, "\nhttps://git.example.com/data/pull/91\n") {
 		t.Errorf("ok %v\n%s", ok, out)
 	}
-	for args, want := range map[string]string{"show 99 --demo": "There is no decision 99. 5 wait for you.", "show": "needs the number", "show x": `"x" is not a number`,
+	for args, want := range map[string]string{"show 99 --demo": "There is no question 99. 5 wait for you.", "show": "give the number", "show x": `"x" is not a number`,
 		"fly": `unknown command "fly"`, "--fly": "not defined", "show 1 2": `unexpected argument "2"`, "watch --demo": "needs a terminal"} {
 		out, errs, ok := p.run(strings.Fields(args)...)
 		if ok || out != "" || !strings.Contains(errs, want) {
@@ -192,7 +192,7 @@ func TestShow(t *testing.T) {
 func TestEmptyFleet(t *testing.T) {
 	p := newPlace(t, map[string]any{"firstmate_homes": []string{}})
 	out, _, ok := p.run()
-	if !ok || !strings.Contains(out, "Nothing waits for you") || !strings.Contains(out, "No agents yet") || !strings.Contains(out, "No quota yet") {
+	if !ok || !strings.Contains(out, "Nothing waits for you") || !strings.Contains(out, "No agents yet") || !strings.Contains(out, "No quota data yet") {
 		t.Errorf("ok %v\n%s", ok, out)
 	}
 }
@@ -205,7 +205,7 @@ func TestMissingConfigIsSaid(t *testing.T) {
 	}
 	p.write("other.json", `{"lang":"vi","firstmate_homes":[],"rex":{"off":true},"quota":{"off":true},"lavish":{"off":true}}`)
 	p.env = append(p.env, "QUARTERDECK_CONFIG="+filepath.Join(p.dir, "other.json"))
-	if out, _, ok := p.run(); !ok || !strings.Contains(out, "Không còn gì đợi bạn") {
+	if out, _, ok := p.run(); !ok || !strings.Contains(out, "Không có gì chờ bạn") {
 		t.Errorf("ok %v\n%s", ok, out)
 	}
 }

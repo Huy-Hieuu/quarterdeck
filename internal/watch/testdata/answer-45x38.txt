@@ -1,38 +1,38 @@
- ◆ 6 đợi bạn   2 chưa đọc   ✕ 1 kẹt    14:19
- ▲ 1 reset hết T6 05:59, còn 16 giờ · studio
- ▲ login: spare đã hết, lab ~27/12
+ ◆ 6 chờ bạn   2 chưa đọc   ✕ 1 kẹt    14:19
+ ▲ 1 reset hết hạn T6 05:59 · studio
+ ▲ đăng nhập: spare đã hết hạn, lab ~27/12
  ✓ Đã chọn: Chuyển             ↶ hoàn tác 6s
  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸──────────
 
- ◆ data · đợi 2 ngày                   1 / 6▐
+ ◆ data · chờ 2 ngày                   1 / 6▐
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▐
    Storage · Old test databases             ▐
-   Xoá ba database thử đã cũ?               ▐
+   Xóa ba database thử đã cũ?               ▐
                                             ▐
    Bối cảnh                                 ▐
-   Ba database này tạo hồi mùa xuân để thử  ▐
-   xuất hoá đơn. Bên trong là hoá đơn bịa,  ▐
-   không có dữ liệu khách. Từ tháng 5
-   không ai mở, mà chúng chiếm 40 GB trên
-   ổ đĩa đã đầy 92%.
-   Agent không bao giờ được tự xoá dữ
+   Chúng tôi tạo ba database này hồi mùa    ▐
+   xuân để thử xuất hóa đơn. Bên trong là   ▐
+   hóa đơn bịa, không có dữ liệu khách. Từ
+   tháng 5 không ai mở, mà chúng chiếm 40
+   GB trên ổ đĩa đã đầy 92%.
+   Agent không bao giờ được tự xóa dữ
    liệu.
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
-  Hiện tại   1 Xoá   2 Cho xem trước
+  Hiện tại   1 Xóa   2 Cho xem trước
  Ổ đĩa   ■■■■■■■■■■■■■■   92%
  Bản sao ■■■■■■■■■■■■■■   35%
 
 
  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- ▎ 1   Xoá                        nên chọn
+ ▎ 1   Xóa                        nên chọn
                                    còn nữa ↓
-  1 Xoá   2 Cho xem trước   /c Chốt
+  1 Xóa   2 Cho xem trước   /c Quyết định
  ╭─ Nhắn data ─────────────────────────────╮
- │ Lời của bạn tới thẳng data. Chưa chốt…  │
+ │ Tin của bạn gửi thẳng cho data. Bạn…    │
  ╰─────────────────────────────────────────╯
- Kế tiếp: Dana Cakes · Gửi báo giá cho D… +6
-      Giữ rồi trượt, hoặc chạm một cái
+ Tiếp theo: Dana Cakes · Gửi báo giá cho… +6
+          Giữ rồi trượt, hoặc chạm
                    ▛▀▀ ▀▀▖
                    ▌  ●  ▌
                    ▝▀▀ ▀▀▘

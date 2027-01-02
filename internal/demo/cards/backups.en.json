@@ -1,7 +1,7 @@
 {
   "id": "data/move-backups",
   "question": "Switch the backups to the new storage on PROD?",
-  "why": "Every night a copy of all data is saved. The new storage costs half, and a full restore from it worked.",
+  "why": "Every night an agent makes a copy of all data. The new storage costs half, and a test restore from it was correct.",
   "now": [
     "App",
     "Nightly copy",
@@ -12,11 +12,11 @@
     "Time",
     "Risk"
   ],
-  "about": "Every night a copy of all shop data is saved, so that a broken disk loses one day at most. Today it goes to the old storage for $80 a month. Last week we brought back 40 orders from the new storage as a test, and all of them were right.",
+  "about": "Every night the agent saves a copy of all shop data. Today the copy goes to the old storage for $80 a month. Last week we restored 40 orders from the new storage as a test, and all 40 were right.",
   "needs": "The agent may not change PROD or a paid contract by itself.",
-  "wait": "Both storages run and are paid until you decide, $120 a month. The old contract renews on the 31st for one more year.",
+  "wait": "You pay for both storages until you decide, $120 a month. On the 31st the old contract renews for one more year.",
   "because": "The restore test passed, and it halves the price from the first day.",
-  "unsure": "How long a full restore takes at noon, when the shop is busy, was not measured.",
+  "unsure": "Nobody measured how long a full restore takes at noon, when the shop is busy.",
   "options": [
     {
       "label": "Switch",
@@ -37,14 +37,14 @@
         "text": "Half the price",
         "tone": "good"
       },
-      "does": "The agent points tonight's copy at the new storage at 02:00 and tells you in the morning.",
+      "does": "At 02:00 the agent saves tonight's copy to the new storage. In the morning it tells you the result.",
       "gain": "Half the price, $40 a month instead of $80",
-      "lose": "The old storage is read only and goes away after 30 days",
-      "undo": "Easy for 30 days: one setting, no data is lost"
+      "lose": "You can only read the old storage, and it closes after 30 days",
+      "undo": "Possible for 30 days: change one setting, no data is lost"
     },
     {
       "label": "Not now",
-      "why": "Both run side by side, asked again in a week.",
+      "why": "You pay for both. The agent asks again in a week.",
       "reply": "not now",
       "facts": [
         "$120 a month",

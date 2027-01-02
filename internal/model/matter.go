@@ -53,6 +53,8 @@ type Item struct {
 	Ask *Question `json:"ask,omitempty"` // the words are a question with answers, for what waits for the person
 	Do  string    `json:"do,omitempty"`  // it is no question: something to do by hand, in a few words
 
+	Over bool `json:"over,omitempty"` // what it waited for is over, and nobody said if it is still needed
+
 	Ticked bool `json:"ticked,omitempty"` // the person said that it is over; the server sets it
 }
 

@@ -49,7 +49,7 @@ func closed(text string) bool { return strings.Contains(text, "● ⢈⡇") }
 func TestRingSlide(t *testing.T) {
 	p := newPlace(t, nil)
 	s := terminal(t, 45, 38, p.env, "watch", "--demo")
-	s.see("Switch the backups", "Hold and slide, or just tap")
+	s.see("Switch the backups", "Hold and slide, or tap")
 	bx, by := 22, 36
 	at := s.ringSpots(bx, by)
 	slide := func(word string) { s.pull(bx, by, at[word][0], at[word][1]) }
@@ -61,7 +61,7 @@ func TestRingSlide(t *testing.T) {
 		t.Errorf("the large name is in row %d, under a finger in row %d", y, at["Tasks"][1])
 	}
 	s.up(at["Tasks"][0], at["Tasks"][1])
-	s.see("╭─ Tasks by mate", "Release notes", "Work ledger")
+	s.see("╭─ Tasks by mate", "Release notes", "Work list")
 	s.until("no hint", func(t string) bool { return !strings.Contains(t, "Hold and slide") })
 	slide("Read")
 	s.see("╭─ Read closely", "Background")

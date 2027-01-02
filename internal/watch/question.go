@@ -9,6 +9,7 @@ import (
 
 	"github.com/Huy-Hieuu/quarterdeck/internal/cell"
 	"github.com/Huy-Hieuu/quarterdeck/internal/deck"
+	"github.com/Huy-Hieuu/quarterdeck/internal/first"
 	"github.com/Huy-Hieuu/quarterdeck/internal/model"
 	"github.com/Huy-Hieuu/quarterdeck/internal/paint"
 	"github.com/Huy-Hieuu/quarterdeck/internal/say"
@@ -33,6 +34,8 @@ type stop struct {
 	ask  *model.Ask
 	item *model.Item
 	m    *model.Matter // nil for a decision outside the matters
+
+	place first.Place // where it stands in the order of the first page
 }
 
 func (s stop) key() string {
@@ -58,10 +61,11 @@ func (s stop) source() *model.Item {
 type pile struct {
 	asks, chores []stop
 	in           map[string]int // how many questions each matter has
+
+	asksNow, choresNow int // how many of them come before those whose day has passed
 }
 
-// waiting finds all that waits. A question whose time ends soon comes first,
-// then those with any deadline, then the rest, matter by matter.
+// waiting finds all that waits, in the order of the first page.
 func (u *ui) waiting() (w pile) {
 	w.in = map[string]int{}
 	list := u.matters()
@@ -95,23 +99,8 @@ func (u *ui) waiting() (w pile) {
 		w.in[m.ID] = len(w.asks) - n
 	}
 	add(nil)
-	soon := u.now().Unix() + 24*3600
-	slices.SortStableFunc(w.asks, func(a, b stop) int {
-		x, y := a.due(soon), b.due(soon)
-		return cmp.Compare(x, y)
-	})
+	w.asksNow, w.choresNow = u.inOrder(w.asks), u.inOrder(w.chores)
 	return w
-}
-
-// due orders deadlines: by the hour as long as it ends soon, then any, then none.
-func (s stop) due(soon int64) int64 {
-	switch {
-	case s.ask != nil && s.ask.Due > 0 && s.ask.Due < soon:
-		return s.ask.Due
-	case s.ask != nil && (s.ask.Due > 0 || s.ask.By != ""), s.item != nil && s.item.Due != "":
-		return soon
-	}
-	return soon + 1
 }
 
 // of keeps what belongs to one matter.
@@ -131,7 +120,7 @@ func (u *ui) asksPage() bool {
 }
 
 // allPage is the page of the questions of all matters, as long as the rest is
-// folded: the first thing in sight.
+// folded.
 func (u *ui) allPage(w int) matterPage {
 	p, t := u.p, u.words.T
 	b := &pageBuilder{u: u, w: w}
@@ -227,6 +216,12 @@ func (u *ui) light(stops []stop) int {
 
 // showRest opens all that the matter keeps, or goes back to its questions.
 func (u *ui) showRest() {
+	if u.matter == homeFirst || u.matter == homePast {
+		from := u.matter
+		u.openMatter(homeAll)
+		u.restOn, u.upRow = true, from
+		return
+	}
 	in := u.sel >= 0
 	u.restOn = !u.restOn
 	u.down, u.whyOn = 0, false
@@ -1002,7 +997,9 @@ func (u *ui) questionHints(lead, help hint) []hint {
 		switch {
 		case in:
 			list = append(list, hint{"↑ ↓", t("qOther"), "", nil})
-			if u.listed {
+			if u.upRow == homeFirst || u.upRow == homePast {
+				list = append(list, hint{"Esc", t("goBack"), "halt:up", u.back})
+			} else if u.listed {
 				list = append(list, hint{"←", t("kList"), "halt:out", func() { u.rowTo(-1) }})
 			}
 		default:

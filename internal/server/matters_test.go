@@ -155,7 +155,7 @@ func TestPinsStay(t *testing.T) {
 	s.hub.Publish()
 	s.ok("/api/pin", `{"id":"dana","key":"x"}`, true)
 	s.ok("/api/pin", `{"id":"dana","key":"x"}`, true) // once is enough, and a second time is no mistake
-	if w := s.post("/api/pin", `{"id":"dana","key":"nothing"}`); w.Code != 409 || !strings.Contains(w.Body.String(), "This line is gone") {
+	if w := s.post("/api/pin", `{"id":"dana","key":"nothing"}`); w.Code != 409 || !strings.Contains(w.Body.String(), "This line does not exist now") {
 		t.Fatalf("a pin of nothing: %d %s", w.Code, w.Body)
 	}
 	s.ok("/api/pin", `{"id":"nobody","text":"call her"}`, false)
