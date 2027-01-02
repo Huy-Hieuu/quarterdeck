@@ -39,13 +39,17 @@ type grant struct {
 	Expires int64  `json:"expires"`
 }
 
+// omp keeps the logins of MCP tools with those of the AI accounts. They have
+// no quota, and their provider is this with the address of the tool.
+const toolLogin = "mcp_oauth:"
+
 // Only these fields leave the file: the tokens stand in the same column. The
 // cast makes a number of whatever a later omp keeps there.
 const grantsQuery = `select id, credential_type as type, cast(updated_at as integer) as updated,
  ifnull(cast(json_extract(data,'$.authorizedAt') as integer),0) as at,
  ifnull(cast(json_extract(data,'$.refreshExpires') as integer),0) as renew,
  ifnull(cast(json_extract(data,'$.expires') as integer),0) as expires
- from auth_credentials where json_valid(data)`
+ from auth_credentials where json_valid(data) and provider not glob '` + toolLogin + `*'`
 
 // grants reads the dates of the logins of omp. Without the file, the sqlite3
 // program or the fields there are no dates, and nothing else is missing.

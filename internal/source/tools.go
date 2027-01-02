@@ -281,7 +281,7 @@ func parseOmp(b []byte) ([]account, error) {
 	have := map[who]bool{}
 	var out []account
 	for _, r := range v.Reports {
-		if gone[r.Metadata.ID] {
+		if gone[r.Metadata.ID] || strings.HasPrefix(r.Provider, toolLogin) {
 			continue
 		}
 		have[who{r.Provider, r.Metadata.Email, r.Metadata.Org}] = true
@@ -320,6 +320,9 @@ func parseOmp(b []byte) ([]account, error) {
 		}
 	}
 	for _, g := range v.Gone {
+		if strings.HasPrefix(g.Provider, toolLogin) {
+			continue
+		}
 		if k := (who{g.Provider, g.Email, g.Org}); g.Email == "" || !have[k] { // else the person signed in again
 			have[k] = true
 			a := account{Account: model.Account{ID: pinID(g.Provider, g.Account, g.Email, g.Org, g.Project), Provider: provider(g.Provider), Org: shortOrg(g.OrgName, g.Org, g.Account, g.Email), NoLogin: true}, provider: provider(g.Provider), email: g.Email, credential: g.ID}
